@@ -4,9 +4,9 @@ CoOperate is a small project in early development. Here is where to go.
 
 | You want to… | Go to |
 | --- | --- |
-| Ask a question or share an idea | [Discussions](https://github.com/planoramadesign/cooperate/discussions) |
-| Report a bug | [A new issue](https://github.com/planoramadesign/cooperate/issues/new/choose), using the bug report form |
-| Suggest a feature | [A new issue](https://github.com/planoramadesign/cooperate/issues/new/choose), using the feature request form |
+| Ask a question or share an idea | [Discussions](https://github.com/brainshower/cooperate/discussions) |
+| Report a bug | [A new issue](https://github.com/brainshower/cooperate/issues/new/choose), using the bug report form |
+| Suggest a feature | [A new issue](https://github.com/brainshower/cooperate/issues/new/choose), using the feature request form |
 | Report a security problem | Privately, as [SECURITY.md](SECURITY.md) explains. Never in a public issue. |
 | Build or change CoOperate | [CONTRIBUTING.md](CONTRIBUTING.md) |
 

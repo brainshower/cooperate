@@ -58,7 +58,7 @@ describe('the registry of renamed names', () => {
 
 // Phase 20 (CoOperate Rename), REQ-020, REQ-021.
 describe('links and services', () => {
-  const fork = 'https://github.com/planoramadesign/cooperate'
+  const fork = 'https://github.com/brainshower/cooperate'
   const allValues = (node: unknown): string[] =>
     typeof node === 'string' ? [node] : node && typeof node === 'object' ? Object.values(node).flatMap(allValues) : []
 

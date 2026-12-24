@@ -6,11 +6,11 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/planoramadesign/cooperate.git"
+    "url": "https://github.com/brainshower/cooperate.git"
   },
-  "homepage": "https://github.com/planoramadesign/cooperate",
+  "homepage": "https://github.com/brainshower/cooperate",
   "bugs": {
-    "url": "https://github.com/planoramadesign/cooperate/issues"
+    "url": "https://github.com/brainshower/cooperate/issues"
   },
   "author": {
     "name": "Planorama Labs"

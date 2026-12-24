@@ -35,7 +35,7 @@ test.each(['resources/licenses/cate.txt', 'THIRD_PARTY_NOTICES.txt'])('T-U-20.1.
 
 test('T-U-20.1.36 the package links point at the fork, not the upstream project', () => {
   for (const url of [pkg.repository.url, pkg.homepage, pkg.bugs.url]) {
-    expect(url).toMatch(/^https:\/\/github\.com\/planoramadesign\/cooperate(\.git|\/|$)/)
+    expect(url).toMatch(/^https:\/\/github\.com\/brainshower\/cooperate(\.git|\/|$)/)
     expect(url).not.toMatch(/0-AI-UG/i)
   }
 })

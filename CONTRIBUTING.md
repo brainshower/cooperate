@@ -129,11 +129,11 @@ Don't run `npm run package` or `package:mac` without `--local`: those expect a D
 
 ## Reporting bugs
 
-Use the [bug report form](https://github.com/planoramadesign/cooperate/issues/new/choose). A bug report doesn't need the issue-first flow above. Security problems are reported privately: see [SECURITY.md](SECURITY.md).
+Use the [bug report form](https://github.com/brainshower/cooperate/issues/new/choose). A bug report doesn't need the issue-first flow above. Security problems are reported privately: see [SECURITY.md](SECURITY.md).
 
 ## Questions
 
-If you're unsure whether something fits, or how to approach it, ask in [Discussions](https://github.com/planoramadesign/cooperate/discussions) before writing code. Asking early is always welcome.
+If you're unsure whether something fits, or how to approach it, ask in [Discussions](https://github.com/brainshower/cooperate/discussions) before writing code. Asking early is always welcome.
 
 ## License
 

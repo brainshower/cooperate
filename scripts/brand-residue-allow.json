@@ -59,8 +59,8 @@
       "reason": "The stored change-author kind, taught in the extension skill."
     },
     {
-      "text": "https://github\\.com/planoramadesign/cooperate(?:\\.git|/[\\w./{}-]*)?",
-      "reason": "Links to the fork's own repository, planoramadesign/cooperate: package metadata, Help, changelog and theme guide."
+      "text": "https://github\\.com/brainshower/cooperate(?:\\.git|/[\\w./{}-]*)?",
+      "reason": "Links to the fork's own repository, brainshower/cooperate: package metadata, Help, changelog and theme guide."
     },
     {
       "path": "^dist/renderer/",

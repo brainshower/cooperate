@@ -111,7 +111,7 @@ test('shows the matching release notes and opens the full changelog', async () =
   expect(dialog).toHaveTextContent('Remote workspace path validation')
   await user.click(screen.getByRole('button', { name: 'Full changelog' }))
 
-  expect(api.openExternalUrl).toHaveBeenCalledExactlyOnceWith('https://github.com/planoramadesign/cooperate/blob/main/CHANGELOG.md')
+  expect(api.openExternalUrl).toHaveBeenCalledExactlyOnceWith('https://github.com/brainshower/cooperate/blob/main/CHANGELOG.md')
 })
 
 test('a version with no notes says so and points to the full changelog', () => {

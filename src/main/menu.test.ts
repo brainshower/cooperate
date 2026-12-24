@@ -381,8 +381,8 @@ test('T-U-20.1.41 Help → Documentation and Report Issue open the fork\'s pages
     ;(item!.click as () => void)()
     return vi.mocked(shell.openExternal).mock.calls.map(call => call[0])
   }
-  expect(click(' Documentation')).toStrictEqual(['https://github.com/planoramadesign/cooperate'])
-  expect(click('Report Issue...')).toStrictEqual(['https://github.com/planoramadesign/cooperate/issues'])
+  expect(click(' Documentation')).toStrictEqual(['https://github.com/brainshower/cooperate'])
+  expect(click('Report Issue...')).toStrictEqual(['https://github.com/brainshower/cooperate/issues'])
   expect(items.filter(item => item.label?.startsWith('Check for Updates'))).toStrictEqual([])
 })
 

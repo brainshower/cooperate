@@ -36,7 +36,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          path-to-document: https://github.com/planoramadesign/cooperate/blob/main/docs/cla/individual.md
+          path-to-document: https://github.com/brainshower/cooperate/blob/main/docs/cla/individual.md
           path-to-signatures: signatures/cla.json
           branch: cla-signatures
           allowlist: brainshower,*[bot]
