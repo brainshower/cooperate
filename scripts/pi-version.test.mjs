@@ -19,9 +19,10 @@ describe('Pi upgrade gate', () => {
     }
   })
 
-  it('T-U-3b.1.35 runs the normal test suite on all three operating systems with Node >=22.19', () => {
+  it('T-U-3b.1.35 runs the normal test suite on macOS and Linux with Node >=22.19', () => {
     const ci = read('.github/workflows/ci.yml')
-    expect(ci).toContain('os: [macos-latest, ubuntu-latest, windows-latest]')
+    // Windows joins when CoOperate is built for it.
+    expect(ci).toContain('os: [macos-latest, ubuntu-latest]')
     expect(ci).toContain('run: npm run test')
     expect(ci).toContain('npm run pi:tarball')
     expect(ci).toContain('node scripts/pi-rpc-smoke.mjs')
