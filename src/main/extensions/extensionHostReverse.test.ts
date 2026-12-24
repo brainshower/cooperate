@@ -12,7 +12,7 @@ import { getWorkspaceLockStore } from '../locks/lockStore'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { describe, it, expect, vi, beforeEach, test } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach, test } from 'vitest'
 import { cliText } from '../../shared/i18n/cliText'
 import { FLUSH_WINDOW_PANEL_REPORT } from '../../shared/ipc-channels'
 
@@ -284,7 +284,15 @@ beforeEach(() => {
   })
 })
 
+// Two tests import the module again (vi.resetModules), rebuilding this file's whole mocked
+// graph: a few hundred ms here, past 20 s on a busy CI runner.
+const REIMPORT_TIMEOUT_MS = 60_000
+
 describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
+  // A test that swaps the brand and times out never reaches its finally: the swap must not
+  // reach the next test.
+  afterEach(() => { vi.doUnmock('../../shared/brand') })
+
   it('claims a freshly listed editor after the owning renderer reports it', async () => {
     bindTestActors({ a: 'Agent A' })
     const editor = { panelId: 'fresh-editor', type: 'editor', workspaceId: 'ws-1' }
@@ -970,7 +978,7 @@ describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
     }
   })
 
-  it('T-U-20.1.28 the actor is read from the configured header; the old header name gives no actor', async () => {
+  it('T-U-20.1.28 the actor is read from the configured header; the old header name gives no actor', { timeout: REIMPORT_TIMEOUT_MS }, async () => {
     vi.resetModules()
     vi.doMock('../../shared/brand', () => swappedBrandModule())
     try {
@@ -2260,7 +2268,7 @@ describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
     first.endpoint.dispose(); release.endpoint.dispose(); denied.endpoint.dispose()
   })
 
-  it('T-U-2.2.05 human claims release on Cate process restart', async () => {
+  it('T-U-2.2.05 human claims release on Cate process restart', { timeout: REIMPORT_TIMEOUT_MS }, async () => {
     windowPanels.push({ panelId: 'browser-1', type: 'browser', workspaceId: 'ws-1', browserJar: 'research' })
     actors.sessionForCredential.mockImplementation((credential) => credential)
     actors.actorForSession.mockImplementation((sessionKey) => {
