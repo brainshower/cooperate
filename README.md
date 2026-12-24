@@ -9,6 +9,10 @@
   A desktop workspace where you and AI agents work side by side.
 </p>
 
+<p align="center">
+  <a href="https://cooperate.work/">cooperate.work</a>
+</p>
+
 ---
 
 <p align="center">
