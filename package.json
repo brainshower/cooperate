@@ -118,7 +118,7 @@
     "@mozilla/readability": "^0.6.0",
     "@parcel/watcher": "^2.5.1",
     "@phosphor-icons/react": "^2.1.10",
-    "@sentry/electron": "^7.15.0",
+    "@sentry/electron": "^8.5.0",
     "@xmldom/xmldom": "0.9.12",
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/addon-search": "^0.16.0",
