@@ -13,13 +13,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        # Windows comes back when CoOperate is built for it: until then most of
+        # its file tests fail there (Windows keeps open files locked).
+        os: [macos-latest, ubuntu-latest]
 
     runs-on: ${{ matrix.os }}
     # Without this, a hung step (e.g. a test leaving a child process that holds
     # the step's stdout pipe open) runs until GitHub's 6-hour default. Bound it
     # so CI fails fast and surfaces the culprit instead of hanging for hours.
-    timeout-minutes: 30
+    # The unit tests alone take 35 to 45 minutes on a hosted runner.
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v7

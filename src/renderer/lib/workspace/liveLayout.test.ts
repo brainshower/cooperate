@@ -1188,6 +1188,13 @@ it('T-I-007 preserves an unrelated rename and sends a pending geometry batch onc
 it('T-U-23.2.18 two browser opens before the first layout echo use successive revisions', async () => {
   await goLive()
   const apply = vi.mocked(window.electronAPI.layoutApply!)
+  // As main does (it broadcasts the change while applying it), a send is answered only
+  // after its echo: an answer that came first would end the wait on this machine's speed.
+  const answers: Array<(seq: number) => void> = []
+  apply.mockImplementation(async (_root: string, intents: LayoutIntent[]) => {
+    sent.push(intents)
+    return new Promise<number>(resolve => { answers.push(resolve) })
+  })
   const add = (id: string, x: number) => {
     useAppStore.getState().addPanel(ws, panel(id, 'browser'))
     canvas().loadWorkspaceCanvas({ ...canvas().nodes, [id]: node(id, id, x) }, { x: 0, y: 0 }, 1)
@@ -1198,6 +1205,7 @@ it('T-U-23.2.18 two browser opens before the first layout echo use successive re
   expect(apply).toHaveBeenCalledTimes(1)
   expect(apply.mock.calls[0][5]).toBe(7)
   onLayoutChange({ rootPath: root, seq: 8, intents: sent[0], origin: `screen:1:${LIVE_VIEW_ID}` })
+  answers[0](8)
   await vi.waitFor(() => expect(apply).toHaveBeenCalledTimes(2))
   expect(apply.mock.calls[1][5]).toBe(8)
   expect(sent[1].filter(i => i.op === 'node.put').map(i => i.node.id)).toStrictEqual(['second'])

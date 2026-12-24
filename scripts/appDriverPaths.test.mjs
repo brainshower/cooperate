@@ -3,12 +3,17 @@
 import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BRAND } from './brand.mjs'
 import { OTHER_COMPUTER_PROBE, appDataRoot, appDriverPaths, driverCopy, driverCopyEnv, driverWhere, isServing, otherComputerCopy, parseOtherComputer, SERVING_FILES } from './appDriverPaths.mjs'
 
 const SWAPPED = { ...BRAND, pinned: { ...BRAND.pinned, userDataDirName: 'ZzUserData', agentDirName: 'zzagent' } }
 const MAC = { platform: 'darwin', homedir: '/Users/tester' }
+
+// This computer's XDG_CONFIG_HOME (CI runners set one) must not reach paths built
+// from the values given: each test pins it to a folder no expected path uses.
+beforeEach(() => { vi.stubEnv('XDG_CONFIG_HOME', '/fixture/this-computer-xdg') })
+afterEach(() => { vi.unstubAllEnvs() })
 
 describe('app driver paths', () => {
   it('T-U-20.1.10 Dev and Driver are built from the registry app data folder name', () => {
@@ -30,8 +35,10 @@ describe('app driver paths', () => {
 
   it('T-U-20.1.10 Linux uses XDG_CONFIG_HOME, else ~/.config', () => {
     expect(appDataRoot({ platform: 'linux', homedir: '/home/t', xdgConfigHome: '/xdg' })).toBe('/xdg')
-    expect(appDataRoot({ platform: 'linux', homedir: '/home/t', xdgConfigHome: undefined })).toBe(path.join('/home/t', '.config'))
-    expect(appDriverPaths({ brand: SWAPPED, platform: 'linux', homedir: '/home/t', xdgConfigHome: undefined }).home).toBe(path.join('/home/t', '.config', 'ZzUserData', 'Driver'))
+    expect(appDataRoot({ platform: 'linux', homedir: '/home/t', xdgConfigHome: '' })).toBe(path.join('/home/t', '.config'))
+    expect(appDriverPaths({ brand: SWAPPED, platform: 'linux', homedir: '/home/t', xdgConfigHome: '' }).home).toBe(path.join('/home/t', '.config', 'ZzUserData', 'Driver'))
+    // Given no value, this computer's own XDG_CONFIG_HOME is the one used.
+    expect(appDataRoot({ platform: 'linux', homedir: '/home/t' })).toBe('/fixture/this-computer-xdg')
   })
 })
 
