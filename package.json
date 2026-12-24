@@ -168,7 +168,7 @@
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "0.87.1",
-    "@eslint/js": "^9.39.0",
+    "@eslint/js": "^10.0.1",
     "@memlab/heap-analysis": "^2.0.5",
     "@playwright/test": "^1.60.0",
     "@stryker-mutator/core": "9.6.1",
