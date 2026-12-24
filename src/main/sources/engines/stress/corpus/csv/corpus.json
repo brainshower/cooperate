@@ -1,0 +1,379 @@
+[
+  {
+    "name": "editor.csv",
+    "producer": "Vim on macOS",
+    "license": "MIT",
+    "exercises": [
+      "comma",
+      "LF",
+      "final LF"
+    ],
+    "file": "editor.csv"
+  },
+  {
+    "name": "pipe.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "pipe",
+      "CR",
+      "quoted CR"
+    ],
+    "file": "pipe.csv",
+    "delimiter": "|"
+  },
+  {
+    "name": "tabs.tsv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "TSV",
+      "CRLF",
+      "no final newline"
+    ],
+    "file": "tabs.tsv",
+    "delimiter": "\t"
+  },
+  {
+    "name": "windows-1252.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "Windows-1252",
+      "semicolon"
+    ],
+    "file": "windows-1252.csv",
+    "encoding": "windows-1252",
+    "delimiter": ";"
+  },
+  {
+    "name": "utf16le.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "UTF-16LE BOM",
+      "other scripts"
+    ],
+    "file": "utf16le.csv",
+    "encoding": "utf-16le"
+  },
+  {
+    "name": "utf16be.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "UTF-16BE BOM",
+      "CR"
+    ],
+    "file": "utf16be.csv",
+    "encoding": "utf-16be"
+  },
+  {
+    "name": "utf8-bom.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "UTF-8 BOM",
+      "escaped double quote"
+    ],
+    "file": "utf8-bom.csv"
+  },
+  {
+    "name": "ragged.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "ragged",
+      "trailing cells",
+      "empty delimiter-only row"
+    ],
+    "file": "ragged.csv"
+  },
+  {
+    "name": "headers.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "headers only"
+    ],
+    "file": "headers.csv"
+  },
+  {
+    "name": "repeated.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "repeated header in body"
+    ],
+    "file": "repeated.csv"
+  },
+  {
+    "name": "decimal-day.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "decimal comma",
+      "day-first dates"
+    ],
+    "file": "decimal-day.csv",
+    "decimal": ",",
+    "dateFormat": "DD.MM.YYYY",
+    "delimiter": ";"
+  },
+  {
+    "name": "us-day.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "decimal point",
+      "month-first dates"
+    ],
+    "file": "us-day.csv",
+    "dateFormat": "MM/DD/YYYY"
+  },
+  {
+    "name": "empty.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "empty file"
+    ],
+    "file": "empty.csv",
+    "refusal": [
+      "contract"
+    ]
+  },
+  {
+    "name": "ambiguous.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "unmarked UTF-16",
+      "encoding uncertain"
+    ],
+    "file": "ambiguous.csv",
+    "refusal": [
+      "unknown-encoding"
+    ]
+  },
+  {
+    "name": "binary.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "binary renamed CSV"
+    ],
+    "file": "binary.csv",
+    "refusal": [
+      "contract"
+    ]
+  },
+  {
+    "name": "mixed.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "undecodable mixed encodings"
+    ],
+    "file": "mixed.csv",
+    "refusal": [
+      "unknown-encoding"
+    ]
+  },
+  {
+    "name": "mac-roman.csv",
+    "producer": "Python 3 on macOS (mac_roman codec)",
+    "license": "MIT",
+    "exercises": [
+      "Mac Roman",
+      "accented letters misread as Windows-1252",
+      "encoding uncertain"
+    ],
+    "file": "mac-roman.csv",
+    "refusal": [
+      "unknown-encoding"
+    ]
+  },
+  {
+    "name": "latin-2.csv",
+    "producer": "Python 3 on macOS (iso-8859-2 codec)",
+    "license": "MIT",
+    "exercises": [
+      "ISO-8859-2",
+      "Polish letters misread as Windows-1252",
+      "encoding uncertain"
+    ],
+    "file": "latin-2.csv",
+    "refusal": [
+      "unknown-encoding"
+    ]
+  },
+  {
+    "name": "ambiguous-delimiter.csv",
+    "producer": "Python 3 on macOS",
+    "license": "MIT",
+    "exercises": [
+      "delimiter mismatch",
+      "missing required column"
+    ],
+    "file": "ambiguous-delimiter.csv",
+    "refusal": [
+      "contract"
+    ]
+  },
+  {
+    "name": "csv-spectrum/simple",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "simple"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/simple.csv",
+      "sha256": "9284ed4fd7fe1346904656f329db6cc49c0e7ae5b8279bff37f96bc6eb59baad"
+    }
+  },
+  {
+    "name": "csv-spectrum/simple_crlf",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "simple crlf"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/simple_crlf.csv",
+      "sha256": "9284ed4fd7fe1346904656f329db6cc49c0e7ae5b8279bff37f96bc6eb59baad"
+    }
+  },
+  {
+    "name": "csv-spectrum/escaped_quotes",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "escaped quotes"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/escaped_quotes.csv",
+      "sha256": "a0d378e3045aefd50a6eacb40d8ab488a2f3cadcbb79f1cfd727eba95bbb0ca3"
+    }
+  },
+  {
+    "name": "csv-spectrum/utf8",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "utf8"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/utf8.csv",
+      "sha256": "a447760d8150d2113d66002a62d1d1cb8f9d390c4c5af6cf2d0ee50b28a8b217"
+    }
+  },
+  {
+    "name": "csv-spectrum/newlines",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "newlines"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/newlines.csv",
+      "sha256": "7d05c17ec14367b2cf0dc4777861b575b6ccc2a1d5145194f2dba4a1b8d9056f"
+    }
+  },
+  {
+    "name": "csv-spectrum/newlines_crlf",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "newlines crlf"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/newlines_crlf.csv",
+      "sha256": "7d05c17ec14367b2cf0dc4777861b575b6ccc2a1d5145194f2dba4a1b8d9056f"
+    }
+  },
+  {
+    "name": "csv-spectrum/empty",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "empty"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/empty.csv",
+      "sha256": "f868c0f521228d5afc2c21eac9ad98729d2db969b98126105be844856d9b952a"
+    }
+  },
+  {
+    "name": "csv-spectrum/empty_crlf",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "empty crlf"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/empty_crlf.csv",
+      "sha256": "f868c0f521228d5afc2c21eac9ad98729d2db969b98126105be844856d9b952a"
+    }
+  },
+  {
+    "name": "csv-spectrum/quotes_and_newlines",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "quotes and newlines"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/quotes_and_newlines.csv",
+      "sha256": "f4d99e9a37ab4e7384c494f75a1f252e5e13efed0b7de0dc00050f3517930c2f"
+    }
+  },
+  {
+    "name": "csv-spectrum/comma_in_quotes",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "comma in quotes"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/comma_in_quotes.csv",
+      "sha256": "f7654bf8e69586c8fe7f7f89392d2ed551be0e468e7101187bb482357d9a7815"
+    }
+  },
+  {
+    "name": "csv-spectrum/json",
+    "producer": "csv-spectrum d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec",
+    "license": "BSD-2-Clause (upstream package.json)",
+    "exercises": [
+      "json"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/max-mapper/csv-spectrum/d30e80f8b99d2eecb3778f1d7b9ed1cb425502ec/csvs/json.csv",
+      "sha256": "27bebe48687aa0cc5858692c49e390f129b79063cd032caf8e329ca8b5ded355"
+    }
+  },
+  {
+    "name": "million.csv",
+    "producer": "Runtime generator",
+    "license": "MIT",
+    "exercises": [
+      "1,000,000 data rows",
+      "large file"
+    ],
+    "generated": "million",
+    "timeoutMs": 360000
+  },
+  {
+    "name": "random-sequences",
+    "producer": "Seeded generator derived from connector POC",
+    "license": "MIT",
+    "exercises": [
+      "200 seeded runs",
+      "12 steps per run",
+      "model comparison"
+    ],
+    "generated": "random",
+    "timeoutMs": 180000
+  }
+]

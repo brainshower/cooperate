@@ -1,0 +1,221 @@
+{
+  "id": "people-csv",
+  "name": "People (CSV)",
+  "whenToUse": "People and where each deal stands.",
+  "data": {},
+  "sources": {
+    "people": {
+      "title": "People",
+      "meaning": "The people this extension shows and changes",
+      "kind": "spreadsheet",
+      "formats": [
+        "csv"
+      ],
+      "access": "read-write",
+      "contract": "sources/people.contract.json"
+    }
+  },
+  "actions": {
+    "add-person": {
+      "title": "Add person",
+      "description": "Add a person. Fails if the email is already there.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "meaning": "Full name"
+        },
+        "email": {
+          "type": "text",
+          "required": true,
+          "meaning": "Email address; identifies the person"
+        },
+        "company": {
+          "type": "text",
+          "meaning": "Where they work"
+        },
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "meaning": "Where the deal stands"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "people",
+        "meaning": "The new person"
+      },
+      "errors": {
+        "duplicate-email": "That email is already there."
+      },
+      "examples": [
+        {
+          "meaning": "Add a person",
+          "input": {
+            "name": "Lee Park",
+            "email": "lee@adatum.example",
+            "company": "Adatum, Ltd.",
+            "status": "Lead"
+          },
+          "then": [
+            {
+              "added": {
+                "email": "lee@adatum.example",
+                "company": "Adatum, Ltd."
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "The email is already there",
+          "input": {
+            "name": "Again",
+            "email": "avery@northwind.example"
+          },
+          "expect": "duplicate-email",
+          "help": false
+        }
+      ]
+    },
+    "set-status": {
+      "title": "Set status",
+      "description": "Change a person's status.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "person": {
+          "type": "record",
+          "in": "people",
+          "required": true,
+          "meaning": "The person, by email"
+        },
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "required": true,
+          "meaning": "The new status"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "people",
+        "meaning": "The person"
+      },
+      "examples": [
+        {
+          "meaning": "Change a status",
+          "input": {
+            "person": "kit@contoso.example",
+            "status": "Won"
+          },
+          "then": [
+            {
+              "record": "kit@contoso.example",
+              "fields": {
+                "status": "Won",
+                "name": "Kit \"KC\" Cole"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "remove-person": {
+      "title": "Remove person",
+      "description": "Remove a person's row. Rows below move up.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "person": {
+          "type": "record",
+          "in": "people",
+          "required": true,
+          "meaning": "The person, by email"
+        }
+      },
+      "returns": {
+        "type": "nothing",
+        "meaning": "Nothing"
+      },
+      "examples": [
+        {
+          "meaning": "Remove a person",
+          "input": {
+            "person": "blake@contoso.example"
+          },
+          "then": [
+            {
+              "removed": "blake@contoso.example"
+            },
+            {
+              "record": "emery@litware.example",
+              "fields": {
+                "company": "Litware"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "find-people": {
+      "title": "Find people",
+      "description": "People in sheet order, optionally by status.",
+      "access": "read",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "meaning": "Only this status"
+        }
+      },
+      "returns": {
+        "type": "records",
+        "of": "people",
+        "meaning": "The people"
+      },
+      "examples": [
+        {
+          "meaning": "Won deals",
+          "input": {
+            "status": "Won"
+          },
+          "then": [
+            {
+              "result": [
+                "blake@contoso.example",
+                "emery@litware.example"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "skills": []
+}

@@ -1,0 +1,22 @@
+{
+  "name": "poc-connectors",
+  "private": true,
+  "type": "module",
+  "description": "Building connectors one extension at a time, to arrive at a template and a skill (Extension Sources §3.5, POC 2)",
+  "scripts": {
+    "test": "node kit/regression.mjs",
+    "test:quick": "node kit/regression.mjs --quick",
+    "test:excel": "node kit/xlsx/excel-check.mjs && node kit/xlsx/stress-excel-check.mjs && node kit/xlsx/edge-excel-check.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.2",
+    "papaparse": "^5.7.1",
+    "pptxgenjs": "^4.0.1",
+    "xlsx-populate": "^1.21.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1"
+  }
+}

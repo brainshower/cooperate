@@ -1,0 +1,1055 @@
+{
+  "git": {
+    "status": {
+      "modified": "Modified",
+      "added": "Added",
+      "deleted": "Deleted",
+      "renamed": "Renamed",
+      "copied": "Copied",
+      "typeChanged": "Type changed",
+      "untracked": "Untracked",
+      "conflict": "Conflict",
+      "changed": "Changed"
+    },
+    "errors": {
+      "gitMissing": "git was not found on this host. Install git (and re-open the workspace if needed) to use source control.",
+      "worktreeRuntimeMismatch": "Worktree path must be on the same runtime as its repository",
+      "pr": {
+        "notAuthenticated": "GitHub CLI isn't authenticated. Run “gh auth login”, then try PR #{{number}} again.",
+        "notFound": "Pull request #{{number}} could not be found. It may have been closed or removed.",
+        "unreachable": "Couldn't reach GitHub while checking out PR #{{number}}. Check your connection and try again.",
+        "checkoutFailed": "Couldn't check out PR #{{number}}. Check that GitHub CLI can access this repository, then try again.",
+        "ghRequired": "GitHub CLI (gh) is required to check out pull requests.",
+        "worktreeExists": "A worktree for PR #{{number}} already exists. Remove it or run Clean up, then try again.",
+        "worktreeCreateFailed": "Couldn't create a worktree for PR #{{number}}. Check that the repository is writable and try again."
+      },
+      "review": {
+        "compareFailed": "Couldn't compare this worktree with {{base}}.",
+        "detached": "Check out a named branch in this worktree before applying it.",
+        "dirty": "Commit or discard the worker's uncommitted changes before applying it.",
+        "noCommits": "No unapplied commits differ from {{base}}."
+      },
+      "merge": {
+        "targetDirty": "Commit or stash changes in {{to}} before merging into it.",
+        "conflictAborted": "The branches have conflicting changes. The merge was aborted.",
+        "conflictOpen": "The branches have conflicting changes. Open a terminal in {{to}} to resolve or abort the merge.",
+        "failed": "Couldn't merge {{from}} into {{to}}. Make sure both branches still exist."
+      },
+      "update": {
+        "dirty": "Commit or stash changes before updating from {{from}}.",
+        "conflict": "The branches have conflicting changes.",
+        "failed": "Couldn't update from {{from}}. Make sure the branch still exists."
+      },
+      "createPr": {
+        "pushFailed": "Push failed: {{detail}}",
+        "noUrl": "Pushed, but could not determine the GitHub URL (no origin remote?)."
+      }
+    }
+  },
+  "sidebar": {
+    "views": {
+      "workspaces": {
+        "title": "Workspaces",
+        "activeTitle": "Workspaces. Click to collapse."
+      },
+      "explorer": {
+        "title": "Explorer",
+        "activeTitle": "Explorer. Click to collapse."
+      },
+      "git": {
+        "title": "Source Control",
+        "activeTitle": "Source Control. Click to collapse."
+      },
+      "voice": {
+        "title": "Voice",
+        "activeTitle": "Voice. Click to collapse."
+      }
+    },
+    "noFolder": {
+      "title": "Explorer",
+      "message": "No folder open",
+      "openFolder": "Open Folder"
+    },
+    "hide": "Hide sidebar",
+    "savedLayouts": "Saved Layouts",
+    "resizeWorkspace": "Resize Workspace",
+    "resizeExplorer": "Resize Explorer",
+    "nav": {
+      "label": "Workspace navigation",
+      "switchWorkspace": "Switch workspace",
+      "inWindow": "Workspaces in this window ({{count}})",
+      "agentWorking": "Agent working",
+      "workspacePaused": "Workspace paused",
+      "search": "Find chats and files",
+      "newChat": "New Agent Chat",
+      "chats": "Chats",
+      "conversations": "Conversations",
+      "groupByKind": "Group voice and chats",
+      "groupWindowsByKind": "Group windows by kind",
+      "showTogether": "Show all together",
+      "groupVoice": "Voice",
+      "groupChats": "Chats",
+      "voiceConversation": "Voice conversation",
+      "continueByVoice": "Continue by voice",
+      "newVoice": "New voice conversation",
+      "sendRecording": "Send",
+      "pinned": "Pinned",
+      "recents": "Recents",
+      "noChats": "No chats yet",
+      "noFolder": "Choose the folder this workspace covers to start.",
+      "chooseFolder": "Choose folder…",
+      "noMatches": "No matches",
+      "needsYou": "needs you",
+      "workers_one": "{{count}} worker",
+      "showWorkers": "Show workers",
+      "hideWorkers": "Hide workers",
+      "status": {
+        "working": "Working",
+        "needsYou": "Needs you",
+        "failed": "Failed"
+      },
+      "sections": {
+        "files": "Files",
+        "changes": "Changes",
+        "windows": "Windows",
+        "artifacts": "Artifacts"
+      },
+      "artifacts": {
+        "sort": "Sort artifacts",
+        "sortBy": "Sort by",
+        "sortUpdated": "Date updated",
+        "sortCreated": "Date created",
+        "sortName": "Name",
+        "newestFirst": "Newest first",
+        "oldestFirst": "Oldest first",
+        "aToZ": "A to Z",
+        "zToA": "Z to A",
+        "menu": {
+          "open": "Open",
+          "openChat": "Open its chat — {{chat}}"
+        }
+      },
+      "hideSection": "Hide",
+      "resizeSection": "Resize {{section}}",
+      "resizeSidebar": "Resize sidebar",
+      "sectionsMenu": "Sections",
+      "resetLayout": "Reset layout",
+      "settingsMenu": "Settings",
+      "openSettings": "Global Settings…",
+      "savedLayouts": "Saved layouts",
+      "nothingOpen": "Nothing open",
+      "workers_other": "{{count}} workers",
+      "archived": "Archived",
+      "archivedList": {
+        "title": "Archived chats",
+        "restore": "Restore",
+        "delete": "Delete…"
+      },
+      "chatMenu": {
+        "openOnCanvas": "Open on canvas",
+        "openAsTab": "Open as tab",
+        "rename": "Rename",
+        "pin": "Pin",
+        "unpin": "Unpin",
+        "makePrivate": "Make private",
+        "shareWithAgents": "Share with agents",
+        "spawnWorkers": "Spawn workers…",
+        "pauseTeam": "Pause team",
+        "resumeTeam": "Resume team",
+        "delete": "Delete…",
+        "archive": "Archive",
+        "deleteTitle": "Delete “{{title}}”?",
+        "deleteBody": "This deletes “{{title}}” and its conversation. You can’t bring it back.",
+        "deleteBodyWorkers_one": "This deletes “{{title}}”, its worker and their conversations. You can’t bring them back.",
+        "deleteBodyWorkers_other": "This deletes “{{title}}”, its {{count}} workers and their conversations. You can’t bring them back.",
+        "deleteKept": "{{appName}} keeps only a list of what it read, such as files and web pages, not what was said.",
+        "deleteKeptWorkers": "{{appName}} keeps only a list of what they read, such as files and web pages, not what was said.",
+        "deleteConfirm": "Delete",
+        "archiveWorkingTitle": "Archive “{{title}}”?",
+        "archiveWorkingBody": "The agent is still working. Archiving this chat will stop it.",
+        "archiveWorkingBodyWorkers_one": "The agent and 1 worker are still working. Archiving this chat will stop them.",
+        "archiveWorkingBodyWorkers_other": "The agent and {{count}} workers are still working. Archiving this chat will stop them.",
+        "archiveWorkingConfirm": "Stop and archive",
+        "archivedNotice": "“{{title}}” archived",
+        "undo": "Undo",
+        "renameLabel": "Chat title",
+        "pauseWorker": "Pause worker",
+        "resumeWorker": "Resume worker",
+        "renameFailed": "Could not rename: {{error}}",
+        "nameLength": "A name must be 1–{{max}} characters.",
+        "colorFailed": "Couldn't change this agent's color. Try again."
+      },
+      "switcher": {
+        "workspaces": "Workspaces",
+        "newWorkspace": "New workspace…",
+        "openWorkspace": "Open workspace…",
+        "current": "Current",
+        "rename": "Rename workspace",
+        "changeColor": "Change color",
+        "selectFolder": "Select project folder…",
+        "copyCwd": "Copy working directory",
+        "manageBoards": "Manage boards…",
+        "closeWindows": "Close all windows",
+        "closeWindowsHere": "Close all windows in this window",
+        "close": "Close workspace",
+        "rowRename": "Rename",
+        "rowClose": "Close",
+        "renameLabel": "Workspace name",
+        "untitled": "Untitled workspace"
+      },
+      "paused": "Paused",
+      "private": "Private: other agents can't search this chat",
+      "dismiss": "Dismiss",
+      "searchContents": "Search workspace",
+      "searchingFiles": "Searching files…",
+      "searchPlaceholder": "Find chats, files",
+      "loadingChats": "Loading chats…",
+      "noRepo": "no git repository",
+      "popOut": "Pop out",
+      "dockBack": "Dock back",
+      "follow": "Follow main window",
+      "navigatorTitle": "Navigator",
+      "listeningPorts": "Listening on a port"
+    }
+  },
+  "projectList": {
+    "title": "Workspace",
+    "newWorkspace": "New Workspace",
+    "closeMany_one": "Close {{count}} Workspaces",
+    "closeMany_other": "Close {{count}} Workspaces"
+  },
+  "workspaceTab": {
+    "chooseFolder": "Click to choose a project folder",
+    "connecting": "Connecting…",
+    "add": "Add Workspace",
+    "clickToRename": "Click to rename",
+    "moreActions": "More actions",
+    "rootUpdateFailed": "Failed to update workspace root",
+    "untitled": "Workspace"
+  },
+  "runtimeDot": {
+    "installing": "Setting up this server…",
+    "connecting": "Connecting to this server…",
+    "reconnecting": "Reconnecting to this server. Click to try now.",
+    "missing": "{{appName}} isn't set up on this server. Click to set up.",
+    "incompatible": "This server's {{appName}} doesn't work with this computer. Click to try again.",
+    "updateNeeded": "{{appName}} needs an update to connect. Click to try again.",
+    "updateChoice": "{{appName}} on this server needs an update. Click to see what's running.",
+    "updateWaiting": "Waiting for this server to finish its work. Click to see what's running.",
+    "updateBlocked": "{{appName}} on this server didn't update. Click to see why.",
+    "updateInstall": "This server needs a newer {{appName}} installed there. Click to try again.",
+    "notRunning": "{{appName}} isn't running on this server. Click to try again.",
+    "notRunningQuit": "{{appName}} was quit on this server. Click to start it there.",
+    "cantStart": "{{appName}} couldn't start on this server. Click to try again.",
+    "notInstalled": "{{appName}} isn't installed on this server. Click to try again.",
+    "folderLocked": "This folder is open in another copy of {{appName}} on this server. Click to try again.",
+    "unreachable": "Can't reach this server. Click to try again.",
+    "unreachableWithError": "Can't reach this server: {{error}}. Click to try again.",
+    "localNetworkBlockedDarwin": "macOS is blocking {{appName}} from your local network. Click to try again.",
+    "servingOff": "{{appName}} on this server doesn't accept connections. Click to try again.",
+    "noXvfb": "{{appName}} needs xvfb on this server. Click to try again."
+  },
+  "serverSection": {
+    "heading": "Server",
+    "noteOlder": "This server has {{appName}} {{server}}. This computer has {{local}}.",
+    "noteNewer": "{{appName}} on this computer has an update. This server has {{server}}.",
+    "update": "Update {{appName}} on this server…",
+    "remove": "Remove {{appName}} from this server…",
+    "removeTitle": "Remove {{appName}} from {{label}}?",
+    "removeBody": "This removes the {{appName}} server program that this computer copied there. Every workspace on this server disconnects.",
+    "removeBodyAfter": "The next time you connect, it's set up again if needed. Your folders and files stay.",
+    "removeConfirm": "Remove",
+    "updateTitle": "Update {{appName}} on {{label}}?",
+    "updateBody": "This copies {{appName}} {{local}} from this computer to the server and reconnects.",
+    "terminals_one": "{{count}} terminal",
+    "terminals_other": "{{count}} terminals",
+    "agentChats_one": "{{count}} agent chat",
+    "agentChats_other": "{{count}} agent chats",
+    "runningBoth": "{{terminals}} and {{chats}} are running on this server. They stop when it reconnects.",
+    "runningOne_one": "{{what}} is running on this server. It stops when the server reconnects.",
+    "runningOne_other": "{{what}} are running on this server. They stop when it reconnects.",
+    "runningUnknown": "Terminals and agent chats running on this server stop when it reconnects.",
+    "updateConfirm": "Update now",
+    "unreachable": "Couldn't reach {{label}}",
+    "nothingRemoved": "Nothing was removed.",
+    "removeFailed": "Couldn't remove {{appName}} from {{label}}",
+    "nothingUpdated": "Nothing was updated.",
+    "addAddress": "Add an address…"
+  },
+  "serverAddress": {
+    "title": "Add an address for {{label}}",
+    "addresses": "Addresses",
+    "lastWorked": "last worked",
+    "newAddress": "New address",
+    "checking": "Checking that it reaches this server…",
+    "differentServer": "That address reaches a different server. It wasn't added.",
+    "unreachable": "Can't reach that address right now, so it can't be checked."
+  },
+  "workspaceMenu": {
+    "colorDefault": "Default",
+    "colorDefaultSelected": "Default ✓",
+    "colorSelected": "{{name}} ✓",
+    "select": "Select Workspace",
+    "rename": "Rename Workspace",
+    "changeColor": "Change Color",
+    "selectFolder": "Select Project Folder",
+    "copyCwd": "Copy Working Directory",
+    "manageBoards": "Manage Boards…",
+    "closePanels": "Close All Panels",
+    "closePanelsInWindow": "Close All Panels in This Window",
+    "close": "Close Workspace",
+    "configuration": "Workspace Configuration"
+  },
+  "contents": {
+    "windowKinds": {
+      "documents": "Documents",
+      "artifacts": "Artifacts",
+      "terminal": "Terminals",
+      "browser": "Browsers",
+      "outline": "Outlines",
+      "canvas": "Canvases",
+      "cateAgent": "Agents",
+      "search": "Searches",
+      "contextReadout": "Context readouts",
+      "extension": "Extensions",
+      "kanban": "Boards",
+      "map": "Maps"
+    },
+    "moveGroupUp": "Move {{group}} up",
+    "moveGroupDown": "Move {{group}} down",
+    "dragGroup": "Drag to reorder {{group}}",
+    "groupMoved": "{{group}} moved to position {{position}} of {{count}}",
+    "inOtherWindow": "{{title}} — in another window",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "expandCanvas": "Expand canvas",
+    "collapseCanvas": "Collapse canvas",
+    "canvas": "Canvas",
+    "otherWindows": "Other windows",
+    "tabs": "Tabs"
+  },
+  "panelRow": {
+    "dismiss": "Dismiss",
+    "renameLabel": "Window name"
+  },
+  "panelMenu": {
+    "reload": "Reload",
+    "rename": "Rename",
+    "showInWindow": "Show in Window",
+    "moveToNewWindow": "Move into New Window",
+    "close": "Close",
+    "show": "Show"
+  },
+  "team": {
+    "pause": {
+      "pause": "Pause",
+      "pausing": "pausing…",
+      "paused": "paused",
+      "resumePaused": "Resume · paused",
+      "resumePausing": "Resume · pausing…",
+      "pauseTeam": "Pause team",
+      "resumeTeam": "Resume team",
+      "pauseWorkspace": "Pause workspace",
+      "resumeWorkspace": "Resume workspace"
+    },
+    "usage": {
+      "tokens": "{{amount}}k tokens",
+      "estimateBelowCent": "~<$0.01 est.",
+      "estimate": "~${{amount}} est.",
+      "notMetered_one": "{{count}} not metered",
+      "notMetered_other": "{{count}} not metered",
+      "inputOutput": "{{input}} input · {{output}} output",
+      "summary_one": "team: {{count}} workers · {{tokens}}",
+      "summary_other": "team: {{count}} workers · {{tokens}}",
+      "regionLabel": "Team token usage",
+      "workerNotMetered": "{{name}} · not metered",
+      "worker": "{{name}} · {{tokens}} · {{details}}"
+    },
+    "tree": {
+      "label": "Agent teams",
+      "agents": "Agents",
+      "noActive": "No active agents",
+      "history": "History",
+      "spawnWorkers": "Spawn workers",
+      "nameLabel": "Agent name",
+      "nameRequired": "Choose an agent name.",
+      "nameEnded": "{{name}} (ended)",
+      "statusEnded": "Status: Ended",
+      "statusOpen": "Status: Session open",
+      "outcome": "Outcome: {{outcome}}",
+      "pause": "Pause",
+      "resume": "Resume",
+      "pauseFailed": "Could not change pause state.",
+      "noWindowNavigation": "Window navigation is unavailable for this record."
+    }
+  },
+  "fileExplorer": {
+    "openInDefaultAppFailed": "Could not open the file in its default app",
+    "title": "Explorer",
+    "rootFallback": "Explorer",
+    "treeLabel": "Workspace files",
+    "loading": "Loading...",
+    "empty": "No files found",
+    "noMatches": "No matches",
+    "collapseFolder": "Collapse {{name}}",
+    "expandFolder": "Expand {{name}}",
+    "gitBadge": "Git: {{status}}",
+    "lastUpdated": "Last updated {{date}}",
+    "removeFolderConfirm": "Remove \"{{name}}\" from your workspaces?",
+    "copyFailed": "Could not copy to the clipboard. Please try again.",
+    "actions": {
+      "newFile": "New File",
+      "newFolder": "New Folder",
+      "filter": "Filter Files",
+      "reload": "Reload",
+      "showDotFiles": "Show dot files and folders",
+      "hideDotFiles": "Hide dot files and folders",
+      "showModifiedTimes": "Show last-updated times",
+      "pinnedFolders": "Pinned Folders"
+    },
+    "filter": {
+      "placeholder": "Filter by name",
+      "clear": "Clear"
+    },
+    "create": {
+      "filePlaceholder": "file name",
+      "folderPlaceholder": "folder name"
+    },
+    "delete": {
+      "confirmOne": "Delete \"{{name}}\"? This cannot be undone.",
+      "confirmMany_one": "Delete {{count}} items? This cannot be undone.",
+      "confirmMany_other": "Delete {{count}} items? This cannot be undone.",
+      "confirmFile": "Delete \"{{name}}\"?",
+      "confirmFolder": "Delete \"{{name}}\"? This will delete all contents."
+    },
+    "rootMenu": {
+      "newFile": "New File…",
+      "newFolder": "New Folder…",
+      "openInTerminal": "Open in Integrated Terminal",
+      "paste": "Paste",
+      "removeFolder": "Remove Folder from Workspace",
+      "findInFolder": "Find in Folder…",
+      "copyPath": "Copy Path",
+      "copyRelativePath": "Copy Relative Path"
+    },
+    "menu": {
+      "open": "Open",
+      "openMany_one": "Open {{count}} Files",
+      "openMany_other": "Open {{count}} Files",
+      "openAsTab": "Open as Tab",
+      "openInDefaultApp": "Open in Default App",
+      "openInBrowser": "Open in Browser",
+      "openInEditor": "Open in Editor",
+      "onCanvas": "On Canvas",
+      "asTab": "As Tab",
+      "openManyAsTabs_one": "Open {{count}} Files as Tabs",
+      "openManyAsTabs_other": "Open {{count}} Files as Tabs",
+      "newFile": "New File…",
+      "newFolder": "New Folder…",
+      "copy": "Copy",
+      "copyMany_one": "Copy {{count}} Items",
+      "copyMany_other": "Copy {{count}} Items",
+      "paste": "Paste",
+      "rename": "Rename…",
+      "copyPath": "Copy Path",
+      "copyRelativePath": "Copy Relative Path",
+      "copyName": "Copy Name",
+      "delete": "Delete",
+      "deleteMany_one": "Delete {{count}} Items",
+      "deleteMany_other": "Delete {{count}} Items",
+      "openOnCanvas": "Open on Canvas",
+      "openManyOnCanvas_one": "Open {{count}} Files on Canvas",
+      "openManyOnCanvas_other": "Open {{count}} Files on Canvas",
+      "showContents": "Show Contents",
+      "hideContents": "Hide Contents",
+      "pinFolder": "Pin Folder",
+      "unpinFolder": "Unpin Folder",
+      "hidePin": "Hide Pin",
+      "download": "Download…"
+    },
+    "unfiled": {
+      "title": "Unfiled",
+      "notInGit": "(not in git)",
+      "label": "Unfiled: not yet in a workspace folder",
+      "notInGitLabel": "Unfiled: not yet in a workspace folder, so not in git",
+      "operationFailed": "Couldn’t update “{{name}}”.",
+      "archivedDeleteFailed": "“{{name}}” was archived. Open Manage Boards to finish deleting it."
+    },
+    "pins": {
+      "menuLabel": "Pinned folders",
+      "empty": "No pinned folders yet. Right-click a folder and choose Pin Folder.",
+      "notFound": "Folder not found",
+      "workspaceRoot": "Top level of the workspace"
+    }
+  },
+  "worktreeForm": {
+    "createFailed": "Couldn't create that worktree.",
+    "checkoutFailed": "Couldn't check out that pull request.",
+    "namePlaceholder": "What are you working on?",
+    "start": "Start",
+    "checkoutPr": "Check out pull request",
+    "cancel": "Cancel",
+    "basedOn": "based on<target/>",
+    "reviewing": "reviewing<target/>",
+    "filterPlaceholder": "Filter branches & PRs…",
+    "local": "Local",
+    "remote": "Remote",
+    "pullRequests": "Pull requests",
+    "forkTitle": "{{branch}} — fork by {{author}}",
+    "noMatches": "No matches"
+  },
+  "sourceControl": {
+    "title": "Source Control",
+    "noFolder": "No folder open",
+    "empty": "No changes detected",
+    "repositories_one": "{{count}} repositories",
+    "repositories_other": "{{count}} repositories",
+    "actions": {
+      "fetch": "Fetch from remote",
+      "pull": "Pull from remote",
+      "push": "Push to remote",
+      "refresh": "Refresh status"
+    },
+    "errors": {
+      "dismiss": "Dismiss",
+      "discardFailed": "Discard failed",
+      "commitFailed": "Commit failed",
+      "pushFailed": "Push failed",
+      "pullFailed": "Pull failed",
+      "fetchFailed": "Fetch failed",
+      "stashFailed": "Stash failed",
+      "stashPopFailed": "Stash pop failed"
+    },
+    "commit": {
+      "placeholder": "Commit message",
+      "button": "Commit",
+      "busy": "Committing...",
+      "stash": "Stash changes",
+      "stashPop": "Pop latest stash"
+    },
+    "sections": {
+      "staged": "Staged Changes",
+      "unstageAll": "Unstage all",
+      "changes": "Changes",
+      "stageAllChanges": "Stage all",
+      "untracked": "Untracked",
+      "stageAllUntracked": "Stage all",
+      "commitLog": "Commit Log",
+      "worktrees": "Worktrees"
+    },
+    "file": {
+      "discard": "Discard changes",
+      "stage": "Stage file",
+      "unstage": "Unstage file"
+    },
+    "branches": {
+      "title": "Branches",
+      "checkoutFailed": "Checkout failed",
+      "createFailed": "Create failed",
+      "deleteFailed": "Delete failed",
+      "newPlaceholder": "New branch name...",
+      "create": "Create branch",
+      "cancel": "Cancel",
+      "filterPlaceholder": "Filter branches...",
+      "new": "New branch",
+      "current": "current",
+      "delete": "Delete branch",
+      "remote": "Remote"
+    },
+    "worktrees": {
+      "detached": "(detached)",
+      "current": "current"
+    },
+    "menu": {
+      "more": "More actions",
+      "stageAll": "Stage all",
+      "unstageAll": "Unstage all",
+      "open": "Open",
+      "openChanges": "Open changes",
+      "discard": "Discard changes…",
+      "discardConfirm": "Discard the changes to {{name}}? This can't be undone.",
+      "branch": "Branches: {{branch}}",
+      "detached": "Detached at {{hash}}",
+      "pull": "Pull",
+      "push": "Push",
+      "fetch": "Fetch",
+      "refresh": "Refresh",
+      "stage": "Stage",
+      "unstage": "Unstage",
+      "showContents": "Show contents",
+      "hideContents": "Hide contents",
+      "discardThingConfirm": "Discard the changes to {{name}}? Every changed file in it goes back to the last commit. This can't be undone."
+    }
+  },
+  "searchResults": {
+    "dismissFile": "Dismiss file",
+    "dismissMatch": "Dismiss match"
+  },
+  "search": {
+    "overlay": {
+      "label": "Workspace search"
+    },
+    "surface": {
+      "queryLabel": "Search query",
+      "textMode": "Text mode",
+      "rankedMode": "Ranked mode",
+      "queryPlaceholder": "Search every document in the workspace…",
+      "matchCase": "Match case",
+      "wholeWord": "Whole word",
+      "regex": "Regular expression",
+      "options": "Search options",
+      "pin": "Pin to canvas",
+      "close": "Close search",
+      "includePatterns": "Include patterns",
+      "excludePatterns": "Exclude patterns",
+      "failed": "Search failed: {{error}}",
+      "pressEnterText": "Press Enter to search in Text mode",
+      "pressEnterRanked": "Press Enter to search in Ranked mode",
+      "includeArchived": "Include archived"
+    },
+    "hints": {
+      "move": "<kbd>↑↓</kbd> move",
+      "expand": "<kbd>→</kbd> expand matches",
+      "open": "<kbd>↵</kbd> open",
+      "dismiss": "<kbd>Esc</kbd> dismiss"
+    },
+    "status": {
+      "matches_one": "{{count}} matches",
+      "matches_other": "{{count}} matches",
+      "matchesShown_one": "{{count}} matches shown",
+      "matchesShown_other": "{{count}} matches shown",
+      "documents_one": "{{count}} documents",
+      "documents_other": "{{count}} documents",
+      "documentsShown_one": "{{count}} documents shown",
+      "documentsShown_other": "{{count}} documents shown",
+      "reconciling": "Reconciling index & searching…",
+      "progress": "{{indexed}} of {{total}}",
+      "indexed": "{{indexed}} of {{total}} indexed",
+      "searching": "Searching…",
+      "unreadable_one": "{{count}} unreadable",
+      "unreadable_other": "{{count}} unreadable",
+      "indexing": "Indexing workspace",
+      "indexingFiles": "Indexing {{done}} of {{total}} files…",
+      "onlineOnly_one": "{{count}} online-only file not searched",
+      "onlineOnly_other": "{{count}} online-only files not searched",
+      "unavailable": "Index status unavailable: {{error}}",
+      "kindsLabel": "Show results",
+      "kind": {
+        "all": "All",
+        "file": "Files",
+        "board": "Boards",
+        "map": "Maps",
+        "chat": "Chats",
+        "artifact": "Artifacts",
+        "extensions": "Extensions"
+      }
+    },
+    "menu": {
+      "label": "Result actions",
+      "openOnCanvas": "Open on canvas",
+      "openOnCanvasHint": "dbl-click",
+      "openInNewTab": "Open in new tab",
+      "reveal": "Reveal in file tree",
+      "openExternally": "Open externally",
+      "copyPath": "Copy path"
+    },
+    "loadMore": {
+      "label": "Load more",
+      "moreShown": "Load more<counts> · {{shown}} shown · more</counts>",
+      "loadingShown": "Loading…<counts> · {{shown}} shown</counts>",
+      "moreOf": "Load more<counts> · {{shown}} of {{total}} · +{{next}}</counts>",
+      "loadingOf": "Loading…<counts> · {{shown}} of {{total}}</counts>",
+      "moreMatches": "Load more<counts> · {{shown}} matches shown · more</counts>",
+      "loadingMatches": "Loading…<counts> · {{shown}} matches shown</counts>"
+    },
+    "firstRun": {
+      "headline": "Search the workspace",
+      "copy": "Type a phrase and press ↵. Ranked (relevance) searches inside PDFs, Word, PowerPoint and Excel too; switch to Text for exact / regex.",
+      "scopeWhole": "whole workspace",
+      "scopeDotFolders": "excludes dot-folders",
+      "scopeBoardsMaps": "boards and maps",
+      "scopeChats": "chats"
+    },
+    "searching": {
+      "cold": "Cold first search hashes changed files, ingests what's new, then queries. Subsequent searches skip straight to the query.",
+      "warm": "Searching workspace…"
+    },
+    "noResults": {
+      "headline": "No matches for \"{{query}}\"",
+      "indexComplete": "The index is complete ({{indexed}} of {{total}}), so this is a real miss — not a partial index. Try fewer or different words, or switch to Text for an exact / regex match.",
+      "indexPartial": "No matches in the indexed documents ({{indexed}} of {{total}} indexed). Try fewer or different words, or switch to Text for an exact / regex match.",
+      "indexUnknown": "No matches in the indexed documents. Try fewer or different words, or switch to Text for an exact / regex match.",
+      "indexing": "No matches yet. Still indexing ({{done}} of {{total}} files); results appear as files are read."
+    },
+    "results": {
+      "matchCount_one": "{{count}} matches",
+      "matchCount_other": "{{count}} matches",
+      "moreSections_one": "+{{count}} more",
+      "moreSections_other": "+{{count}} more"
+    },
+    "item": {
+      "part": {
+        "name": "Name",
+        "title": "Title",
+        "description": "Description",
+        "linkNote": "Link note",
+        "comment": "Comment"
+      },
+      "comment": "Comment · {{author}} · {{date}}",
+      "cards_one": "{{count}} card",
+      "cards_other": "{{count}} cards",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "archived": "Archived",
+      "gone": {
+        "board": "This board no longer exists.",
+        "card": "This card no longer exists.",
+        "map": "This map no longer exists.",
+        "mapItem": "This map item no longer exists."
+      }
+    },
+    "chat": {
+      "you": "You",
+      "pageRead": "Page read",
+      "webResult": "Web result",
+      "title": "Title",
+      "said": "{{author}} · {{date}}",
+      "private": "Private",
+      "gone": "This chat no longer exists.",
+      "messageGone": "That message is no longer in the chat."
+    },
+    "record": {
+      "text": "Text",
+      "gone": "This {{kind}} no longer exists."
+    }
+  },
+  "session": {
+    "restoredBanner": "--- restored session ---"
+  },
+  "worktree": {
+    "nameRequired": "Please enter a name",
+    "menu": {
+      "publish": "Publish branch",
+      "openPr": "Open pull request",
+      "createPr": "Create pull request",
+      "updateFrom": "Update from {{branch}}",
+      "mergeInto": "Merge into {{branch}}",
+      "rename": "Rename…",
+      "changeColor": "Change color…",
+      "discard": "Discard this work…",
+      "openFailed": "Couldn't open worktree actions: {{message}}",
+      "unavailable": "The menu is unavailable."
+    },
+    "publish": {
+      "failed": "Publish failed: {{message}}",
+      "fallback": "Couldn't publish this branch."
+    },
+    "createPr": {
+      "alreadyHasPr": "This worktree already belongs to PR #{{number}}. Open that pull request instead.",
+      "rejected": "Couldn't create the pull request.",
+      "failed": "Couldn't create pull request: {{message}}",
+      "fallback": "The operation failed."
+    },
+    "update": {
+      "conflicts": "Conflicts updating from {{branch}} — open a terminal here to resolve them.",
+      "rejected": "Update from {{branch}}: {{message}}",
+      "rejectedFallback": "The update failed.",
+      "failed": "Update failed: {{message}}",
+      "fallback": "The operation failed."
+    },
+    "merge": {
+      "noBase": "Could not resolve the base branch — open Source Control once to refresh.",
+      "confirm": "Merge {{branch}} into {{target}}?",
+      "rejected": "Merge {{branch}} → {{target}}: {{message}}",
+      "rejectedFallback": "The merge failed.",
+      "failed": "Merge failed: {{message}}",
+      "fallback": "The operation failed."
+    },
+    "discard": {
+      "verifyFailed": "Couldn't verify this worktree before discarding it: {{message}}",
+      "verifyFallback": "Status is unavailable.",
+      "noStatus": "Couldn't verify this worktree before discarding it. No files were removed.",
+      "confirm": {
+        "title": "Discard “{{label}}”?",
+        "body": "This deletes the parallel branch and everything in it.",
+        "panels_one": "Its {{count}} open terminal/agent panel will be closed.",
+        "panels_other": "Its {{count}} open terminal/agent panels will be closed.",
+        "unsaved": "WARNING: unsaved changes here will be lost.",
+        "unpublished_one": "WARNING: {{count}} unpublished commit(s) will be lost.",
+        "unpublished_other": "WARNING: {{count}} unpublished commit(s) will be lost."
+      },
+      "branchKept": "Removed, but branch {{branch}} could not be deleted: {{message}}",
+      "branchKeptFallback": "Branch deletion failed.",
+      "failed": "Discard failed: {{message}}",
+      "fallback": "The worktree was not removed."
+    },
+    "cleanup": {
+      "unverified": "Couldn't verify the live worktrees after cleanup. No saved entries were removed.",
+      "failed": "Cleanup failed: {{message}}",
+      "fallback": "No saved entries were removed."
+    },
+    "reveal": {
+      "failed": "Couldn't reveal this worktree: {{message}}",
+      "fallback": "The folder is unavailable."
+    },
+    "openPr": {
+      "failedNumbered": "Couldn't load PR #{{number}}. Check your GitHub connection and try again.",
+      "failed": "Couldn't load the pull request. Check your GitHub connection and try again."
+    },
+    "status": {
+      "unsavedCount_one": "{{count}} unsaved change",
+      "unsavedCount_other": "{{count}} unsaved changes",
+      "unsaved": "unsaved changes",
+      "aheadBehind": "{{ahead}} to publish · {{behind}} behind",
+      "ahead": "{{ahead}} to publish",
+      "behind": "{{behind}} behind {{branch}}",
+      "inSync": "in sync"
+    }
+  },
+  "runtime": {
+    "sshKeyPicker": {
+      "title": "Select SSH private key"
+    },
+    "errors": {
+      "notRegistered": "No runtime registered for id \"{{id}}\"",
+      "disposed": "Runtime disposed",
+      "connectionClosed": "Runtime connection closed",
+      "connectionIsClosed": "Runtime connection is closed",
+      "handshakeTimedOut": "Runtime handshake timed out",
+      "handshakeTimedOutWithOutput": "Runtime handshake timed out. Daemon output: {{detail}}",
+      "processExited": "runtime process exited (code {{code}})",
+      "processExitedWithOutput": "runtime process exited (code {{code}}). Daemon output: {{detail}}",
+      "requestTimedOut": "Runtime request \"{{method}}\" timed out",
+      "daemonNotInstalled": "The runtime daemon is not installed on the host.",
+      "notInstalled": "Runtime is not installed on the host",
+      "protocolMismatch": "Runtime protocol mismatch (daemon {{daemon}}, client {{client}})",
+      "versionMismatch": "Runtime version mismatch (daemon {{daemon}}, client {{client}})",
+      "localNotReplaceable": "The local runtime is built in and cannot be replaced",
+      "serverNeedsUpdate": "{{appName}} on this server needs an update for this.",
+      "listFailed": "Couldn't look for the server program on this server: {{detail}}",
+      "removeFailed": "The server reported: {{detail}}",
+      "incompatible": "This server's {{appName}} doesn't work with this computer.",
+      "updateNeeded": "{{appName}} needs an update to connect.",
+      "ssh": {
+        "clientMissing": "The system OpenSSH {{binary}} client was not found. Install OpenSSH and ensure \"{{binary}}\" is available on PATH.",
+        "authFailed": "SSH authentication failed for \"{{target}}\". OpenSSH reported: {{detail}}",
+        "unresolved": "SSH could not resolve or route \"{{target}}\". OpenSSH configuration, including ProxyCommand, was applied. {{detail}}",
+        "hostKey": "SSH host-key verification failed for \"{{target}}\". OpenSSH reported: {{detail}}",
+        "failed": "SSH connection to \"{{target}}\" failed. OpenSSH reported: {{detail}}",
+        "failedSilently": "SSH connection to \"{{target}}\" failed. OpenSSH reported: {{binary}} exited without an error message"
+      },
+      "wsl": {
+        "windowsOnly": "WSL connections are only available on Windows",
+        "noDistros": "No WSL distros are installed on this machine",
+        "distroMissing": "WSL distro \"{{distro}}\" not found. Installed: {{installed}}",
+        "unsupportedArch": "Unsupported WSL arch: \"{{machine}}\"",
+        "extractFailed": "WSL extract failed: {{detail}}"
+      },
+      "install": {
+        "releaseUnreachable": "Could not reach the runtime release ({{url}}): {{detail}}",
+        "unsupportedPlatform": "Unsupported server platform: \"{{platform}}\"",
+        "noBuildForTarget": "No runtime build for target \"{{target}}\"",
+        "extractFailed": "remote extract failed: {{detail}}",
+        "tarballMissing": "Runtime tarball not found for {{target}} at {{url}} (HTTP {{status}}). The release may not include this target yet.",
+        "noRelease": "This build of {{appName}} has no runtime download for {{target}}, so it can't set up this host.",
+        "muslUnsupported": "This server uses musl libc (e.g. Alpine); the runtime ships glibc node-pty prebuilds only. Use a glibc-based host (Debian/Ubuntu/RHEL/…) or install glibc compatibility."
+      },
+      "sshKey": {
+        "missing": "Couldn't read the SSH private key at \"{{path}}\": file not found",
+        "unreadable": "Couldn't read the SSH private key at \"{{path}}\": {{detail}}",
+        "putty": "This looks like a PuTTY .ppk key, which isn't supported. Convert it to OpenSSH format first, e.g.  puttygen mykey.ppk -O private-openssh -o mykey",
+        "secureStorageUnavailable": "OS secure storage is unavailable; cannot save SSH passphrase"
+      },
+      "join": {
+        "notRunning": "{{appName}} isn't running on \"{{target}}\"",
+        "notLoggedIn": "Nobody is logged in on \"{{target}}\", so {{appName}} can't start there",
+        "cantStart": "{{appName}} didn't start on \"{{target}}\"",
+        "notInstalled": "{{appName}} isn't installed on \"{{target}}\"",
+        "folderLocked": "That folder is open in another copy of {{appName}} on \"{{target}}\"",
+        "folderMissing": "That folder isn't on \"{{target}}\"",
+        "refused": "\"{{target}}\" didn't let this computer join",
+        "failed": "Couldn't join {{appName}} on \"{{target}}\"",
+        "differentServer": "\"{{target}}\" reaches a different server, not the one this workspace is on",
+        "testHost": "Tests join only this machine; \"{{host}}\" isn't one of its names",
+        "serveRootUnset": "Tests must set {{variable}} to the server copy's serve folder",
+        "servingOff": "{{appName}} on \"{{target}}\" doesn't accept connections",
+        "noXvfb": "{{appName}} needs xvfb on \"{{target}}\" to start there with no one logged in"
+      }
+    }
+  },
+  "files": {
+    "errors": {
+      "outside": "Access denied: path \"{{path}}\" is outside allowed directories",
+      "symlink": "Access denied: \"{{path}}\" is a symbolic link",
+      "invalidPath": "Access denied: invalid path",
+      "invalidEntryName": "Access denied: invalid entry name \"{{name}}\"",
+      "unresolved": "Access denied: cannot resolve real path for \"{{path}}\": {{detail}}",
+      "parentUnresolved": "Access denied: cannot resolve real path for parent \"{{path}}\": {{detail}}",
+      "resolvedOutside": "Access denied: resolved path \"{{path}}\" is outside allowed directories",
+      "resolvedParentOutside": "Access denied: resolved parent \"{{path}}\" is outside allowed directories",
+      "noWorkspaceScope": "Access denied: \"{{path}}\" was requested without a workspace file-access scope"
+    }
+  },
+  "terminal": {
+    "shellFallback": "Shell \"{{requested}}\" unavailable; using {{path}}",
+    "errors": {
+      "ptyUnavailable": "Terminals are unavailable on this host: failed to load node-pty ({{detail}}). A platform-matched node-pty native binary must be staged for this target.",
+      "noShell": "No usable shell found on this system"
+    }
+  },
+  "findInFiles": {
+    "failed": "Search failed"
+  },
+  "codingAgentRun": {
+    "status": {
+      "starting": "starting",
+      "working": "working",
+      "waiting": "waiting",
+      "ready": "ready",
+      "stopped": "stopped",
+      "failed": "failed"
+    }
+  },
+  "chooser": {
+    "title": "Open workspaces",
+    "groups": {
+      "previousSession": "Open in your previous session",
+      "openNow": "Open now",
+      "earlier": "Earlier"
+    },
+    "openMark": "Open",
+    "openCount_one": "Open {{count}} workspace",
+    "openCount_other": "Open {{count}} workspaces",
+    "cap": "Up to 10 workspaces can be open at once.",
+    "newWorkspace": "New workspace…",
+    "addServer": "Add a server…",
+    "back": "Back",
+    "more": "More for {{workspace}}",
+    "removeFromList": "Remove from list",
+    "removeServerEntry": {
+      "title": "Remove {{workspace}} from {{server}}'s list?",
+      "body": "It leaves the list on every computer. Nothing on {{server}} is deleted.",
+      "confirm": "Remove",
+      "unreachable": "Can't reach {{server}}, so nothing was removed."
+    },
+    "sessions": {
+      "today": "Today, {{time}}",
+      "yesterday": "Yesterday, {{time}}",
+      "date": "{{date}}, {{time}}"
+    },
+    "window": {
+      "add": "Add to this window",
+      "new": "New window"
+    },
+    "firstLaunch": {
+      "title": "Open a workspace",
+      "line": "Workspaces you open are listed here."
+    },
+    "newWorkspaceStep": {
+      "title": "New workspace"
+    },
+    "where": "Where",
+    "folder": "Folder",
+    "thisComputer": "This computer",
+    "noFolder": "No folder chosen",
+    "choose": "Choose…",
+    "alreadyWorkspace": "This folder already has a workspace.",
+    "createWorkspace": "Create workspace",
+    "openWorkspace": "Open workspace",
+    "cantMake": "A workspace can't be made in this folder.",
+    "browser": {
+      "title": "Choose a folder",
+      "workspaceMark": "Workspace",
+      "newFolder": "New Folder",
+      "create": "Create",
+      "chooseButton": "Choose",
+      "cantReach": "Can't reach {{server}}.",
+      "tryAgain": "Try again",
+      "empty": "No folders here.",
+      "cantOpen": "Can't open this folder.",
+      "older": "{{server}} needs a newer {{appName}} to show its folders here.",
+      "pathLabel": "Folder path",
+      "nameRefused": "That name can't be used: {{reason}}",
+      "refusal": {
+        "exists": "a folder or file of that name is already there.",
+        "badName": "a folder can't have that name.",
+        "cantWrite": "this folder can't be changed."
+      }
+    },
+    "failure": {
+      "cantReach": "Can't reach {{server}}.",
+      "tryAgain": "Try again",
+      "cantKeepKey": "This computer can't keep a key safely, so {{server}} wasn't added.",
+      "cantAddKey": "This computer's key couldn't be set up on {{server}}, so it wasn't added."
+    },
+    "cantOpen": {
+      "title": "Can't open {{workspace}}",
+      "localGone": "The folder {{path}} can't be found.",
+      "serverFolderGone": "The folder {{path}} wasn't found on {{server}}.",
+      "close": "Close"
+    },
+    "moreServer": "More for {{server}}",
+    "addServerStep": {
+      "title": "Add a server",
+      "savedHost": "Saved host…",
+      "address": "Address",
+      "account": "Account name",
+      "continue": "Continue",
+      "addressFormat": "Enter a computer name or address, with an optional :port.",
+      "connecting": "Connecting to {{server}}…"
+    },
+    "fingerprint": {
+      "lead": "Connecting to <b>{{server}}</b> for the first time. Its fingerprint is:",
+      "check": "Continue if it matches the fingerprint shown on the server."
+    },
+    "identityChanged": {
+      "title": "{{server}}'s identity has changed",
+      "note": "The fingerprint {{server}} shows now isn't the one saved before. Another computer may be answering at this address.",
+      "body": "If you know the server was changed, for example reinstalled, clear the saved identity and connect again.",
+      "clear": "Clear the saved identity"
+    },
+    "notAccepting": {
+      "lead": "{{server}} isn't accepting connections. Turn this on <b>on the server</b>:",
+      "stepDarwin": "System Settings › General › Sharing › Remote Login",
+      "stepLinux": "The SSH server (openssh-server), installed and running",
+      "labelDarwin": "Mac",
+      "labelLinux": "Linux"
+    },
+    "signIn": {
+      "title": "Sign in to {{server}}",
+      "password": "Password",
+      "help": "Used once to set up this computer. It isn't saved.",
+      "signIn": "Sign in",
+      "keysOnly": "{{server}} doesn't accept passwords.",
+      "keysOnlyBody": "Use a key you've already set up, or add this computer's key on {{server}} another way, for example through its web console or an administrator. Then try again.",
+      "useKeyFile": "Use a key file…",
+      "copyKey": "Copy this computer's key",
+      "copied": "Copied",
+      "asks": "{{server}} asks:",
+      "passphrase": "Passphrase",
+      "wrong": "That password wasn't accepted.",
+      "tooManyTries": "Too many tries. Try again later.",
+      "settingUp": "Setting up this computer on {{server}}…"
+    },
+    "signInAgain": {
+      "title": "Sign in again to {{server}}",
+      "body": "{{server}} didn't accept this computer's sign-in. It may have been removed on the server.",
+      "button": "Sign in again"
+    },
+    "forget": {
+      "item": "Forget this server…",
+      "title": "Forget {{server}}?",
+      "body": "This computer's access is removed from {{server}}, and its workspaces leave this list. Nothing on the server is deleted.",
+      "unreachableBody": "{{server}} can't be reached right now. It's forgotten on this computer, and its workspaces leave the list. This computer's key stays on {{server}}; you can remove it there, in Global Settings › General, under the computers that can connect.",
+      "confirm": "Forget"
+    }
+  },
+  "download": {
+    "progress": "Downloading {{file}}…",
+    "done": "Downloaded {{file}}.",
+    "failed": "Couldn't download {{file}}. {{server}} stopped answering.",
+    "failedPlain": "Couldn't download {{file}}.",
+    "failedHere": "Couldn't download {{file}}. It couldn't be saved on this computer.",
+    "cancel": "Cancel"
+  }
+}

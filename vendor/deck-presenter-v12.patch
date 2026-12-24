@@ -1,0 +1,297 @@
+--- a/GUIDE.md
++++ b/GUIDE.md
+@@ -13,7 +13,9 @@
+ - The panel can't read workspace files by path. When the user asks to load or
+   refresh a show from a workspace .pptx, do it for them: `data_new` a show, `data_add` one deck record
+   (`title`, `source`, `loaded`, `slides`), then `data_attach` the .pptx by path
+-  with `field: "pptx"`.
++  with `field: "pptx"`. Replacing the stored attachment refreshes an open
++  panel automatically. It stays on the same slide number if the new copy has
++  that slide and otherwise returns to slide 1.
+ - Presentation preferences are kept in the extension's own storage per show,
+   not in the item, so presenting never changes the show. The item settings
+   below are only the starting values for a new show: `build` (fade-up, slide-in, zoom, none), `speed` (very-slow …
+--- a/data.js
++++ b/data.js
+@@ -49,16 +49,18 @@
+   let rec = await deckRecord(item)
+   const set = { title, slides, loaded: new Date().toISOString().slice(0, 10) }
+   if (source) set.source = source
++  let otherAttachments = []
+   if (!rec) rec = (await data("add", { item, kind: "deck", set })).record
+   else {
+     await data("edit", { item, record: rec.id, set, ...(source ? {} : { unset: ["source"] }) })
+     const full = await data("read", { item, record: rec.id })
+-    for (const a of full.record?.attachments || full.attachments || []) {
+-      const n = typeof a === "string" ? a : a.name
+-      await data("detach", { item, record: rec.id, attachment: n })
+-    }
++    const previous = rec.fields?.pptx || rec.pptx
++    otherAttachments = (full.record?.attachments || full.attachments || [])
++      .map(attachment => typeof attachment === "string" ? attachment : attachment.name)
++      .filter(name => name !== previous)
+   }
+   await data("attach", { item, record: rec.id, name: fileName, data: toBase64(new Uint8Array(bytes)), field: "pptx" })
++  for (const name of otherAttachments) await data("detach", { item, record: rec.id, attachment: name })
+   return rec.id
+ }
+ 
+--- /dev/null
++++ b/deck-refresh.js
+@@ -0,0 +1,34 @@
++// Subscribe before the first read so an attachment swap during setup is observed.
++export function watchDeck(item, subscribe, load, show) {
++  let generation = 0
++  let disposed = false
++
++  async function refresh() {
++    const turn = ++generation
++    let next
++    try {
++      next = await load()
++    } catch (error) {
++      next = { status: "error", message: error.message }
++    }
++    if (!disposed && turn === generation) show(next)
++  }
++
++  const stop = subscribe(event => {
++    if (event.item !== item) return
++    const changed = event.changes.some(change =>
++      change.action === "revert" || change.action === "upgrade" ||
++      (change.kind === "deck" && (
++        change.action === "add" || change.action === "remove" ||
++        change.fields?.some(field => field === "pptx" || field === "loaded")
++      ))
++    )
++    if (changed) void refresh()
++  })
++  void refresh()
++
++  return {
++    refresh,
++    stop() { disposed = true; stop() },
++  }
++}
+--- a/engine.js
++++ b/engine.js
+@@ -37,7 +37,7 @@
+ .dp-mini{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;}
+ `
+ 
+-export function createPresenter(root, deck, initial, onSettings, extra = []) {
++export function createPresenter(root, deck, initial, onSettings, extra = [], { slide = 0, focus = true } = {}) {
+   const S = { ...DEFAULTS, ...initial }
+   const W = deck.size.w * PX, H = deck.size.h * PX
+   const urls = {}
+@@ -47,6 +47,12 @@
+   const style = document.createElement("style"); style.textContent = CSS; root.appendChild(style)
+   const app = document.createElement("div")
+   app.className = "flex flex-col h-full w-full overflow-hidden bg-background text-foreground select-none"
++  function seg(key, opts) {
++    return `<div class="inline-flex rounded-md border border-border p-0.5" role="radiogroup">${Object.entries(opts).map(([v, l]) => `<button type="button" data-seg="${key}" data-v="${v}" class="rounded px-2.5 py-1">${l}</button>`).join("")}</div>`
++  }
++  function sel(key, label, opts) {
++    return `<label for="dp-${key}" class="text-muted-foreground whitespace-nowrap">${label}</label><select id="dp-${key}" data-s="${key}" class="w-full min-w-0 rounded-md border border-border bg-secondary text-secondary-foreground px-2 py-1">${Object.entries(opts).map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>`
++  }
+   app.innerHTML = `
+     <div class="h-[3px] bg-muted shrink-0"><i class="block h-full bg-primary transition-all" data-r="prog"></i></div>
+     <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden p-3" data-r="wrap"><div class="relative shrink-0 overflow-hidden rounded-md shadow-lg" data-r="stage" style="width:${W}px;height:${H}px;transform-origin:center"></div></div>
+@@ -78,12 +84,6 @@
+       </section>
+     </div>
+     <div class="shrink-0 flex gap-2.5 overflow-x-auto overflow-y-hidden px-3 pt-2 pb-2.5 items-center" data-r="thumbs"></div>`
+-  function seg(key, opts) {
+-    return `<div class="inline-flex rounded-md border border-border p-0.5" role="radiogroup">${Object.entries(opts).map(([v, l]) => `<button type="button" data-seg="${key}" data-v="${v}" class="rounded px-2.5 py-1">${l}</button>`).join("")}</div>`
+-  }
+-  function sel(key, label, opts) {
+-    return `<label for="dp-${key}" class="text-muted-foreground whitespace-nowrap">${label}</label><select id="dp-${key}" data-s="${key}" class="w-full min-w-0 rounded-md border border-border bg-secondary text-secondary-foreground px-2 py-1">${Object.entries(opts).map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>`
+-  }
+   root.appendChild(app)
+   app.tabIndex = -1; app.style.outline = "none"
+   for (const b of app.querySelectorAll(".dp-b")) b.className = "rounded-md border border-border bg-secondary text-secondary-foreground px-2.5 py-1 hover:bg-accent"
+@@ -362,10 +362,11 @@
+   const ro = new ResizeObserver(() => fit()); ro.observe(wrap); ro.observe(app)
+ 
+   app.style.setProperty("--dp-d", d())
+-  thumbs(); applyVis(); fit(); show(0, 1)
+-  setTimeout(() => app.focus({ preventScroll: true }), 50)
++  thumbs(); applyVis(); fit(); show(slide < deck.slides.length ? slide : 0, 1)
++  if (focus) timers.push(setTimeout(() => app.focus({ preventScroll: true }), 50))
+ 
+   return {
++    get slide() { return cur },
+     destroy() { clear(); ro.disconnect(); offs.forEach(f => f()); menu.remove(); Object.values(urls).forEach(u => URL.revokeObjectURL(u)); root.innerHTML = "" },
+   }
+ }
+--- a/main.jsx
++++ b/main.jsx
+@@ -1,13 +1,14 @@
+ // One panel, one kind of item: a show. It loads the show's stored copy of a
+ // .pptx and presents it. The frame draws the header, the name and the ⋯ menu.
+ /* global window, document, console */
+-import { useCallback, useEffect, useRef, useState } from "react"
++import { useEffect, useRef, useState } from "react"
+ import { createRoot } from "react-dom/client"
+ import { Button } from "@/components/ui/button"
+ import { Spinner } from "@/components/ui/spinner"
+ import { FileUp, RefreshCw } from "lucide-react"
+ import { parsePptx } from "./pptx.js"
+ import { createPresenter, DEFAULTS } from "./engine.js"
++import { watchDeck } from "./deck-refresh.js"
+ import { data, deckRecord, deckBytes, storeDeck, loadSettings, saveSettings, fileFromDrop } from "./data.js"
+ 
+ const cooperate = window.cooperate
+@@ -20,43 +21,55 @@
+ 
+ function Show({ item, locked }) {
+   const host = useRef(null)
+-  const presenter = useRef(null)
++  const refresh = useRef(null)
++  const lastSlide = useRef(0)
++  const loadedBefore = useRef(false)
++  const settingsTimer = useRef()
++  const currentSettings = useRef(null)
+   const [state, setState] = useState({ status: "loading" })
+   const [busy, setBusy] = useState(false)
+   const [problem, setProblem] = useState(null)
+   const [choosing, setChoosing] = useState(false)
+   const [dragOver, setDragOver] = useState(false)
+ 
+-  const load = useCallback(async () => {
+-    try {
++  useEffect(() => {
++    const watcher = watchDeck(item.id, cooperate.data.onChange, async () => {
+       const rec = await deckRecord(item.id)
+-      if (!rec) { setState({ status: "empty" }); ready(); return }
++      const name = rec?.fields?.pptx || rec?.pptx
++      if (!name) return { status: "empty" }
+       const shown = await data("show", { item: item.id })
+       const settings = { ...DEFAULTS, ...(await loadSettings(item.id, shown.item?.settings || shown.settings)) }
+-      const name = rec.fields?.pptx || rec.pptx
+-      if (!name) { setState({ status: "empty" }); ready(); return }
+       const bytes = await deckBytes(item.id, rec.id, name)
+       const deck = await parsePptx(bytes)
+       if (!deck.slides.length) throw new Error("This deck has no slides.")
+-      setState({ status: "ready", deck, settings, rec })
+-    } catch (e) {
+-      setState({ status: "error", message: e.message }); ready()
++      return { status: "ready", deck, settings, rec }
++    }, next => {
++      if (next.status !== "ready") ready()
++      setState(next)
++    })
++    refresh.current = watcher.refresh
++    return () => {
++      watcher.stop()
++      refresh.current = null
++      window.clearTimeout(settingsTimer.current)
+     }
+   }, [item.id])
+-
+-  useEffect(() => { load() }, [load])
+ 
+   // Mount the presenter when a deck is ready.
+   useEffect(() => {
+     if (state.status !== "ready" || !host.current) return
+     const extra = locked ? [] : [["Replace this deck…", () => setChoosing(true)]]
+-    let timer
+-    presenter.current = createPresenter(host.current, state.deck, state.settings, s => {
+-      window.clearTimeout(timer)
+-      timer = window.setTimeout(() => saveSettings(item.id, s).catch(e => setProblem(e.message)), 600)
+-    }, extra)
++    const active = createPresenter(host.current, state.deck, currentSettings.current ?? state.settings, settings => {
++      currentSettings.current = settings
++      window.clearTimeout(settingsTimer.current)
++      settingsTimer.current = window.setTimeout(() => saveSettings(item.id, settings).catch(e => setProblem(e.message)), 600)
++    }, extra, { slide: lastSlide.current, focus: !loadedBefore.current })
++    loadedBefore.current = true
+     ready()
+-    return () => { window.clearTimeout(timer); presenter.current?.destroy(); presenter.current = null }
++    return () => {
++      lastSlide.current = active.slide
++      active.destroy()
++    }
+   }, [state]) // eslint-disable-line react-hooks/exhaustive-deps
+ 
+   async function take(name, bytes, source) {
+@@ -67,7 +80,6 @@
+       const deck = await parsePptx(bytes)
+       await storeDeck(item.id, { name, bytes, source, slides: deck.slides.length })
+       setChoosing(false)
+-      await load()
+     } catch (e) { setProblem(e.message) } finally { setBusy(false) }
+   }
+   async function onDrop(e) {
+@@ -100,7 +112,7 @@
+     <Centered><div className="space-y-3">
+       <p className="text-destructive">{state.message}</p>
+       <div className="flex justify-center gap-2">
+-        <Button variant="outline" size="sm" onClick={() => { setState({ status: "loading" }); load() }}><RefreshCw className="size-4" />Try again</Button>
++        <Button variant="outline" size="sm" onClick={() => { setState({ status: "loading" }); refresh.current?.() }}><RefreshCw className="size-4" />Try again</Button>
+         {!locked && <Button variant="outline" size="sm" onClick={() => setState({ status: "empty" })}>Choose another deck</Button>}
+       </div>
+     </div></Centered>)
+--- /dev/null
++++ b/test/deck-refresh.test.mjs
+@@ -0,0 +1,60 @@
++import assert from "node:assert/strict"
++import { test } from "node:test"
++import { watchDeck } from "../deck-refresh.js"
++
++const showId = "fixture-show"
++const loaded = { kind: "deck", action: "edit", fields: ["loaded"] }
++const attachment = { kind: "deck", action: "attach", fields: ["pptx"] }
++
++function setup() {
++  const shown = []
++  const reads = []
++  let listener
++  const watcher = watchDeck(showId, callback => {
++    listener = callback
++    return () => { listener = undefined }
++  }, () => {
++    const next = Promise.withResolvers()
++    reads.push(next)
++    return next.promise
++  }, state => shown.push(state))
++  return {
++    watcher, reads, shown,
++    change: (change, item = showId) => listener?.({ item, changes: [change] }),
++  }
++}
++
++test("refreshes for attachment and loaded changes on its own show", async () => {
++  const { change, reads, shown } = setup()
++  reads[0].resolve("initial")
++  await reads[0].promise
++  change(attachment, "another-show")
++  change({ ...loaded, fields: ["title"] })
++  assert.equal(reads.length, 1)
++  change(loaded)
++  reads[1].resolve("loaded changed")
++  await reads[1].promise
++  change(attachment)
++  reads[2].resolve("attachment changed")
++  await reads[2].promise
++  assert.deepEqual(shown, ["initial", "loaded changed", "attachment changed"])
++})
++
++test("the newest attachment wins when earlier reads finish later or fail", async () => {
++  const { change, reads, shown, watcher } = setup()
++  change(loaded)
++  change(attachment)
++  reads[2].resolve("latest")
++  await reads[2].promise
++  reads[0].resolve("original")
++  reads[1].reject(new Error("old attachment just disappeared"))
++  await Promise.allSettled(reads.slice(0, 2).map(read => read.promise))
++  assert.deepEqual(shown, ["latest"])
++  change(attachment)
++  watcher.stop()
++  reads[3].resolve("closed")
++  await reads[3].promise
++  change(attachment)
++  assert.equal(reads.length, 4)
++  assert.deepEqual(shown, ["latest"])
++})

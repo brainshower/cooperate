@@ -1,0 +1,1099 @@
+{
+  "block: remove first": {
+    "changed": [
+      "a"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the second\n    - id: b\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: remove first": {
+    "changed": [
+      "a"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "block: remove last": {
+    "error": {
+      "code": "check-failed",
+      "message": "The write changed what it didn't mean to.",
+      "details": [
+        "a (its text)",
+        "the text outside the records"
+      ]
+    }
+  },
+  "crlf and implicit date: remove last": {
+    "error": {
+      "code": "check-failed",
+      "message": "The write changed what it didn't mean to.",
+      "details": [
+        "a (its text)",
+        "the text outside the records"
+      ]
+    }
+  },
+  "block: remove all": {
+    "changed": [
+      "a",
+      "b"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n  # About the first\n  []\nend: unchanged\n"
+  },
+  "crlf and implicit date: remove all": {
+    "changed": [
+      "a",
+      "b"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n  # About the first\r\n  []\r\nend: unchanged\r\n"
+  },
+  "block: append record": {
+    "changed": [
+      "added"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: First # inline\n      tags: [one, two, one]\n      credits:\n        - person: Vera\n          part: cover\n        - person: Maya\n          part: editor\n        - person: Vera\n          part: text\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    # About the second\n    - id: b\n      name: Second\n      tags: []\n    - id: added\n      name: \"001\"\n      tags:\n        - \"yes\"\n        - \"no\"\n      credits:\n        - person: Vera\nend: unchanged\n"
+  },
+  "crlf and implicit date: append record": {
+    "changed": [
+      "added"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: First # inline\r\n      tags: [one, two, one]\r\n      credits:\r\n        - person: Vera\r\n          part: cover\r\n        - person: Maya\r\n          part: editor\r\n        - person: Vera\r\n          part: text\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\n    - id: added\r\n      name: \"001\"\r\n      tags:\r\n        - \"yes\"\r\n        - \"no\"\r\n      credits:\r\n        - person: Vera\r\nend: unchanged\r\n"
+  },
+  "block: rename id": {
+    "changed": [
+      "b",
+      "éé"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: First # inline\n      tags: [one, two, one]\n      credits:\n        - person: Vera\n          part: cover\n        - person: Maya\n          part: editor\n        - person: Vera\n          part: text\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    # About the second\n    - id: éé\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: rename id": {
+    "changed": [
+      "b",
+      "éé"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: First # inline\r\n      tags: [one, two, one]\r\n      credits:\r\n        - person: Vera\r\n          part: cover\r\n        - person: Maya\r\n          part: editor\r\n        - person: Vera\r\n          part: text\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    # About the second\r\n    - id: éé\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "block: change list order": {
+    "changed": [
+      "a"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: First # inline\n      tags: [one, one, new, two]\n      credits:\n        - person: Vera\n          part: cover\n        - person: Maya\n          part: editor\n        - person: Vera\n          part: text\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    # About the second\n    - id: b\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: change list order": {
+    "changed": [
+      "a"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: First # inline\r\n      tags: [one, one, new, two]\r\n      credits:\r\n        - person: Vera\r\n          part: cover\r\n        - person: Maya\r\n          part: editor\r\n        - person: Vera\r\n          part: text\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "block: edit list of records": {
+    "changed": [
+      "a"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: First # inline\n      tags: [one, two, one]\n      credits:\n        - person: Vera\n          part: cover\n        - person: Vera\n          part: text\n        - person: Ari\n        - person: Maya\n          part: editor\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    # About the second\n    - id: b\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: edit list of records": {
+    "changed": [
+      "a"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: First # inline\r\n      tags: [one, two, one]\r\n      credits:\r\n        - person: Vera\r\n          part: cover\r\n        - person: Vera\r\n          part: text\r\n        - person: Ari\r\n        - person: Maya\r\n          part: editor\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "block: clear list": {
+    "changed": [
+      "a"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: First # inline\n      tags: [one, two, one]\n      credits: []\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    # About the second\n    - id: b\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: clear list": {
+    "changed": [
+      "a"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: First # inline\r\n      tags: [one, two, one]\r\n      credits: []\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "block: delete named fields": {
+    "changed": [
+      "a"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      tags: [one, two, one]\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    # About the second\n    - id: b\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: delete named fields": {
+    "changed": [
+      "a"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      tags: [one, two, one]\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "block: precision and word forms": {
+    "changed": [
+      "a"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: First # inline\n      tags: [one, two, one]\n      credits:\n        - person: Vera\n          part: cover\n        - person: Maya\n          part: editor\n        - person: Vera\n          part: text\n      day: 2026-01-02\n      flag: no\n      amount: 3.50\n\n    # About the second\n    - id: b\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: precision and word forms": {
+    "changed": [
+      "a"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: First # inline\r\n      tags: [one, two, one]\r\n      credits:\r\n        - person: Vera\r\n          part: cover\r\n        - person: Maya\r\n          part: editor\r\n        - person: Vera\r\n          part: text\r\n      day: 2026-01-02\r\n      flag: no\r\n      amount: 3.50\r\n\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "block: multiline body": {
+    "changed": [
+      "a"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: | # inline\n        next\n        line\n      tags: [one, two, one]\n      credits:\n        - person: Vera\n          part: cover\n        - person: Maya\n          part: editor\n        - person: Vera\n          part: text\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    # About the second\n    - id: b\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: multiline body": {
+    "changed": [
+      "a"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: | # inline\r\n        next\r\n        line\r\n      tags: [one, two, one]\r\n      credits:\r\n        - person: Vera\r\n          part: cover\r\n        - person: Maya\r\n          part: editor\r\n        - person: Vera\r\n          part: text\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "block: multiple changes": {
+    "changed": [
+      "b",
+      "a",
+      "c"
+    ],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: A # inline\n      tags: [one, two, one]\n      credits:\n        - person: Vera\n          part: cover\n        - person: Maya\n          part: editor\n        - person: Vera\n          part: text\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    - id: c\n      name: Changed C\nend: unchanged\n"
+  },
+  "crlf and implicit date: multiple changes": {
+    "changed": [
+      "b",
+      "a",
+      "c"
+    ],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: A # inline\r\n      tags: [one, two, one]\r\n      credits:\r\n        - person: Vera\r\n          part: cover\r\n        - person: Maya\r\n          part: editor\r\n        - person: Vera\r\n          part: text\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    - id: c\r\n      name: Changed C\r\nend: unchanged\r\n"
+  },
+  "block: no field changes": {
+    "changed": [],
+    "text": "meta:\n  updated: \"2020-05-01\" # timestamp\nbooks:\n    # About the first\n    - id: a\n      name: First # inline\n      tags: [one, two, one]\n      credits:\n        - person: Vera\n          part: cover\n        - person: Maya\n          part: editor\n        - person: Vera\n          part: text\n      day: 2024-01-01\n      flag: yes\n      amount: 1.20\n\n    # About the second\n    - id: b\n      name: Second\n      tags: []\nend: unchanged\n"
+  },
+  "crlf and implicit date: no field changes": {
+    "changed": [],
+    "text": "﻿meta:\r\n  updated: \"2026-11-26\" # timestamp\r\nbooks:\r\n    # About the first\r\n    - id: a\r\n      name: First # inline\r\n      tags: [one, two, one]\r\n      credits:\r\n        - person: Vera\r\n          part: cover\r\n        - person: Maya\r\n          part: editor\r\n        - person: Vera\r\n          part: text\r\n      day: 2024-01-01\r\n      flag: yes\r\n      amount: 1.20\r\n\r\n    # About the second\r\n    - id: b\r\n      name: Second\r\n      tags: []\r\nend: unchanged\r\n"
+  },
+  "inline set": {
+    "changed": [
+      "a"
+    ],
+    "text": "books: [{id: a, name: new value}, {id: b, name: Second}] # packaged\n"
+  },
+  "inline remove": {
+    "changed": [
+      "a"
+    ],
+    "text": "books: [{id: b, name: Second}] # packaged\n"
+  },
+  "inline add": {
+    "changed": [
+      "new"
+    ],
+    "text": "books: [{id: a, name: First}, {id: b, name: Second}, {id: new, name: \"TRUE\"}] # packaged\n"
+  },
+  "inline date": {
+    "changed": [
+      "a"
+    ],
+    "text": "books: [{id: a, name: First, day: \"2026-04-02\"}, {id: b, name: Second}] # packaged\n"
+  },
+  "flow compact set": {
+    "changed": [
+      "a"
+    ],
+    "text": "books: [{id: a, name: new value}, {id: b, name: Second}]\n"
+  },
+  "flow compact remove": {
+    "changed": [
+      "a"
+    ],
+    "text": "books: [{id: b, name: Second}]\n"
+  },
+  "flow compact add": {
+    "changed": [
+      "new"
+    ],
+    "text": "books: [{id: a, name: First}, {id: b, name: Second}, {id: new, name: \"TRUE\"}]\n"
+  },
+  "flow compact date": {
+    "changed": [
+      "a"
+    ],
+    "text": "books: [{id: a, name: First, day: \"2026-04-02\"}, {id: b, name: Second}]\n"
+  },
+  "aligned set": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n- id: a\n  name: new value\n- id: b\n  name: Second"
+  },
+  "aligned remove": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n- id: b\n  name: Second"
+  },
+  "aligned add": {
+    "changed": [
+      "new"
+    ],
+    "text": "books:\n- id: a\n  name: First\n- id: b\n  name: Second\n- id: new\n  name: \"TRUE\""
+  },
+  "aligned date": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n- id: a\n  name: First\n  day: \"2026-04-02\"\n- id: b\n  name: Second"
+  },
+  "inside root flow set": {
+    "changed": [
+      "a"
+    ],
+    "text": "{books: [{id: a, name: new value}, {id: b, name: Second}]}\n"
+  },
+  "inside root flow remove": {
+    "changed": [
+      "a"
+    ],
+    "text": "{books: [{id: b, name: Second}]}\n"
+  },
+  "inside root flow add": {
+    "changed": [
+      "new"
+    ],
+    "text": "{books: [{id: a, name: First}, {id: b, name: Second}, {id: new, name: \"TRUE\"}]}\n"
+  },
+  "inside root flow date": {
+    "changed": [
+      "a"
+    ],
+    "text": "{books: [{id: a, name: First, day: \"2026-04-02\"}, {id: b, name: Second}]}\n"
+  },
+  "indented scalars set": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n   - id: a\n     name: |-\n        new value\n   - id: b\n     name: >\n       Second\n"
+  },
+  "indented scalars remove": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n   - id: b\n     name: >\n       Second\n"
+  },
+  "indented scalars add": {
+    "changed": [
+      "new"
+    ],
+    "text": "books:\n   - id: a\n     name: |\n       First\n   - id: b\n     name: >\n       Second\n   - id: new\n     name: \"TRUE\"\n"
+  },
+  "indented scalars date": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n   - id: a\n     name: |\n        First\n     day: \"2026-04-02\"\n   - id: b\n     name: >\n       Second\n"
+  },
+  "typed timestamp set": {
+    "changed": [
+      "a"
+    ],
+    "text": "%YAML 1.1\n---\nbooks:\n  - id: a\n    day: !!timestamp 2024-05-06\n    name: \"new value\"\n  - id: b\n    name: b\n"
+  },
+  "typed timestamp remove": {
+    "changed": [
+      "a"
+    ],
+    "text": "%YAML 1.1\n---\nbooks:\n  - id: b\n    name: b\n"
+  },
+  "typed timestamp add": {
+    "changed": [
+      "new"
+    ],
+    "text": "%YAML 1.1\n---\nbooks:\n  - id: a\n    day: !!timestamp 2024-05-06\n    name: \"yes\"\n  - id: b\n    name: b\n  - id: new\n    name: \"TRUE\"\n"
+  },
+  "typed timestamp date": {
+    "changed": [
+      "a"
+    ],
+    "text": "%YAML 1.1\n---\nbooks:\n  - id: a\n    day: !!timestamp 2026-04-02\n    name: \"yes\"\n  - id: b\n    name: b\n"
+  },
+  "keyed rename": {
+    "changed": [
+      "a",
+      "z"
+    ],
+    "text": "books:\n  # a begins\n  z:\n    name: First\n    tags: [a, b]\n  # b begins\n  b:\n    name: Second\n"
+  },
+  "keyed edit": {
+    "changed": [
+      "b"
+    ],
+    "text": "books:\n  # a begins\n  a:\n    name: First\n    tags: [a, b]\n  # b begins\n  b:\n    name: done\n"
+  },
+  "keyed remove": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  # b begins\n  b:\n    name: Second\n"
+  },
+  "keyed add": {
+    "changed": [
+      "No"
+    ],
+    "text": "books:\n  # a begins\n  a:\n    name: First\n    tags: [a, b]\n  # b begins\n  b:\n    name: Second\n  \"No\":\n    name: \"Off\"\n"
+  },
+  "keyed missing keyed id": {
+    "error": {
+      "code": "contract",
+      "message": "The record a needs id: it's the record's key."
+    }
+  },
+  "merge override": {
+    "changed": [
+      "a"
+    ],
+    "text": "other: &data\n  name: Other\n  tags: [one, two]\nbooks:\n  - id: a\n    <<: *data\n    name: own\n  - id: b\n    name: original\n"
+  },
+  "merge preserve inherited": {
+    "changed": [],
+    "text": "other: &data\n  name: Other\n  tags: [one, two]\nbooks:\n  - id: a\n    <<: *data\n  - id: b\n    name: original\n"
+  },
+  "merge remove inherited": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a takes name from values it shares with other records (<<), so name can't be left out of it alone. Change it in the file itself.",
+      "details": {
+        "field": "name"
+      }
+    }
+  },
+  "merge override array": {
+    "changed": [
+      "a"
+    ],
+    "text": "other: &data\n  name: Other\n  tags: [one, two]\nbooks:\n  - id: a\n    <<: *data\n    tags:\n      - three\n  - id: b\n    name: original\n"
+  },
+  "merge remove": {
+    "changed": [
+      "a"
+    ],
+    "text": "other: &data\n  name: Other\n  tags: [one, two]\nbooks:\n  - id: b\n    name: original\n"
+  },
+  "forward use": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a holds values that other parts of books.yaml share (the anchor &name), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "name"
+      }
+    }
+  },
+  "alias value": {
+    "changed": [
+      "b"
+    ],
+    "text": "books:\n  - id: a\n    name: &name hello\n  - id: b\n    name: new\n"
+  },
+  "aliased container": {
+    "error": {
+      "code": "cant-move",
+      "message": "The records in books.yaml are an alias of other values (*s), so they can't be changed here without changing those too. Change them in the file itself."
+    }
+  },
+  "aliased row": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a holds values that other parts of books.yaml share (the anchor &row), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "row"
+      }
+    }
+  },
+  "unused anchor": {
+    "changed": [
+      "a"
+    ],
+    "text": "books: [&row {id: a, name: new}]\n"
+  },
+  "alias in list": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a holds values that other parts of books.yaml share (the anchor &t), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "t"
+      }
+    }
+  },
+  "scalar plain word to \"YES\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"YES\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"Off\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"Off\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"other\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: other\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"2026-01-01\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"2026-01-01\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"0017\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"0017\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"3:30\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3:30\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"<<\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"<<\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"=\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"=\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \".nan\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \".nan\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"3e+05\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3e+05\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain word to \"not\\none\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: not\n\n      one\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"YES\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"YES\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"Off\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"Off\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"other\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"other\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"2026-01-01\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"2026-01-01\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"0017\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"0017\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"3:30\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3:30\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"<<\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"<<\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"=\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"=\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \".nan\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \".nan\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"3e+05\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3e+05\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted word to \"not\\none\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"not\\none\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"YES\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: YES\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"Off\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: Off\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"other\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: other\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"2026-01-01\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"2026-01-01\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"0017\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"0017\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"3:30\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3:30\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"<<\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"<<\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"=\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"=\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \".nan\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \".nan\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"3e+05\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3e+05\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain yes to \"not\\none\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: not\n\n      one\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"YES\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: 'YES'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"Off\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: 'Off'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"other\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: 'other'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"2026-01-01\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: '2026-01-01'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"0017\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: '0017'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"3:30\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: '3:30'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"<<\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: '<<'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"=\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: '='\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \".nan\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: '.nan'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"3e+05\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: '3e+05'\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted yes to \"not\\none\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: 'not\n\n      one'\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"YES\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"YES\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"Off\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"Off\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"other\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: other\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"2026-01-01\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: 2026-01-01\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"0017\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"0017\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"3:30\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3:30\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"<<\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"<<\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"=\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"=\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \".nan\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \".nan\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"3e+05\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3e+05\"\n  - id: z\n    name: End\n"
+  },
+  "scalar plain date to \"not\\none\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: not\n\n      one\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"YES\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"YES\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"Off\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"Off\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"other\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"other\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"2026-01-01\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"2026-01-01\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"0017\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"0017\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"3:30\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3:30\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"<<\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"<<\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"=\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"=\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \".nan\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \".nan\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"3e+05\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3e+05\"\n  - id: z\n    name: End\n"
+  },
+  "scalar quoted date to \"not\\none\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"not\\none\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"YES\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"YES\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"Off\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"Off\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"other\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: other\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"2026-01-01\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"2026-01-01\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"0017\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"0017\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"3:30\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3:30\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"<<\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"<<\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"=\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"=\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \".nan\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \".nan\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"3e+05\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: \"3e+05\"\n  - id: z\n    name: End\n"
+  },
+  "scalar numeric field to \"not\\none\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: |-\n      not\n      one\n  - id: z\n    name: End\n"
+  },
+  "new scalar honors plain yes": {
+    "changed": [
+      "b"
+    ],
+    "text": "books:\n  - id: a\n    name: yes\n  - id: b\n    name: no\n"
+  },
+  "new scalar honors plain date": {
+    "changed": [
+      "b"
+    ],
+    "text": "books:\n  - id: a\n    name: 2024-01-01\n  - id: b\n    name: 2026-01-01\n"
+  },
+  "new scalar honors plain text": {
+    "changed": [
+      "b"
+    ],
+    "text": "books:\n  - id: a\n    name: first\n  - id: b\n    name: \"no\"\n"
+  },
+  "new scalar honors quoted date": {
+    "changed": [
+      "b"
+    ],
+    "text": "books:\n  - id: a\n    name: \"2024-01-01\"\n  - id: b\n    name: \"2026-01-01\"\n"
+  },
+  "alias path replacement": {
+    "changed": [
+      "b"
+    ],
+    "text": "books: [{id: a, tags: &tags [x, y]}, {id: b, tags: [p, q]}]\n"
+  },
+  "guard an anchored key": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record alpha holds values that other parts of books.yaml share (the anchor &n), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "n"
+      }
+    }
+  },
+  "scalar date in file metadata": {
+    "changed": [
+      "a"
+    ],
+    "text": "%YAML 1.1\n---\nwhen: 2026-11-26\nbooks:\n  - id: a\n    name: B\n"
+  },
+  "replace a nested absent metadata map": {
+    "error": {
+      "code": "check-failed",
+      "message": "The write changed what it didn't mean to.",
+      "details": [
+        "the file's line ending, BOM or final newline"
+      ]
+    }
+  },
+  "a nonobject in the nested path": {
+    "error": {
+      "code": "contract",
+      "message": "The record a: address in the file isn't an object, so it can't hold address.city."
+    }
+  },
+  "delete an explicit merge override": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a takes name from values it shares with other records (<<), so name can't be left out of it alone. Change it in the file itself.",
+      "details": {
+        "field": "name"
+      }
+    }
+  },
+  "outside alias invalid after reordering": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a holds values that other parts of books.yaml share (the anchor &x), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "x"
+      }
+    }
+  },
+  "add nested keys to a null block": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n- id: a\n  address:\n    city: Added\n"
+  },
+  "whole YAML mapping with newline-separated rows": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  b: { name: B }\n"
+  },
+  "whole container anchor remove": {
+    "error": {
+      "code": "cant-move",
+      "message": "The records holds values that other parts of books.yaml share (the anchor &rows), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "rows"
+      }
+    }
+  },
+  "whole container anchor insert": {
+    "error": {
+      "code": "cant-move",
+      "message": "The records holds values that other parts of books.yaml share (the anchor &rows), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "rows"
+      }
+    }
+  },
+  "whole container anchor edit second": {
+    "error": {
+      "code": "cant-move",
+      "message": "The records holds values that other parts of books.yaml share (the anchor &rows), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "rows"
+      }
+    }
+  },
+  "whole container anchor same size remove and append": {
+    "error": {
+      "code": "cant-move",
+      "message": "The records holds values that other parts of books.yaml share (the anchor &rows), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "rows"
+      }
+    }
+  },
+  "whole container anchor identical update": {
+    "error": {
+      "code": "cant-move",
+      "message": "The records holds values that other parts of books.yaml share (the anchor &rows), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "rows"
+      }
+    }
+  },
+  "anchored list different first": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a holds values that other parts of books.yaml share (the anchor &a), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "a"
+      }
+    }
+  },
+  "anchored list remove last": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a holds values that other parts of books.yaml share (the anchor &b), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "b"
+      }
+    }
+  },
+  "anchored list new middle": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    tags: [&a red, indigo, &b green]\n  - id: b\n    name: *a\nnotes: [*b]\n"
+  },
+  "anchored list reorder matched tags": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    tags: [&b green, blue, &a red]\n  - id: b\n    name: *a\nnotes: [*b]\n"
+  },
+  "anchored list repeat only unshared tag": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    tags: [&a red, blue, blue, &b green]\n  - id: b\n    name: *a\nnotes: [*b]\n"
+  },
+  "anchored list only new tags": {
+    "error": {
+      "code": "cant-move",
+      "message": "The record a holds values that other parts of books.yaml share (the anchor &a), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "a"
+      }
+    }
+  },
+  "nested huge values keep original lexemes when a mapped list is reordered": {
+    "error": {
+      "code": "check-failed",
+      "message": "The write changed what it didn't mean to.",
+      "details": [
+        "a"
+      ]
+    }
+  },
+  "metadata \"meta: &day 2024-01-01\\nbooks: [{id: a, name: First}]\\nlater: *day\\n\"": {
+    "error": {
+      "code": "cant-move",
+      "message": "The file field stamp holds values that other parts of books.yaml share (the anchor &day), so it can't be changed or removed here without changing them too. Change it in the file itself.",
+      "details": {
+        "anchor": "day"
+      }
+    }
+  },
+  "metadata \"%YAML 1.1\\n---\\nbooks: [{id: a, name: First}]\\nmeta: 2024-01-01\\n\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "%YAML 1.1\n---\nbooks: [{id: a, name: updated}]\nmeta: 2026-11-26\n"
+  },
+  "metadata \"before: keep\\nbooks: [{id: a, name: First}]\\nmeta: \\\"old\\\"\\n\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "before: keep\nbooks: [{id: a, name: updated}]\nmeta: \"2026-11-26\"\n"
+  },
+  "metadata \"books:\\n  - id: a\\n    name: First\\nmeta: 2020-01-01\\n\"": {
+    "changed": [
+      "a"
+    ],
+    "text": "books:\n  - id: a\n    name: updated\nmeta: 2026-11-26\n"
+  }
+}

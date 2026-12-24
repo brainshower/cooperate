@@ -1,0 +1,729 @@
+{
+  "header": { "timeline": "Timeline" },
+  "timeline": {
+    "title": "Timeline",
+    "close": "Close timeline",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "empty": "The timeline starts after your first few messages.",
+    "failed": {
+      "noKey": "The timeline couldn't be updated: there is no key for {{model}}.",
+      "modelGone": "The timeline couldn't be updated: {{model}} is no longer available.",
+      "unreachable": "The timeline couldn't be updated: the server for {{model}} can't be reached.",
+      "noAnswer": "The timeline couldn't be updated: the model didn't answer.",
+      "link": "Change the model in Global Settings"
+    }
+  },
+  "answer": {
+    "sources": "Sources ({{amount}})",
+    "open": "Open",
+    "openName": "Open {{name}}",
+    "deleted": "Deleted",
+    "created": "Created",
+    "updated": "Updated",
+    "opened": "Opened",
+    "workspace": "Workspace",
+    "unavailable": "Unavailable"
+  },
+  "find": {
+    "label": "Find in this chat",
+    "count": "{{index}} of {{total}}",
+    "none": "No matches",
+    "previous": "Previous match",
+    "next": "Next match",
+    "close": "Close find"
+  },
+  "work": {
+    "mark": "What the agent did: {{heading}}",
+    "heading": "Worked {{duration}}",
+    "live": "{{step}}…",
+    "working": "Working on your request",
+    "board": {
+      "list": { "live": "Reading the boards", "done": "Read the boards", "failed": "Couldn't read the boards" },
+      "read": { "live": "Reading the board", "done": "Read the board", "failed": "Couldn't read the board" },
+      "update": { "live": "Updating the board", "done": "Updated the board", "failed": "Couldn't update the board" }
+    },
+    "map": {
+      "list": { "live": "Reading the maps", "done": "Read the maps", "failed": "Couldn't read the maps" },
+      "read": { "live": "Reading the map", "done": "Read the map", "failed": "Couldn't read the map" },
+      "update": { "live": "Updating the map", "done": "Updated the map", "failed": "Couldn't update the map" }
+    },
+    "failed": "Couldn't {{action}}",
+    "quoted": "“{{text}}”",
+    "command": {
+      "done": "Ran a command",
+      "live": "Running a command",
+      "failed": "Couldn't run a command"
+    },
+    "tool": {
+      "named": { "done": "Used {{name}}", "live": "Using {{name}}", "failed": "Couldn't use {{name}}" },
+      "unnamed": { "done": "Used a tool", "live": "Using a tool", "failed": "Couldn't use a tool" }
+    },
+    "opened": {
+      "done": "Opened {{name}}",
+      "live": "Opening {{name}}",
+      "failed": "Couldn't open {{name}}"
+    },
+    "names": {
+      "extension": "an extension",
+      "artifact": "an artifact",
+      "item": "an extension item",
+      "page": "a web page",
+      "terminal": "a terminal"
+    },
+    "extension": {
+      "add": { "done": "Asked you to install {{name}}", "live": "Asking you to install {{name}}", "failed": "Couldn't install {{name}}" },
+      "reload": { "done": "Reloaded {{name}}", "live": "Reloading {{name}}", "failed": "Couldn't reload {{name}}" },
+      "screenshot": { "done": "Checked {{name}} on screen", "live": "Checking {{name}} on screen", "failed": "Couldn't check {{name}} on screen" },
+      "logs": { "done": "Read {{name}}'s logs", "live": "Reading {{name}}'s logs", "failed": "Couldn't read {{name}}'s logs" },
+      "describe": { "done": "Read about {{name}}", "live": "Reading about {{name}}", "failed": "Couldn't read about {{name}}" },
+      "other": { "done": "Worked on {{name}}", "live": "Working on {{name}}", "failed": "Couldn't work on {{name}}" }
+    },
+    "artifact": {
+      "create": { "done": "Made {{name}}", "live": "Making {{name}}", "failed": "Couldn't make {{name}}" },
+      "show": { "done": "Showed you {{name}}", "live": "Showing you {{name}}", "failed": "Couldn't show you {{name}}" },
+      "changes": { "done": "Read your changes to {{name}}", "live": "Reading your changes to {{name}}", "failed": "Couldn't read your changes to {{name}}" },
+      "screenshot": { "done": "Checked {{name}} on screen", "live": "Checking {{name}} on screen", "failed": "Couldn't check {{name}} on screen" },
+      "update": { "done": "Updated {{name}}", "live": "Updating {{name}}", "failed": "Couldn't update {{name}}" },
+      "other": { "done": "Worked on {{name}}", "live": "Working on {{name}}", "failed": "Couldn't work on {{name}}" }
+    },
+    "card": {
+      "made": { "done": "Made the to-do board {{name}}", "live": "Making the to-do board {{name}}", "failed": "Couldn't make the to-do board {{name}}" },
+      "add": { "done": "Added a card: {{name}}", "live": "Adding a card: {{name}}", "failed": "Couldn't add a card: {{name}}" },
+      "move": { "done": "Moved {{name}} to {{column}}", "live": "Moving {{name}} to {{column}}", "failed": "Couldn't move {{name}} to {{column}}" },
+      "comment": { "done": "Commented on {{name}}", "live": "Commenting on {{name}}", "failed": "Couldn't comment on {{name}}" },
+      "edit": { "done": "Edited {{name}}", "live": "Editing {{name}}", "failed": "Couldn't edit {{name}}" },
+      "archive": { "done": "Archived {{name}}", "live": "Archiving {{name}}", "failed": "Couldn't archive {{name}}" },
+      "restore": { "done": "Restored {{name}}", "live": "Restoring {{name}}", "failed": "Couldn't restore {{name}}" },
+      "other": { "done": "Updated {{name}}", "live": "Updating {{name}}", "failed": "Couldn't update {{name}}" }
+    },
+    "service": {
+      "withObject": "{{action}} in {{service}}",
+      "plain": "{{action}} {{service}}"
+    },
+    "web": {
+      "read": { "done": "Read {{name}}", "live": "Reading {{name}}", "failed": "Couldn't read {{name}}" },
+      "search": { "done": "Searched {{name}} for {{query}}", "live": "Searching {{name}} for {{query}}", "failed": "Couldn't search {{name}} for {{query}}" },
+      "other": { "done": "Used the browser on {{name}}", "live": "Using the browser on {{name}}", "failed": "Couldn't use the browser on {{name}}" }
+    },
+    "terminal": {
+      "ran": { "done": "Ran {{name}} in {{terminal}}", "live": "Running {{name}} in {{terminal}}", "failed": "Couldn't run {{name}} in {{terminal}}" },
+      "typed": { "done": "Typed {{name}} in {{terminal}}", "live": "Typing {{name}} in {{terminal}}", "failed": "Couldn't type {{name}} in {{terminal}}" },
+      "pressed": { "done": "Pressed {{name}} in {{terminal}}", "live": "Pressing {{name}} in {{terminal}}", "failed": "Couldn't press {{name}} in {{terminal}}" },
+      "used": { "done": "Used the terminal {{name}}", "live": "Using the terminal {{name}}", "failed": "Couldn't use the terminal {{name}}" },
+      "usedUnnamed": { "done": "Used a terminal", "live": "Using a terminal", "failed": "Couldn't use a terminal" }
+    }
+  },
+  "pause": {
+    "hours": "{{hours}} hr later",
+    "hoursMinutes": "{{hours}} hr {{minutes}} min later",
+    "days_one": "{{count}} day later",
+    "days_other": "{{count}} days later"
+  },
+  "view": {
+    "title": "View",
+    "button": "View: details and width",
+    "detailsLabel": "Details",
+    "widthLabel": "Width",
+    "detailsHelp": "Steps, timings, model and usage for this chat.",
+    "widthHelp": "How wide the text runs in this chat.",
+    "noWide": "Wide needs a wider window. Until then, the text fills the window.",
+    "none": "This window is too narrow for a width choice. The text fills the window.",
+    "footer": "New chats start with your default from Global Settings.",
+    "details": { "hidden": "Hidden", "shown": "Shown" },
+    "width": { "narrow": "Narrow", "medium": "Medium", "wide": "Wide" }
+  },
+  "replySourceNotes": {
+    "closedSource": "Source: closed or deleted. Use the quoted text only.",
+    "openWith": "Open it with: {{tool}}",
+    "noTool": "Open it with: no tool opens this; you have its name and location only.",
+    "terminalOwnership": "To type into it: terminal_acquire {\"narrative\":\"<why>\"} first; the user approves.",
+    "browserOwnership": "To click or navigate it when it is not your browser: ask_user {\"reason\":\"claim-return-request\",\"panelId\":\"{{id}}\"} first.",
+    "noToolGuidance": "If you don't have this tool, tell the user instead of guessing."
+  },
+  "codingAgentDriver": {
+    "worktreeCreateFailed": "worktree-create-failed: {{detail}}",
+    "worktreeCleanupFailed": "{{detail}}; worktree-cleanup-failed: {{cleanup}}",
+    "processExited": "Process exited with code {{detail}}",
+    "gitFailed": "git-failed: {{detail}}",
+    "hooksNotReady": "agent-hooks-not-ready:{{agent}}:{{reason}}: {{message}}"
+  },
+  "codingAgentApply": {
+    "workerNotReady": "This worker is not ready to apply.",
+    "branchChanged": "The current branch changed from {{before}} to {{after}}. Review again before applying."
+  },
+  "teamWorkerPanel": {
+    "workspaceMissing": "workspace not found",
+    "creatorActorRequired": "creatorActorId required",
+    "createFailed": "panel creation failed",
+    "invalidIdentity": "invalid worker identity",
+    "chatMissing": "worker chat not found"
+  },
+  "runtimePi": {
+    "missing": "pi runtime missing at {{path}}. Reinstall the runtime."
+  },
+  "codingAgentRequest": {
+    "agentUnsupported": "Unsupported coding agent: {{agent}}",
+    "promptRequired": "A coding-agent prompt is required",
+    "promptCannotContainNul": "Coding-agent prompts cannot contain NUL bytes"
+  },
+  "capabilityStore": {
+    "holderRequired": "Capability holder actor id must not be empty",
+    "unknownCapability": "Unknown actor capability '{{capability}}'",
+    "spawnNoTarget": "Capability 'spawn' must not name a target actor",
+    "targetRequired": "Capability '{{capability}}' requires a target actor"
+  },
+  "actorLifecycle": {
+    "actorMissing": "Actor not found",
+    "terminateGrantRequired": "Terminate capability missing"
+  },
+  "actorStore": {
+    "unknownAgentKind": "Unknown agent kind '{{kind}}'",
+    "actorMissing": "Actor not found",
+    "unnamedTerminal": "This terminal has no actor identity yet; a detected agent acquires one",
+    "renameHumanOnly": "Only the human can rename another actor",
+    "colourHumanOnly": "Only the human can set an actor's colour",
+    "workspaceAccentRequired": "Colour must be one of the workspace accent colours"
+  },
+  "chatNaming": {
+    "cancelled": "Naming cancelled",
+    "processExited": "Naming process exited"
+  },
+  "agentSleep": {
+    "disposed": "Pi session disposed"
+  },
+  "credentialBroker": {
+    "signInChanged": "Sign-in changed; retry",
+    "providerUnavailable": "Subscription provider is unavailable",
+    "invalidGrant": "invalid_grant: Sign-in is no longer valid",
+    "refreshSignInChanged": "Sign-in changed during refresh; retry",
+    "refreshUnavailable": "Provider token refresh unavailable; retry"
+  },
+  "chatEvents": {
+    "eventMissing": "Chat event not found"
+  },
+  "codingSession": {
+    "queuedTurnStopped": "Queued agent turn stopped",
+    "sessionEndedDuringRead": "Pi session ended; retry the conversation read",
+    "savedConversationMissing": "No saved Pi conversation for {{session}}",
+    "sessionFileMissing": "Pi has not assigned a session file",
+    "spawnRequiresIdentity": "This process has no actor identity and cannot spawn an agent",
+    "workspaceNotOpen": "Agent workspace does not match an open workspace",
+    "runtimeMismatch": "Agent runtime does not match its workspace",
+    "serverChatsUnavailable": "The server's {{appName}} isn't running this workspace's chats right now. Connect again to start one there.",
+    "savedRuntimeMismatch": "Saved conversation belongs to a different runtime",
+    "panelMissing": "panel not found",
+    "accessReady": "Access to {{provider}} is ready.",
+    "answerQuestionFirst": "Answer or dismiss the open question before sending a message.",
+    "voiceClosed": "voice conversation closed"
+  },
+  "externalAttachments": {
+    "pathMissing": "Attachment has no local file path",
+    "notFile": "Attachment is not a file: {{file}}",
+    "locationChanged": "Attached file has moved or changed location",
+    "unreadableOrTooLarge": "Attached file is not a file or exceeds 50 MB",
+    "formatUnsupported": "Unsupported file format",
+    "unknownSection": "Unknown section: {{section}}"
+  },
+  "packInstallation": {
+    "sourceMissing": "bundled source directory not found for {{name}}"
+  },
+  "installSkillsSettings": {
+    "invalidSettings": "Skill settings must be an object"
+  },
+  "codingRequests": {
+    "workspaceUnknown": "Unknown agent workspace",
+    "runtimeMismatch": "Conversation runtime does not match its workspace",
+    "conversationUnavailable": "Conversation is not available",
+    "remoteAttachments": "External files are unavailable in remote workspaces"
+  },
+  "piRpc": {
+    "alreadyStarted": "PiRpcClient already started",
+    "signInRejected": "Sign-in rejected; reconnect this provider",
+    "providerUnavailable": "Provider connection unavailable; retry",
+    "notStarted": "PiRpcClient not started"
+  },
+  "roleDefinition": {
+    "frontmatterRequired": "Role requires YAML frontmatter",
+    "invalidYaml": "Role has malformed YAML",
+    "nameAndDescriptionRequired": "Role requires a name and description",
+    "listOfNames": "Role {{field}} must be a list of names",
+    "spawnGrantOnly": "Workers may only receive the spawn grant",
+    "nonemptyText": "Role {{field}} must be a nonempty string",
+    "validHost": "Role host must be pi or terminal",
+    "validLifetime": "Role lifetime must be one-shot or persistent",
+    "roleMissing": "No such role",
+    "namedRoleMissing": "No such role: {{role}}"
+  },
+  "agentProfileSeed": {
+    "invalidRecord": "Seed record must map file paths to hashes"
+  },
+  "agentSessionFiles": {
+    "notSessionFile": "Not a Pi session file",
+    "refuseDelete": "Refusing to delete {{file}} — not a pi session file",
+    "refuseRead": "Refusing to read {{file}} — not a pi session file",
+    "bashNote": "bash: {{command}}"
+  },
+  "voiceSummary": {
+    "timedOut": "summary timed out"
+  },
+  "resumeWorker": {
+    "claimFirst": "Take ownership of the worker panel before continuing its conversation.",
+    "roleUnavailable": "The original worker role is unavailable; start a new chat.",
+    "toolsUnavailable": "The original worker tool snapshot is unavailable; start a new chat."
+  },
+  "actorLookup": {
+    "ambiguous": "Ambiguous actor: {{actors}}",
+    "unknown": "Unknown actor",
+    "lineageCycle": "Actor lineage contains a cycle"
+  },
+  "pauseRequests": {
+    "invalidRequest": "Invalid pause request",
+    "invalidActor": "Invalid pause actor"
+  },
+  "teamRequests": {
+    "invalidWorkerPanel": "Invalid worker panel",
+    "invalidPanel": "Invalid panel",
+    "invalidWorkspace": "Invalid workspace id"
+  },
+  "panelMessages": {
+    "invalidTranscriptEntry": "The Pi transcript contains an invalid entry",
+    "transcriptUnavailable": "The Pi transcript is not available yet",
+    "invalidOptions": "Use limit 1–100, a chatId/cursor string, and a boolean includeTools",
+    "conversationLabel": "Pi conversation",
+    "noConversation": "This panel has no Pi conversation",
+    "chooseChatId": "Choose a chatId to read this panel: {{chatIds}}",
+    "conversationMissing": "Conversation not found in this panel",
+    "noSavedSession": "No saved Pi session is associated with this conversation",
+    "conversationUnreadable": "Cannot read this Pi conversation: {{detail}}",
+    "invalidCursor": "Invalid conversation cursor",
+    "staleCursor": "Conversation changed or cursor belongs to another read; start again without a cursor"
+  },
+  "workerSpawn": {
+    "roleRequired": "A role is required",
+    "goalLength": "Each worker needs a goal of up to 110 characters (worker \"{{worker}}\": {{detail}}).",
+    "workRequired": "Supply a task, cardIds, or a board",
+    "boardExclusive": "Use board on its own; it cannot be combined with task or cardIds",
+    "taskRequired": "Task must not be empty",
+    "cardIdsRequired": "cardIds must name cards",
+    "boardRequired": "Board must not be empty",
+    "grantSpawnOnly": "Only spawn may be granted",
+    "nameRequired": "Name must not be empty",
+    "unknownHost": "Unknown worker host",
+    "unknownLifetime": "Unknown worker lifetime",
+    "personaText": "Persona must be text",
+    "modelAmbiguous": "More than one provider serves the model '{{model}}'. Call again with the one you mean, as provider/model from accepted.",
+    "modelUnknown": "No connected provider serves the model '{{model}}'. Call again with one of the models in accepted, as provider/model, or leave model out to use your own.",
+    "toolNames": "Spawn tools must be a list of names",
+    "workerCount": "Spawn between 1 and 8 workers",
+    "nameTaken": "Name '{{name}}' is already taken",
+    "externalBash": "External workers cannot be granted bash",
+    "terminalRoleCommand": "Role {{role}} has no command for --host terminal",
+    "chooseModel": "The human has not chosen a model for workers.",
+    "startFailed": "Worker did not start"
+  },
+  "workerSpawnAuthorization": {
+    "terminalDenied": "The human did not allow this agent to open a terminal in this workspace.",
+    "narrativeRequired": "State why you want to spawn these workers in narrative",
+    "fanOutDenied": "The human did not authorise this fan-out and said: {{detail}}"
+  },
+  "workerSpawnRuntime": {
+    "windowRequired": "Open a workspace window before spawning workers",
+    "folderRequired": "Open a project folder before spawning workers",
+    "nameTaken": "Name '{{name}}' is already taken",
+    "boardMissing": "Board not found",
+    "boardArchived": "Board is archived",
+    "boardAssignDenied": "Only the board owner or the human may assign",
+    "cardHeld": "Card {{card}} is held by {{holder}}",
+    "terminalCreateFailed": "Could not create worker terminal",
+    "fallbackName": "Agent name '{{expected}}' is already taken. Registered as '{{actual}}'.",
+    "panelCreateFailed": "Could not create worker panel",
+    "windowClosed": "Worker window closed",
+    "defaultName": "Agent name '{{name}}' is already taken. Registered with a default name; use {{cliCommand}} agent name to rename.",
+    "actorNotRegistered": "Worker actor did not register",
+    "startupWindowClosed": "Worker panel closed before startup completed",
+    "spawnGrantRequired": "Creating sub-agents requires an explicit spawn grant. Ask your parent to grant it, or use ask_user with reason: authorize, capability: spawn, and a narrative.",
+    "sessionGone": "Worker session disappeared before starting",
+    "joinedWorkspace": "This workspace is joined to a server, so its workers start there."
+  },
+  "workerTask": {
+    "cardMissing": "Card not found",
+    "archived": "Restore archived work before spawning a worker"
+  },
+  "workerStats": {
+    "noStats": "No Pi stats for this actor",
+    "noSavedConversation": "No saved Pi conversation",
+    "unknownActor": "Unknown Pi actor"
+  },
+  "panelTakeover": {
+    "giveBackFailed": "The human tried to give panel {{panel}} back, but it could not be transferred; claim it directly if it is free. {{readHint}}",
+    "transferFailed": "Panel {{panel}} could not be transferred: {{detail}}. {{nextStep}}",
+    "actorEnded": "Actor session ended",
+    "agentRequired": "Only an agent can request a claim back",
+    "narrativeRequired": "Narrative is required for claim-return-request",
+    "panelNotHeld": "Panel {{panel}} is not held by the human or an unclaimed terminal"
+  },
+  "teamApi": {
+    "identifyTerminal": "This terminal has no agent identity; name one: {{command}} agent overview <actor>",
+    "actorRequired": "An actor identity is required",
+    "parentToolsUnavailable": "The native parent tool snapshot is unavailable; retry from its active conversation.",
+    "actorMissing": "Actor not found",
+    "panelCloseDenied": "Panel close is not authorized",
+    "operationUnknown": "Unknown team operation"
+  },
+  "actorTermination": {
+    "actorMissing": "Actor not found",
+    "workerTerminated": "Worker terminated",
+    "agentTerminated": "Agent terminated"
+  },
+  "workerCapability": {
+    "spawnRequestShape": "A spawn capability request requires reason: authorize and a narrative.",
+    "nativeWorkerRequired": "Only native workers can request a worker spawn grant."
+  },
+  "workerEscalation": {
+    "actorMissing": "Actor not found"
+  },
+  "workerResources": {
+    "listFailed": "Could not list boards and maps"
+  },
+  "finish": {
+    "deliverablesList": "deliverables must be a list of open panels or workspace file paths.",
+    "ambiguous": "More than one open panel matches the deliverable '{{reference}}'. Name it by its panel ID from accepted.",
+    "unknown": "The deliverable '{{reference}}' is neither an open panel nor a workspace file. Nothing was closed.",
+    "next": "Call report_outcome again naming each deliverable by its panel ID or name, or by a workspace file path.",
+    "topLevelOutcome": "A chat that is not a worker reports done when it finishes a piece of work, or escalate or handoff with a summary.",
+    "closed": "Closed the panels you opened for this work: {{panels}}.",
+    "closedNone": "No panels you opened needed closing.",
+    "kept": "Kept open: {{panels}}.",
+    "reason": {
+      "deliverable": "deliverable",
+      "holdsDeliverable": "holds a deliverable",
+      "unfinishedCards": "unfinished cards",
+      "notOwnBoard": "not your board"
+    }
+  },
+  "workerResults": {
+    "summaryRequired": "report_outcome needs a summary: what you attempted, what you accomplished, what you did not.",
+    "invalidOutcome": "Invalid declared outcome",
+    "workerMissing": "Worker not found",
+    "recorded": "Outcome recorded; finish your message and stop.",
+    "summaryLong": "Your summary was long. It was kept in full; next time keep it to a few short paragraphs.",
+    "summaryCut": "Your summary was {{length}} characters, far longer than a summary needs, so only its first {{cap}} characters were kept. Next time keep it to a few short paragraphs."
+  },
+  "name": "Agent",
+  "errors": {
+    "resumeWorkerChat": "Could not resume this worker chat.",
+    "generic": "The agent ran into a problem. Try again.",
+    "toolsLoadFailed": "{{appName}} couldn't load its agent tools. Restart {{appName}} and start a new chat.",
+    "stopped": "The agent stopped unexpectedly. Start a new chat and try again.",
+    "authFailed": "The selected model couldn't authenticate. Check its provider connection.",
+    "rateLimited": "The model provider is rate-limiting requests. Wait a moment and try again.",
+    "modelUnavailable": "The selected model is unavailable. Choose another model and try again.",
+    "contextLimit": "This chat exceeded the model's context limit. Compact it or start a new chat.",
+    "providerUnreachable": "{{appName}} couldn't reach the model provider. Check your connection and try again.",
+    "startFailedNewChat": "{{appName}} couldn't start the agent. Start a new chat and try again.",
+    "startFailedResend": "{{appName}} couldn't start the agent. Try sending your message again.",
+    "couldNotStart": "The agent could not start. Try again.",
+    "startFailedRetry": "The agent could not start. Retry to continue this conversation.",
+    "workspaceAccessDenied": "{{appName}} couldn't access this conversation's workspace. Check that the folder is available, then retry.",
+    "unrecoverableToolCall": "The model's response could not be completed safely. Earlier tool actions may already have run.",
+    "connectionDropped": "The agent stopped because the connection to {{server}} dropped.",
+    "processExited": "Agent process exited (code {{code}}).",
+    "processExitedWithDetail": "Agent process exited (code {{code}}).\n{{detail}}",
+    "processEnded": "Process ended",
+    "agentError": "agent error",
+    "modelGone": "Model {{provider}}/{{model}} is no longer available. Choose another model.",
+    "piExited": "The agent's process exited (code {{code}})",
+    "piExitedWithDetail": "The agent's process exited (code {{code}}):\n{{detail}}",
+    "piExitedDuringStartup": "The agent's process exited during startup",
+    "piStopped": "The agent's session stopped",
+    "piStartupCancelled": "The agent's startup was cancelled",
+    "piResumedDifferent": "The agent resumed a different conversation",
+    "piTimeout": "Timeout waiting for response to {{command}}",
+    "piRpcError": "The agent's request failed",
+    "workerPanelClosed": "Worker panel closed before startup completed",
+    "noSession": "This chat's agent session is gone.",
+    "queuedSessionEnded": "Queued agent session ended",
+    "sessionEndedBeforeQueue": "Agent session ended before the message could be queued.",
+    "planLimit": "The connection has reached its plan or usage limit. Choose another model to continue."
+  },
+  "failureNotice": {
+    "summary": "Agent response stopped",
+    "unknown": "The agent stopped for an unknown reason. Review the technical details, then try again.",
+    "toolCallGuidance": "Review the recent tool results and workspace changes before asking the agent to continue. If this happens again, start a new chat or try another model.",
+    "technicalDetails": "Technical details"
+  },
+  "canvasMode": {
+    "access": {
+      "create": {
+        "title": "Allow {{appName}} to open or create panels when needed"
+      }
+    }
+  },
+  "panel": {
+    "noFolder": "No folder open",
+    "legacyNameAmbiguous": "Select the original chat to recover this agent name; its owner is ambiguous."
+  },
+  "providers": {
+    "oauth": {
+      "cancelled": "OAuth flow cancelled",
+      "replaced": "OAuth flow replaced",
+      "promptCancelled": "OAuth prompt cancelled",
+      "endedBeforeAnswer": "OAuth flow ended before prompt was answered",
+      "promptCancelledByUser": "Prompt cancelled by user",
+      "unknownProvider": "Unknown OAuth provider: {{providerId}}"
+    },
+    "custom": {
+      "legacyName": "Custom OpenAI endpoint",
+      "errors": {
+        "idInvalid": "Custom provider id must be \"custom-openai\" or start with \"custom-openai-\"",
+        "nameRequired": "Custom provider name is required"
+      }
+    }
+  },
+  "chat": {
+    "search": {
+      "moreFiles": "and more files — search \"{{query}}\" in {{appName}} to see all",
+      "moreFilesCounted_one": "and {{amount}} more files — search \"{{query}}\" in {{appName}} to see all",
+      "moreFilesCounted_other": "and {{amount}} more files — search \"{{query}}\" in {{appName}} to see all"
+    },
+    "notices": {
+      "compacted": "Context compacted.",
+      "transcriptLoadFailed": "Could not load this saved conversation. Retry to load its history.",
+      "historyRetry": "Saved history could not be loaded. Retry this conversation.",
+      "startRetry": "The agent could not start. Retry this conversation.",
+      "sendFailedRetry": "Send failed. Please try again.",
+      "replyTextOnly": "Replies to waiting questions support text only. Remove the images to reply, or send them after the question is settled.",
+      "toolError": "Tool reported an error",
+      "unknownCommand": "(command)"
+    },
+    "history": {
+      "actions": "Message actions",
+      "removeAfter": "Remove later messages…",
+      "title": "Remove later messages?",
+      "remove": "Remove messages",
+      "confirm": "Permanently remove all later messages from this chat? The selected message will stay. Files and other changes the agent already made will stay.",
+      "changed": "The chat history changed. Open the message menu and try again.",
+      "busy": "Wait for the agent to finish or stop it before removing messages.",
+      "failed": "Could not remove the later messages. {{detail}}"
+    },
+    "failures": {
+      "send": "Send failed: {{detail}}",
+      "compact": "Compact failed: {{detail}}",
+      "setPromptMode": "Set prompt mode failed: {{detail}}",
+      "configurePromptMode": "Configure prompt mode failed: {{detail}}",
+      "implement": "Implement failed: {{detail}}",
+      "refine": "Refine failed: {{detail}}",
+      "clearAndImplement": "Clear & implement failed: {{detail}}"
+    },
+    "unknownValue": "(unknown)"
+  },
+  "hooks": {
+    "inspectFailed": "{{appName}} could not inspect agent hooks.",
+    "verifyFailed": "{{appName}} could not verify agent hooks in this worktree: {{detail}}",
+    "preferredNotReady": "{{agent}} is selected as the engineering agent, but its {{appName}} hooks are not enabled in this worktree.",
+    "noneReady": "No agent CLI has {{appName}} hooks enabled in this worktree.",
+    "missingNotice": "{{agent}} isn't reporting its status in this workspace."
+  },
+  "composer": {
+    "promptMode": {
+      "heading": "How should {{appName}} handle this prompt?",
+      "add": "Add prompt mode",
+      "addTooltip": "Add a prompt mode",
+      "removeTooltip": "Remove prompt mode",
+      "plan": {
+        "label": "Create plan",
+        "description": "Investigate first, then wait for approval",
+        "openSettings": "Open Create plan settings",
+        "settingsTooltip": "Create plan settings",
+        "remove": "Remove Create plan mode"
+      },
+      "canvas": {
+        "label": "Manage canvas",
+        "openSettings": "Open Manage canvas settings",
+        "settingsTooltip": "Manage canvas settings",
+        "remove": "Remove Manage canvas mode",
+        "description": "Control {{appName}} panels with the {{appName}} CLI"
+      },
+      "orchestrate": {
+        "label": "Parallel agents",
+        "description": "Delegate work, then review before applying",
+        "openSettings": "Open Parallel agents settings",
+        "settingsTooltip": "Parallel agents settings",
+        "remove": "Remove Parallel agents mode"
+      },
+      "extension": {
+        "label": "Build an extension",
+        "description": "Sketch it first, then build and install it",
+        "remove": "Remove Build an extension mode"
+      }
+    },
+    "placeholder": {
+      "empty": "Ask the agent anything about this workspace…",
+      "steer": "Steer the agent…",
+      "message": "Message the agent…",
+      "replyInstead": "Or reply here instead of answering the questions…",
+      "answerInSlideout": "Answer the request in the question slideout…"
+    },
+    "model": {
+      "title": "Model for this chat",
+      "pick": "Pick a model"
+    },
+    "worktree": {
+      "menuHeading": "Work in…",
+      "title": "Worktree this task branches off and lands back into",
+      "chatTitle": "The agent's working directory. Switching restarts its chats in the new checkout.",
+      "unnamed": "worktree",
+      "empty": "No worktrees",
+      "base": "base",
+      "create": "Create new worktree…"
+    },
+    "compact": {
+      "label": "Compact context",
+      "active": "Compacting context…",
+      "now": "Compact now",
+      "auto": "Auto-compact",
+      "on": "on",
+      "off": "off"
+    },
+    "run": {
+      "stopping": "Stopping…",
+      "stop": "Stop",
+      "stopTooltip": "Stop the run",
+      "steer": "Steer",
+      "send": "Send"
+    },
+    "slash": {
+      "source": {
+        "skill": "Skill",
+        "prompt": "Prompt",
+        "extension": "Command"
+      }
+    }
+  },
+  "voice": {
+    "interruptedReason": "{{appName}} quit before this finished"
+  },
+  "naming": {
+    "errors": {
+      "panelGone": "Agent panel is no longer available.",
+      "empty": "Choose an agent name.",
+      "selectChat": "Select a chat before naming this agent.",
+      "taken": "Name {{name}} is already taken.",
+      "workerUnregistered": "This worker actor is not registered. Restore the worker before renaming it."
+    }
+  },
+  "startingPoints": {
+    "mapExample": "Research how open-source projects choose a license, and put what you find on a map",
+    "boardExample": "Plan a product launch as a to-do board, one card per task",
+    "artifactExample": "Gather the AI news from the past week into an artifact, one section per story with its source",
+    "extensionExample": "Build an extension: a timer for focus sessions",
+    "map": "Keep working on the map {{name}}",
+    "board": "Keep working on the board {{name}}",
+    "document": "Keep working on the document {{name}}",
+    "artifact": "Keep working on the artifact {{name}}",
+    "extension": "Keep working on the extension item {{name}}",
+    "finish": "Finish {{card}} on {{board}}",
+    "followUp": "Follow up on the chat “{{topic}}”",
+    "question": "What's new on {{topic}} since {{date}}?",
+    "research": "Continue doing research on {{topic}}",
+    "fix": "Continue fixing {{topic}}",
+    "trace": "Continue tracing {{topic}}",
+    "review": "Continue reviewing {{topic}}",
+    "build": "Continue building {{topic}}",
+    "audit": "Continue auditing {{topic}}",
+    "compare": "Continue comparing {{topic}}",
+    "survey": "Continue surveying {{topic}}",
+    "summarise": "Continue summarising {{topic}}",
+    "capture": "Continue capturing {{topic}}"
+  },
+  "emptyState": {
+    "title": "What should we work on?"
+  },
+  "readiness": {
+    "pickModel": "Pick model",
+    "reconnect": "Reconnect",
+    "setUpProvider": "Set up in Connections"
+  },
+  "queue": {
+    "steer": "steer: {{text}}",
+    "followUp": "after: {{text}}"
+  },
+  "attachments": {
+    "imageFallbackName": "image",
+    "removeImage": "Remove image",
+    "attachImage": "Attach image",
+    "remoteWorkspace": "Files from this computer cannot be attached to a remote workspace.",
+    "missingLocalPath": "Could not access {{name}}: no local path was provided."
+  },
+  "thinking": {
+    "tooltip": "Reasoning effort: {{level}}",
+    "menuHeading": "Thinking level",
+    "levels": {
+      "off": "off",
+      "minimal": "minimal",
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "xhigh": "xhigh",
+      "max": "max"
+    }
+  },
+  "contextChip": {
+    "detached": {
+      "tooltip": "{{token}} — not attached, sends as text",
+      "kind": "not attached",
+      "label": "{{label}} · sends as text"
+    },
+    "remove": "Remove context",
+    "textOnly": "text only",
+    "tooltipHead": "<b>Context attached</b> · captured {{time}}"
+  },
+  "modelPicker": {
+    "search": "Search models",
+    "noMatches": "No matches.",
+    "manage": "Manage providers…",
+    "payment": {
+      "claude": "Claude subscription",
+      "chatgpt": "ChatGPT subscription",
+      "copilot": "GitHub Copilot",
+      "apiKey": "API key"
+    },
+    "connect": "Connect a provider…",
+    "connectModel": "Connect a model"
+  },
+  "codingAgent": {
+    "status": {
+      "starting": "Starting…",
+      "working": "Working…",
+      "waiting": "Waiting for input",
+      "ready": "Finished",
+      "stopped": "Stopped",
+      "failed": "Failed"
+    }
+  },
+  "modelFailure": {
+    "subscriptionNames": {"anthropic": "Claude", "openai-codex": "ChatGPT", "github-copilot": "GitHub Copilot"},
+    "companyNames": {"anthropic": "Anthropic", "openai": "OpenAI", "openai-codex": "OpenAI", "github-copilot": "GitHub", "google": "Google", "groq": "Groq", "openrouter": "OpenRouter", "xai": "xAI", "mistral": "Mistral", "deepseek": "DeepSeek", "moonshotai": "Moonshot", "zai": "z.ai", "minimax": "MiniMax", "cerebras": "Cerebras", "together": "Together AI", "fireworks": "Fireworks", "huggingface": "Hugging Face", "cloudflare-workers-ai": "Cloudflare", "vercel-ai-gateway": "Vercel", "amazon-bedrock": "Amazon Web Services", "azure-openai-responses": "Microsoft Azure"},
+    "expired": "Your {{subscription}} sign-in expired.",
+    "key": "{{company}} didn't accept your API key.",
+    "planLimit": "You've reached your {{subscription}} plan's limit.",
+    "keyLimit": "Your {{company}} API key has reached its usage limit.",
+    "unreachable": "Can't reach {{company}} right now.",
+    "unreachableFromServer": "The server {{server}} couldn't reach {{address}}.",
+    "loopbackOnServer": "An address on this computer means something different on the server.",
+    "localNetworkBlockedOnServerDarwin": "On {{server}}, macOS may be blocking {{appName}} from its local network. Turn it on there in System Settings › Privacy & Security › Local Network.",
+    "signIn": "Sign in again",
+    "connections": "Open Connections",
+    "switch": "Switch model",
+    "serverNotSignedIn": "{{server}} isn't signed in to your {{subscription}} subscription.",
+    "serverExpired": "The {{subscription}} sign-in on {{server}} expired.",
+    "signInServer": "Sign the server in",
+    "serverNoKey": "{{server}} has no {{company}} API key.",
+    "serverKeyOffer": "{{server}} has no {{company}} API key. Use the one on this computer there too?",
+    "useKeyThere": "Use this computer's key",
+    "addKeyServer": "Add a key for the server…",
+    "serverKeyRejected": "{{company}} didn't accept the API key on {{server}}.",
+    "serverKeyCaption": "Saved on {{server}} for the agent there. It isn't kept on this computer."
+  }
+}

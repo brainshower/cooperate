@@ -1,0 +1,695 @@
+{
+  "id": "habits",
+  "name": "Habits",
+  "whenToUse": "Track daily habits: a list of habits, each with how many days a week you aim for, ticked off on the days you do them, with each habit's current streak and how this week is going against its target.",
+  "data": {
+    "recordKinds": {
+      "habit": {
+        "title": "Habit",
+        "meaning": "Something you want to do regularly, with how many days a week you aim to do it.",
+        "fields": {
+          "name": {
+            "type": "text",
+            "required": true,
+            "meaning": "The habit, in your words, such as Read or Gym. No two habits share a name."
+          },
+          "daysPerWeek": {
+            "type": "number",
+            "required": true,
+            "min": 1,
+            "max": 7,
+            "whole": true,
+            "meaning": "How many days a week you aim to do it, from 1 to 7. 7 means every day."
+          }
+        }
+      },
+      "tick": {
+        "title": "Day done",
+        "meaning": "One day on which you did one habit.",
+        "fields": {
+          "habit": {
+            "type": "text",
+            "required": true,
+            "meaning": "The habit's record id."
+          },
+          "date": {
+            "type": "date",
+            "required": true,
+            "meaning": "The day you did it."
+          }
+        }
+      }
+    }
+  },
+  "actions": {
+    "add-habit": {
+      "title": "Add habit",
+      "description": "Adds a habit with how many days a week you aim to do it. Fails if a habit with that name already exists, in any case.",
+      "access": "write",
+      "uses": [
+        "habit"
+      ],
+      "inputs": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "meaning": "The habit's name, such as Read or Stretch."
+        },
+        "days-per-week": {
+          "type": "number",
+          "required": true,
+          "min": 1,
+          "max": 7,
+          "whole": true,
+          "meaning": "How many days a week you aim to do it, from 1 to 7. 7 means every day."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "habit",
+        "meaning": "The new habit's name and days a week."
+      },
+      "errors": {
+        "duplicate-habit": "There's already a habit with that name."
+      },
+      "examples": [
+        {
+          "meaning": "Add a habit you aim to do 4 days a week",
+          "input": {
+            "name": "Yoga",
+            "days-per-week": 4
+          },
+          "then": [
+            {
+              "added": {
+                "name": "Yoga",
+                "daysPerWeek": 4
+              }
+            },
+            {
+              "record": "habit_read",
+              "fields": {
+                "name": "Read",
+                "daysPerWeek": 7
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Spaces around the name are trimmed",
+          "input": {
+            "name": "  Journal ",
+            "days-per-week": 7
+          },
+          "then": [
+            {
+              "added": {
+                "name": "Journal",
+                "daysPerWeek": 7
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A name already used, typed in another case",
+          "input": {
+            "name": "gym",
+            "days-per-week": 2
+          },
+          "expect": "duplicate-habit",
+          "help": false
+        },
+        {
+          "meaning": "A blank name",
+          "input": {
+            "name": "   ",
+            "days-per-week": 2
+          },
+          "expect": "invalid-input",
+          "help": false
+        },
+        {
+          "meaning": "More than 7 days a week",
+          "input": {
+            "name": "Run",
+            "days-per-week": 8
+          },
+          "expect": "invalid-input",
+          "help": false
+        },
+        {
+          "meaning": "Zero days a week",
+          "input": {
+            "name": "Run",
+            "days-per-week": 0
+          },
+          "expect": "invalid-input",
+          "help": false
+        },
+        {
+          "meaning": "Part of a day",
+          "input": {
+            "name": "Run",
+            "days-per-week": 2.5
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "change-habit": {
+      "title": "Change habit",
+      "description": "Renames a habit or changes how many days a week you aim for. Days already ticked are kept. Fails if the habit isn't there or the new name is taken.",
+      "access": "write",
+      "uses": [
+        "habit"
+      ],
+      "inputs": {
+        "habit": {
+          "type": "record",
+          "in": "habit",
+          "required": true,
+          "meaning": "The habit to change, by name or record id."
+        },
+        "name": {
+          "type": "text",
+          "meaning": "Its new name. Leave out to keep the name."
+        },
+        "days-per-week": {
+          "type": "number",
+          "min": 1,
+          "max": 7,
+          "whole": true,
+          "meaning": "Its new number of days a week. Leave out to keep it."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "habit",
+        "meaning": "The habit as it is now."
+      },
+      "errors": {
+        "not-found": "There's no such habit.",
+        "duplicate-habit": "Another habit already has that name."
+      },
+      "examples": [
+        {
+          "meaning": "Aim for the gym 4 days a week instead of 3",
+          "input": {
+            "habit": "Gym",
+            "days-per-week": 4
+          },
+          "then": [
+            {
+              "record": "habit_gym",
+              "fields": {
+                "name": "Gym",
+                "daysPerWeek": 4
+              }
+            },
+            {
+              "record": "habit_read",
+              "fields": {
+                "daysPerWeek": 7
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Rename a habit, found by its id",
+          "input": {
+            "habit": "habit_med",
+            "name": "Meditation"
+          },
+          "then": [
+            {
+              "record": "habit_med",
+              "fields": {
+                "name": "Meditation",
+                "daysPerWeek": 7
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Change only the case of its own name",
+          "input": {
+            "habit": "walk",
+            "name": "WALK"
+          },
+          "then": [
+            {
+              "record": "habit_walk",
+              "fields": {
+                "name": "WALK",
+                "daysPerWeek": 5
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A habit that isn't there",
+          "input": {
+            "habit": "Swim",
+            "days-per-week": 2
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "A name another habit has",
+          "input": {
+            "habit": "Gym",
+            "name": "read"
+          },
+          "expect": "duplicate-habit",
+          "help": false
+        },
+        {
+          "meaning": "Nothing to change",
+          "input": {
+            "habit": "Gym"
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "remove-habit": {
+      "title": "Remove habit",
+      "description": "Removes a habit and every day ticked for it. Fails if the habit isn't there.",
+      "access": "write",
+      "uses": [
+        "habit",
+        "tick"
+      ],
+      "inputs": {
+        "habit": {
+          "type": "record",
+          "in": "habit",
+          "required": true,
+          "meaning": "The habit to remove, by name or record id."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "habit",
+        "meaning": "The habit removed, and how many ticked days went with it."
+      },
+      "errors": {
+        "not-found": "There's no such habit."
+      },
+      "examples": [
+        {
+          "meaning": "Remove Meditate and its ticked days; other habits keep theirs",
+          "input": {
+            "habit": "meditate"
+          },
+          "then": [
+            {
+              "removed": "habit_med"
+            },
+            {
+              "removed": "tick_m25"
+            },
+            {
+              "removed": "tick_m24"
+            },
+            {
+              "removed": "tick_m22"
+            },
+            {
+              "record": "tick_r24",
+              "fields": {
+                "habit": "habit_read",
+                "date": "2026-11-24"
+              }
+            },
+            {
+              "record": "habit_read",
+              "fields": {
+                "name": "Read"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Remove a habit with no ticked days",
+          "input": {
+            "habit": "Walk"
+          },
+          "then": [
+            {
+              "removed": "habit_walk"
+            }
+          ]
+        },
+        {
+          "meaning": "A habit that isn't there",
+          "input": {
+            "habit": "Swim"
+          },
+          "expect": "not-found",
+          "help": false
+        }
+      ]
+    },
+    "tick-habit": {
+      "title": "Done",
+      "description": "Ticks a habit off for a day, today unless you name another. Fails if the habit isn't there, the day is already ticked, or the day hasn't happened yet.",
+      "access": "write",
+      "uses": [
+        "tick"
+      ],
+      "inputs": {
+        "habit": {
+          "type": "record",
+          "in": "habit",
+          "required": true,
+          "meaning": "The habit you did, by name or record id."
+        },
+        "date": {
+          "type": "date",
+          "default": "today",
+          "meaning": "The day you did it. Leave out for today."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "tick",
+        "meaning": "The habit and the day ticked."
+      },
+      "errors": {
+        "not-found": "There's no such habit.",
+        "already-done": "That day is already ticked for this habit.",
+        "future-date": "That day hasn't happened yet."
+      },
+      "examples": [
+        {
+          "meaning": "Tick Read off for today",
+          "input": {
+            "habit": "Read"
+          },
+          "then": [
+            {
+              "added": {
+                "habit": "habit_read",
+                "date": "2026-11-25"
+              }
+            },
+            {
+              "record": "tick_r24",
+              "fields": {
+                "date": "2026-11-24"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Tick off a day you forgot",
+          "input": {
+            "habit": "gym",
+            "date": "2026-11-23"
+          },
+          "then": [
+            {
+              "added": {
+                "habit": "habit_gym",
+                "date": "2026-11-23"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A habit that isn't there",
+          "input": {
+            "habit": "Swim"
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "A day already ticked",
+          "input": {
+            "habit": "Meditate",
+            "date": "2026-11-25"
+          },
+          "expect": "already-done",
+          "help": false
+        },
+        {
+          "meaning": "Tomorrow",
+          "input": {
+            "habit": "Read",
+            "date": "2026-11-26"
+          },
+          "expect": "future-date",
+          "help": false
+        },
+        {
+          "meaning": "A day that doesn't exist",
+          "input": {
+            "habit": "Read",
+            "date": "2026-02-30"
+          },
+          "expect": "invalid-input",
+          "help": false
+        },
+        {
+          "meaning": "A time, not a day",
+          "input": {
+            "habit": "Read",
+            "date": "2026-11-24T10:00:00Z"
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "untick-habit": {
+      "title": "Not done",
+      "description": "Takes the tick off a habit for a day, today unless you name another. Fails if the habit isn't there or that day isn't ticked.",
+      "access": "write",
+      "uses": [
+        "tick"
+      ],
+      "inputs": {
+        "habit": {
+          "type": "record",
+          "in": "habit",
+          "required": true,
+          "meaning": "The habit, by name or record id."
+        },
+        "date": {
+          "type": "date",
+          "default": "today",
+          "meaning": "The day to untick. Leave out for today."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "tick",
+        "meaning": "The habit and the day unticked."
+      },
+      "errors": {
+        "not-found": "There's no such habit.",
+        "not-done": "That day isn't ticked for this habit."
+      },
+      "examples": [
+        {
+          "meaning": "Untick Meditate for today",
+          "input": {
+            "habit": "Meditate"
+          },
+          "then": [
+            {
+              "removed": "tick_m25"
+            },
+            {
+              "record": "tick_m24",
+              "fields": {
+                "habit": "habit_med",
+                "date": "2026-11-24"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A day ticked twice is unticked completely",
+          "input": {
+            "habit": "Gym",
+            "date": "2026-11-16"
+          },
+          "then": [
+            {
+              "removed": "tick_g16"
+            },
+            {
+              "removed": "tick_g16b"
+            },
+            {
+              "record": "tick_g18",
+              "fields": {
+                "date": "2026-11-18"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A habit that isn't there",
+          "input": {
+            "habit": "Swim"
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "A day that isn't ticked",
+          "input": {
+            "habit": "Read"
+          },
+          "expect": "not-done",
+          "help": false
+        }
+      ]
+    },
+    "list-habits": {
+      "title": "Habits",
+      "description": "Lists your habits by name, each with its current streak and this week's days done against its target. The week runs Monday to Sunday.",
+      "access": "read",
+      "uses": [
+        "habit",
+        "tick"
+      ],
+      "inputs": {},
+      "returns": {
+        "type": "records",
+        "of": "habit",
+        "meaning": "Each habit with: daysPerWeek; streak, a count and its unit (days in a row for a 7-day habit, still alive if yesterday was done; weeks in a row on target for the others, this week counting once it reaches the target); and thisWeek: the days done (dates), done, target, left (how many more days are needed) and met."
+      },
+      "examples": [
+        {
+          "meaning": "Your habits by name, each with its streak and this week so far (today is Wednesday 25 November)",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                {
+                  "id": "habit_floss",
+                  "name": "Floss",
+                  "daysPerWeek": 1,
+                  "streak": {
+                    "count": 1,
+                    "unit": "weeks"
+                  },
+                  "thisWeek": {
+                    "days": [
+                      "2026-11-23",
+                      "2026-11-24"
+                    ],
+                    "done": 2,
+                    "target": 1,
+                    "left": 0,
+                    "met": true
+                  }
+                },
+                {
+                  "id": "habit_gym",
+                  "name": "Gym",
+                  "daysPerWeek": 3,
+                  "streak": {
+                    "count": 2,
+                    "unit": "weeks"
+                  },
+                  "thisWeek": {
+                    "days": [
+                      "2026-11-24"
+                    ],
+                    "done": 1,
+                    "target": 3,
+                    "left": 2,
+                    "met": false
+                  }
+                },
+                {
+                  "id": "habit_med",
+                  "name": "Meditate",
+                  "daysPerWeek": 7,
+                  "streak": {
+                    "count": 2,
+                    "unit": "days"
+                  },
+                  "thisWeek": {
+                    "days": [
+                      "2026-11-24",
+                      "2026-11-25"
+                    ],
+                    "done": 2,
+                    "target": 7,
+                    "left": 5,
+                    "met": false
+                  }
+                },
+                {
+                  "id": "habit_read",
+                  "name": "Read",
+                  "daysPerWeek": 7,
+                  "streak": {
+                    "count": 5,
+                    "unit": "days"
+                  },
+                  "thisWeek": {
+                    "days": [
+                      "2026-11-23",
+                      "2026-11-24"
+                    ],
+                    "done": 2,
+                    "target": 7,
+                    "left": 5,
+                    "met": false
+                  }
+                },
+                {
+                  "id": "habit_stretch",
+                  "name": "Stretch",
+                  "daysPerWeek": 2,
+                  "streak": {
+                    "count": 2,
+                    "unit": "weeks"
+                  },
+                  "thisWeek": {
+                    "days": [
+                      "2026-11-23",
+                      "2026-11-25"
+                    ],
+                    "done": 2,
+                    "target": 2,
+                    "left": 0,
+                    "met": true
+                  }
+                },
+                {
+                  "id": "habit_walk",
+                  "name": "Walk",
+                  "daysPerWeek": 5,
+                  "streak": {
+                    "count": 0,
+                    "unit": "weeks"
+                  },
+                  "thisWeek": {
+                    "days": [],
+                    "done": 0,
+                    "target": 5,
+                    "left": 5,
+                    "met": false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "skills": []
+}

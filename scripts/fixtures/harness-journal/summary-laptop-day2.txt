@@ -1,0 +1,52 @@
+Journals    1   Travel Laptop
+                Travel Laptop: fixtures/laptop · 4 runs · schema 1
+Days        1   10 Dec 2026 (UTC−6)
+Runs        3   Sessions 3 (3 agent chats, 0 workers)
+Events     99   raw errors 17   incidents 17   cancellations 0   warnings 3   flags 2   crashes 1
+Tool calls 24   errors 9   shell 4 (0 not successful)
+
+Day          events   errors   flags   sessions
+2026-12-10       99       17       2          3
+
+Most frequent errors
+  agent.tool.error   board_archive · host-exception                      1
+  agent.tool.error   board_move · owner-only                             1
+  agent.tool.error   calendar_create_event · sign-in-expired             1
+  agent.tool.error   localcal_add_event · server-exited                  1
+  agent.tool.error   mailbox_list_messages · output-schema-mismatch      1
+  agent.tool.error   mailbox_search · timeout                            1
+  agent.tool.error   mailbox_send_message · invalid-params               1
+  agent.tool.error   mailbox_send_message · provider-denied              1
+
+Needs review    25 findings, ranked by severity × how often (the findings command gives details)
+  by layer      server 4 · auth 2 · connection 2 · host 2 · interpretation 1 · policy 1 · protocol 1
+   1. [CRASH crashed]                  crash                              1×  The previous run 01M9F00B ended without run.end.
+   2. [ERROR owner-only]               permission · policy                1×  board_move failed: owner-only: only the board owner can move cards to Done
+   3. [FLAG]                           user-report                        1×  Flag: "schedule export took a minute and showed nothing"
+   4. [FLAG]                           user-report                        1×  Flag: "Line 1: the export wrote the Tuesday rows twice, then the Wednesday rows lost thei…
+   5. [ERROR invalid-params]           tool-contract · protocol           1×  mailbox_send_message failed: The server rejected the arguments: Invalid params: "to" must…
+   6. [ERROR output-schema-mismatch]   tool-contract · interpretation     1×  mailbox_list_messages failed: The reply did not match the action's output schema: /messag…
+   7. [ERROR provider-denied]          tool-contract · server             1×  mailbox_send_message failed: Mailbox refused the request: PERMISSION_DENIED
+   8. [ERROR sign-in-expired]          environment · auth                 1×  calendar_create_event failed: Team Calendar needs sign-in: the refresh was refused (inval…
+   9. [ERROR server-exited]            tool-contract · server             1×  MCP server localcal exited (1).
+  10. [ERROR server-exited]            tool-contract · server             1×  localcal_add_event failed: Local Calendar stopped while running add_event (exit 1)
+  11. [ERROR connection-refused]       environment · connection           1×  notesync_push failed: Notes Sync is not reachable (ECONNREFUSED)
+  12. [ERROR timeout]                  tool-contract · server             1×  mailbox_search failed: Mailbox did not answer search within 60 s
+  13. [ERROR host-exception]           internal · host                    1×  The reverse endpoint failed: internal.
+  14. [ERROR host-exception]           internal · host                    1×  board_archive failed: internal: CoOperate failed while archiving the card (reference ref_…
+  15. [ERROR sign-in-expired]          environment · auth                 1×  MCP sign-in refresh failed for teamcal.
+  16. [ERROR connection-refused]       environment · connection           1×  Remote runtime connection failed.
+  17. [ERROR readDir]                  internal                           1×  An IPC handler threw.
+  18. [ERROR update.error]             internal                           1×  The update check failed.
+  19. [ERROR export-row-writer]        internal                           1×  schedule export: row writer failed
+  20. [WARN hang]                      performance                        1×  A window stopped responding for 8 s.
+  21. [WARN gap]                       internal                           1×  The journal folder was unavailable for 4 minutes; 37 events were missed.
+  22. [WARN emfile]                    environment                        1×  File watcher failed.
+  23. [PATTERN repeat-call]            process                            1×  `read` called 4 times with the same arguments (schedule/week-51.md)
+  24. [PATTERN correction-after-tool]  user-correction                    1×  The person edited a card the agent holds during `read`
+  25. [PATTERN slow-tool]              performance                        1×  `bash` took 1 min 1 s: npm run export:schedule
+
+Skipped lines   Travel Laptop runs/2026-12-09/run_01M9F00BP07ZQD351W9WRF2H10.jsonl: line 26 (cut off at the end of the file)
+Unknown events  1 (agent.plan.update ×1)
+Run 9WRF2H10    crashed
+Ended abnormally 9WRF2H10 on Travel Laptop (last seq 25)

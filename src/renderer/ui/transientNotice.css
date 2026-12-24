@@ -1,0 +1,140 @@
+/* Transient notice (Build Spec C-9): a fixed pill, horizontally centred, 12px
+   below the title strip (or the control strip while it shows); fades in over
+   120 ms, normally holds 1.6 s, fades out over 200 ms. Only linked notices take
+   pointer events or focus. Every colour is a Cate token. Never wider than its window less 24 px a
+   side: the lead and the rest give way, each ending in "…"; a notice that keeps
+   its rest whole (data-keep-what) cuts only its lead, and a file name in the
+   lead goes first (DGAP-019). With less than 2 em for that lead, it is a lone
+   "…" and the "·" goes; with no room for that, no lead (data-lead-fit, DGAP-021). */
+
+.tn-host {
+  position: fixed;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px;
+  z-index: 60;
+  pointer-events: none;
+}
+/* Shown as a manual popover (top layer, above an open modal): undo the popover's
+   own box so the host lays out as above. */
+.tn-host[popover] {
+  inset: auto 0 auto 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+.tn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 31px;
+  padding: 7px 12px 7px 10px;
+  border-radius: 999px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--surface-2) 96%, transparent);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 30px var(--shadow-node);
+  pointer-events: none;
+  opacity: 0;
+}
+.tn-pill[data-phase="in"] { opacity: 1; transition: opacity 120ms ease-out; }
+.tn-pill[data-phase="hold"] { opacity: 1; }
+.tn-pill[data-phase="out"] { opacity: 0; transition: opacity 200ms ease-in; }
+.tn-icon { display: inline-flex; width: 13px; height: 13px; flex-shrink: 0; }
+.tn-icon[data-state="success"] { color: var(--activity-green); }
+.tn-icon[data-state="warning"] { color: var(--activity-orange); }
+/* §E Q5: the error red is bound to --git-deleted rather than a new token. */
+.tn-icon[data-state="error"] { color: var(--git-deleted); }
+/* Under way (a download, Remote Works Like Local C-52): CircleNotch, spinning. */
+.tn-icon[data-state="progress"] { color: var(--focus-blue); }
+.tn-icon[data-state="progress"] svg { animation: tn-spin 0.9s linear infinite; }
+@keyframes tn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tn-icon[data-state="progress"] svg { animation: none; } }
+.tn-lead { color: var(--text-primary); }
+/* The texts that give way: cut at the end with "…", both in step, or only the
+   lead with data-keep-what. A normal line height so the cut box doesn't clip
+   descenders; centred in the pill, the glyphs sit where they did. */
+.tn-lead, .tn-what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: normal;
+}
+.tn-lead { flex-shrink: 1; }
+.tn-what { flex-shrink: 1; }
+.tn-pill[data-keep-what] .tn-what { flex-shrink: 0; }
+/* Once the lead is gone, keep the action reachable even at minimum width. */
+.tn-host[data-link] .tn-pill[data-lead-fit="gone"] .tn-what { flex-shrink: 1; }
+/* A lead with a name in it (a file name): only the name gives way, cut at its
+   end like a tab title; the words around it are cut only once it is spent. */
+.tn-lead[data-split] { display: flex; }
+.tn-lead-name {
+  min-width: 1em; /* spent, it still shows "…" */
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tn-lead-rest {
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+/* After a spent name (1em), the rest takes what is left and ends in "…" there. */
+.tn-lead-name ~ .tn-lead-rest { max-width: calc(100% - 1em); }
+/* A data-keep-what notice's lead, measured (TransientNotice.tsx leadFit, DGAP-021):
+   giving way, its name keeps 2 em so a letter and its "…" show; with room for that
+   but not the words after it too, the name alone; with less, a lone "…" (the "·"
+   isn't drawn); with no room even for that, no lead. */
+.tn-pill[data-lead-fit] .tn-lead-name { min-width: 2em; }
+.tn-pill[data-lead-fit] .tn-lead-name ~ .tn-lead-rest { max-width: calc(100% - 2em); }
+.tn-pill[data-lead-fit="tight"] .tn-lead-rest { display: none; }
+.tn-lead[data-cut]::before { content: "…"; }
+.tn-pill[data-lead-fit="gone"] .tn-lead { display: none; }
+.tn-icon, .tn-sep, .tn-kind { flex-shrink: 0; }
+.tn-sep { color: var(--text-muted); }
+.tn-kind {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+.tn-what { font-size: 12px; color: var(--text-secondary); }
+
+.tn-host[data-link] { z-index: 100005; }
+.tn-divider, .tn-link { flex-shrink: 0; }
+.tn-divider {
+  inline-size: 1px;
+  block-size: 14px;
+  margin-inline: 2px;
+  background: var(--border-strong);
+}
+.tn-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  cursor: pointer;
+  font-weight: 500;
+}
+.tn-link:hover { text-decoration: underline; }
+.tn-link:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}

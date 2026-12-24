@@ -1,0 +1,9 @@
+{
+  "identifier": "id",
+  "fields": {
+    "id": { "key": "id", "type": "text", "required": true },
+    "title": { "key": "title", "type": "text", "required": true },
+    "body": { "type": "text" }
+  },
+  "body": "body"
+}

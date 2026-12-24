@@ -1,0 +1,162 @@
+[
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 116,
+    "column": 6,
+    "source": "typeof v !== 'number'",
+    "replacement": "false",
+    "reason": "Number.isFinite rejects every value with a non-number type without coercion. The following Number.isFinite check therefore already rejects everything rejected by the removed typeof guard."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 119,
+    "column": 8,
+    "source": "f.min !== undefined",
+    "replacement": "true",
+    "reason": "When no numeric minimum is declared, comparing a finite number with undefined converts the missing bound to NaN and yields false. For every declared bound the original and mutant both compare with that same number."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 120,
+    "column": 8,
+    "source": "f.max !== undefined",
+    "replacement": "true",
+    "reason": "When the upper bound is missing, a greater-than comparison with undefined is false. With a numeric upper bound present, both evaluate the same comparison."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 165,
+    "column": 83,
+    "source": "{ type: 'text' }",
+    "replacement": "{}",
+    "reason": "An implicit body field is populated only by parseMarkdown.body, which is always a string. Its synthesized declaration supplies no constraints, so deleting the type text check cannot yield a problem for an implicit body. All externally supplied body values are separately checked before encoding."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 165,
+    "column": 91,
+    "source": "'text'",
+    "replacement": "\"\"",
+    "reason": "The only generated text field is the body. Parsed bodies are strings by construction, and the write path validates requested bodies. Changing this generated type affects no returned declarations or rows. The separate fields map still records it as body."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 208,
+    "column": 11,
+    "source": "p.row.id",
+    "replacement": "true",
+    "reason": "Omitting the guard counts missing IDs under the empty key. The duplicate check only looks up an ID when that ID is truthy, and a blank or missing ID always maps to null. No returned problem can observe the extra count."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 289,
+    "column": 67,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "During add the placeholder represents a prospective note. The new page always overwrites its fingerprint with the digest of the rendered bytes before it is staged or compared. The placeholder digest is never published or used for creating a named child."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 303,
+    "column": 13,
+    "source": "current.issue",
+    "replacement": "false",
+    "reason": "An unreadable or unparsable page has no identifier, and its only reported problem omits the field property. It cannot match a nonblank id or enter the checked position repair set. Every selected page has already parsed without an issue."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 303,
+    "column": 50,
+    "source": "'contract'",
+    "replacement": "\"\"",
+    "reason": "The code is inside an unreachable selected-page error arm. Pages with parse errors have a null id and only report a file-level error without the identifier field, so neither supported selector admits them."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 327,
+    "column": 51,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "Each selectable existing page has decoded successfully, and the empty page supplied for add comes from Buffer.alloc(0) which decodes to the empty string. Therefore current.text is always defined at the call to updateMarkdown."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 334,
+    "column": 27,
+    "source": "p !== current",
+    "replacement": "true",
+    "reason": "If the selected page were its own normalized-id match, its normalized id would equal next.row.id, falsifying the next conjunct. If the id differs, that same page cannot match and comparing it has no effect."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 465,
+    "column": 43,
+    "source": "'markdown-folder'",
+    "replacement": "\"\"",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result. The rest of the key, the folder's path and its contract, still tells it from the other engines' keys: theirs are files."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 472,
+    "column": 6,
+    "source": "(parsed) => parsed.rows.length + 1",
+    "replacement": "() => undefined",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownFolder.ts",
+    "line": 472,
+    "column": 18,
+    "source": "parsed.rows.length + 1",
+    "replacement": "parsed.rows.length - 1",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownText.ts",
+    "line": 31,
+    "column": 10,
+    "source": "n < 0",
+    "replacement": "false",
+    "reason": "A fence's line starts after a line feed or at the start (the fence pattern's lookbehind), so a header's text is empty or ends in one, and a value's end is inside it: a line feed is always found."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownText.ts",
+    "line": 76,
+    "column": 12,
+    "source": "i < text.length",
+    "replacement": "i <= text.length",
+    "reason": "parseMarkdown takes the header up to a closing delimiter at the beginning of a line. A nonempty TOML header therefore ends in a newline. smol-toml has already rejected unterminated strings and arrays before token spans are scanned. The last valid assignment reaches a closed value and exits on that newline or its comment before the index can reach text.length; an empty header has no assignment to scan."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownText.ts",
+    "line": 179,
+    "column": 58,
+    "source": "span.start - 1",
+    "replacement": "span.start + 1",
+    "reason": "Reached only where the value starts with a dash and a space or tab, so neither of the two characters is a line break."
+  },
+  {
+    "file": "src/main/sources/engines/markdownFolder/markdownText.ts",
+    "line": 230,
+    "column": 13,
+    "source": "p.format !== 'yaml'",
+    "replacement": "false",
+    "reason": "Reached only when something stands before the key on its line, which TOML's top-level keys never have: the assignment's span starts at its own line."
+  },
+  {
+    "file": "src/main/sources/folderObservation.ts",
+    "line": 15,
+    "column": 3,
+    "source": "a.name < b.name",
+    "replacement": "a.name <= b.name",
+    "reason": "Distinct entries of a directory cannot have identical names. The comparator can only tie when a sorting implementation compares an entry with itself; returning either sign then makes no observable change to the order of distinct names."
+  },
+  {
+    "file": "src/main/sources/folderObservation.ts",
+    "line": 43,
+    "column": 11,
+    "source": "{ return }",
+    "replacement": "{}",
+    "reason": "The function ends there either way, giving undefined."
+  }
+]

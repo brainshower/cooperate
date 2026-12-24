@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}kanban",
+  "description": "{{brand.name}} shared research board tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

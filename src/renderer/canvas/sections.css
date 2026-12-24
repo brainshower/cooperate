@@ -1,0 +1,98 @@
+.section-dialog {
+  margin: auto;
+  width: 346px;
+  max-width: 95vw;
+  border-radius: 14px;
+  padding: 22px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+.section-dialog::backdrop {
+  background: #0006;
+}
+.section-dialog form {
+  display: grid;
+  gap: 14px;
+}
+.section-dialog input {
+  height: 39px;
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  padding: 10px;
+  border-radius: 6px;
+}
+.section-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.section-dialog button {
+  padding: 8px 11px;
+  font-weight: 650;
+  line-height: 17px;
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+.section-dialog button[type='submit'] {
+  background: var(--primary-fill);
+  color: var(--text-on-accent);
+}
+.section-dialog button:disabled {
+  opacity: 0.45;
+}
+.canvas-section {
+  position: absolute;
+  --ink: var(--paper);
+  --fill: color-mix(in srgb, var(--paper) 13%, transparent);
+}
+:root[data-theme='light'] .canvas-section {
+  --ink: oklch(from var(--paper) 0.46 c h);
+  --fill: color-mix(in srgb, oklch(from var(--paper) 0.74 c h) 35%, transparent);
+}
+[data-section-heading] {
+  height: 29px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  top: 0;
+  transform-origin: top left;
+  cursor: grab;
+  white-space: nowrap;
+  min-width: 80px;
+  padding: 5px 9px;
+  color: var(--ink);
+  background: var(--surface-1);
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  font:
+    600 14px/17px -apple-system,
+    system-ui,
+    sans-serif;
+  touch-action: none;
+  /* Above the corner resize targets: a press on the title moves the section. */
+  z-index: 1;
+}
+/* Inside, the title is part of the section: a wash of its colour tucked into the corner,
+ * 4 px in, its corners nested inside the section's. */
+[data-section-heading='inside'] {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 16%, var(--surface-1));
+}
+[data-section-heading]:active {
+  cursor: grabbing;
+}
+[data-section-heading='outside'] {
+  box-shadow: 0 8px 25px #0003;
+  border-color: color-mix(in oklab, var(--ink), var(--border-subtle));
+}
+[data-section-heading] span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

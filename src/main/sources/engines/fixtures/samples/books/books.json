@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "updated": "2026-11-20",
+  "books": [
+    {
+      "isbn": "978-0-00-000001-1",
+      "title": "The Quiet Orchard",
+      "authors": [
+        {
+          "name": "Mara Ellison"
+        }
+      ],
+      "year": 2019,
+      "status": "read",
+      "rating": 4,
+      "tags": [
+        "fiction"
+      ]
+    },
+    {
+      "isbn": "978-0-00-000002-8",
+      "title": "Maps of Small Rivers",
+      "authors": [
+        {
+          "name": "Tobias Wren"
+        },
+        {
+          "name": "Ines Calder"
+        }
+      ],
+      "year": 2022,
+      "status": "reading",
+      "tags": [
+        "nature",
+        "essays"
+      ]
+    },
+    {
+      "isbn": "978-0-00-000003-5",
+      "title": "Practical Bookbinding",
+      "authors": [
+        {
+          "name": "Hal Prentice"
+        }
+      ],
+      "year": 2015,
+      "status": "to-read",
+      "tags": []
+    }
+  ]
+}

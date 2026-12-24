@@ -1,0 +1,39 @@
+{
+  "format": "xlsx",
+  "sheet": "People",
+  "headerRow": 3,
+  "identifier": "email",
+  "end": "blank-row",
+  "fields": {
+    "name": {
+      "column": "Full name",
+      "type": "text",
+      "required": true
+    },
+    "email": {
+      "column": "E-mail",
+      "type": "text",
+      "required": true,
+      "format": "email"
+    },
+    "company": {
+      "column": "Org",
+      "type": "text"
+    },
+    "status": {
+      "column": "Stage",
+      "type": "choice",
+      "required": true,
+      "allowed": [
+        "Lead",
+        "Proposal",
+        "Won",
+        "Lost"
+      ]
+    },
+    "notes": {
+      "column": "Notes",
+      "type": "text"
+    }
+  }
+}

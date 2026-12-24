@@ -1,0 +1,105 @@
+[
+  {
+    "name": "powerpoint.pptx",
+    "file": "powerpoint.pptx",
+    "producer": "Microsoft PowerPoint for Mac",
+    "exercises": [
+      "native OOXML package",
+      "killable parser",
+      "read-only"
+    ],
+    "license": "CoOperate synthetic fixture"
+  },
+  {
+    "name": "keynote.pptx",
+    "file": "keynote.pptx",
+    "producer": "Apple Keynote 15.3 export of the synthetic review deck",
+    "exercises": [
+      "Keynote PowerPoint export",
+      "read-only",
+      "killable parser"
+    ],
+    "license": "CoOperate synthetic fixture"
+  },
+  {
+    "name": "word.docx",
+    "file": "word.docx",
+    "producer": "Microsoft Word for Mac",
+    "exercises": [
+      "native OOXML package",
+      "killable parser",
+      "read-only"
+    ],
+    "license": "CoOperate synthetic fixture"
+  },
+  {
+    "name": "Outline.docx",
+    "file": "Outline.docx",
+    "producer": "LibreOffice Writer 26.8.3.1",
+    "exercises": [
+      "native OOXML package",
+      "killable parser",
+      "read-only"
+    ],
+    "license": "CoOperate synthetic fixture"
+  },
+  {
+    "name": "large.pptx",
+    "generated": "large",
+    "producer": "CoOperate synthetic fixtures",
+    "license": "CoOperate synthetic fixture",
+    "exercises": [
+      "large",
+      "read-only"
+    ]
+  },
+  {
+    "name": "notes.md",
+    "generated": "markdown",
+    "producer": "CoOperate synthetic fixtures",
+    "license": "CoOperate synthetic fixture",
+    "exercises": [
+      "markdown",
+      "read-only"
+    ]
+  },
+  {
+    "name": "broken.pptx",
+    "generated": "malformed",
+    "producer": "CoOperate synthetic fixtures",
+    "license": "CoOperate synthetic fixture",
+    "exercises": [
+      "malformed",
+      "read-only"
+    ],
+    "refusal": [
+      "contract"
+    ]
+  },
+  {
+    "name": "empty.pptx",
+    "generated": "empty",
+    "producer": "CoOperate synthetic fixtures",
+    "license": "CoOperate synthetic fixture",
+    "exercises": [
+      "empty",
+      "read-only"
+    ],
+    "refusal": [
+      "contract"
+    ]
+  },
+  {
+    "name": "loops.md",
+    "generated": "loop",
+    "producer": "CoOperate synthetic fixtures",
+    "license": "CoOperate synthetic fixture",
+    "exercises": [
+      "loop",
+      "read-only"
+    ],
+    "refusal": [
+      "contract"
+    ]
+  }
+]

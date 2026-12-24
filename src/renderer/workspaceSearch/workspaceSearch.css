@@ -1,0 +1,143 @@
+/* Geometry from workspace-search-ui-concepts.html v5; colours are
+   bound to Cate tokens by the Frontend Build Spec. */
+.ws-modes { gap:2px; flex-shrink:0; }
+.ws-mode { width:28px; height:26px; border:0; border-radius:7px; display:flex; align-items:center; justify-content:center; }
+.ws-mode[aria-pressed="true"] { box-shadow:0 1px 2px rgb(0 0 0 / 35%); }
+.ws-glass { position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none; }
+.ws-query { width:100%; line-height:1.5; padding:9px 88px 9px 32px; }
+.ws-toggles { position:absolute; right:7px; top:50%; transform:translateY(-50%); display:flex; gap:3px; }
+.ws-toggles button { width:22px; height:22px; border-radius:7px; font-size:12px; }
+.ws-toggles button[aria-pressed="false"] { color:var(--text-secondary); }
+.ws-results-list { display:flex; flex-direction:column; gap:8px; padding:8px 8px 12px; }
+.ws-row { line-height:1.5; display:flex; flex-direction:column; gap:6px; padding:12px 13px; border-radius:11px; }
+.ws-row:hover { background:var(--surface-3); }
+.ws-row[data-row-selected="true"], .ws-subhit[data-selected="true"] {
+  background:color-mix(in srgb, var(--focus-blue) 16%, transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--focus-blue) 35%, transparent);
+}
+.ws-headline { gap:9px; }
+.ws-file-icon, .ws-file-icon svg { width:16px; height:16px; }
+.ws-filename { font-size:13.5px; font-weight:550; flex-shrink:1; }
+.ws-directory { font-size:11.5px; margin-left:8px; font-weight:400; }
+/* Board and map rows: where the item is, in the folder's slot. */
+.ws-location { font-size:11.5px; margin-left:8px; font-weight:400; }
+.ws-row[data-archived="true"] { opacity:.62; }
+/* Chat rows: a private chat's lock after the title; a web result's address after its title. */
+.ws-row [data-chat-private] { margin-left:5px; }
+.ws-web-url { margin-left:6px; }
+.ws-chip { font-size:11px; line-height:1.5; padding:2px 9px; border:1px solid var(--border-subtle); border-radius:20px; }
+.ws-snippet { font-size:12.5px; line-height:1.5; padding-left:25px; overflow-wrap:anywhere; }
+.ws-subhits { display:flex; flex-direction:column; gap:0; margin:2px 0 0 25px; border-left:1px solid var(--border-subtle); }
+.ws-subhit { gap:9px; padding:6px 0 6px 12px; font-size:12px; }
+.ws-more-sections { align-self:flex-start; padding:5px 0 2px 12px; margin-left:25px; font-size:11.5px; color:var(--focus-blue); }
+.ws-load-more { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; margin:4px 6px 2px; padding:10px; border-radius:10px; border:1px dashed var(--border-strong); background:transparent; color:var(--focus-blue); font-size:12.5px; font-weight:550; }
+.ws-load-count { color:var(--text-muted); font-size:11.5px; font-weight:400; }
+.ws-load-more:disabled { border:1px solid var(--border-subtle); color:var(--text-muted); }
+.ws-empty { padding:34px 22px 40px; gap:10px; }
+.ws-spinner { width:22px; height:22px; border:2.5px solid var(--surface-4); border-top-color:var(--focus-blue); border-radius:50%; animation:ws-spin .8s linear infinite; }
+@keyframes ws-spin { to { transform:rotate(360deg); } }
+.ws-status { line-height:1.5; display:grid; grid-template-columns:minmax(0,1fr) auto; flex-shrink:0; font-size:12px; color:var(--text-muted); background:var(--surface-1); }
+.ws-counts { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:11px 16px; }
+.ws-separator { opacity:.4; }
+/* The index state: part of the counts line, and one block of its own in a narrow pinned search. */
+.ws-indexed { display:contents; }
+/* Kind filter in the counts line: All · Files · Boards · Maps. */
+.ws-kinds { display:flex; gap:2px; padding:2px; border-radius:8px; border:1px solid var(--border-subtle); background:var(--surface-2); }
+.ws-kind { padding:1px 9px; border:0; border-radius:6px; background:transparent; color:var(--text-secondary); font-size:12px; line-height:1.5; white-space:nowrap; }
+.ws-kind:hover { background:var(--surface-hover); color:var(--text-primary); }
+.ws-kind[aria-checked="true"] { background:var(--surface-4); color:var(--text-primary); box-shadow:0 1px 2px rgb(0 0 0 / 35%); }
+.ws-kind-count { margin-left:4px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+.ws-kind[aria-checked="true"] .ws-kind-count { color:var(--text-secondary); }
+.ws-failure-details { display:contents; }
+.ws-failure-summary { grid-column:2; grid-row:1; display:flex; align-items:center; gap:8px; padding:9px 12px; font-weight:600; color:var(--activity-orange); cursor:pointer; list-style:none; }
+.ws-failure-summary::-webkit-details-marker { display:none; }
+.ws-failure-caret { transition:transform .15s; }
+.ws-failure-details[open] .ws-failure-caret { transform:rotate(90deg); }
+.ws-failures { grid-column:1/-1; grid-row:2; min-height:0; margin:0 12px 10px; padding:2px 12px 10px; border:1px solid color-mix(in srgb, var(--activity-orange) 35%, transparent); border-radius:10px; background:color-mix(in srgb, var(--activity-orange) 10%, transparent); overflow-y:scroll; scrollbar-gutter:stable; }
+.ws-failures::-webkit-scrollbar { width:9px; }
+.ws-failures::-webkit-scrollbar-track { background:transparent; }
+.ws-failures::-webkit-scrollbar-thumb { background:var(--surface-5); border-radius:6px; }
+.ws-failure-row { display:flex; align-items:center; gap:9px; padding:4px 0; font-size:12.5px; border-top:1px solid var(--border-subtle); }
+.ws-failure-row:first-child { border-top:0; }
+.ws-failure-reason { margin-left:auto; font-size:11px; overflow-wrap:anywhere; }
+.ws-cold-bar { grid-column:1/-1; height:3px; margin:0 16px 10px; border-radius:2px; background:var(--surface-4); overflow:hidden; }
+.ws-cold-bar span { display:block; width:40%; height:100%; background:var(--focus-blue); animation:ws-indexing 1.15s ease-in-out infinite; }
+@keyframes ws-indexing { from { transform:translateX(-100%); } to { transform:translateX(350%); } }
+.ws-index-bar { grid-column:1/-1; height:3px; margin:0 16px 10px; border-radius:2px; background:var(--surface-4); overflow:hidden; }
+.ws-index-bar span { display:block; height:100%; background:var(--focus-blue); transition:width .3s ease; }
+
+/* C-11 result-row context menu (concept §5 v6). Portalled to <body>, above the overlay. */
+.ws-menu { position:fixed; z-index:60; width:210px; padding:5px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-1); box-shadow:0 12px 30px rgba(0,0,0,.45); font-size:12px; color:var(--text-primary); }
+.ws-menu-item { display:flex; width:100%; align-items:center; gap:9px; padding:7px 9px; border:0; border-radius:7px; background:transparent; color:inherit; text-align:left; outline:none; }
+.ws-menu-item svg { flex-shrink:0; color:var(--text-secondary); }
+.ws-menu-item[data-secondary] { padding:6px 9px; color:var(--text-secondary); }
+.ws-menu-item[data-secondary] svg { color:inherit; }
+.ws-menu-item[data-default] { background:var(--surface-3); }
+.ws-menu-item[data-default] svg { color:var(--focus-blue); }
+.ws-menu-item:hover, .ws-menu-item:focus-visible { background:var(--surface-hover); }
+/* DGAP-026: the default item stands on --surface-3, so the shared hover fill
+   would lower its emphasis. Step up to --surface-4 instead of fading. */
+.ws-menu-item[data-default]:hover, .ws-menu-item[data-default]:focus-visible { background:var(--surface-4); }
+.ws-menu-hint { margin-left:auto; font-size:10px; color:var(--text-muted); }
+.ws-menu-divider { height:1px; margin:4px 6px; background:var(--border-subtle); }
+/* Chromium supplies a details-content box; make its open children grid items. */
+.ws-failure-details[open]::details-content { display:contents; }
+
+[data-search-resize="true"] [data-resize-overlay="bottomRight"]::after {
+  content:""; position:absolute; right:2px; bottom:2px; width:8px; height:8px;
+  border-right:2px solid var(--text-muted); border-bottom:2px solid var(--text-muted);
+  border-radius:0 0 3px 0; opacity:.7; pointer-events:none;
+}
+
+.ws-hint { display:flex; flex-shrink:0; align-items:center; gap:16px; padding:9px 16px 14px; border-top:1px solid var(--border-subtle); font-size:11.5px; line-height:1.5; color:var(--text-muted); }
+.ws-hint > span { white-space:nowrap; }
+.ws-hint > span:last-child { margin-left:auto; }
+.ws-hint kbd { background:var(--surface-3); border:1px solid var(--border-subtle); border-bottom-width:2px; border-radius:6px; padding:1px 7px; font-size:11px; }
+.ws-state-icon { position:relative; width:34px; height:34px; flex-shrink:0; color:var(--text-muted); opacity:.7; }
+.ws-state-icon[data-slashed]::after { content:""; position:absolute; width:38px; height:2px; top:16px; left:-2px; transform:rotate(45deg); background:currentColor; }
+.ws-state-headline { font-size:14px; font-weight:550; line-height:1.5; color:var(--text-secondary); }
+.ws-state-copy { font-size:12.5px; line-height:1.5; color:var(--text-muted); max-width:44ch; }
+.ws-scope-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:6px; }
+.ws-scope-pills span { font-size:11px; line-height:1.5; padding:3px 10px; border-radius:20px; background:var(--surface-2); border:1px solid var(--border-subtle); color:var(--text-muted); }
+.ws-directory { direction:rtl; text-align:left; }
+[data-host="panel"] .ws-counts { padding:8px 12px; }
+[data-host="panel"] .ws-results-list { padding:6px 6px 10px; }
+[data-host="panel"] .ws-row { padding:10px 11px; }
+/* Pinned panel: a board or map row puts its location on its own line, so the name keeps the room. */
+[data-host="panel"] .ws-row[data-item-kind] .ws-headline { flex-wrap:wrap; row-gap:0; }
+[data-host="panel"] .ws-row[data-item-kind] .ws-filename { flex:1 1 0; min-width:3ch; }
+[data-host="panel"] .ws-row[data-item-kind] .ws-location { order:10; flex-basis:100%; margin-left:25px; }
+
+/* Narrow Panels C-9: a pinned search under 558 px inside. The overlay is a container too, so every
+   rule names the panel. */
+@container (width < 558px) {
+  [data-host="panel"] form > div:first-child { flex-wrap:wrap; justify-content:space-between; }
+  [data-host="panel"] .ws-field { order:3; flex:0 0 100%; }
+  [data-host="panel"] .ws-options { grid-template-columns:minmax(0,1fr); padding-top:12px; }
+  [data-host="panel"] .ws-options > label { grid-column:1; }
+  [data-host="panel"] .ws-status { grid-template-columns:minmax(0,1fr) auto; }
+  [data-host="panel"] .ws-counts { padding:10px 12px; }
+  /* With filters: they take the first row, the index state and "unreadable" share the second. */
+  [data-host="panel"] .ws-counts:has(.ws-kinds) { display:contents; }
+  [data-host="panel"] .ws-kinds { grid-column:1/-1; grid-row:1; flex-wrap:wrap; gap:4px; margin:10px 12px 0; padding:0; border:0; background:transparent; }
+  [data-host="panel"] .ws-kind { padding:3px 9px; border:1px solid var(--border-subtle); border-radius:8px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  [data-host="panel"] .ws-counts:has(.ws-kinds) > .ws-separator { display:none; }
+  [data-host="panel"] .ws-counts:has(.ws-kinds) > .ws-indexed { grid-column:1; grid-row:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px 12px; }
+  [data-host="panel"] .ws-counts:has(.ws-kinds) + .ws-failure-details > .ws-failure-summary { grid-row:2; }
+  [data-host="panel"] .ws-failure-summary > .ws-separator { display:none; }
+  [data-host="panel"] .ws-counts:has(.ws-kinds) + .ws-failure-details > .ws-failures { grid-row:3; }
+  /* Every row: name and score, then where it is and its labels. [data-row-selected] is on every row;
+     it outranks the [data-item-kind] rules above. */
+  [data-host="panel"] .ws-row[data-row-selected] .ws-headline { flex-wrap:wrap; row-gap:2px; padding-left:25px; }
+  [data-host="panel"] .ws-row[data-row-selected] .ws-headline > .ws-file-icon { margin-left:-25px; }
+  [data-host="panel"] .ws-row[data-row-selected] .ws-filename { flex:1 1 0; min-width:0; }
+  [data-host="panel"] .ws-row[data-row-selected] .ws-headline > .ml-auto { order:2; }
+  [data-host="panel"] .ws-row[data-row-selected] .ws-headline::after { content:""; order:2; flex-basis:100%; height:0; }
+  [data-host="panel"] .ws-row[data-row-selected] .ws-directory { order:3; flex:0 1 auto; max-width:50%; margin-left:0; }
+  [data-host="panel"] .ws-row[data-row-selected] .ws-headline > .ws-chip { order:4; flex:1 1 0; min-width:0; max-width:max-content; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* A board, map, chat or record's location is cut before its labels, and keeps a little room. */
+  [data-host="panel"] .ws-row[data-row-selected] .ws-location { order:3; flex:1 1 0; max-width:max-content; margin-left:0; }
+  [data-host="panel"] .ws-row[data-row-selected] .ws-location ~ .ws-chip { flex:0 0 auto; max-width:75%; }
+  [data-host="panel"] .ws-row[data-row-selected] .ws-chip + .ws-chip { max-width:50%; }
+  [data-host="panel"] .ws-subhit > .ws-chip { max-width:50%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}

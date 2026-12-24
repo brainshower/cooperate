@@ -1,0 +1,4 @@
+[
+  { "name": "libreoffice.ods", "file": "libreoffice.ods", "producer": "LibreOffice Calc 26.8.3.1", "exercises": ["ODS reads", "same Calc workbook exported to XLSX", "read-only"], "license": "CoOperate synthetic fixture" },
+  { "name": "damaged.ods", "generated": "malformed", "producer": "CoOperate stress suite", "exercises": ["corrupt ODS"], "license": "CoOperate synthetic fixture", "refusal": ["contract"] }
+]

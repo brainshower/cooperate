@@ -1,0 +1,11 @@
+<!-- CoOperate symbol v1, brand colours (docs/branding/cooperate/v1/Cooperate-symbol.svg). Source for the app icon. The slit between the rings is cut out with a mask, so the file works on any background. Replace this file in a rebrand, then run npm run icons. -->
+<svg viewBox="14 14 124 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <mask id="slit" maskUnits="userSpaceOnUse" x="0" y="0" width="152" height="152">
+    <rect width="152" height="152" fill="white"/>
+    <line x1="76" y1="47.5" x2="76" y2="109.5" stroke="black" stroke-width="7"/>
+  </mask>
+  <g mask="url(#slit)">
+    <circle cx="76" cy="47.519" r="26.644" stroke="#0d9488" stroke-width="11"/>
+    <circle cx="76" cy="104.482" r="26.644" stroke="#e8612d" stroke-width="11"/>
+  </g>
+</svg>

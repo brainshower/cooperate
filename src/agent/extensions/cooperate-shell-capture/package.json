@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}shell-capture",
+  "description": "Observes shell exit status and duration",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

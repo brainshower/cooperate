@@ -1,0 +1,455 @@
+{
+  "chatMedia": {
+    "title": "Media",
+    "image": "Image",
+    "diagram": "Diagram",
+    "open": "Open in its own window",
+    "today": "Today"
+  },
+  "status": {
+    "name": {
+      "working": "Working",
+      "waitingOnSubAgents": "Waiting on sub-agents",
+      "waitingOnUser": "Waiting for you",
+      "idle": "Idle",
+      "failed": "Failed",
+      "closed": "Closed",
+      "finished": "Finished"
+    },
+    "closedWithOutcome": "Closed<detail> · {{outcome}}</detail>",
+    "dot": {
+      "working": "working",
+      "waitingOnSubAgents": "waiting on sub agents",
+      "needsInput": "needs input",
+      "waitingOnUser": "waiting on user",
+      "idle": "idle",
+      "failed": "failed",
+      "closed": "closed",
+      "finished": "finished"
+    }
+  },
+  "outcome": {
+    "done": "done",
+    "failed": "failed",
+    "stopped": "stopped",
+    "incomplete": "incomplete",
+    "escalated": "escalated",
+    "handedOff": "handed off"
+  },
+  "failure": {
+    "heading": {
+      "reported": "Why it failed · reported by the agent",
+      "turnError": "Why it failed · turn error",
+      "toolCall": "Why it failed · last failed tool call"
+    }
+  },
+  "activity": {
+    "thinking": "Thinking",
+    "writingReply": "Writing reply",
+    "failed": "Agent failed",
+    "terminal": {
+      "working": "Working",
+      "waitingForPermission": "Waiting for permission"
+    },
+    "waiting": {
+      "count": "Waiting on {{amount}} sub-agents",
+      "named": "Waiting on {{amount}} sub-agents · {{names}}",
+      "forAnswer": "Waiting for your answer"
+    },
+    "tool": {
+      "read": "Reading {{file}}",
+      "write": "Writing {{file}}",
+      "edit": "Editing {{file}}",
+      "outline": "Outlining {{file}}",
+      "run": "Running {{command}}",
+      "grep": "Searching for \"{{pattern}}\"",
+      "find": "Finding files {{pattern}}",
+      "list": "Listing {{name}}",
+      "searchWorkspace": "Searching workspace for \"{{query}}\"",
+      "setGoal": "Setting the goal",
+      "other": "Using {{tool}}",
+      "show": "Showing a panel",
+      "showFile": "Showing {{file}}",
+      "browser": {
+        "click": "Clicking the page",
+        "close": "Closing the browser",
+        "browse": "Browsing {{host}}",
+        "search": "Searching the page",
+        "read": "Reading the page",
+        "inspect": "Inspecting the page"
+      },
+      "board": {
+        "update": "Updating board {{name}}",
+        "read": "Reading board {{name}}",
+        "openTodo": "Opening to-do board"
+      },
+      "lock": {
+        "acquire": "Locking {{name}}",
+        "release": "Releasing {{name}}"
+      },
+      "map": {
+        "move": "Moving map {{name}}",
+        "update": "Updating map {{name}}",
+        "read": "Reading map {{name}}"
+      },
+      "plan": {
+        "prepare": "Preparing plan {{name}}"
+      },
+      "team": {
+        "readOverview": "Reading the agent overview",
+        "close": "Closing {{name}}",
+        "readMessages": "Reading messages from {{name}}",
+        "report": "Reporting {{name}}",
+        "stop": "Stopping {{name}}"
+      },
+      "terminal": {
+        "clearTarget": "Clearing the terminal target",
+        "list": "Listing terminals",
+        "select": "Selecting a terminal",
+        "read": "Reading the terminal",
+        "acquire": "Requesting terminal ownership",
+        "release": "Releasing the terminal",
+        "type": "Typing {{text}}",
+        "press": "Pressing {{keyName}}"
+      },
+      "artifact": {
+        "create": "Making artifact {{name}}",
+        "open": "Opening artifact {{name}}",
+        "show": "Showing artifact {{name}}",
+        "list": "Listing artifacts",
+        "rename": "Renaming artifact {{name}}",
+        "check": "Checking artifact {{name}}",
+        "changes": "Reading changes to artifact {{name}}"
+      },
+      "data": {
+        "list": "Listing extension items",
+        "describe": "Reading what an extension holds",
+        "show": "Looking at an extension item",
+        "records": "Listing records",
+        "read": "Reading a record",
+        "history": "Reading an item's history",
+        "join": "Asking for control of an item",
+        "new": "Making an extension item",
+        "set": "Changing an item's settings",
+        "add": "Adding a record",
+        "edit": "Editing a record",
+        "remove": "Removing a record",
+        "attach": "Attaching a file to a record",
+        "detach": "Taking an attachment off a record",
+        "apply": "Changing records",
+        "archive": "Archiving an item",
+        "restore": "Restoring an item",
+        "backups": "Listing an item's backups",
+        "revert": "Reverting an item to a backup",
+        "sheets": "Looking at a workbook's sheets",
+        "switch": "Switching an item to another sheet"
+      },
+      "extension": {
+        "call": "Running an extension action",
+        "list": "Listing extensions",
+        "describe": "Reading about an extension",
+        "add": "Installing an extension",
+        "open": "Opening an extension",
+        "reload": "Reloading an extension",
+        "screenshot": "Checking an extension",
+        "logs": "Reading an extension's logs",
+        "history": "Reading an extension's changelog"
+      },
+      "media": {
+        "open": "Opening {{file}}",
+        "control": "Controlling {{file}}",
+        "play": "Playing {{file}}",
+        "check": "Checking {{file}}",
+        "openPlayer": "Opening the player",
+        "controlPlayer": "Controlling the player",
+        "playPlayer": "Playing a range in the player",
+        "checkPlayer": "Checking the player",
+        "transcript": "Reading the transcript of {{file}}",
+        "transcriptPlayer": "Reading a transcript",
+        "frame": "Capturing frames of {{file}}",
+        "framePlayer": "Capturing frames"
+      },
+      "pptx": {
+        "outline": "Reading {{file}}",
+        "run": "Editing {{file}}",
+        "render": "Rendering slides of {{file}}",
+        "pdf": "Saving {{file}} as a PDF"
+      }
+    }
+  },
+  "timing": {
+    "quiet": "quiet {{duration}}",
+    "quietTooltip": "Quiet {{duration}}"
+  },
+  "actions": {
+    "goToWindow": "Go to window",
+    "reopenWindow": "Reopen window"
+  },
+  "header": {
+    "goal": {
+      "placeholder": "Set this agent's goal",
+      "edit": "Edit goal",
+      "set": "Set goal",
+      "field": "Goal",
+      "saveHint": "↵ save",
+      "cancelHint": "Esc cancel"
+    },
+    "whyFailed": "Why it failed",
+    "questionsOn": "Questions on <target><name/> ↗</target>",
+    "role": "Role: {{role}}",
+    "stats": {
+      "goToFinal": "View usage summary",
+      "takeSnapshot": "Take a stats snapshot"
+    }
+  },
+  "slideout": {
+    "title": "In this chat",
+    "close": "Close In this chat",
+    "empty": "Sub-agents, resources and files this agent uses will appear here.",
+    "attention": {
+      "needsInput": "A sub-agent needs your input",
+      "failed": "A sub-agent failed"
+    }
+  },
+  "sections": {
+    "titleWithAgent": "{{title}} · {{name}}",
+    "subAgents": {
+      "title": "Sub-agents"
+    },
+    "resources": {
+      "title": "Resources",
+      "inUse": "{{amount}} in use",
+      "row": "{{type}} · {{name}}",
+      "typePrefix": "{{type}} · ",
+      "closed": "closed"
+    },
+    "files": {
+      "title": "Files",
+      "summary": {
+        "read": "{{amount}} read",
+        "write": "{{amount}} write",
+        "edit": "{{amount}} edit",
+        "deleted": "{{amount}} deleted"
+      },
+      "menu": {
+        "openOnCanvas": "Open on canvas",
+        "openAsTab": "Open as tab"
+      },
+      "more": "More actions",
+      "renamedFrom": "renamed from {{path}}"
+    },
+    "skills": {
+      "title": "Skills",
+      "more": "More actions for {{name}}"
+    }
+  },
+  "markers": {
+    "letter": {
+      "read": "R",
+      "write": "W",
+      "edit": "E",
+      "deleted": "D"
+    },
+    "history": {
+      "read": "read",
+      "write": "written",
+      "edit": "edited",
+      "deleted": "deleted"
+    },
+    "live": {
+      "read": "now read",
+      "write": "now written",
+      "edit": "now edited",
+      "deleted": "now deleted"
+    }
+  },
+  "record": {
+    "why": {
+      "fileGone": "The file is gone, so it can't be opened.",
+      "terminalGone": "Its shell session ended, so the panel can't be reopened.",
+      "browserGone": "Its page session ended, so the panel can't be reopened.",
+      "panelGone": "Its panel is gone, so it can't be reopened.",
+      "artifactGone": "The artifact was deleted, so it can't be opened."
+    },
+    "file": {
+      "deleted": "Deleted",
+      "deletedCreated": "{{time}} · created in this session",
+      "deletedExisting": "{{time}} · existed before this session",
+      "beforeThat": "Before that",
+      "before": {
+        "read": "read at {{time}}",
+        "write": "written at {{time}}",
+        "edit": "edited at {{time}}",
+        "delete": "deleted at {{time}}",
+        "rename": "renamed at {{time}}",
+        "close": "closed at {{time}}"
+      },
+      "by": "By"
+    },
+    "resource": {
+      "closed": "Closed",
+      "lastActivity": "Last activity",
+      "access": "Access",
+      "accessWritten": "written",
+      "accessRead": "read"
+    },
+    "activity": {
+      "typed": "typed",
+      "typedDetail": "typed {{detail}}",
+      "pressed": "pressed",
+      "pressedDetail": "pressed {{detail}}",
+      "opened": "opened",
+      "openedDetail": "opened {{detail}}",
+      "read": "read",
+      "readDetail": "read {{detail}}",
+      "wrote": "wrote",
+      "wroteDetail": "wrote {{detail}}"
+    }
+  },
+  "subAgents": {
+    "failed": "failed",
+    "cannotReopen": "Can't reopen — its saved session is no longer available.",
+    "openFailed": "Could not open this agent's window. Try again.",
+    "pause": {
+      "withAncestor": "Paused with {{name}}",
+      "withTeam": "Paused with the team",
+      "withWorkspace": "Paused with the workspace"
+    },
+    "meta": {
+      "notMetered": "not metered",
+      "tokens": "{{tokens}} tokens",
+      "closed": "closed {{duration}}",
+      "ran": "ran {{duration}}",
+      "inState": "in state {{duration}}",
+      "age": "age {{duration}}"
+    },
+    "quotedActivity": "“{{text}}”",
+    "result": "Result · {{outcome}}",
+    "jump": {
+      "spawn": "Spawn in chat",
+      "spawnLetter": "S",
+      "return": "Return in chat",
+      "returnLetter": "R",
+      "notLoaded": "Not in the loaded chat"
+    }
+  },
+  "navigation": {
+    "errors": {
+      "showExisting": "Could not show this agent's existing window. Try again.",
+      "createWindow": "Could not create an agent window in this workspace. Try again.",
+      "showRestored": "The agent window was restored but could not be shown. Try again."
+    }
+  },
+  "events": {
+    "close": {
+      "verb": "Closed",
+      "meta": "{{how}} · {{time}}",
+      "unavailable": "Window closed",
+      "how": {
+        "windowClosedByYou": "window closed by you",
+        "windowClosedBy": "window closed by {{name}}",
+        "ended": "ended without returning"
+      }
+    },
+    "goal": {
+      "set": "Set goal",
+      "changed": "Changed goal",
+      "by": "by {{name}}",
+      "bySubject": "for {{subject}}, by {{name}}",
+      "byYou": "by you",
+      "byAgent": "by the agent",
+      "bySubjectYou": "for {{subject}}, by you",
+      "bySubjectAgent": "for {{subject}}, by the agent"
+    },
+    "return": {
+      "title": "{{name}} returned · {{outcome}}"
+    },
+    "spawn": {
+      "starting": "Starting sub-agents…",
+      "all_one": "Spawned {{count}} sub-agent",
+      "all_other": "Spawned {{count}} sub-agents",
+      "some_one": "Spawned {{started}} of {{count}} sub-agent",
+      "some_other": "Spawned {{started}} of {{count}} sub-agents",
+      "couldNotStart": "Could not start",
+      "notStarted": "Not started · {{reason}}"
+    }
+  },
+  "snapshot": {
+    "title": {
+      "final": "Saved usage snapshot · recorded as {{outcome}}",
+      "beforeCompaction": "Before compaction",
+      "manual": "Stats snapshot",
+      "completed": "Assignment completed",
+      "failed": "Assignment failed",
+      "incomplete": "Assignment ended with work remaining",
+      "escalated": "Assignment escalated",
+      "handedOff": "Assignment handed off",
+      "stopped": "Assignment stopped",
+      "endedByYou": "Agent ended by you",
+      "endedBy": "Agent ended by {{name}}",
+      "ended": "Agent ended",
+      "windowClosed": "Agent stopped because its window was closed",
+      "processExited": "Agent process exited unexpectedly"
+    },
+    "trigger": {
+      "automatic": "automatic",
+      "manual": "by you"
+    },
+    "delta": {
+      "since": "{{change}} since {{time}}",
+      "sinceStart": "since start"
+    },
+    "summary": {
+      "cost": "<b>{{cost}}</b> est.",
+      "compacted": "context {{before}} → {{after}} after",
+      "tokensTotal": "{{tokens}} tokens total"
+    },
+    "tiles": {
+      "context": "Context",
+      "contextUsage": "{{used}} of {{window}}",
+      "windowUnknown": "window unknown",
+      "tokens": "Tokens",
+      "cost": "Cost",
+      "costChange": "est. · {{change}}",
+      "costAccount": "signed in with a {{provider}} account",
+      "running": "Elapsed since conversation started",
+      "runningSince": "since {{time}}"
+    },
+    "mix": {
+      "title": "Where the tokens went",
+      "tooltip": {
+        "input": "Input: {{amount}} tokens",
+        "output": "Output: {{amount}} tokens",
+        "cache": "Cache: {{amount}} tokens"
+      },
+      "legend": {
+        "input": "Input <b>{{amount}}</b>",
+        "output": "Output <b>{{amount}}</b>",
+        "cache": "Cache <b>{{amount}}</b><em>read {{read}} · write {{write}}</em>"
+      }
+    },
+    "tree": {
+      "title": "With its {{amount}} sub-agents",
+      "total": "<b>{{tokens}}</b> tokens",
+      "totalWithCost": "<b>{{tokens}}</b> tokens · {{cost}}",
+      "legend": {
+        "self": "This agent <b>{{amount}}</b>",
+        "subAgents": "Sub-agents <b>{{amount}}</b>"
+      },
+      "notMetered_one": "{{count}} terminal sub-agent not metered",
+      "notMetered_other": "{{count}} terminal sub-agents not metered"
+    },
+    "footer": {
+      "messages_one": "{{count}} message from you · {{agent}} from the agent",
+      "messages_other": "{{count}} messages from you · {{agent}} from the agent",
+      "toolCalls_one": "{{count}} tool call",
+      "toolCalls_other": "{{count}} tool calls"
+    },
+    "explanation": "Usage totals cover this conversation up to this point, including cache reads and writes.",
+    "legacyGroup": {
+      "title_one": "Usage unchanged · {{count}} saved snapshot",
+      "title_other": "Usage unchanged · {{count}} saved snapshots",
+      "range": "{{from}} – {{to}}"
+    }
+  }
+}

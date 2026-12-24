@@ -1,0 +1,994 @@
+[
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 19,
+    "column": 32,
+    "source": "/^<c\\s+r=\"[A-Z]+\\d+\"\\s*\\/>$/",
+    "replacement": "/<c\\s+r=\"[A-Z]+\\d+\"\\s*\\/>$/",
+    "reason": "bare() is given single cell elements matched from the start of <c by cellPattern, so the start anchor never decides."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 19,
+    "column": 32,
+    "source": "/^<c\\s+r=\"[A-Z]+\\d+\"\\s*\\/>$/",
+    "replacement": "/^<c\\s+r=\"[A-Z]+\\d+\"\\S*\\/>$/",
+    "reason": "bare() decides on the library's cells only (out.cells); xlsx-populate writes an empty cell as <c r=\"A1\"/>, with nothing between the reference and />."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 19,
+    "column": 32,
+    "source": "/^<c\\s+r=\"[A-Z]+\\d+\"\\s*\\/>$/",
+    "replacement": "/^<c\\s+r=\"[A-Z]+\\d+\"\\s*\\/>/",
+    "reason": "bare() is given single cell elements that end where the element ends (cellPattern), so after />$ nothing can follow."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 19,
+    "column": 32,
+    "source": "/^<c\\s+r=\"[A-Z]+\\d+\"\\s*\\/>$/",
+    "replacement": "/^<c\\sr=\"[A-Z]+\\d+\"\\s*\\/>$/",
+    "reason": "bare() decides on the library's cells only (out.cells); xlsx-populate writes one space between <c and r=."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 24,
+    "column": 77,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "A self-closing row has no inner text; the fallback string holds no <c element, so matchAll finds no cell either way."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 75,
+    "column": 68,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "The fallback list is filtered by a shared-formula pattern a plain string never matches, so the cells found are the same (none)."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 105,
+    "column": 10,
+    "source": "/^<sheetData\\b[^>]*?(?=\\/?>)/",
+    "replacement": "/<sheetData\\b[^>]*?(?=\\/?>)/",
+    "reason": "The text searched is the match of sheetDataPattern, which starts with <sheetData, so the start anchor never decides."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 105,
+    "column": 10,
+    "source": "/^<sheetData\\b[^>]*?(?=\\/?>)/",
+    "replacement": "/^<sheetData\\b[>]*?(?=\\/?>)/",
+    "reason": "sheetData has no attributes in the SpreadsheetML schema (CT_SheetData), so in a file that keeps the schema the lazy attribute run is empty either way. A file that breaks it (<sheetData x=\"1\">) is refused either way: only the refusal's details differ."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 123,
+    "column": 55,
+    "source": "/<si\\b[^>]*?(?:\\/>|>[\\s\\S]*?<\\/si>)/g",
+    "replacement": "/<si\\b[>]*?(?:\\/>|>[\\s\\S]*?<\\/si>)/g",
+    "reason": "A string item has no attributes in the SpreadsheetML schema (CT_Rst), so the lazy attribute run is always empty either way."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/assembleSheet.ts",
+    "line": 139,
+    "column": 7,
+    "source": "end < 0",
+    "replacement": "end <= 0",
+    "reason": "The closing </sst> can't be at index 0: the string table's opening tag comes before it."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/formulaResults.ts",
+    "line": 8,
+    "column": 60,
+    "source": "['formula-results', resolve(target(path))]",
+    "replacement": "[]",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result. An empty key is still paired with the file's fingerprint, and only formula cells are kept under it."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/formulaResults.ts",
+    "line": 8,
+    "column": 61,
+    "source": "'formula-results'",
+    "replacement": "\"\"",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/formulaResults.ts",
+    "line": 16,
+    "column": 106,
+    "source": "cells => cells.length + 1",
+    "replacement": "() => undefined",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/formulaResults.ts",
+    "line": 16,
+    "column": 115,
+    "source": "cells.length + 1",
+    "replacement": "cells.length - 1",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 54,
+    "column": 31,
+    "source": "xml.replace(/>\\s+</g, '><').replace(/\\s+/g, ' ').replace(/<(\\w+)([^>]*?)><\\/\\1>/g, '<$1$2/>').replace(/ ?\\/>/g, '/>').trim()",
+    "replacement": "xml.replace(/>\\s+</g, '><').replace(/\\s+/g, ' ').replace(/<(\\w+)([^>]*?)><\\/\\1>/g, '<$1$2/>').replace(/ ?\\/>/g, '/>')",
+    "reason": "blocks passes complete style tags with no outer whitespace. The alignment call passes its attribute capture without trailing whitespace, and the later lookahead inserts exactly the same one leading space that trim would remove. Empty alignment attributes have neither whitespace nor an inserted space."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 54,
+    "column": 133,
+    "source": "/ ?\\/>/g",
+    "replacement": "/ \\/>/g",
+    "reason": "Removing an optional space and re-emitting /> is identical to replacing only a space followed by />. When no space precedes it, the original replacement emits exactly the text it matched."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 57,
+    "column": 34,
+    "source": "/^<(\\w+)([^>]*)>([\\s\\S]*)<\\/\\1>$/",
+    "replacement": "/<(\\w+)([^>]*)>([\\s\\S]*)<\\/\\1>$/",
+    "reason": "canon receives one complete style element captured by blocks, with no prefix or suffix. Its corresponding root and closing tag necessarily span the entire string."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 57,
+    "column": 34,
+    "source": "/^<(\\w+)([^>]*)>([\\s\\S]*)<\\/\\1>$/",
+    "replacement": "/^<(\\w+)([^>]*)>([\\s\\S]*)<\\/\\1>/",
+    "reason": "canon receives one complete style element captured by blocks, with no prefix or suffix. Its corresponding root and closing tag necessarily span the entire string."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 69,
+    "column": 78,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "plainText returns only the contents of t elements after removing phonetic elements. Neither the original empty replacement nor the replacement text contains a t element."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 73,
+    "column": 62,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "richOf extracts self-closing property elements from the run-property body. Neither a missing body nor the literal fallback text contains an XML element."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 88,
+    "column": 65,
+    "source": "value === null",
+    "replacement": "false",
+    "reason": "A cell with no value then gets a kind from its t attribute instead of none. Every comparison reads the kind only when there is a value (diff's kind check, the engine's norm), so no result changes."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 108,
+    "column": 78,
+    "source": "/<v\\b[^>]*?(?:\\/>|>[\\s\\S]*?<\\/v>)/",
+    "replacement": "/<v\\b[>]*?(?:\\/>|>[\\s\\S]*?<\\/v>)/",
+    "reason": "A cell's <v> has no attributes in the SpreadsheetML schema, so in a file that keeps the schema the lazy attribute run is empty either way. A file that breaks it (<v xml:space=\"preserve\">) is refused either way: only the refusal's details differ."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 108,
+    "column": 126,
+    "source": "/<is\\b[^>]*?(?:\\/>|>[\\s\\S]*?<\\/is>)/",
+    "replacement": "/<is\\b[>]*?(?:\\/>|>[\\s\\S]*?<\\/is>)/",
+    "reason": "An inline string (<is>, CT_Rst) has no attributes in the SpreadsheetML schema, so in a file that keeps the schema the lazy attribute run is empty either way. A file that breaks it (<is xml:space=\"preserve\">) is refused either way: only the refusal's details differ."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 134,
+    "column": 180,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "A rule without sqref has no parsable A1 anchor. Both fallback strings fail the anchored address matcher, preserving the original formula body."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 169,
+    "column": 58,
+    "source": "/^(?=\\S)/",
+    "replacement": "/(?=\\S)/",
+    "reason": "norm trims the attribute string before the regex runs. Its first non-whitespace character is therefore at index zero for every nonempty result; an empty result matches neither regex."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 191,
+    "column": 112,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "For a self-closed shared-string entry, both the empty fallback and the placeholder lack t and r elements. plainText returns the empty string and richOf returns null in either case."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 218,
+    "column": 165,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "A missing r:id cannot identify an external link relationship. Both lookup keys are invalid XML relationship IDs (empty or containing spaces), so the local hyperlink location is used in either case."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 236,
+    "column": 110,
+    "source": "/\\s+/g",
+    "replacement": "/\\s/g",
+    "reason": "Global deletion of each whitespace character removes precisely the characters deleted by global deletion of each contiguous whitespace run."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/inspect.ts",
+    "line": 265,
+    "column": 63,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "Only the second and third entries of this destructuring are used. An empty array and an array containing a single string both leave letters and row undefined."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/keepResults.ts",
+    "line": 18,
+    "column": 53,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "Self-closing cells contain no formula or cached value. Both the empty string and the replacement plain text fail the formula and value element patterns; this internal fallback is never serialized."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/keepResults.ts",
+    "line": 37,
+    "column": 11,
+    "source": "group !== undefined",
+    "replacement": "true",
+    "reason": "Saving an extra master under undefined cannot resolve a child: the children map only stores defined shared group IDs."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/keepResults.ts",
+    "line": 38,
+    "column": 16,
+    "source": "group !== undefined",
+    "replacement": "true",
+    "reason": "A formula child without a shared group cannot match a master: the master map only stores defined shared group IDs. Storing an extra unresolved child leaves the formula text map unchanged."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/keepResults.ts",
+    "line": 75,
+    "column": 11,
+    "source": "inner === undefined",
+    "replacement": "false",
+    "reason": "A self-closing cell has no formula. Without the early return its new formula text is absent, so the later oldText/newText guard always returns the original XML, including its self-closing spelling."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/keepResults.ts",
+    "line": 78,
+    "column": 11,
+    "source": "!r",
+    "replacement": "false",
+    "reason": "The original-cell map admits only nonempty addresses. Without an address old.get(r) yields no cell and the next guard returns the identical XML."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/keepResults.ts",
+    "line": 80,
+    "column": 11,
+    "source": "!from",
+    "replacement": "false",
+    "reason": "A null source (a new or emptied cell) has no entry in the original cells, so the next check (!was) returns the cell unchanged just the same."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/moveFormula.ts",
+    "line": 9,
+    "column": 23,
+    "source": "/\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*'(?=!)|\\[(?:'[^]|[^[\\]'])*\\]|!\\$?[A-Z]{1,3}\\$?\\d+(?::\\$?[A-Z]{1,3}\\$?\\d+)?|(^|[^A-Za-z0-9_.!\\]$])(\\$?)([A-Z]{1,3})(\\$?)(\\d+)(?![\\d(A-Za-z_!])/g",
+    "replacement": "/\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*'(?=!)|\\[(?:'[^]|[^[\\]'])*\\]|!\\$?[A-Z]{1,3}\\$?\\d+(?::\\$?[A-Z]{1,3}\\$?\\d)?|(^|[^A-Za-z0-9_.!\\]$])(\\$?)([A-Z]{1,3})(\\$?)(\\d+)(?![\\d(A-Za-z_!])/g",
+    "reason": "Only the first row digit of the last component of a qualified range is needed to protect its address. The remaining digits cannot start a standalone A1 reference and remain verbatim."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/moveFormula.ts",
+    "line": 9,
+    "column": 23,
+    "source": "/\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*'(?=!)|\\[(?:'[^]|[^[\\]'])*\\]|!\\$?[A-Z]{1,3}\\$?\\d+(?::\\$?[A-Z]{1,3}\\$?\\d+)?|(^|[^A-Za-z0-9_.!\\]$])(\\$?)([A-Z]{1,3})(\\$?)(\\d+)(?![\\d(A-Za-z_!])/g",
+    "replacement": "/\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*'(?=!)|\\[(?:'[^]|[^[\\]'])*\\]|!\\$?[A-Z]{1,3}\\$?\\d+(?::\\$?[A-Z]{1,3}\\$?\\d+)|(^|[^A-Za-z0-9_.!\\]$])(\\$?)([A-Z]{1,3})(\\$?)(\\d+)(?![\\d(A-Za-z_!])/g",
+    "reason": "A qualified range still matches the token. For a qualified singleton the alternative may stop matching, but its ! and optional $ already exclude the address from the unqualified-reference branch. Its text is preserved either way."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 2,
+    "column": 68,
+    "source": "/^\\d{4}-\\d{2}-\\d{2}$/",
+    "replacement": "/\\d{4}-\\d{2}-\\d{2}$/",
+    "reason": "Even without the start anchor, the full input must equal its ten-character normalized ISO date. An extra prefix cannot pass that equality."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 2,
+    "column": 68,
+    "source": "/^\\d{4}-\\d{2}-\\d{2}$/",
+    "replacement": "/^\\d{4}-\\d{2}-\\d{2}/",
+    "reason": "Even without the end anchor, the full input must equal its ten-character normalized ISO date. An extra suffix cannot pass that equality."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 33,
+    "column": 55,
+    "source": "Math.abs(n) < 1e11",
+    "replacement": "Math.abs(n) <= 1e11",
+    "reason": "At either sign of exactly 100000000000, rounding to ten significant digits and converting back to Number returns the original value."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 40,
+    "column": 39,
+    "source": "/\"([^\"]*)\"|\\\\(.)|_.|\\*.|(yyyy|yy|mmmmm|mmmm|mmm|mm|m|dddd|ddd|dd|d|hh|h|ss|s|am\\/pm|a\\/p)|([0#?.,]+)|(%)|(.)/gi",
+    "replacement": "/\"([^\"]*)\"|\\\\(.)|_.|\\*.|(yyyy|yy|mmmmm|mmmm|mmm|mm|m|dddd|ddd|dd|d|hh|h|ss|s|am\\/pm|a\\/p)|([0#?.,])|(%)|(.)/gi",
+    "reason": "Separating adjacent numeric placeholders yields the same joined numeric format. In the date branch they are appended as adjacent literal characters and the date-token lookup skips them."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 45,
+    "column": 35,
+    "source": "/^a/i",
+    "replacement": "/a/i",
+    "reason": "Of the accepted date tokens only AM/PM and A/P contain the letter a, and both begin with that letter."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 45,
+    "column": 54,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "A token without a date-component capture gets a fallback that fails the case-insensitive start-with-a predicate in either version."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 53,
+    "column": 166,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "Neither fallback for a missing date neighbor starts with lowercase h or s. Both neighbor predicates return false."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 54,
+    "column": 23,
+    "source": "k === 'm' || k === 'mm'",
+    "replacement": "true",
+    "reason": "The computed minute flag is consulted exclusively in the m and mm switch branches. Computing it for another date token has no effect."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 54,
+    "column": 52,
+    "source": "/^h/",
+    "replacement": "/h/",
+    "reason": "The only previous date tokens containing h are h and hh. Both already begin with h."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 54,
+    "column": 75,
+    "source": "/^s/",
+    "replacement": "/s/",
+    "reason": "The only following date tokens containing s are s and ss. Both already begin with s."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 64,
+    "column": 19,
+    "source": "tokens.filter(t => t[4])",
+    "replacement": "tokens",
+    "reason": "Joining capture 4 maps absent captures to an empty substring, whether or not the token list was filtered before mapping."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 67,
+    "column": 29,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "A missing fractional mask yields no digits or trailing optional digits. The replacement contains no numeric placeholders either."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/numberFormat.ts",
+    "line": 80,
+    "column": 7,
+    "source": "minInt === 0",
+    "replacement": "true",
+    "reason": "Suppressing the zero integer string with required zero digits produces the identical output, since padStart restores precisely the required zeros."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/rowMoves.ts",
+    "line": 13,
+    "column": 57,
+    "source": "y > op.r",
+    "replacement": "y >= op.r",
+    "reason": "Equality with the removed row already returns null from the preceding conditional. The modified comparison sees only other row numbers."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/rowMoves.ts",
+    "line": 14,
+    "column": 7,
+    "source": "op.kind === 'grow'",
+    "replacement": "true",
+    "reason": "A clear operation has neither a growth boundary D nor a totals count t. The growth predicate compares against undefined and returns the original row."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/rowMoves.ts",
+    "line": 26,
+    "column": 20,
+    "source": "p.r2 >= B",
+    "replacement": "p.r2 > B",
+    "reason": "When the range ends at B and starts no later than the removed row, the fallback merges the surviving rows into the same interval ending at B-1, or returns nothing for a removed singleton."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/rowMoves.ts",
+    "line": 75,
+    "column": 72,
+    "source": "y === null",
+    "replacement": "false",
+    "reason": "Once a row is removed, every remaining move has positive row indices. Applying those comparisons to null cannot recreate or shift it and the row remains null."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/rowMoves.ts",
+    "line": 77,
+    "column": 62,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "An absent note ref and its substituted fallback both fail to parse as cell references, so the original XML element is returned."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/rowMoves.ts",
+    "line": 82,
+    "column": 92,
+    "source": "!cd",
+    "replacement": "false",
+    "reason": "Without a Note ClientData element the coordinate regular expressions cannot match. The finite-coordinate guard then returns the same unmodified shape."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 111,
+    "column": 5,
+    "source": "typeof run === 'object'",
+    "replacement": "true",
+    "reason": "Inline rich-text nodes from xlsx-populate are either XML elements or string text nodes. Reading .name on a string yields undefined, which cannot equal the required element name. Removing this typeof guard gives exactly the same filtered children."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 111,
+    "column": 66,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "Non-run XML is flattened and then filtered for t children which must be objects. A replacement string in the first fallback is discarded by that next filter."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 113,
+    "column": 5,
+    "source": "typeof node === 'object'",
+    "replacement": "true",
+    "reason": "Inline rich-text nodes from xlsx-populate are either XML elements or string text nodes. Reading .name on a string yields undefined, which cannot equal the required element name. Removing this typeof guard gives exactly the same filtered children."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 145,
+    "column": 49,
+    "source": "/^t=/",
+    "replacement": "/t=/",
+    "reason": "The kind given here is either a known kind or one kindOf wrote as `t=` plus the attribute, so t= only ever comes first."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 155,
+    "column": 66,
+    "source": "typeof x !== 'object'",
+    "replacement": "false",
+    "reason": "Narrows the type only: a text child of a cell has no name, so the name test keeps it just the same."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 206,
+    "column": 46,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "The workbook content type lookup matches only Override XML tags. Neither fallback string contains an Override tag, so both produce the same non-XLSX refusal."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 207,
+    "column": 87,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "The workbook path matcher requires /xl/workbook.xml or /xl/workbook.bin. Neither fallback for a missing PartName matches."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 261,
+    "column": 16,
+    "source": "to < width",
+    "replacement": "to <= width",
+    "reason": "width is the last used column of the entire sheet. A rendered header in column width+1 is therefore empty; the extra lookup in that column cannot extend the inferred span."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 261,
+    "column": 16,
+    "source": "to < width",
+    "replacement": "true",
+    "reason": "width is the last used column of the entire sheet. A rendered header in column width+1 is therefore empty; the extra lookup in that column cannot extend the inferred span."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 295,
+    "column": 43,
+    "source": "y > used",
+    "replacement": "true",
+    "reason": "forEach visits the existing rows in ascending order, so every row it reaches after one with content has a greater number: taking each row with content as the new last one gives the same last row."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 295,
+    "column": 43,
+    "source": "y > used",
+    "replacement": "y >= used",
+    "reason": "forEach visits each row once, in ascending order, so no row equals the last one found before it."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 295,
+    "column": 126,
+    "source": "row.cell(c).formula() !== undefined",
+    "replacement": "false",
+    "reason": "A row whose list cells hold only formulas without saved results is never a record (has() reads no value), never typed data, and ends the list as a total or blank row; it can only be the last such row, so leaving it below the last row looked at leaves the list, its end and its rows the same."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 353,
+    "column": 32,
+    "source": "typeof v === 'number'",
+    "replacement": "true",
+    "reason": "fromSerial calls Number.isFinite on its argument before date conversion. A string, boolean or list returns null and the nullish fallback returns exactly the original value."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 396,
+    "column": 61,
+    "source": "f.min !== undefined",
+    "replacement": "true",
+    "reason": "When a numeric bound is absent the JavaScript relational comparison with undefined is always false. Removing the explicit presence guard cannot produce an additional range error."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 396,
+    "column": 99,
+    "source": "f.max !== undefined",
+    "replacement": "true",
+    "reason": "When a numeric bound is absent the JavaScript relational comparison with undefined is always false. Removing the explicit presence guard cannot produce an additional range error."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 465,
+    "column": 71,
+    "source": "typeof x === 'number'",
+    "replacement": "true",
+    "reason": "Number.isFinite already rejects non-numbers without coercion. Removing typeof x === \"number\" before this test cannot admit another non-string list entry."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 472,
+    "column": 9,
+    "source": "typeof v === 'string'",
+    "replacement": "true",
+    "reason": "Before this guard, nullish, date, and list values have returned. Unsupported objects, functions, symbols and bigints are rejected. For the numeric and boolean scalar alternatives, regex testing coerces to XML-safe text and neither scalar has a length greater than the XML limit."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 494,
+    "column": 24,
+    "source": "typeof s.row === 'number'",
+    "replacement": "true",
+    "reason": "JavaScript Number.isInteger only accepts numbers. Its result is false for every value excluded by the explicit typeof check."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 505,
+    "column": 31,
+    "source": "m.hidden.map(x => lc(x.id)).filter(Boolean)",
+    "replacement": "m.hidden.map(x => lc(x.id))",
+    "reason": "A plan must carry a nonblank identifier for an add or an identifier rename. No membership test ever asks hiddenIds for the empty identifier."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 569,
+    "column": 157,
+    "source": "op.op === 'add'",
+    "replacement": "true",
+    "reason": "After the remove arm of the conditional, op is a set or add. Only an add operation has a grow property. A set always yields undefined for grow so it cannot produce a grow move."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 578,
+    "column": 119,
+    "source": "op.op === 'add'",
+    "replacement": "true",
+    "reason": "For non-remove operations, only an add has grow and t. Other operations never satisfy the remaining truthiness checks for a moving Total Row."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 587,
+    "column": 70,
+    "source": "s.op.op === 'remove'",
+    "replacement": "true",
+    "reason": "guardMoves creates an add span only when the table has an actual Total Row. For every such add, t is nonzero, so the remove-side endpoint expression simplifies to p.r2 > s.hi, exactly the same as the add side."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 591,
+    "column": 102,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "The added array element is a string with no text property. refsIn(undefined) tokenizes the word undefined and finds no Excel references in it. It contributes nothing to the protected references."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 593,
+    "column": 11,
+    "source": "!c.formula",
+    "replacement": "false",
+    "reason": "refsIn converts its input to a string. The missing formula enters as null; the word null contains no Excel references so this additional iteration never refuses a move."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 597,
+    "column": 135,
+    "source": "here !== null",
+    "replacement": "true",
+    "reason": "The pre-inspection records cells under their sheet name and an A1 address from the XML. Splitting a formula cell key at its last ! recovers the valid address on every supported inspected formula cell."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 647,
+    "column": 23,
+    "source": "before.features[`${S}:merges`].split(' ').filter(Boolean)",
+    "replacement": "before.features[`${S}:merges`].split(' ')",
+    "reason": "parseRef returns null for the empty element of a split empty string. The following null guard skips it exactly like filter(Boolean)."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 655,
+    "column": 23,
+    "source": "before.features[`${S}:threads`].split(' ').filter(Boolean)",
+    "replacement": "before.features[`${S}:threads`].split(' ')",
+    "reason": "parseRef returns null for the empty element of a split empty string. The following null guard skips it exactly like filter(Boolean)."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 741,
+    "column": 52,
+    "source": "op.t && y + 1 === op.B",
+    "replacement": "false",
+    "reason": "An ordinary data row already translates its relative references. For the one Total Row, guardMoves first refuses any formula containing a worksheet reference. The translator preserves literals, function names, structured columns and out-of-grid defined names, so translating a permitted total leaves its text unchanged."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 741,
+    "column": 60,
+    "source": "y + 1",
+    "replacement": "y - 1",
+    "reason": "With y < B, y-1 cannot equal B. The only affected case is the Total Row: the earlier guard excludes worksheet references and its remaining formula tokens do not translate, so both cell predictions agree."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 759,
+    "column": 13,
+    "source": "y === null",
+    "replacement": "false",
+    "reason": "Row moves operate on positive row numbers. Once a row has become null, the equality tests and positive-bound comparisons of mapCellRow all fail, returning the same null for every subsequent move."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 782,
+    "column": 31,
+    "source": "want[`${S}:noteShapes`].split(' ').filter(Boolean)",
+    "replacement": "want[`${S}:noteShapes`].split(' ')",
+    "reason": "The inspector joins a sorted list of nonempty column,row@anchor encodings with one space. The only empty token is the empty list's sole split result: it is out of span and joins back into the same empty string."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 783,
+    "column": 27,
+    "source": "/^(\\d*),(\\d*)@(.*)$/",
+    "replacement": "/^(\\d*),(\\d*)@(.*)/",
+    "reason": "The inspector removes whitespace, including line terminators, from every coordinate and anchor. The trailing greedy .* already consumes the entire single-line encoding, whether or not the end assertion follows."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 783,
+    "column": 59,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "Only captures at indexes one, two and three are destructured. Both fallback arrays have no elements at those indexes, produce an out-of-span column, and preserve the original shape."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 793,
+    "column": 11,
+    "source": "op.kind === 'clear'",
+    "replacement": "false",
+    "reason": "A clear operation leaves the physical row in place. mapRow(clear, y) always returns y, so copying its complete numeric-keyed row-look map yields exactly the same keys and settings as skipping this iteration."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 793,
+    "column": 23,
+    "source": "'clear'",
+    "replacement": "\"\"",
+    "reason": "The changed branch now runs the mapping for a clear operation. Its identity mapping copies every row to itself with the same look and no entries created, removed or reordered."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 810,
+    "column": 242,
+    "source": "c?.kind",
+    "replacement": "c.kind",
+    "reason": "Reached only when the cell's value isn't null, which needs the cell."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 844,
+    "column": 9,
+    "source": "originalStyles === null",
+    "replacement": "false",
+    "reason": "In the pinned xlsx-populate, Workbook._parseNodesAsync represents an absent styles.xml as null and StyleSheet._init immediately reads node.children. Workbook.open converts that failure into the contract refusal before assembly is called. Every original reaching this comparison has a styles part."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 873,
+    "column": 11,
+    "source": "cPath || vPath",
+    "replacement": "true",
+    "reason": "With neither relationship, both XML arguments to fitNotes are null, both results undefined, and neither conditional zip.file call can execute. Entering the block does not read, write or return a different part."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 876,
+    "column": 13,
+    "source": "cPath && n.comments !== undefined",
+    "replacement": "cPath || n.comments !== undefined",
+    "reason": "fitNotes obtains its comment result by optional replacement of the original comment XML. It cannot supply a result without the comments relationship, and reading the validated existing target yields a string whenever that relationship exists."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 876,
+    "column": 22,
+    "source": "n.comments !== undefined",
+    "replacement": "true",
+    "reason": "The inspector rejects a missing required comments target before assembly. For a valid comments relation fitNotes receives a string and String.replace always returns a string. Without a relation the preceding short-circuit still applies."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 877,
+    "column": 13,
+    "source": "vPath && n.vml !== undefined",
+    "replacement": "vPath || n.vml !== undefined",
+    "reason": "fitNotes obtains its drawing result by optional replacement of the original drawing XML. It cannot supply a result without that relationship; an existing validated target always supplies a string."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 877,
+    "column": 22,
+    "source": "n.vml !== undefined",
+    "replacement": "true",
+    "reason": "The inspector rejects a missing required VML drawing target before assembly. With that relation fitNotes always returns a string and without it the preceding condition is false."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 884,
+    "column": 11,
+    "source": "wbXml !== m.book.wbXml",
+    "replacement": "true",
+    "reason": "Without a fitted name the same UTF-8 workbook XML is put back. keepResults subsequently loads that XML and unconditionally rewrites the workbook's recalculation flag and ZIP entry, yielding the same contents and member metadata at the write boundary."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 893,
+    "column": 50,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "Absent relationship XML and the changed fallback contain no Relationship element, so relsIn returns the same empty list of allowed comment or drawing paths."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 914,
+    "column": 128,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "The sorted entries are complete standalone Relationship elements. Their start-tag boundaries are unambiguous in well-formed XML. Joining those same arrays with a fixed separator or the empty string therefore tests identical sequence equality."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1031,
+    "column": 13,
+    "source": "op.op === 'add'",
+    "replacement": "true",
+    "reason": "Narrows the type only: no set or removal has grow, so the rest of the condition is false for them."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1054,
+    "column": 35,
+    "source": "true",
+    "replacement": "false",
+    "reason": "This move grows a table by shifting its Total Row. Its guard excludes formulas containing worksheet references, and the translator preserves strings, functions, structured table expressions and out-of-grid names. Translating the allowed total through one row leaves its original text."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1091,
+    "column": 112,
+    "source": "op.t && y + 1 === op.B",
+    "replacement": "false",
+    "reason": "For a data row this already requests relative translation. For the Total Row only, guardMoves has rejected all formulas with actual worksheet references. The translator leaves literals, functions, structured table columns and out-of-grid defined names intact; moving that allowed formula returns the identical text."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1091,
+    "column": 120,
+    "source": "y + 1",
+    "replacement": "y - 1",
+    "reason": "The shift loop has y < B, so y-1 can never equal B. Only the Total Row previously used the verbatim branch; its guard excludes actual cell references, and relative translation preserves every admitted formula token in that row."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1095,
+    "column": 77,
+    "source": "{ type: 'nodebuffer' }",
+    "replacement": "{}",
+    "reason": "This engine runs only in the Node main process or Node worker. The pinned xlsx-populate Workbook._convertBufferToOutput chooses nodebuffer for an absent output type in Node. Omitting the options object returns the same workbook Buffer."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1095,
+    "column": 85,
+    "source": "'nodebuffer'",
+    "replacement": "\"\"",
+    "reason": "The pinned xlsx-populate Workbook._convertBufferToOutput selects nodebuffer in Node whenever type is falsy; the empty string thus serializes the same bytes as the explicit nodebuffer setting."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1110,
+    "column": 59,
+    "source": "{ value: null, formula: null, link: null, rich: null }",
+    "replacement": "{}",
+    "reason": "sameCell normalizes all optional missing cell properties to null. For a missing cell the fallback object is used only to construct the comparison input, and style is added independently. Using an empty object therefore yields precisely the same normalized comparison."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1115,
+    "column": 23,
+    "source": "/:hyperlinks$/",
+    "replacement": "/:hyperlinks/",
+    "reason": "Excel sheet names cannot contain a colon. Within inspected feature keys the colon preceding hyperlinks always introduces that exact terminal, and none of the other registered feature names starts with hyperlinks."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1167,
+    "column": 41,
+    "source": "{ problems: structuredClone(nowProblems), snapshot: { ...is } }",
+    "replacement": "{}",
+    "reason": "Without the known problems and snapshot, summaryOf works out both again from the same model of the copy, which gives the same values."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1168,
+    "column": 54,
+    "source": "parsedCopy.records.length + 1",
+    "replacement": "parsedCopy.records.length - 1",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1169,
+    "column": 61,
+    "source": "copyFormulas.length + 1",
+    "replacement": "copyFormulas.length - 1",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1190,
+    "column": 14,
+    "source": "typeof value === 'number'",
+    "replacement": "true",
+    "reason": "dateSystem.fromSerial checks Number.isFinite before converting. It returns null for every nonnumber without coercion, so the nullish fallback returns the original value on exactly the additional calls introduced by this mutation."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1190,
+    "column": 86,
+    "source": "'General'",
+    "replacement": "\"\"",
+    "reason": "isDateFormat returns false for both General and the empty format: neither includes a date token. The fallback is used only when the cell has no number-format text; discovery retains the same numeric value in either case."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1209,
+    "column": 11,
+    "source": "!sheet",
+    "replacement": "false",
+    "reason": "The names come from the same workbook.xml the library makes its sheets from, so each has a sheet; the test is for the type."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1229,
+    "column": 107,
+    "source": "(s: Summary) => s.records.length + 1",
+    "replacement": "() => undefined",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1229,
+    "column": 123,
+    "source": "s.records.length + 1",
+    "replacement": "s.records.length - 1",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts",
+    "line": 1239,
+    "column": 32,
+    "source": "typeof v === 'number'",
+    "replacement": "true",
+    "reason": "fromSerial calls Number.isFinite on its argument before date conversion. A string, boolean or list returns null and the nullish fallback returns exactly the original value."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/workbookParts.ts",
+    "line": 14,
+    "column": 73,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "With no relationship part neither fallback string contains a Relationship element. Both produce exactly the empty relationship list."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/workbookParts.ts",
+    "line": 20,
+    "column": 112,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "A missing attribute stands for the same constant on both sides of every comparison; only an attribute whose value is that exact text could tell the two apart, and the key compares the producer's and the library's copies of the same relationships."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/workbookParts.ts",
+    "line": 55,
+    "column": 53,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "A missing table opening tag contains no attributes. Neither the empty string nor the replacement plain text matches any requested attribute; the table metadata and missing range defaults are identical."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/workbookParts.ts",
+    "line": 56,
+    "column": 133,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "Both fallback strings lack an A1 coordinate, so parseRef returns null for a table without a range."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/workbookParts.ts",
+    "line": 67,
+    "column": 7,
+    "source": "original === generated",
+    "replacement": "false",
+    "reason": "Both XML style parts have already parsed successfully in Workbook.open. Equal text produces equal ordered DOM trees with the same validated optional counts removed; the fast path only avoids parsing them twice."
+  },
+  {
+    "file": "src/main/sources/engines/spreadsheet/workbookParts.ts",
+    "line": 72,
+    "column": 67,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "A text node always has a nodeValue (a string), so the fallback is never used."
+  }
+]

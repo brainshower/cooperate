@@ -1,0 +1,87 @@
+journal: read Harness Journal folders as one ordered stream (schema version 1).
+
+  cooperate dev journal <command> [folders…] [filters] [output]   in a CoOperate terminal
+  tools/journal <command> [folders…] [filters] [output]           from a journal folder, any terminal
+  node tools/journal.mjs …                                        the same, with Node directly
+  node scripts/harness-journal.mjs …                              from a checkout
+
+Commands
+  summary                 what's there: days, runs, sessions, counts, ranked findings
+  findings                only the "Needs review" list
+  show                    the merged stream (the default command)
+  around <event> [N|Nm]   N events, or N minutes, either side of one event (default 20)
+  help, -h, --help        this text
+
+Folders
+  default: this journal (tools/journal) or this computer's journal folder (cooperate dev journal)
+  give several to merge them, for example this computer's and the server's
+
+Time range (one of)
+  --last <duration>       back from now: 90m, 24h, 2d, 7d
+  --today | --yesterday   calendar days in the chosen time zone
+  --since <time|event>    from a time or an event id up to now
+  --from <time> --to <time>
+  --since-mark <file>     from the point recorded in <file> by the previous run, then
+                          record the new end point there; the file is never in a journal.
+                          Two limits: events a journal syncs late, older than the mark,
+                          are missed; a pattern whose events straddle the mark is found
+                          in neither run
+
+Filters (different filters combine with AND; repeating one allows several values, any of them)
+  Scope: which events are read
+  --run <id>              one run of CoOperate, by its id or part of it
+  --computer <name>       the events of one computer, by its name
+  --workspace <name>      the events of one workspace, by its name or id
+  --session <id or title> one agent session, by part of its id or of any title it had
+  --turn <n>              one turn of that session (needs --session)
+  --worker <name>         a worker agent's session and the step that started it
+  --panel <id or title>   the events of one panel, by part of its id or of any title it had
+  Match: which events are shown, each with the events around it under around
+  --kind <pattern>        an event kind, or every kind under a prefix (agent.tool.*)
+  --lane <lane>           one lane: conduit, process, action, guardianship, verification,
+                          transparency, none
+  --layer <layer>         errors from one layer: model-args, policy, ipc, host, connection,
+                          auth, transport, protocol, server, interpretation, runtime-rpc,
+                          provider, tool-answer
+  --level error|warn      errors only, or warnings and errors
+  --flags                 the flags people raised
+  --finding <id>          the events of one finding, by id or fingerprint
+
+Needs review
+  warnings and errors by fingerprint, flags and the patterns below. Summary keeps raw
+  counts, pairs matching log and app errors within 100 ms and excludes user stops
+  from error incidents. A fresh live marker identifies a running journal.
+  repeat-call (the same tool and arguments 3 or more times in a session within 10 minutes),
+    not counting a terminal_read or terminal_press with a terminal_type in between,
+  correction-after-tool (a steer, stop or edit during a tool step or within 15 s after it),
+  panel-reopened (a panel of the same type in the same workspace within 60 s of one closing),
+  reread-after-compaction (a file read again within 20 tool calls after a compaction),
+  slow-tool (a successful call of 30 s or more, not ask_user or spawn_agent),
+  long-turn (a turn of 5 minutes or more)
+
+Review state
+  --ledger <file>         mark each finding as new, noted, still open, fixed, or back after a
+                          fix, from the review ledger (§6.3). A noted finding is marked to look
+                          at again when its count here is at least double the count on its
+                          ledger line and at least 10 more; a line without a count never is.
+                          A line with an unknown status is reported and left out
+
+Output
+  --format md|jsonl|html          Markdown by default
+  --brief                         one line per event, without the conversation
+  --by day|run|session  --max-size <KB>  --out <folder>   (never inside a journal)
+  --tz local|utc|±HH:MM           local by default, named at the top
+
+Transcripts
+  --root <recorded>=<here>  read transcripts recorded under one path from a folder here, for
+                            example a server's home mounted on this computer (repeatable)
+
+Source maps
+  --maps <folder>  turn bundle positions in CPU profiles (dist/main/index.js:4410:17) into
+                   source files and lines through the source maps each build keeps outside
+                   the app, in the set matching the run's version, commit and platform.
+                   Default: COOPERATE_SOURCE_MAPS, else release/source-maps beside this tool
+                   in the repo. A run whose build has no set is named once
+
+Exit codes: 0 done (including "nothing matched", which it says); 1 an unexpected failure;
+2 wrong usage, a missing folder, or --out or a --since-mark file inside a journal

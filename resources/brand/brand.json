@@ -1,0 +1,39 @@
+{
+  "name": "CoOperate",
+  "formerNames": [
+    "Cate"
+  ],
+  "agentName": "Agent",
+  "copyrightHolder": "Planorama Labs",
+  "themePackAuthor": "CoOperate theme pack",
+  "links": {
+    "repo": "https://github.com/planoramadesign/cooperate",
+    "issues": "https://github.com/planoramadesign/cooperate/issues",
+    "changelog": "https://github.com/planoramadesign/cooperate/blob/main/CHANGELOG.md",
+    "themeGuide": "https://github.com/planoramadesign/cooperate/blob/main/resources/skills/{{brand.pinned.skillPrefix}}theme/SKILL.md"
+  },
+  "sentryReleasePrefix": "cate",
+  "services": {},
+  "pinned": {
+    "appId": "design.planorama.cooperate",
+    "userDataDirName": "CoOperate",
+    "homeDirName": ".cooperate",
+    "projectDirName": ".cooperate",
+    "agentDirName": "agent",
+    "cliCommand": "cooperate",
+    "envPrefix": "COOPERATE_",
+    "skillPrefix": "cooperate-",
+    "addonPrefix": "cooperate-",
+    "hookMarker": "cooperate-hook",
+    "extensionGlobal": "cooperate",
+    "extensionParamPrefix": "cooperate",
+    "startPageScheme": "cooperate",
+    "artifactScheme": "cooperate-artifact",
+    "mediaScheme": "cooperate-media",
+    "runtimeLocatorScheme": "cooperate-runtime",
+    "themeFileSuffix": "cooperate-theme",
+    "actorHeader": "X-CoOperate-Actor-Token",
+    "cliMarkerHeader": "X-CoOperate-Client",
+    "toolCallHeader": "X-CoOperate-Tool-Call"
+  }
+}

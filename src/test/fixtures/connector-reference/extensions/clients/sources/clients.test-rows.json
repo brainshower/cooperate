@@ -1,0 +1,7 @@
+[
+  { "name": "Ada Brook", "company": "Brook & Co", "email": "ada@example.com", "phone": "01632 960001", "added": "2026-09-01" },
+  { "name": "Ben Carter", "company": "Carter Studio", "email": "ben@example.org", "added": "2026-09-15" },
+  { "name": "Cleo Diaz", "added": "2026-11-20" },
+  { "name": "Dev Patel", "company": "Patel Lighting", "phone": "01632 960004", "added": "2026-08-01" },
+  { "name": "Eli Ford", "company": "Ford Bakery" }
+]

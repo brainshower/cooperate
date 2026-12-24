@@ -1,0 +1,553 @@
+{
+  "id": "books",
+  "name": "Books",
+  "whenToUse": "Your reading list, kept by your reading app in books.json: see your books, mark one as reading or read, rate the ones you've read, and add new ones.",
+  "data": {
+    "recordKinds": {}
+  },
+  "sources": {
+    "books": {
+      "title": "Reading list (books.json)",
+      "meaning": "The books your reading app keeps, with their status and rating. Changes made here are written to the same file, so the reading app sees them.",
+      "kind": "records-file",
+      "formats": [
+        "json"
+      ],
+      "access": "read-write",
+      "contract": "sources/books.contract.json"
+    }
+  },
+  "actions": {
+    "list-books": {
+      "title": "Show books",
+      "description": "Lists your books in the order your reading app keeps them, optionally only those with one status.",
+      "access": "read",
+      "uses": [
+        "books"
+      ],
+      "inputs": {
+        "status": {
+          "type": "choice",
+          "from": "books.status",
+          "meaning": "Only books with this status: to-read, reading or read. Leave out for every book."
+        }
+      },
+      "returns": {
+        "type": "records",
+        "of": "books",
+        "meaning": "Each book with its ISBN, title, authors, year, status, rating (read books only) and tags."
+      },
+      "examples": [
+        {
+          "meaning": "Every book, in the file's order, with its authors and rating",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                {
+                  "id": "978-0-00-000001-1",
+                  "title": "The Quiet Orchard",
+                  "authors": [
+                    "Mara Ellison"
+                  ],
+                  "status": "read",
+                  "rating": 4
+                },
+                {
+                  "id": "978-0-00-000002-8",
+                  "authors": [
+                    "Tobias Wren",
+                    "Ines Calder"
+                  ],
+                  "status": "reading",
+                  "rating": null,
+                  "tags": [
+                    "nature",
+                    "essays"
+                  ]
+                },
+                {
+                  "id": "978-0-00-000003-5",
+                  "status": "to-read",
+                  "year": 2015,
+                  "tags": []
+                },
+                {
+                  "id": "9780000000042",
+                  "status": "read",
+                  "rating": 2
+                },
+                {
+                  "id": "978-0-00-000005-9",
+                  "status": "to-read",
+                  "year": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "Only the books being read",
+          "input": {
+            "status": "reading"
+          },
+          "then": [
+            {
+              "result": [
+                "978-0-00-000002-8"
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "A file whose version isn't 2 isn't read: the reading app may have changed its format",
+          "data": "as-is",
+          "replace": {
+            "books.json": "books-version-3.json"
+          },
+          "input": {},
+          "expect": "contract",
+          "help": false
+        },
+        {
+          "meaning": "A book being read that was rated in the reading app shows as a book with a problem",
+          "input": {},
+          "data": "as-is",
+          "replace": {
+            "books.json": "books-reading-rated.json"
+          },
+          "help": false,
+          "then": [
+            {
+              "problems": [
+                {
+                  "id": "978-0-00-000002-8",
+                  "field": "rating"
+                }
+              ],
+              "in": "books"
+            }
+          ]
+        }
+      ]
+    },
+    "set-status": {
+      "title": "Set status",
+      "description": "Marks a book as to-read, reading or read. Moving a book off read clears its rating, since only read books are rated. Fails if there's no book with that ISBN.",
+      "access": "write",
+      "uses": [
+        "books"
+      ],
+      "inputs": {
+        "book": {
+          "type": "record",
+          "in": "books",
+          "required": true,
+          "meaning": "The book's ISBN, with or without hyphens."
+        },
+        "status": {
+          "type": "choice",
+          "from": "books.status",
+          "required": true,
+          "meaning": "to-read, reading or read."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "books",
+        "meaning": "The book as it now is; ratingCleared says whether its rating was removed."
+      },
+      "errors": {
+        "not-found": "There's no book with that ISBN."
+      },
+      "examples": [
+        {
+          "meaning": "Start reading a book on the to-read list",
+          "input": {
+            "book": "978-0-00-000003-5",
+            "status": "reading"
+          },
+          "then": [
+            {
+              "record": "978-0-00-000003-5",
+              "fields": {
+                "status": "reading",
+                "title": "Practical Bookbinding",
+                "year": 2015
+              }
+            },
+            {
+              "record": "978-0-00-000002-8",
+              "fields": {
+                "status": "reading"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Finish a book, named by its ISBN without hyphens",
+          "input": {
+            "book": "9780000000028",
+            "status": "read"
+          },
+          "then": [
+            {
+              "record": "978-0-00-000002-8",
+              "fields": {
+                "status": "read",
+                "rating": null,
+                "authors": [
+                  "Tobias Wren",
+                  "Ines Calder"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Re-reading a rated book clears its rating",
+          "input": {
+            "book": "978-0-00-000001-1",
+            "status": "reading"
+          },
+          "then": [
+            {
+              "value": {
+                "id": "978-0-00-000001-1",
+                "ratingCleared": true
+              }
+            },
+            {
+              "record": "978-0-00-000001-1",
+              "fields": {
+                "status": "reading",
+                "rating": null,
+                "tags": [
+                  "fiction"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Marking read a book that was rated in another app before it was read fixes it",
+          "input": {
+            "book": "978-0-00-000005-9",
+            "status": "read"
+          },
+          "then": [
+            {
+              "record": "978-0-00-000005-9",
+              "fields": {
+                "status": "read",
+                "rating": 3
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A book's keys the extension doesn't know, and the file's, are kept",
+          "replace": {
+            "books.json": "books-unknown-keys.json"
+          },
+          "input": {
+            "book": "978-0-00-000001-1",
+            "status": "reading"
+          },
+          "then": [
+            {
+              "record": "978-0-00-000001-1",
+              "fields": {
+                "status": "reading",
+                "title": "The Quiet Orchard"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "No book with that ISBN",
+          "input": {
+            "book": "978-0-00-000099-9",
+            "status": "read"
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "A file whose version isn't 2 is never written",
+          "data": "as-is",
+          "replace": {
+            "books.json": "books-version-3.json"
+          },
+          "input": {
+            "book": "978-0-00-000003-5",
+            "status": "reading"
+          },
+          "expect": "contract",
+          "help": false
+        },
+        {
+          "meaning": "A change sets the file's updated date to the day it's made",
+          "input": {
+            "book": "978-0-00-000003-5",
+            "status": "reading"
+          },
+          "today": "2026-12-01",
+          "help": false,
+          "then": [
+            {
+              "record": "978-0-00-000003-5",
+              "fields": {
+                "status": "reading"
+              }
+            },
+            {
+              "fileFields": {
+                "updated": "2026-12-01"
+              },
+              "in": "books"
+            }
+          ]
+        }
+      ]
+    },
+    "rate-book": {
+      "title": "Rate",
+      "description": "Gives a book you've read 1 to 5 stars, replacing any rating it had. Fails if the book isn't marked read, or there's no book with that ISBN.",
+      "access": "write",
+      "uses": [
+        "books"
+      ],
+      "inputs": {
+        "book": {
+          "type": "record",
+          "in": "books",
+          "required": true,
+          "meaning": "The book's ISBN, with or without hyphens."
+        },
+        "stars": {
+          "type": "number",
+          "min": 1,
+          "max": 5,
+          "whole": true,
+          "required": true,
+          "meaning": "1 to 5 stars, whole stars only."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "books",
+        "meaning": "The book with its new rating."
+      },
+      "errors": {
+        "not-found": "There's no book with that ISBN.",
+        "not-read-yet": "Only a book marked read can be rated. Mark it read first."
+      },
+      "examples": [
+        {
+          "meaning": "Change a read book's rating",
+          "input": {
+            "book": "978-0-00-000001-1",
+            "stars": 5
+          },
+          "then": [
+            {
+              "record": "978-0-00-000001-1",
+              "fields": {
+                "rating": 5,
+                "status": "read",
+                "title": "The Quiet Orchard"
+              }
+            },
+            {
+              "record": "9780000000042",
+              "fields": {
+                "rating": 2
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Rate a book stored without hyphens, named with them",
+          "input": {
+            "book": "978-0-00-000004-2",
+            "stars": 3
+          },
+          "then": [
+            {
+              "record": "9780000000042",
+              "fields": {
+                "rating": 3,
+                "title": "Salt and Lanterns"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A book still being read can't be rated",
+          "input": {
+            "book": "978-0-00-000002-8",
+            "stars": 4
+          },
+          "expect": "not-read-yet",
+          "help": false
+        },
+        {
+          "meaning": "A to-read book that already has a rating from another app still can't be re-rated",
+          "input": {
+            "book": "978-0-00-000005-9",
+            "stars": 4
+          },
+          "expect": "not-read-yet",
+          "help": false
+        },
+        {
+          "meaning": "Six stars isn't a rating",
+          "input": {
+            "book": "978-0-00-000001-1",
+            "stars": 6
+          },
+          "expect": "invalid-input",
+          "help": false
+        },
+        {
+          "meaning": "No book with that ISBN",
+          "input": {
+            "book": "978-0-00-000099-9",
+            "stars": 3
+          },
+          "expect": "not-found",
+          "help": false
+        }
+      ]
+    },
+    "add-book": {
+      "title": "Add book",
+      "description": "Adds a book to your to-read list. Fails if a book with that ISBN, with or without hyphens, is already there.",
+      "access": "write",
+      "uses": [
+        "books"
+      ],
+      "inputs": {
+        "isbn": {
+          "type": "text",
+          "required": true,
+          "meaning": "The book's ISBN, as printed on it."
+        },
+        "title": {
+          "type": "text",
+          "required": true,
+          "meaning": "The book's title."
+        },
+        "authors": {
+          "type": "list",
+          "of": "text",
+          "required": true,
+          "meaning": "Its authors, one or more."
+        },
+        "year": {
+          "type": "number",
+          "whole": true,
+          "meaning": "The year it came out, if you know it."
+        },
+        "tags": {
+          "type": "list",
+          "of": "text",
+          "meaning": "Tags such as fiction or essays, if any."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "books",
+        "meaning": "The new book, on the to-read list."
+      },
+      "errors": {
+        "duplicate-isbn": "A book with that ISBN is already on your list."
+      },
+      "examples": [
+        {
+          "meaning": "Add a book with two authors; it starts on the to-read list",
+          "input": {
+            "isbn": "978-0-00-000006-6",
+            "title": "Weathering Stone",
+            "authors": [
+              "Ada Fenwick",
+              "Luis Moreau"
+            ],
+            "year": 2024,
+            "tags": [
+              "geology"
+            ]
+          },
+          "then": [
+            {
+              "added": {
+                "isbn": "978-0-00-000006-6",
+                "title": "Weathering Stone",
+                "authors": [
+                  "Ada Fenwick",
+                  "Luis Moreau"
+                ],
+                "year": 2024,
+                "status": "to-read",
+                "rating": null,
+                "tags": [
+                  "geology"
+                ]
+              }
+            },
+            {
+              "record": "978-0-00-000003-5",
+              "fields": {
+                "status": "to-read"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Add a book with only what's required",
+          "input": {
+            "isbn": "978-0-00-000007-3",
+            "title": "Field Notes",
+            "authors": [
+              "R. Okafor"
+            ]
+          },
+          "then": [
+            {
+              "added": {
+                "isbn": "978-0-00-000007-3",
+                "year": null,
+                "status": "to-read",
+                "tags": []
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "The same ISBN without hyphens is already there",
+          "input": {
+            "isbn": "9780000000028",
+            "title": "Maps of Small Rivers",
+            "authors": [
+              "Tobias Wren"
+            ]
+          },
+          "expect": "duplicate-isbn",
+          "help": false
+        },
+        {
+          "meaning": "A book needs an author",
+          "input": {
+            "isbn": "978-0-00-000008-0",
+            "title": "Anonymous",
+            "authors": []
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    }
+  },
+  "skills": []
+}

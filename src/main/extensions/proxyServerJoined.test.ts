@@ -1,0 +1,224 @@
+// Always-On Server REQ-030 AC2, AC3 (run log "Plan: extension mirroring", build step 2).
+// Test Plan §4.11, T-U-23.2.34: this computer's extension proxy only passes a joined
+// route's traffic through. The laptop's proxy is the real one; the join channel's
+// `tunnel.open` is a socket to a real local HTTP server standing in for the server's
+// proxy (with a raw WebSocket echo). This computer's list, files and programs are spies
+// that must never be called.
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import http from 'http'
+import net from 'net'
+import type { AddressInfo } from 'net'
+
+const h = vi.hoisted(() => ({
+  serverPort: 0,
+  tunnelFails: false,
+  tunnelOpens: [] as Array<{ runtimeId: string; port: number }>,
+  isKnown: vi.fn(() => true),
+  isEnabled: vi.fn(() => true),
+  getManifest: vi.fn(() => ({ id: 'x', name: 'X', server: { command: 'node server.js' } })),
+  ensureProvisioned: vi.fn(async () => '/never'),
+  ensureServer: vi.fn(async () => { throw new Error('never') }),
+  joinPanel: vi.fn(),
+  installed: vi.fn(() => undefined),
+}))
+
+vi.mock('./ExtensionManager', () => ({
+  extensionManager: { isKnown: h.isKnown, isEnabled: h.isEnabled, getManifest: h.getManifest, ensureProvisioned: h.ensureProvisioned },
+}))
+vi.mock('./ExtensionServerManager', () => ({ extensionServerManager: { ensureServer: h.ensureServer, joinPanel: h.joinPanel } }))
+vi.mock('./installedExtensions', () => ({ installedExtensions: () => ({ installed: h.installed, filesMissing: h.installed }) }))
+vi.mock('./serverTunnel', () => ({
+  openTunnelDuplex: async (runtime: { id: string }, port: number) => {
+    h.tunnelOpens.push({ runtimeId: runtime.id, port })
+    if (h.tunnelFails) throw new Error('tunnel refused')
+    // The fake join channel: `port` is the server's proxy port; here it lands on the stand-in.
+    const socket = net.connect(h.serverPort, '127.0.0.1')
+    await new Promise<void>((resolve, reject) => { socket.once('connect', resolve); socket.once('error', reject) })
+    return socket
+  },
+}))
+vi.mock('../logger', () => ({ default: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }))
+vi.mock('electron', () => ({}))
+vi.mock('../workspaceManager', () => ({ getWorkspaceInfo: () => ({ rootPath: 'cooperate-runtime://rt-join/work/repo' }) }))
+vi.mock('../runtime/runtimeManager', () => ({ runtimes: { resolve: (id: string) => ({ id }) } }))
+
+import {
+  guestOnJoinedRoute, guestOwnsPanel, identityForGuestUrl, joinedUpstreamPath, registerJoinedRoute, releaseJoinedPanel, releaseJoinedRoutes, routeServed,
+} from './proxyServer'
+
+const SERVER_PROXY_PORT = 47_001
+const TARGET = { runtimeId: 'rt-join', proxyPort: SERVER_PROXY_PORT, routePath: '/ext/server-token-a/' }
+
+interface Seen { method: string; url: string; headers: http.IncomingHttpHeaders; body: string }
+
+/** The server's proxy, as far as the laptop can tell: it records what reached it and answers. */
+function standIn(): Promise<{ server: http.Server; seen: Seen[]; upgrades: Seen[] }> {
+  const seen: Seen[] = []
+  const upgrades: Seen[] = []
+  const server = http.createServer((req, res) => {
+    const chunks: Buffer[] = []
+    req.on('data', c => chunks.push(c))
+    req.on('end', () => {
+      seen.push({ method: req.method ?? '', url: req.url ?? '', headers: req.headers, body: Buffer.concat(chunks).toString('utf8') })
+      res.writeHead(200, { 'content-type': 'text/plain', 'x-served-by': 'server-proxy' })
+      res.end(`server page for ${req.url}`)
+    })
+  })
+  server.on('upgrade', (req, socket: net.Socket, head: Buffer) => {
+    upgrades.push({ method: req.method ?? '', url: req.url ?? '', headers: req.headers, body: '' })
+    socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n')
+    if (head.length) socket.write(head)
+    socket.pipe(socket) // echo every byte back
+  })
+  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ server, seen, upgrades })))
+}
+
+function request(url: string, opts: { method?: string; body?: string; headers?: Record<string, string> } = {}): Promise<{ status: number; body: string; headers: http.IncomingHttpHeaders }> {
+  return new Promise((resolve, reject) => {
+    const req = http.request(url, { method: opts.method ?? 'GET', headers: opts.headers }, res => {
+      const chunks: Buffer[] = []
+      res.on('data', c => chunks.push(c))
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8'), headers: res.headers }))
+    })
+    req.on('error', reject)
+    req.end(opts.body)
+  })
+}
+
+/** A raw WebSocket-style upgrade through the laptop's proxy; resolves with the echo of `message`, or null if refused. */
+function upgradeEcho(url: string, message: string): Promise<string | null> {
+  return new Promise(resolve => {
+    const req = http.request(url, { headers: { Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Key': 'dGhlIHNhbXBsZSBub25jZQ==', 'Sec-WebSocket-Version': '13' } })
+    req.on('upgrade', (_res, socket) => {
+      socket.once('data', (data: Buffer) => { socket.destroy(); resolve(data.toString('utf8')) })
+      socket.write(message)
+    })
+    req.on('response', () => resolve(null))
+    req.on('error', () => resolve(null))
+    req.end()
+  })
+}
+
+function catalogUntouched(): void {
+  expect(h.isKnown).not.toHaveBeenCalled()
+  expect(h.isEnabled).not.toHaveBeenCalled()
+  expect(h.getManifest).not.toHaveBeenCalled()
+  expect(h.ensureProvisioned).not.toHaveBeenCalled()
+  expect(h.ensureServer).not.toHaveBeenCalled()
+  expect(h.joinPanel).not.toHaveBeenCalled()
+  expect(h.installed).not.toHaveBeenCalled()
+}
+
+describe('T-U-23.2.34 the laptop\'s proxy only passes joined traffic through', () => {
+  let stand: Awaited<ReturnType<typeof standIn>>
+  beforeEach(async () => {
+    stand = await standIn()
+    h.serverPort = (stand.server.address() as AddressInfo).port
+    h.tunnelFails = false
+    h.tunnelOpens = []
+    for (const spy of [h.isKnown, h.isEnabled, h.getManifest, h.ensureProvisioned, h.ensureServer, h.joinPanel, h.installed]) spy.mockClear()
+  })
+  afterEach(async () => {
+    releaseJoinedRoutes('rt-join')
+    await new Promise(resolve => stand.server.close(resolve))
+  })
+
+  it('rewrites /ext/<laptopToken>/<tail>?q to <routePath><tail>?q', () => {
+    expect(joinedUpstreamPath('/ext/srv/', '', '/ext/laptop/?panelId=p1')).toBe('/ext/srv/?panelId=p1')
+    expect(joinedUpstreamPath('/ext/srv/', 'assets/app.js', '/ext/laptop/assets/app.js')).toBe('/ext/srv/assets/app.js')
+    expect(joinedUpstreamPath('/ext/srv', 'a/b.css', '/ext/laptop/a/b.css?v=2&x=%20y')).toBe('/ext/srv/a/b.css?v=2&x=%20y')
+  })
+
+  it('a GET goes out on a tunnel to the server\'s proxy port, rewritten, query kept, no bearer; the list is never read', async () => {
+    const { url } = await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: TARGET })
+    const base = new URL(url)
+    const answer = await request(`${base.origin}${base.pathname}assets/app.js?v=3`, { headers: { Authorization: 'Bearer from-the-page' } })
+    expect(answer.status).toBe(200)
+    expect(answer.headers['x-served-by']).toBe('server-proxy')
+    expect(answer.body).toBe('server page for /ext/server-token-a/assets/app.js?v=3')
+    expect(h.tunnelOpens).toStrictEqual([{ runtimeId: 'rt-join', port: SERVER_PROXY_PORT }])
+    expect(stand.seen[0].headers.authorization).toBeUndefined()
+    expect(stand.seen[0].headers.host).toBe(`127.0.0.1:${SERVER_PROXY_PORT}`)
+    catalogUntouched()
+  })
+
+  it('the page\'s own address (entry and panel query) and a POST body pass through as sent', async () => {
+    const { url } = await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: TARGET })
+    expect(url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/ext\/[0-9a-f]+\/\?/)
+    await expect(request(url)).resolves.toMatchObject({ status: 200 })
+    expect(stand.seen[0].url).toBe(`/ext/server-token-a/${url.slice(url.indexOf('?'))}`)
+    const base = new URL(url)
+    await request(`${base.origin}${base.pathname}api/save`, { method: 'POST', body: '{"n":1}', headers: { 'content-type': 'application/json' } })
+    expect(stand.seen[1]).toMatchObject({ method: 'POST', url: '/ext/server-token-a/api/save', body: '{"n":1}' })
+    catalogUntouched()
+  })
+
+  it('a WebSocket upgrade is passed through and echoes both ways, with no bearer', async () => {
+    const { url } = await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: TARGET })
+    const base = new URL(url)
+    await expect(upgradeEcho(`${base.origin}${base.pathname}echo?room=1`, 'hello over the join')).resolves.toBe('hello over the join')
+    expect(stand.upgrades[0].url).toBe('/ext/server-token-a/echo?room=1')
+    expect(stand.upgrades[0].headers.authorization).toBeUndefined()
+    expect(stand.upgrades[0].headers.upgrade).toBe('websocket')
+    catalogUntouched()
+  })
+
+  it('a tunnel that can\'t open answers 502, and an upgrade is closed', async () => {
+    h.tunnelFails = true
+    const { url } = await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: TARGET })
+    expect((await request(url)).status).toBe(502)
+    const base = new URL(url)
+    await expect(upgradeEcho(`${base.origin}${base.pathname}echo`, 'x')).resolves.toBeNull()
+    expect(stand.seen).toHaveLength(0)
+    catalogUntouched()
+  })
+
+  it('panels share the route, the last close drops it, and a dropped join gives a new token', async () => {
+    const first = await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: TARGET })
+    const second = await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p2', target: TARGET })
+    const path1 = new URL(first.url).pathname
+    expect(new URL(second.url).pathname).toBe(path1)
+    expect(guestOnJoinedRoute(first.url)).toBe(true)
+    releaseJoinedPanel({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1' })
+    expect(routeServed(path1)).toBe(true)
+    releaseJoinedRoutes('rt-join')
+    expect(routeServed(path1)).toBe(false)
+    expect((await request(first.url)).status).toBe(404)
+    const again = await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: { ...TARGET, routePath: '/ext/server-token-b/' } })
+    expect(new URL(again.url).pathname).not.toBe(path1)
+    await request(again.url)
+    expect(stand.seen.at(-1)!.url.startsWith('/ext/server-token-b/')).toBe(true)
+    releaseJoinedPanel({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1' })
+    expect(routeServed(new URL(again.url).pathname)).toBe(false)
+  })
+
+  it('the kit under the server\'s token reaches only that route\'s server route, and only the kit (build step 3)', async () => {
+    // The server compiles an agent-built panel with `/ext/<serverToken>/__kit/…`; on this origin that
+    // token is no route of ours. Two joined routes, each with its own server route.
+    const a = await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: TARGET })
+    await registerJoinedRoute({ extensionId: 'chart', workspaceId: 'ws-1', panelId: 'p2', target: { ...TARGET, routePath: '/ext/server-token-c/' } })
+    const origin = new URL(a.url).origin
+    const kit = await request(`${origin}/ext/server-token-a/__kit/react.js?v=1`)
+    expect(kit.status).toBe(200)
+    expect(kit.body).toBe('server page for /ext/server-token-a/__kit/react.js?v=1')
+    expect((await request(`${origin}/ext/server-token-c/__kit/react.js`)).body).toBe('server page for /ext/server-token-c/__kit/react.js')
+    // Nothing but the kit: a page, an asset or a program path under the server token is unknown here.
+    for (const tail of ['', 'index.html', 'assets/app.js', 'api/save', '__kitx/a.js']) {
+      expect((await request(`${origin}/ext/server-token-a/${tail}`)).status).toBe(404)
+    }
+    await expect(upgradeEcho(`${origin}/ext/server-token-a/__kit/echo`, 'x')).resolves.toBeNull()
+    expect(stand.seen.map(seen => seen.url)).toStrictEqual(['/ext/server-token-a/__kit/react.js?v=1', '/ext/server-token-c/__kit/react.js'])
+    // A page under the server token has no identity, no panel and isn't a joined guest.
+    const page = `${origin}/ext/server-token-a/?panelId=p1`
+    expect(identityForGuestUrl(page)).toBeNull()
+    expect(guestOwnsPanel(page, 'p1')).toBe(false)
+    expect(guestOnJoinedRoute(page)).toBe(false)
+    // A retarget ends the old alias at once; a release ends the new one.
+    await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: { ...TARGET, routePath: '/ext/server-token-b/' } })
+    expect((await request(`${origin}/ext/server-token-a/__kit/react.js`)).status).toBe(404)
+    expect((await request(`${origin}/ext/server-token-b/__kit/react.js`)).status).toBe(200)
+    releaseJoinedPanel({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1' })
+    expect((await request(`${origin}/ext/server-token-b/__kit/react.js`)).status).toBe(404)
+    catalogUntouched()
+  })
+})

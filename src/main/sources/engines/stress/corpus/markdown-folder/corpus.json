@@ -1,0 +1,124 @@
+[
+  {
+    "name": "editor-notes",
+    "exercises": [
+      "YAML",
+      "TOML",
+      "unicode filename",
+      "fenced delimiter",
+      "unknown fields"
+    ],
+    "producer": "Vim 9.1 (macOS arm64); resaved in Vim and verified byte-for-byte",
+    "license": "MIT",
+    "file": "notes"
+  },
+  {
+    "name": "gray-matter-frontmatter",
+    "producer": "gray-matter test fixtures",
+    "license": "MIT, pinned upstream LICENSE",
+    "exercises": [
+      "YAML with a punctuation-bearing identifier",
+      "body with no final newline"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/jonschlinkert/gray-matter/310f9349381775d10a221cef903989eb5acc8843/test/fixtures/has-matter.md",
+      "sha256": "0f8c316aa89f85ca864f5537512a7f4e84f65b15b9ad915ad26041232e92d50f"
+    }
+  },
+  {
+    "name": "bom-crlf",
+    "exercises": [
+      "bom-crlf"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "bom-crlf",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "empty-frontmatter",
+    "exercises": [
+      "empty-frontmatter"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "empty-frontmatter",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "missing-frontmatter",
+    "exercises": [
+      "missing-frontmatter"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "missing-frontmatter",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "long-body",
+    "exercises": [
+      "long-body"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "long-body",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "subfolders",
+    "exercises": [
+      "subfolders"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "subfolders",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "ten-thousand",
+    "exercises": [
+      "ten-thousand"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "ten-thousand",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "random-sequences",
+    "exercises": [
+      "random-sequences"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "random-sequences",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "broken-header",
+    "exercises": [
+      "broken-header"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "broken-header",
+    "refusal": [
+      "contract",
+      "invalid-plan"
+    ]
+  },
+  {
+    "name": "unsafe-alias",
+    "exercises": [
+      "unsafe-alias"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "unsafe-alias",
+    "refusal": [
+      "contract",
+      "invalid-plan"
+    ]
+  }
+]

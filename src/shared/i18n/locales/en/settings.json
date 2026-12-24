@@ -1,0 +1,1332 @@
+{
+  "skillsTarget": {
+    "unknownTarget": "Unknown skill target: {{target}}"
+  },
+  "skillDownload": {
+    "invalidRepo": "Invalid repo: {{repo}}",
+    "rateLimitWithDetail": "GitHub rate limit{{detail}}",
+    "rateLimit": "GitHub rate limit",
+    "githubStatus": "GitHub {{status}} for {{url}}",
+    "rawStatus": "raw {{status}} for {{url}}",
+    "skillMissing": "No SKILL.md found in skill source"
+  },
+  "skillRequests": {
+    "actionFailed": "Couldn't {{action}} this skill. Try again."
+  },
+  "skillPath": {
+    "unsafePath": "Unsafe skill file path: {{path}}"
+  },
+  "skillCatalog": {
+    "emptySource": "Source returned no skill files",
+    "missingSkillFile": "Skill is missing SKILL.md",
+    "invalidManifest": "Invalid skill manifest"
+  },
+  "skillsCheckProcess": {
+    "invalidResult": "Invalid skills check result",
+    "checkMissing": "Bundled skills check not found",
+    "timedOut": "Skills check timed out",
+    "exitStatus": "Skills check exited {{status}}"
+  },
+  "generatedSkills": {
+    "destinationExists": "Destination already exists",
+    "invalidManifest": "Invalid manifest"
+  },
+  "skillInstallation": {
+    "workspaceMissing": "Workspace has no folder open",
+    "missingSkillFile": "Skill is missing SKILL.md"
+  },
+  "skillMirror": {
+    "missingSkillsArray": "Canonical skills manifest has no skills array",
+    "unsupportedPath": "Unexpected skill path type: {{path}}",
+    "missingSkillFile": "Skill is missing SKILL.md",
+    "rollbackFailed": "Skill update failed and rollback failed; backup retained at {{backup}}: {{message}}"
+  },
+  "skillTargetRoot": {
+    "rootMissing": "No skills root declared for target: {{target}}"
+  },
+  "sections": {
+    "general": "General",
+    "connections": "Connections",
+    "appearance": "Appearance",
+    "ai": "AI",
+    "voice": "Voice",
+    "canvas": "Canvas",
+    "browser": "Browser",
+    "extensions": "Extensions",
+    "keyboardShortcuts": "Keyboard shortcuts",
+    "terminal": "Terminal",
+    "terminalAgents": "Terminal agents",
+    "advanced": "Advanced"
+  },
+  "appearance": {
+    "uiScale": {
+      "description": "Makes everything in {{appName}} bigger or smaller: text, icons, menus and panels. Useful on large or high-resolution screens. Web pages in the browser keep their own zoom.",
+      "label": "Interface size"
+    },
+    "theme": {
+      "title": "Theme",
+      "import": "Import…",
+      "importTooltip": "Import a theme from a JSON file",
+      "parseFailed": "Failed to parse JSON",
+      "lightAppearance": "Light appearance",
+      "darkAppearance": "Dark appearance",
+      "export": "Export",
+      "remove": "Remove",
+      "system": "System",
+      "swatch": {
+        "sample": "Aa",
+        "code": "code"
+      },
+      "validation": {
+        "notObject": "Theme must be a JSON object.",
+        "version": "Theme schema version must be {{version}}.",
+        "type": "Theme type must be `dark` or `light`.",
+        "name": "Theme name must be a non-empty string of at most 64 characters.",
+        "id": "Theme id must be a kebab-case identifier.",
+        "terminalMissing": "Theme is missing a `terminal` palette.",
+        "terminalBase": "terminal.background and terminal.foreground must be colors.",
+        "terminalColor": "terminal.{{key}} must be a color.",
+        "editorMissing": "Theme is missing an `editor` palette.",
+        "editorBase": "editor.base must be `vs` or `vs-dark`.",
+        "editorTokens": "editor.tokens must be an array."
+      },
+      "menu": "Theme actions for {{name}}",
+      "removeTitle": "Remove “{{name}}”?",
+      "removeConfirm": "Remove theme",
+      "removeBody": "The theme is removed from {{appName}}. You can import it again later if you still have the file.",
+      "removeActive": "{{appName}} switches to System.",
+      "removeDark": "System will use {{appName}} Dark in dark mode.",
+      "removeLight": "System will use {{appName}} Light in light mode.",
+      "importFileError": "Couldn't import {{file}}: {{reason}}.",
+      "yours": "yours",
+      "description": "Colors for the whole app. System follows your system's light or dark appearance.",
+      "ownTitle": "Your own themes",
+      "ownDescription": "Import a theme file or create a theme of your own.",
+      "createOwn": "Create your own"
+    },
+    "editorFontFamily": {
+      "description": "Typeface and size for code and text editors, in tabs and on the canvas."
+    },
+    "layout": {
+      "title": "Layout",
+      "description": "Where the toolbar sits."
+    },
+    "toolbarPosition": {
+      "label": "Toolbar position",
+      "bottom": "Bottom of canvas",
+      "right": "Right sidebar",
+      "description": "Where the toolbar's buttons sit: the canvas tools, new windows, Voice and zoom. Bottom of canvas floats the bar over the canvas. Right sidebar puts the same buttons in a column at the right edge, so the bar never covers your windows. Hide that sidebar when you don't need it. Applies to every workspace."
+    },
+    "sizeAndText": "Size and text",
+    "sizeAndTextDescription": "Interface size, text size and fonts.",
+    "macText": "macOS has its own display scaling (System Settings → Displays → “Larger Text”). It enlarges every app, and Interface size fine-tunes {{appName}} on top of it.",
+    "terminalFontFamily": {
+      "description": "Typeface and size for terminals, in tabs and on the canvas."
+    },
+    "panelZoomReset": "Click to reset to 100%",
+    "panelZoomLabel": "Zoom {{percent}}, click to reset to 100%",
+    "tabTextSize": {
+      "label": "Text size in tabs",
+      "description": "Chats, documents, boards and maps opened as tabs. Cmd + / Cmd − change one tab at a time."
+    },
+    "canvasTextSize": {
+      "label": "Text size on the canvas",
+      "description": "The same panels on the canvas. Canvas zoom (Cmd + / Cmd −) works on top of this."
+    },
+    "markdownPreviewFontSize": {
+      "label": "Preview text size",
+      "description": "Size of the text when a Markdown file is shown as a preview or a Word document is open, in tabs and on the canvas. Separate from the editor font, so code can stay small while reading text is larger. Headings, code and tables grow and shrink with it."
+    },
+    "font": {
+      "default": "Default (Menlo)",
+      "other": "Other installed font…",
+      "missing": "{{name}} (not installed)",
+      "editor": "Editor font",
+      "terminal": "Terminal font",
+      "otherMac": "Other font installed on this Mac…",
+      "loading": "Looking for installed fonts…"
+    }
+  },
+  "browser": {
+    "clearAgentJar": {
+      "description": "Removes the AI's cookies, sign-ins and cached files. Your own pages aren't touched.",
+      "label": "Clear the AI's browser",
+      "button": "Clear the AI's browser…",
+      "confirm": "Confirm clear",
+      "done": "The AI's browser was cleared.",
+      "failed": "Couldn't clear the AI's browser. Try again.",
+      "confirmBody": "Removes everything the AI's browser has stored: cookies, sign-ins and cached files."
+    },
+    "homepage": {
+      "label": "Homepage",
+      "description": "The page opened when a browser panel uses your homepage.",
+      "invalid": "Enter a full address starting with http:// or https://."
+    },
+    "searchEngine": {
+      "label": "Search engine",
+      "description": "Used when you type a search in a browser panel's address bar."
+    },
+    "newTab": {
+      "label": "New tab opens",
+      "startPage": "Start page",
+      "homepage": "Homepage",
+      "description": "Open the start page or your homepage in new browser tabs."
+    },
+    "proxy": {
+      "label": "Proxy",
+      "description": "Each browser panel can also set its own proxy. Leave empty for a direct connection. Supports authenticated proxy URLs, PAC scripts, and <code>;bypass=</code> lists.",
+      "invalid": "{{appName}} couldn't use this proxy address. Check it and try again.",
+      "placeholder": "No proxy",
+      "remoteNote": "Applies only to local workspaces. Remote workspaces browse through their server."
+    },
+    "terminalLinks": {
+      "label": "Open links from terminals",
+      "description": "Where Cmd/Ctrl+click on a terminal link opens. After you choose once, links open there until you change it here. Cmd/Ctrl+Shift+click always uses the system browser.",
+      "ask": "Ask the first time",
+      "canvas": "In a {{appName}} browser panel",
+      "external": "In the system browser"
+    },
+    "agentJar": {
+      "title": "Sites with data in the AI's browser",
+      "loadFailed": "Couldn't load the sites with data in the AI's browser. Try again.",
+      "signOutFailed": "Couldn't remove this site's data. Try again.",
+      "empty": "No sites",
+      "removeConfirm": "Remove saved data for {{host}}?",
+      "description": "Every site the AI's browser has kept data for: sites it visited, and any you signed in to inside its pages. Remove a site to sign the AI out of it and delete what that site stored.",
+      "confirmRemove": "Confirm remove"
+    },
+    "clearData": {
+      "label": "Clear browsing data",
+      "description": "History, cookies and cache shared by all browser panels.",
+      "button": "Clear…",
+      "confirm": "Confirm clear",
+      "cleared": "Browsing data cleared.",
+      "failed": "Couldn't clear browsing data. Try again.",
+      "confirmBody": "Clear cookies, cache and browsing data?"
+    },
+    "groups": {
+      "pages": "Pages",
+      "network": "Network",
+      "yourData": "Your browsing data",
+      "aiBrowser": "The AI's separate browser"
+    },
+    "aiIntro": "Pages the AI opens use a separate browser, marked <strong>Agent</strong> on the panel. It doesn't share the sign-ins from your own pages (marked <strong>Signed in</strong>), so the AI can't act as you on sites you're logged in to.",
+    "aiSignInIntro": "If the AI needs an account, for example to read a page behind a login, you can sign in inside one of its pages. That sign-in stays in the AI's browser, and the AI can use it from then on, until you remove it here. To share your own sign-ins with one page instead, click its <strong>Agent</strong> label to switch it to <strong>Signed in</strong>."
+  },
+  "extensions": {
+    "introMore": "To get a new one or change one, ask the agent in any chat.",
+    "version": "Version {{version}}",
+    "remove": "Remove…",
+    "whenToUse": "When to use it",
+    "edit": {
+      "open": "Edit",
+      "changeIcon": "Change icon",
+      "name": "Name",
+      "nameHelp": "Click the icon to choose another. The name is what you see in menus, on tabs and here.",
+      "ownWording": "Use the extension's own wording",
+      "whenToUseHelp": "Agents read this to decide whether {{name}} fits what they're doing. Say what it's for and what it isn't for. Your wording is kept when the extension is replaced.",
+      "save": "Save",
+      "saveFailed": "Couldn't save this change. Try again.",
+      "chooseIcon": "Choose an icon",
+      "searchIcons": "Search icons",
+      "noIcons": "No icon has that name."
+    },
+    "empty": "You don't have any yet. Ask the agent in any chat to build one.",
+    "removeDialog": {
+      "title": "Remove {{name}}?",
+      "body": "Its panels stop working in every workspace. The {{items}} and {{records}} you saved stay where they are, as files, and are still found by search.",
+      "bodyOneGroup": "Its panels stop working in every workspace. The {{saved}} you saved stay where they are, as files, and are still found by search.",
+      "bodyNoKinds": "Its panels stop working in every workspace.",
+      "again": "If the agent builds {{name}} again, it picks them back up.",
+      "confirm": "Remove"
+    },
+    "errors": {
+      "emptySource": "Empty catalog source URL",
+      "noManifest": "No valid manifest.json found in that folder.",
+      "unknown": "Unknown extension: {{id}}",
+      "noCatalogEntry": "Extension {{id}} has no catalog entry to provision",
+      "notStaged": "extension {{id}}@{{version}} is not staged and the catalog only offers {{latest}}; reinstall or update it",
+      "notCatalog": "Extension {{id}} is not a catalog extension",
+      "downloadTimedOut": "artifact download timed out after {{ms}}ms ({{url}})",
+      "downloadFailed": "artifact download failed: HTTP {{status}} ({{url}})",
+      "remoteArtifactNotHttp": "artifact for {{id}}@{{version}} came from a remote catalog and must use an http(s) artifactUrl (got \"{{url}}\")",
+      "missingSha256": "remote artifact for {{id}}@{{version}} is missing a required sha256",
+      "sha256Mismatch": "sha256 mismatch for {{id}}@{{version}}",
+      "artifactTooLarge": "artifact ({{url}}) exceeds max size {{maxBytes}} bytes",
+      "artifactTooLargeDeclared": "artifact ({{url}}) exceeds max size {{maxBytes}} bytes (Content-Length {{declared}})",
+      "sideloadUploadFailed": "sideload upload failed for {{id}}"
+    },
+    "categories": {
+      "ai": "AI",
+      "development": "Development",
+      "data": "Data",
+      "design": "Design",
+      "productivity": "Productivity",
+      "communication": "Communication",
+      "sales": "Sales & CRM",
+      "other": "Other"
+    }
+  },
+  "general": {
+    "privacy": {
+      "description": "{{appName}} collects anonymous usage data and crash reports to improve the app. No file paths, project names, or personal data.",
+      "label": "Privacy",
+      "link": "Privacy policy"
+    },
+    "warnBeforeQuit": {
+      "label": "Warn before quit",
+      "description": "Ask before quitting {{appName}}.",
+      "serving": "Other computers can connect to this one. The warning lets you choose Quit and Keep Server Running, so their work and the agent's keep going."
+    },
+    "openFiles": {
+      "label": "Open Files for new workspaces",
+      "description": "Show the Files tree when you open a new workspace."
+    },
+    "identity": {
+      "label": "Your name and color",
+      "description": "Your display name and color in this app.",
+      "color": "Change your color",
+      "failed": "Couldn't change your name or color. Try again."
+    },
+    "groups": {
+      "notifications": "Notifications",
+      "newWorkspaces": "New workspaces",
+      "quitting": "Quitting and updates",
+      "quittingOnly": "Quitting",
+      "updates": "Updates",
+      "server": "Server"
+    },
+    "notificationsDescription": "Choose when {{appName}} sends system notifications.",
+    "updatesDescription": "Choose which app updates to receive.",
+    "notifications": {
+      "onlyUnfocused": {
+        "description": "Skip notifications while {{appName}} is in focus.",
+        "label": "Only when {{appName}} isn't in front"
+      },
+      "enable": {
+        "label": "Notifications",
+        "description": "Show an OS notification when an agent finishes or needs input."
+      }
+    },
+    "updates": {
+      "beta": {
+        "label": "Receive beta builds",
+        "description": "Get early access to less stable pre-release builds. Turning this off keeps any beta you've installed until stable catches up."
+      }
+    },
+    "keepAwake": {
+      "label": "Keep this computer awake when plugged in",
+      "statusSleeps_one": "Now: this computer sleeps after {{count}} minute when plugged in.",
+      "statusSleeps_other": "Now: this computer sleeps after {{count}} minutes when plugged in.",
+      "statusNever": "Now: this computer doesn't sleep when plugged in.",
+      "turnOff": "Turn off sleep…",
+      "turnBackOn": "Turn sleep back on…",
+      "unavailable": "This computer's sleep setting can't be changed from {{appName}}.",
+      "short": "After you quit {{appName}} fully, this computer may go to sleep, and your other computers can't reach it. Turning sleep off keeps it reachable.",
+      "more": "More about sleep",
+      "moreServing": "While {{appName}} runs and other computers can connect, it keeps this computer awake. The display can still turn off.",
+      "moreQuit": "After a full quit, this computer's own sleep setting applies again.",
+      "moreChange": "Turning sleep off changes that setting, so this computer doesn't sleep while plugged in, even when {{appName}} isn't running.",
+      "morePassword": "The system asks for this computer's password.",
+      "changedWhileOff": "{{appName}} turned off sleep on this computer, so it stays awake when plugged in."
+    },
+    "serve": {
+      "label": "Let other computers connect to this one through {{appName}}",
+      "description": "Your other computers can open this computer's workspaces in {{appName}} and work in them, live.",
+      "more": "More about connecting",
+      "moreConnect": "They connect over SSH, with your login on this computer.",
+      "moreSame": "Every computer sees the same canvas, chats and terminals.",
+      "moreKeepsRunning": "Work the agent starts here keeps running after they disconnect.",
+      "moreAwake": "While another computer is connected, or work is running, {{appName}} keeps this computer awake. The display can still turn off.",
+      "moreOff": "Turn this off on a computer that only connects to others, like a laptop. It then sleeps as it normally would.",
+      "offHint": "Off: other computers can't connect to this one, and {{appName}} doesn't keep it awake.",
+      "remoteLoginOffDarwin": "Remote Login is off, so other computers can't connect.",
+      "sshServerOffLinux": "The SSH server isn't running, so other computers can't connect. Install and run openssh-server.",
+      "remoteLoginUnknown": "{{appName}} couldn't check Remote Login.",
+      "openRemoteLoginDarwin": "Open Remote Login settings"
+    },
+    "computers": {
+      "label": "Computers that can connect",
+      "description": "Remove one, and it has to sign in again to connect.",
+      "added": "· added {{date}}",
+      "remove": "Remove",
+      "empty": "No other computers can connect yet.",
+      "confirmTitle": "Remove {{computer}}?",
+      "confirmBody": "It has to sign in again to connect.",
+      "cantRead": "The computers that can connect can't be read here."
+    }
+  },
+  "voice": {
+    "diagnostics": {
+      "intro": "Tests use only the named service. A saved key does not confirm connectivity. Recent requests reset when {{appName}} restarts.",
+      "title": "Troubleshooting",
+      "loadFailed": "Could not load diagnostics",
+      "copied": "Copied diagnostic report",
+      "copyFailed": "Could not copy diagnostics",
+      "test": "Test {{service}}",
+      "testButton": "Test",
+      "copy": "Copy diagnostic report",
+      "empty": "No requests yet. Run a provider test or use voice or dictation.",
+      "status": {
+        "noKeyNotTested": "No key · Not tested in this session",
+        "noKeySucceeded": "No key · Last request succeeded at {{time}}",
+        "noKeyFailed": "No key · Last request failed at {{time}}",
+        "keyNotTested": "Key available · Not tested in this session",
+        "keySucceeded": "Key available · Last request succeeded at {{time}}",
+        "keyFailed": "Key available · Last request failed at {{time}}",
+        "readyNotTested": "Set up · Not tested in this session",
+        "readySucceeded": "Set up · Last request succeeded at {{time}}",
+        "readyFailed": "Set up · Last request failed at {{time}}",
+        "skippedNotTested": "Can't be used · Not tested in this session",
+        "skippedSucceeded": "Can't be used · Last request succeeded at {{time}}",
+        "skippedFailed": "Can't be used · Last request failed at {{time}}"
+      },
+      "attempt": "{{service}} · {{time}} · {{stage}} · {{duration}} ms · {{outcome}}",
+      "httpStatus": "HTTP status: {{status}}",
+      "closeCode": "WebSocket close: {{code}}",
+      "networkCode": "Connection error: {{code}}",
+      "requestId": "Request ID: {{id}}",
+      "advice": {
+        "auth": "Check or replace the API key and verify provider access.",
+        "rateLimit": "Wait and retry; check the provider's limits and account balance.",
+        "network": "Check your connection, DNS, VPN, or proxy, then retry.",
+        "timeout": "The provider timed out. Retry or use the other service.",
+        "service": "The provider could not transcribe the recording. Retry or check its service status.",
+        "micBlocked": "Allow microphone access in system settings.",
+        "notSetUp": "Add an API key for this provider."
+      }
+    },
+    "model": {
+      "description": "Any model from a provider set up in Connections. Applies to your next message, including in existing voice conversations. Canvas agents keep their own model. Voice runs it at the lowest thinking level it allows.",
+      "label": "Voice model"
+    },
+    "modelMenu": {
+      "choose": "Choose a model",
+      "label": "Voice model",
+      "notConnected": "{{provider}} · not connected",
+      "cantThink": "{{provider}} · can't turn thinking down",
+      "recommended": "recommended",
+      "tested": "Tested in the voice POC · voice→action median",
+      "others": "Other connected models",
+      "showAll": "Show all…",
+      "connect": "Connect a provider…"
+    },
+    "active": {
+      "label": "Using now",
+      "mic": "Microphone",
+      "systemDefault": "System default",
+      "speech": "Speech",
+      "speechServer": "{{server}} · {{model}}",
+      "brain": "Model",
+      "noModel": "No model",
+      "modelThinking": {
+        "off": "{{model}} · thinking off",
+        "minimal": "{{model}} · thinking minimal",
+        "low": "{{model}} · thinking low"
+      },
+      "replies": "Replies",
+      "text": "Text",
+      "ready": {
+        "noKey": "No {{service}} key — set it up in Connections",
+        "noModel": "No model — connect a provider",
+        "micBlocked": "Microphone blocked",
+        "ready": "✓ Ready",
+        "skipped": "Primary speech service is skipped — choose another"
+      }
+    },
+    "speech": {
+      "title": "Speech to text",
+      "chain": {
+        "label": "Speech services",
+        "description": "Used by voice mode and dictation. The primary service turns your speech into text. If it fails, the same recording goes to each fallback in turn. Choose from Deepgram, Groq, and the speech models on your model servers in Connections.",
+        "keywords": "speech fallback primary Parakeet Whisper Deepgram Groq model server local speech server",
+        "primary": "Primary",
+        "fallback": "Fallback {{n}}",
+        "primaryPicker": "Primary speech service",
+        "entry": "{{service}} · {{model}}",
+        "removedServer": "Removed server",
+        "nothing": "No speech service set up",
+        "canStream": "Can show words as you speak",
+        "afterStop": "Text only after you stop",
+        "skipped": "Skipped",
+        "moveUp": "Move {{slot}} up",
+        "moveDown": "Move {{slot}} down",
+        "remove": "Remove {{slot}}",
+        "add": "Add fallback",
+        "modelGone": "No longer on {{server}}. Skipped until you pick another.",
+        "endpointRemoved": "Its model server was removed. Skipped until you pick another.",
+        "keyMissing": "No {{service}} key. <keep><target>Add one in Connections</target>.</keep>"
+      },
+      "liveWords": {
+        "label": "Show words as you speak",
+        "description": "Dictation types where your cursor is while you talk, and corrects the text when you stop. Voice mode shows your words as you say them. Off: the text arrives once you stop. Needs a speech service that can show words as you speak.",
+        "descriptionUnavailable": "Dictation types where your cursor is while you talk, and corrects the text when you stop. Voice mode shows your words as you say them. Off: the text arrives once you stop.",
+        "unavailable": "Unavailable with {{service}}: it sends text after you stop. Add Deepgram or a model server to your speech services to use it.",
+        "fallbackOnly": "{{service}}, your primary, sends text after you stop; words show when a fallback that can is used.",
+        "keywords": "live words as you speak streaming interim dictation typing transcript"
+      }
+    },
+    "key": {
+      "saveFailed": "Could not save the {{service}} key"
+    },
+    "test": {
+      "label": "Test",
+      "description": "Records 3 seconds with the primary service and shows what it heard and how fast.",
+      "nothing": "Didn't hear anything. Check your microphone and try again.",
+      "transcribed": "Last test: \"{{transcript}}\" · transcribed in {{ms}} ms · {{service}}",
+      "firstWord": "Last test: \"{{transcript}}\" · first word {{ms}} ms · {{service}}",
+      "unreachable": "Couldn't reach {{service}}",
+      "micBlocked": "Microphone blocked",
+      "recording": "Recording… {{seconds}}",
+      "start": "Test speech to text",
+      "keyRejected": "{{service}} didn't accept your key. Replace it in Connections."
+    },
+    "agent": {
+      "title": "Voice agent",
+      "sendImmediately": {
+        "label": "Send immediately",
+        "description": "When you press the key the second time. Off: the transcript waits in the voice composer so you can check it before sending."
+      }
+    },
+    "sounds": {
+      "title": "Sounds",
+      "play": {
+        "label": "Play sounds",
+        "description": "A start tone when the mic goes live and a stop tone when it goes off (voice mode and dictation), a low tone when cancelled; a chime when a voice conversation finishes, a different tone when it fails, another when it needs you. No spoken words.",
+        "button": "Play"
+      },
+      "previewFailed": "Play \"failed\"",
+      "previewNeedsYou": "Play \"needs you\"",
+      "chime": {
+        "soft": "Soft chime",
+        "bright": "Bright chime",
+        "wood": "Wood chime"
+      },
+      "finished": {
+        "label": "Finished chime",
+        "description": "The sound played when a voice turn finishes."
+      },
+      "other": {
+        "label": "Other tones",
+        "description": "Preview the failure and needs-you sounds."
+      }
+    },
+    "microphone": {
+      "title": "Microphone",
+      "input": {
+        "label": "Input device",
+        "description": "The meter moves while this section is open."
+      },
+      "fallbackName": "Microphone",
+      "unplugged": "Your chosen microphone isn't connected, so the system default is used.",
+      "blocked": "<strong>{{appName}} isn't allowed to use the microphone.</strong> In System Settings, open Privacy & Security → Microphone and turn on {{appName}}. Then come back here.",
+      "openSystem": "Open System Settings"
+    },
+    "keys": {
+      "title": "Shortcuts",
+      "voiceMode": "Voice mode",
+      "dictation": "Dictation",
+      "new": "New <kbd/>",
+      "continue": "Continue <kbd/>",
+      "dictate": "Dictate <kbd/>",
+      "notSet": "Not set",
+      "change": "Change these in <target>Keyboard shortcuts</target>."
+    },
+    "connectionNeeded": "To use voice, set up a speech service: a Deepgram or Groq key, or a model server with speech models."
+  },
+  "common": {
+    "save": "Save",
+    "remove": "Remove",
+    "add": "Add",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "loading": "Loading…"
+  },
+  "window": {
+    "title": "Global Settings",
+    "openJson": {
+      "label": "Open settings.json"
+    },
+    "search": {
+      "placeholder": "Search settings…"
+    }
+  },
+  "canvas": {
+    "zoomSpeed": {
+      "label": "Zoom speed",
+      "description": "How quickly scrolling zooms the canvas."
+    },
+    "autoFocus": {
+      "label": "Auto-focus largest visible panel",
+      "description": "Activate the panel filling the most visible area as you pan and zoom."
+    },
+    "snapToGrid": {
+      "label": "Snap to grid",
+      "description": "Align panels to the grid while dragging and resizing. Hold {{key}} to bypass.",
+      "bypassKeyMac": "⌥ Option",
+      "bypassKeyOther": "Alt"
+    },
+    "placementPicker": {
+      "label": "Suggest where new panels go",
+      "description": "On {{shortcut}} or a toolbar click, show numbered spots to pick from. Off places panels automatically.",
+      "descriptionNoShortcut": "On a toolbar click, show numbered spots to pick from. Off places panels automatically."
+    },
+    "workspaceAppearance": "Canvas backgrounds are in <target>Workspace Configuration ({{name}}) → Appearance</target>."
+  },
+  "terminal": {
+    "scrollSpeed": {
+      "label": "Scroll speed",
+      "description": "How far the terminal scrolls for each mouse wheel or trackpad movement. Higher values scroll farther."
+    },
+    "contrast": {
+      "label": "Text contrast",
+      "off": "Off. Theme colors shown exactly.",
+      "ratio": "{{ratio}}:1. Lifts dim text (4.5 = WCAG AA).",
+      "offOption": "Off",
+      "ratioOption": "{{ratio}}:1",
+      "description": "Raise the contrast of dim terminal text against its background. Off keeps the theme colors unchanged."
+    },
+    "cursorBlink": {
+      "label": "Blink cursor",
+      "description": "A steady cursor avoids a compositor redraw on every blink, saving power when idle."
+    },
+    "optionIsMeta": {
+      "label": "Use ⌥ Option as Meta",
+      "description": "On: ⌥+key sends Meta/ESC (e.g. ⌥F / ⌥B word motion). Off: ⌥ types special characters."
+    },
+    "autoSuspend": {
+      "label": "Suspend idle background terminals",
+      "description": "Pause terminals idle and offscreen for 2 minutes to free memory. Resumes instantly on focus."
+    },
+    "shell": {
+      "label": "Default shell",
+      "description": "The shell used when you open a new terminal. Leave empty to use your system default.",
+      "placeholder": "Auto-detect",
+      "automatic": "Automatic",
+      "other": "Other shell…"
+    }
+  },
+  "intros": {
+    "general": "Your identity, notifications and quitting.",
+    "connections": "Sign-ins and API keys that {{appName}} uses for AI, voice and web search.",
+    "appearance": "Choose the theme, interface size and fonts.",
+    "ai": "Choose the default AI model, chat behavior, web search and global skills.",
+    "voice": "Set up speech, voice chat and dictation.",
+    "canvas": "Choose how panels move and appear on the canvas.",
+    "browser": "Choose how browser panels open pages and handle browsing data.",
+    "extensions": "Extensions are panels the agent builds for you. An installed extension is available in every workspace, and what you save with it stays in that workspace.",
+    "keyboardShortcuts": "Choose the key combinations for app actions.",
+    "terminal": "Choose how new terminals run and display text.",
+    "terminalAgents": "Choose what agents running in terminals may do. These also apply to coding agents the agent starts for you. The agent itself always has full access.",
+    "advanced": "Additional controls for optimization capture, worktrees, rendering and settings files."
+  },
+  "advanced": {
+    "capture": {
+      "intro": "For developers improving {{appName}}. Records what happens while you use {{appName}} (agent tool calls and errors, panels, crashes and your flags) into a folder on this computer, so a development agent can find recurring problems and propose fixes. Nothing is uploaded.",
+      "introJoined": "For developers improving {{appName}}. {{server}} keeps its own journal of the agents and work that run there, including while no computer is connected. This computer keeps a journal of its own panels and app. Nothing is uploaded.",
+      "thisComputer": {
+        "label": "Optimization capture on this computer",
+        "description": "Record this computer's panels and app into a folder here."
+      },
+      "keywords": "optimization capture journal flag",
+      "switch": {
+        "label": "Optimization capture",
+        "description": "Write a journal of agent, panel and app events to the folder below. While it is on, {{appName}} also keeps a copy of a chat's transcript in the journal before the chat is deleted.",
+        "offByDefault": "Off by default.",
+        "descriptionServer": "Record what happens on {{server}} into a folder on {{server}}."
+      },
+      "status": {
+        "label": "Status",
+        "description": "Whether events are being written now.",
+        "descriptionServer": "Whether {{server}} is writing events now.",
+        "recording": "Recording",
+        "paused": "Paused: folder not available"
+      },
+      "paused": "<b>Capture is paused: the journal folder is not available.</b> The drive may be unmounted or the folder moved. Nothing is written anywhere else. Capture resumes when the folder is back, and the journal records the gap.",
+      "pausedServer": "<b>Capture on {{server}} is paused: its journal folder is not available.</b> Nothing is written anywhere else. Capture resumes when the folder is back, and the journal records the gap.",
+      "serverNotSaved": "Couldn't save this on {{server}}. Nothing was changed.",
+      "collected": {
+        "label": "Collected so far",
+        "description": "What the journal holds.",
+        "summary_one": "{{size}} over {{count}} day",
+        "summary_other": "{{size}} over {{count}} days",
+        "asOf": "{{summary}}, as of {{time}}",
+        "nothingYet": "Nothing yet",
+        "view": "View statistics",
+        "hide": "Hide statistics"
+      },
+      "stats": {
+        "dateRange": "Date range",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "range": "{{start}} – {{end}}",
+        "onDisk": "On disk",
+        "ofCap": "{{percent}}% of the {{cap}} cap",
+        "sessions": "Agent sessions",
+        "inWorkspaces_one": "in {{count}} workspace",
+        "inWorkspaces_other": "in {{count}} workspaces",
+        "flags": "Flags",
+        "lastFlag": "last one {{ago}}",
+        "events": "Events",
+        "perDay": "about {{count}} a day",
+        "toolErrors": "Tool errors",
+        "shareOfCalls": "{{percent}}% of tool calls",
+        "failedCommands": "Failed commands",
+        "ofCommands": "of {{count}} shell commands",
+        "crashes": "Crashes",
+        "crashSplit": "{{app}} app, {{panel}} panel",
+        "failed": "Couldn't read the journal's figures.",
+        "chart": {
+          "title": "Added per day",
+          "label": "Journal size added per day, last {{count}} days",
+          "today": "Today",
+          "tooltip": "{{date}} · {{size}} · {{events}} events",
+          "tableDate": "Date",
+          "tableSize": "Size",
+          "tableEvents": "Events"
+        }
+      },
+      "folder": {
+        "label": "Journal folder",
+        "description": "Where the journal is written. A folder a development agent can read works best, such as its own git repository.",
+        "change": "Change…",
+        "notWritable": "{{appName}} can't write to that folder. Choose another.",
+        "notWritableServer": "{{server}} can't write to that folder. Choose another.",
+        "descriptionServer": "A folder on {{server}}. Type its path as {{server}} sees it.",
+        "useFolder": "Use this folder"
+      },
+      "notes": {
+        "inWorkspace": "<b>This folder is inside the workspace {{workspace}}, which is open in {{appName}}.</b> Agents working there can read and change the journal.",
+        "gitRemote": "<b>This folder is in a git repository with a remote.</b> {{appName}} never commits or pushes. If you push it, the journal leaves this computer.",
+        "cloudSync": "<b>This folder is synced by {{provider}}.</b> Syncing can conflict with the journal's constant writes, and it copies the journal off this computer."
+      },
+      "keepFor": {
+        "label": "Keep for",
+        "description": "Days older than this are removed at startup and once a day.",
+        "descriptionServer": "Days older than this are removed on {{server}} at startup and once a day.",
+        "option_one": "{{count}} day",
+        "option_other": "{{count}} days"
+      },
+      "sizeCap": {
+        "label": "Size cap",
+        "description": "When the journal is larger, the oldest days are removed first. Capture never stops because of the limit.",
+        "option": "{{size}} GB"
+      },
+      "lastCleanup": {
+        "label": "Last cleanup",
+        "description": "When days were last removed to stay within the limits, and how much.",
+        "removed_one": "{{count}} day, {{size}}",
+        "removed_other": "{{count}} days, {{size}}"
+      },
+      "clear": {
+        "label": "Clear journal",
+        "description": "Delete journal data, including kept transcript copies.",
+        "button": "Clear journal…",
+        "confirmTitle": "Clear the journal?",
+        "confirmBody": "This will clear {{size}} of journal data, including events, flags and the transcript copies kept from deleted chats. Capture stays on and starts a new journal.",
+        "confirmBodyServer": "This will clear {{size}} of journal data on {{server}}, including events, flags and the transcript copies kept from deleted chats. Capture stays on there and starts a new journal.",
+        "confirm": "Clear journal",
+        "partial_one": "{{count}} file couldn't be deleted: {{files}}",
+        "partial_other": "{{count}} files couldn't be deleted: {{files}}",
+        "more": "and {{count}} more"
+      }
+    },
+    "openJson": {
+      "label": "Open settings.json",
+      "description": "Edit Global Settings as JSON in an editor panel, or reveal the file with no workspace open."
+    },
+    "closePanels": {
+      "label": "Close panels when discarding a worktree",
+      "description": "Discarding a worktree also closes its terminals and agent panels."
+    },
+    "territories": {
+      "label": "Worktree territories",
+      "description": "Paint soft colored backgrounds grouping panels by git worktree (shown when a workspace has multiple worktrees).",
+      "autoDisabled": "Turned off because hardware acceleration (WebGL2) is unavailable on this machine."
+    },
+    "groups": {
+      "worktrees": "Worktrees",
+      "display": "Display",
+      "file": "Settings file",
+      "worktreesIntro": "A worktree is a separate copy of a git repo that the agent gives a coding agent, so its changes can be reviewed and then kept or thrown away."
+    },
+    "gpuText": {
+      "description": "Turn on if letters sometimes go missing or look garbled. Text is then drawn by the processor instead of the graphics chip; terminals and the canvas still use the graphics chip. Takes effect after you restart {{appName}}.",
+      "restartHint": "Restart {{appName}} for this to take effect.",
+      "label": "Disable GPU text rendering"
+    }
+  },
+  "connections": {
+    "setup": "Set up in Connections",
+    "aiModels": "AI models",
+    "voice": "Voice",
+    "webSearch": "Web search",
+    "github": "GitHub",
+    "providersKeywords": "Anthropic Claude OpenAI Codex GitHub Copilot OpenRouter Google Gemini Groq xAI Mistral DeepSeek Moonshot Kimi Zhipu MiniMax Cerebras Together Fireworks Hugging Face Cloudflare Vercel API key sign in subscription custom endpoint",
+    "deepgramLabel": "Deepgram API key",
+    "voiceKeywords": "Deepgram Groq voice speech dictation API key Parakeet Whisper local speech server model server",
+    "key": {
+      "add": "Add key",
+      "replace": "Replace key",
+      "remove": "Remove key",
+      "saved": "Key saved",
+      "notConnected": "Not connected",
+      "notAccepted": "This key wasn't accepted",
+      "cantReach": "Can't reach {{company}} right now",
+      "environment": "Using the key from your environment ({{variable}})",
+      "environmentFallback": "Your environment also has an API key; it's only used if you sign out or remove the saved one.",
+      "show": "Show key",
+      "hide": "Hide key",
+      "saving": "Saving…",
+      "get": "Get a key",
+      "caption": "Saved in {{appName}} for all your workspaces.",
+      "rejected": "This key wasn't accepted. Check that it was copied in full.",
+      "checkUnavailable": "Couldn't check this key with {{company}} right now.",
+      "saveAnyway": "Save anyway",
+      "saveFailed": "Couldn't save this change. Try again.",
+      "removeFailed": "Couldn't remove this key. Try again.",
+      "pastePlaceholder": "Paste your {{company}} key",
+      "inputLabel": "{{company}} API key",
+      "rejectedHelp": "{{company}} rejected the saved key. Check that it was copied in full and is still active, or get a new key.",
+      "rejectedHelpRich": "{{company}} rejected the saved key. Check that it was copied in full and is still active, or <target>get a new key</target>.",
+      "unreachableHelp": "Your key is still saved. This is usually a network or service problem.",
+      "environmentRich": "Using the key from your environment (<code>{{variable}}</code>)",
+      "environmentNoteRich": "Found in <code>{{variable}}</code>, set outside {{appName}}."
+    },
+    "aiPurpose": "The AI chat needs at least one. A subscription uses a plan you already pay for; an API key is billed per use by that company. {{appName}} uses whichever one belongs to the model you pick, and never switches to another by itself.",
+    "voicePurpose": "Optional. Turns your speech into text so you can talk to the AI instead of typing. Set up any of these, then choose the order they're tried in Voice settings.",
+    "githubPurpose": "Optional. Only needed to add skills from private GitHub repos, or if adding many skills hits GitHub's limit for anonymous use.",
+    "payPerUse": "Pay per use with an API key.",
+    "openRouterPurpose": "One key reaches models from many companies.",
+    "groqPurpose": "Also used for voice.",
+    "groqPurposeEnv": "Also used for voice once a key is saved here.",
+    "deepgramKeywords": "Deepgram voice speech dictation API key",
+    "deepgramPurpose": "Transcribes live while you speak.",
+    "connected": "Connected",
+    "notSetUp": "Not set up",
+    "needsAttention": "Needs attention",
+    "optional": "Optional",
+    "showAll": "Show all providers ({{count}} more)",
+    "groqAdd": "Add a Groq key",
+    "groqNoKey": "No Groq key yet",
+    "groqEnvNoKey": "Needs a key saved here. Voice doesn't use the one in your environment.",
+    "groqReference": "Text only after you stop. Uses the same key as Groq in AI models.",
+    "subscription": "{{name}} subscription",
+    "signOut": "Sign out",
+    "signOutFailed": "Couldn't sign out. Try again.",
+    "signingIn": "Finish signing in in your browser…",
+    "signInFailed": "Sign-in didn't finish.",
+    "openAgain": "Open the sign-in page again",
+    "copyCode": "Copy code",
+    "enterCode": "Enter this code on the GitHub page that opened:",
+    "signedIn": "Signed in with your {{name}} subscription",
+    "endpoint": {
+      "title": "Custom endpoint",
+      "add": "Add another endpoint",
+      "name": "Name",
+      "address": "Server address",
+      "key": "API key",
+      "refresh": "Refresh list",
+      "found_one": "Connected. The server lists {{count}} model.",
+      "found_other": "Connected. The server lists {{count}} models.",
+      "foundFromServer_one": "Connected from {{server}}. It lists {{count}} model.",
+      "foundFromServer_other": "Connected from {{server}}. It lists {{count}} models.",
+      "unreachableFromServer": "{{server}} can't reach {{address}}. The agent runs on {{server}}, so it needs to reach this address from there.",
+      "loopbackOnServer": "An address on this computer means something different on {{server}}.",
+      "unlisted": "The server does not list models. Enter model names separated by commas.",
+      "unreachable": "Can't reach the server, so the model list can't be refreshed. Your saved models are kept.",
+      "rejected": "The server didn't accept this API key. Check the key, or leave it empty if the server doesn't need one.",
+      "needs-key": "This server needs an API key.",
+      "checking": "Asking the server for its models…",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "filter": "Filter models",
+      "missing": "No longer on the server",
+      "nameRequired": "Name is required.",
+      "addressInvalid": "Enter a full address starting with http:// or https://.",
+      "duplicate": "You already have an endpoint called {{name}}. Use a different name.",
+      "edit": "Edit",
+      "removeTitle": "Remove {{name}}?",
+      "removeBody": "Its models will no longer appear in {{appName}}. Chats that use them will stop working until you pick another model. The server itself isn't changed.",
+      "models": "Model names",
+      "removeFailed": "Couldn't remove this endpoint. Try again.",
+      "optional": "Optional",
+      "addFirst": "Add",
+      "addTitle": "Add a custom endpoint",
+      "editTitle": "Edit {{name}}",
+      "intro": "{{appName}} sends chat requests to this address in the OpenAI format, and speech to its speech-to-text models. Chat models you pick appear in the model picker under this name. Speech models are chosen in Voice settings.",
+      "beforeAddress": "Enter the server address to see its models.",
+      "noModels": "No models to show yet.",
+      "keyNeededHelp": "The server needs a valid key before it shows its models.",
+      "unreachableNew": "Can't reach {{address}}. Check that the server is running and the address is right.",
+      "selectionCount": "{{selected}} of {{total}} selected",
+      "purpose": "A model server of your own.",
+      "modelCount_one": "{{count}} model",
+      "modelCount_other": "{{count}} models",
+      "modelsLabel": "Chat models",
+      "nameHelp": "How it appears in Connections, the model picker and Voice settings.",
+      "addressHelp": "The base URL, ending before <code>/chat/completions</code>. {{appName}} looks up the server's models as soon as you've entered it.",
+      "keyHelp": "Leave empty for local servers that don't need one. If the server needs a key, add it before the models can be listed.",
+      "chatOptional": "Leave empty for a server you use only for speech.",
+      "foundTyped": "Connected. The server lists {{chat}} and {{speech}}.",
+      "chatModelCount_one": "{{count}} chat model",
+      "chatModelCount_other": "{{count}} chat models",
+      "speechModelCount_one": "{{count}} speech model",
+      "speechModelCount_other": "{{count}} speech models",
+      "speechModels": "Speech models",
+      "speechUsed": "Used in Voice: {{slot}}",
+      "speechUsedPrimary": "primary",
+      "speechUsedFallback": "fallback {{n}}",
+      "speechChoose": "Choose them in <target>Voice settings</target>.",
+      "speechTyped": "Speech model name",
+      "speechTypedPlaceholder": "Model name, as the server knows it",
+      "speechRemove": "Remove {{model}}",
+      "speechCheck": {
+        "button": "Check",
+        "checking": "Checking…",
+        "ready": "The server has this model and accepted your key.",
+        "rejected": "The server didn't accept this API key.",
+        "noModel": "The server has no model with this name.",
+        "unreachable": "Couldn't reach the server.",
+        "error": "The server answered with an error ({{status}})."
+      },
+      "modelCounts": "<keep>{{chat}}</keep>, <keep>{{speech}}</keep>"
+    },
+    "anthropic": {
+      "change": "Change",
+      "useKey": "Use an API key instead…",
+      "useSubscription": "Use your subscription instead…",
+      "replaceKey": "Replace key…",
+      "keepSubscription": "Your subscription stays signed in until this key is saved.",
+      "keepKey": "Your API key stays in use until you're signed in.",
+      "keyTitle": "Use an API key instead?",
+      "subscriptionTitle": "Sign in with your Claude subscription instead?",
+      "keyBody": "This signs you out of your Claude subscription in {{appName}}. Claude models will then be billed to this key.",
+      "subscriptionBody": "Your saved Anthropic API key will be removed from {{appName}} once you're signed in.",
+      "keyStillInUse": "Your API key is still in use.",
+      "subscriptionStillSignedIn": "Your subscription is still signed in.",
+      "useKeyConfirm": "Use API key",
+      "useSubscriptionConfirm": "Sign in",
+      "notConnectedHelp": "Use your Claude subscription or an API key.",
+      "switchingHelp": "One or the other: your Claude subscription or an API key. Switching replaces the current one.",
+      "expiredHelp": "Your Claude subscription sign-in expired or was revoked. Chats using Claude models stop until you sign in again.",
+      "environment": "Using the API key from your environment",
+      "environmentPriority": "Signing in or adding a key here takes priority over it.",
+      "addKey": "Add API key",
+      "keyLabel": "Anthropic API key"
+    },
+    "signInExpired": "Sign-in expired",
+    "disconnect": {
+      "body": "Chats that use these models will stop working until you connect again.",
+      "signOutTitle": "Sign out of your {{subscription}} subscription?",
+      "removeTitle": "Remove your {{company}} API key?",
+      "default": "Your default model, {{model}}, uses this key. Your default model will change to the first available one.",
+      "defaultSubscription": "Your default model, {{model}}, uses this sign-in. Your default model will change to the first available one.",
+      "groqTitle": "Remove your Groq key?",
+      "defaultChanges": "Your default model will change to the first available one.",
+      "voiceSlot": "{{service}} is used as {{slots}} in Voice, and is skipped there until you add a key again.",
+      "voiceStops": "Voice will stop working until you set up another speech service.",
+      "groqChats": "Groq models will also stop working in chats.",
+      "endpointSlot": "{{service}} is used as {{slots}} in Voice, and is skipped there until you choose another service."
+    },
+    "retry": "Try again",
+    "search": {
+      "apiKey": {
+        "errors": {
+          "unavailable": "OS secure storage is unavailable; cannot save the search API key"
+        }
+      }
+    },
+    "oauth": {
+      "signInWith": "Sign in with {{provider}}",
+      "signIn": "Sign in",
+      "submit": "Submit",
+      "manualCode": "Sign in completes automatically when the browser callback fires. If it doesn't, paste the code (or full redirect URL) here:"
+    },
+    "environmentSummary": "key from environment",
+    "providerNames": {
+      "anthropic": "Anthropic (Claude)",
+      "openai": "OpenAI",
+      "copilot": "GitHub Copilot",
+      "openrouter": "OpenRouter",
+      "google": "Google Gemini",
+      "groq": "Groq",
+      "xai": "xAI (Grok)",
+      "mistral": "Mistral",
+      "deepseek": "DeepSeek",
+      "moonshotai": "Moonshot (Kimi)",
+      "zai": "z.ai (Zhipu)",
+      "minimax": "MiniMax",
+      "cerebras": "Cerebras",
+      "together": "Together AI",
+      "fireworks": "Fireworks",
+      "huggingface": "Hugging Face",
+      "cloudflare-workers-ai": "Cloudflare Workers AI",
+      "vercel-ai-gateway": "Vercel AI Gateway",
+      "openai-codex": "ChatGPT subscription",
+      "github-copilot": "GitHub Copilot"
+    },
+    "codeExpired": "This code expired.",
+    "newCode": "Get a new code",
+    "token": {
+      "add": "Add token",
+      "replace": "Replace token",
+      "remove": "Remove token",
+      "rejected": "GitHub didn't accept your token.",
+      "pastePlaceholder": "Paste your GitHub token",
+      "inputLabel": "GitHub token",
+      "get": "Get a token",
+      "saved": "Token saved",
+      "rejectedHelp": "It may have expired or been revoked. Until it's replaced or removed, the catalog uses GitHub without a token."
+    },
+    "methodSeparator": " · ",
+    "deepgramRejected": "Deepgram didn't accept your key.",
+    "signedInShort": "Signed in",
+    "aiEmpty": "The AI chat needs at least one",
+    "moreConnections": "{{names}}… and {{count}} more",
+    "subscriptionName": "{{company}} ({{method}})",
+    "joinedNames": "{{first}} and {{second}}",
+    "summaryProblem": {
+      "signInExpired": "{{name}} sign-in expired",
+      "keyRejected": "{{company}} didn't accept your API key",
+      "serviceRejected": "{{company}} didn't accept your key",
+      "tokenRejected": "GitHub didn't accept your token"
+    },
+    "githubSavedPurpose": "Used only for the skills catalog.",
+    "groqSpeechPurpose": "Text only after you stop.",
+    "companyAnthropic": "Anthropic",
+    "claude": "Claude",
+    "deepgram": "Deepgram",
+    "apiKeyMethod": "API key",
+    "openaiTitle": "OpenAI (ChatGPT)",
+    "openaiHelp": "Both can be set. Each model in the model list shows which one it uses.",
+    "chatgptSubscription": "ChatGPT subscription",
+    "chatgpt": "ChatGPT",
+    "copilot": "Copilot",
+    "copilotHelp": "Use your Copilot subscription.",
+    "githubToken": "GitHub token",
+    "openPageAgain": "Open the page again",
+    "groqSavedText": "Uses your Groq key from AI models",
+    "readyMark": "✓",
+    "listSeparator": ", ",
+    "sentenceSeparator": " ",
+    "modelServers": "Model servers",
+    "modelServersLine_one": "{{endpoint}}: {{count}} speech model, from AI models",
+    "modelServersLine_other": "{{endpoint}}: {{count}} speech models, from AI models",
+    "modelServersNone": "No model server with speech models",
+    "modelServersHelp": "Your own servers' speech-to-text models, for example Parakeet or Whisper. Add a server under AI models → Custom endpoint.",
+    "modelServersKeywords": "model server speech Parakeet Whisper local speech server custom endpoint",
+    "listLast": "{{list}} and {{last}}"
+  },
+  "ai": {
+    "noConnection": "The AI chat needs a subscription or an API key.",
+    "globalSkills": "Global skills",
+    "globalSkillsDescription": "Skills every chat in every workspace can use.",
+    "details": {
+      "label": "Details",
+      "description": "Whether new chats show the agent's steps, timings, model and usage under each reply. When hidden, a mark beside a paragraph shows what was done for it. Change it for one chat from View in its header."
+    },
+    "width": {
+      "label": "Width",
+      "description": "How wide the text runs in new chats: about 65, 78 or 96 characters a line. In a narrow window the text fills the window whatever you pick. Change it for one chat from View in its header."
+    },
+    "timeline": {
+      "label": "Timeline",
+      "description": "Divides each chat into labelled parts you can jump back to, from the timeline button in the chat's header. It is made in the background after every 6 of your messages. Only chats started while this is on get one. Turned off, a chat's timeline stops; it catches up when you next continue that chat with this on.",
+      "heading": "Timeline"
+    },
+    "timelineModel": {
+      "label": "Timeline model",
+      "description": "The model that writes the timeline. It is a small task, so a smaller, cheaper or local model is enough.",
+      "default": "Default model ({{name}})",
+      "follows": "Follows the default model above.",
+      "unavailable": "{{name}} (unavailable)"
+    },
+    "defaultModelDescription": "Uses the first model from your connections when First available is selected.",
+    "noModels": "No models available.",
+    "chat": "Chat",
+    "globalSkillsIntro": "Skills the agent can use in every workspace. Changes apply to new chats.",
+    "workspaceSkills": "Skills for one workspace are in <target>Workspace Configuration ({{name}})</target>.",
+    "skills": {
+      "availableTo": {
+        "piDirect": "The agent reads this folder directly."
+      },
+      "requiredBy": "Required by {{appName}}",
+      "fromExtension": "From the {{name}} extension",
+      "list": {
+        "hint": "changes apply to new chats",
+        "rescan": "Rescan",
+        "browse": "Browse catalog…",
+        "checking": "Checking skills…",
+        "emptyGlobal": "No global skills yet. Add a folder…"
+      },
+      "errors": {
+        "unreachable": "Can't reach {{machine}}. The list below may be out of date.",
+        "checkFailed": "Couldn't check skills. The list below may be out of date.",
+        "applyFailed": "Couldn't apply this change. {{error}}",
+        "noFolder": "This workspace has no folder open.",
+        "fileNotChecked": "This file was not returned by the last skills check.",
+        "requiredLocked": "Required skills cannot be changed.",
+        "offGlobally": "This skill is switched off globally.",
+        "absolutePath": "Enter an absolute path.",
+        "lastAgent": "At least one agent must remain selected.",
+        "notFromCatalog": "This skill was not added from the catalog.",
+        "revealLocalOnly": "Only local files can be revealed."
+      },
+      "catalog": {
+        "addToGlobal": "Add to Global",
+        "loadFailed": "Couldn't load the catalog. Try refreshing.",
+        "searchLabel": "Search catalog",
+        "searchPlaceholder": "Search…",
+        "refresh": "Refresh",
+        "done": "Done",
+        "loading": "Loading catalog…",
+        "noMatch": "No skills match “{{query}}”.",
+        "empty": "No skills in the catalog.",
+        "added": "✓ Added"
+      },
+      "sources": {
+        "title": "Catalog sources",
+        "invalidRepo": "Use owner/repo, like anthropics/skills.",
+        "remove": "Remove",
+        "removeRepo": "Remove {{repo}}",
+        "repoPlaceholder": "owner/repo",
+        "add": "+ Add",
+        "duplicate": "This source is already in the list.",
+        "notFound": "Couldn't find this repo on GitHub.",
+        "rateLimited": "GitHub is limiting requests. Add a GitHub token in Connections to raise the limit.",
+        "rateLimitedWithToken": "GitHub is limiting requests. Try again in a few minutes.",
+        "openConnections": "Open Connections",
+        "failed": "Couldn't reach this repo. Check your connection and try again.",
+        "refused": "GitHub refused access to this repo. Check that it exists and that your GitHub token can read it.",
+        "intro": "Add GitHub repositories to browse their skills in the catalog. Private repos need a GitHub token, set in <target>Connections</target>."
+      },
+      "folders": {
+        "title": "Skill folders",
+        "hint": "searched top to bottom",
+        "intro": "Folders {{appName}} looks in for global skills, searched top to bottom. If two skills have the same name, the higher folder wins.",
+        "add": "+ Add folder…",
+        "pathPlaceholder": "/absolute/path/on/{{machine}}",
+        "builtIn": "Built-in",
+        "notFound": "Not found",
+        "remove": "Remove",
+        "removeFolder": "Remove {{folder}}",
+        "duplicate": "This folder is already in the list."
+      },
+      "row": {
+        "overriddenByWorkspace": "Overridden by workspace skill",
+        "overriddenBySameName": "Overridden by same-named skill",
+        "overridesGlobal": "Overrides global",
+        "manualOnly": "Manual only",
+        "manualOnlyTooltip": "Agents never pick this up on their own. Run it with /skill:{{name}}",
+        "notLoading": "Not loading",
+        "showLess": "Show less",
+        "showMore": "Show more",
+        "more": "More",
+        "use": "Use {{name}}",
+        "open": "Open in editor",
+        "update": "Update from source",
+        "edit": "Edit"
+      },
+      "problems": {
+        "headerNotClosed": "The header block isn't closed — add `---` after line {{line}}.",
+        "noDescription": "Missing a description.",
+        "nameCharacters": "Name should use only lowercase letters, digits and hyphens.",
+        "nameEdgeHyphen": "Name should not start or end with a hyphen.",
+        "nameDoubleHyphen": "Name should not have two hyphens in a row.",
+        "nameTooLong": "Name is {{length}} characters; the limit is 64.",
+        "descriptionTooLong": "Description is {{length}} characters; the limit is 1024.",
+        "copyFailed": "Couldn't copy this skill to {{agent}}."
+      }
+    },
+    "webSearch": {
+      "provider": {
+        "label": "Web search provider",
+        "description": "Used by the AI when it searches the web."
+      }
+    },
+    "defaultModel": {
+      "label": "Default model",
+      "none": "First available",
+      "firstAvailableDescription": "Uses the first model from your connections.",
+      "groupDescription": "The model new chats use unless you pick another."
+    },
+    "collapseWork": {
+      "label": "Collapse finished work",
+      "description": "When details are shown, fold the agent's thoughts and tool calls into one line once that work is done. Click the line to see every step."
+    },
+    "canvasMode": {
+      "heading": "Canvas access",
+      "access": {
+        "inspect": {
+          "label": "Inspect only",
+          "title": "Observe the canvas without controlling or changing panels",
+          "summary": "Inspect"
+        },
+        "existing": {
+          "label": "Existing panels",
+          "title": "Control open panels without creating new ones",
+          "summary": "Existing"
+        },
+        "create": {
+          "label": "New panels",
+          "summary": "Create"
+        }
+      }
+    },
+    "planMode": {
+      "heading": "Explore agents",
+      "mainOnly": {
+        "label": "Main agent only",
+        "summary": "Main only"
+      },
+      "scouts_one": "{{count}} scout",
+      "scouts_other": "{{count}} scouts"
+    }
+  },
+  "registry": {
+    "appearance-light-appearance": "The theme used when your system uses a light appearance.",
+    "appearance-dark-appearance": "The theme used when your system uses a dark appearance.",
+    "voice-voice-mode": "Start a new voice conversation or continue the current one with these keys.",
+    "voice-dictation": "Type by voice using this key combination."
+  },
+  "navigation": {
+    "developer": "Developer",
+    "otherWorkspace": "In Workspace Configuration ({{name}})",
+    "openWorkspace": "Open a workspace to change these",
+    "showAll": "Show all",
+    "noGlobal": "No settings match “{{query}}”. Nothing in Workspace Configuration matches either.",
+    "noMatches": "No matches",
+    "open": "Open",
+    "otherWorkspaceNoName": "In Workspace Configuration"
+  },
+  "keyboardShortcuts": {
+    "toggleToolNote": "macOS may use {{key}} to switch input languages. While you type in the code editor, {{key}} opens autocomplete.",
+    "actionDescription": "Runs “{{action}}” when you press this key combination.",
+    "groups": {
+      "view": "View",
+      "panels": "Panels",
+      "navigator": "Navigator and workspaces",
+      "canvas": "Canvas",
+      "context": "Context",
+      "voice": "Voice"
+    },
+    "controls": {
+      "recorder": {
+        "recording": "Press keys…",
+        "none": "None"
+      },
+      "disable": "Disable shortcut",
+      "reset": "Reset to default",
+      "resetAll": "Reset all to defaults",
+      "resetTitle": "Reset all keyboard shortcuts?",
+      "resetConfirm": "Reset shortcuts",
+      "resetAllBody": "All custom keyboard shortcuts will be replaced with their defaults.",
+      "conflict": {
+        "used": "{{key}} is already used by {{owner}}.",
+        "question": "Use it for {{action}} instead? {{owner}} will have no shortcut.",
+        "use": "Use for {{action}}",
+        "moved": "No shortcut. {{key}} moved to {{action}}."
+      }
+    }
+  },
+  "terminalAgents": {
+    "enable": {
+      "description": "Lets agents and tools running in your terminals drive {{appName}} through the <code>{{cliCommand}}</code> command. Off: no endpoint is created and nothing below applies. New terminals pick up a change.",
+      "label": "Let terminal agents control {{appName}}"
+    },
+    "permissions": {
+      "keywords": "terminal agents {{cliCommand}} command permissions browser terminal panels editor notifications agents orchestration workers read navigate control screenshot snapshot click type keystrokes create focus close notify apply keep discard",
+      "title": "Permissions",
+      "description": "What terminal agents may read, navigate and control.",
+      "intro": "Each box allows one kind of <code>{{cliCommand}}</code> command. <b>Read</b> lets an agent look, <b>Navigate</b> lets it move around without changing anything, and <b>Control</b> lets it act. Point at a box to see exactly what it allows.",
+      "area": "Area"
+    },
+    "access": {
+      "read": "Read",
+      "navigate": "Navigate",
+      "control": "Control"
+    },
+    "surfaces": {
+      "browser": "Browser",
+      "workspace": "Workspace",
+      "terminal": "Terminal",
+      "panels": "Panels",
+      "editor": "Editor",
+      "notifications": "Notifications",
+      "agents": "Agents",
+      "search": "Search"
+    },
+    "cells": {
+      "cliBrowserReadEnabled": "`{{cliCommand}} browser read / snapshot / get / is / console / screenshot / wait` — inspect the page in the built-in browser panel, which shows your live logged-in sessions.",
+      "cliBrowserNavigateEnabled": "`{{cliCommand}} browser open / navigate / back / forward / reload / new-tab / viewport` — change which page is displayed. Cannot click, type, or submit anything.",
+      "cliBrowserControlEnabled": "`{{cliCommand}} browser click / fill / type / press / eval / cookies / storage` — act on the page with native agent-browser commands, using your live logged-in sessions.",
+      "cliWorkspaceReadEnabled": "`{{cliCommand}} workspace search / read / status / outline` — search and read workspace documents.",
+      "cliTerminalReadEnabled": "`{{cliCommand}} terminal read` — read the rendered screen and scrollback of terminal panels, which may contain secrets printed there.",
+      "cliTerminalInputEnabled": "`{{cliCommand}} terminal type / press` — send keystrokes to terminal panels; input goes to whatever runs there, including your shell.",
+      "cliPanelReadEnabled": "`{{cliCommand}} panel list` — enumerate the open panels across your windows, including each browser panel's url. `{{cliCommand}} panel messages` reads visible agent conversations.",
+      "cliPanelControlEnabled": "`{{cliCommand}} panel create / close` — add terminal, canvas, or browser panels and close panels.",
+      "cliEditorReadEnabled": "Read which file the active editor panel is showing.",
+      "cliEditorControlEnabled": "`{{cliCommand}} editor open <path[:line]>` — open a file in an editor panel (a PDF or docx opens a document panel).",
+      "cliNotifyEnabled": "`{{cliCommand}} notify <message>` — post a desktop notification from a terminal.",
+      "cliAgentReadEnabled": "`{{cliCommand}} coding-agent list / wait / inspect / review` — observe workers, their terminal output, and isolated worktree changes.",
+      "cliAgentControlEnabled": "`{{cliCommand}} coding-agent create / send / apply / keep / discard / stop` and `{{cliCommand}} ask` — run and steer workers, integrate worktrees, or wait for human input.",
+      "cliSearchEnabled": "`{{cliCommand}} search <query>` — run a web search through your configured provider. Each query is an outbound request billed to your API key."
+    },
+    "off": "<strong>The <code>{{cliCommand}}</code> command is off.</strong> Terminal agents cannot use it; the agent itself always has full access.",
+    "areas": {
+      "browser": {
+        "description": "Read pages, navigate and act in browser panels."
+      },
+      "workspace": {
+        "description": "Search and read documents in the workspace the agent runs in."
+      },
+      "terminal": {
+        "description": "Read terminal output and send input."
+      },
+      "panels": {
+        "description": "Read, create and manage app panels."
+      },
+      "editor": {
+        "description": "Read and change files in editor panels."
+      },
+      "notifications": {
+        "description": "Send notifications that need your attention."
+      },
+      "agents": {
+        "description": "Read and control coding agents."
+      },
+      "search": {
+        "description": "Search the web and app content."
+      }
+    },
+    "workspaceIntro": "How this workspace is set up for these agents (status, the <code>{{cliCommand}}</code> skill) is in <workspace>Workspace Configuration ({{name}}) → Terminal agents</workspace>.",
+    "keptChoices": "The boxes keep their choices and can't be changed while the command is off."
+  },
+  "serverSide": {
+    "on": "On {{server}}",
+    "onTooltip": "Saved on {{server}} and used there, for every computer that connects and for work that runs while you're away.",
+    "sameAs": "Same as {{server}}",
+    "thisComputerOnly": "Only on this computer",
+    "useServers": "Use {{server}}'s",
+    "openServerJson": "Open {{server}}'s settings.json",
+    "openJsonDescription": "Open settings.json opens this computer's Global Settings outside {{appName}}, in the editor this computer uses for JSON files. {{server}}'s settings.json opens here, below.",
+    "unreachable": "Can't reach {{server}} now. Its settings show as last seen, and change again once it's back.",
+    "identityUnreachable": "Can't reach {{server}} now. Your name and color there can be changed again once it's back.",
+    "fileSave": "Save on {{server}}",
+    "fileClose": "Close",
+    "fileSaved": "Saved on {{server}}.",
+    "fileUnchanged": "Nothing changed.",
+    "fileInvalid": "That isn't valid JSON, so nothing was saved.",
+    "fileNotSaved": "Couldn't save on {{server}} now. Nothing was changed.",
+    "fileUnavailable": "Can't open {{server}}'s settings.json now.",
+    "fileNotApplied": {
+      "server-only": "Not changed: {{keys}}. They're set only at {{server}} itself.",
+      "not-served": "Not changed: {{keys}}. Each computer still keeps its own.",
+      "refused": "Not changed: {{keys}}. {{server}} didn't accept the value.",
+      "unknown": "Not changed: {{keys}}. They aren't settings of {{appName}}."
+    },
+    "changeAt": "Change this at {{server}}.",
+    "listsUnreachable": "Can't reach {{server}} now, so its list can't be shown."
+  }
+}

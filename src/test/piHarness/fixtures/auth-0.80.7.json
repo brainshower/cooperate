@@ -1,0 +1,24 @@
+{
+  "anthropic": {
+    "type": "oauth",
+    "access": "fixture-anthropic-access",
+    "refresh": "fixture-anthropic-refresh",
+    "expires": 4102444800000
+  },
+  "openai-codex": {
+    "type": "oauth",
+    "access": "fixture-openai-codex-access",
+    "refresh": "fixture-openai-codex-refresh",
+    "expires": 1
+  },
+  "github-copilot": {
+    "type": "oauth",
+    "access": "fixture-github-copilot-access",
+    "refresh": "fixture-github-copilot-refresh",
+    "expires": 4102444800000
+  },
+  "openai": {
+    "type": "api_key",
+    "key": "fixture-openai-key-not-real"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "format": "xlsx",
+  "sheet": "Budget",
+  "headerRow": 3,
+  "identifier": "category",
+  "end": "blank-row",
+  "fields": {
+    "category": { "column": "Category", "type": "text", "required": true },
+    "planned":  { "column": "Planned", "type": "number", "required": true, "min": 0, "decimals": 2 },
+    "spent":    { "column": "Spent", "type": "number", "min": 0, "decimals": 2 },
+    "notes":    { "column": "Notes", "type": "text" }
+  },
+  "values": {
+    "income": { "name": "Income" }
+  }
+}

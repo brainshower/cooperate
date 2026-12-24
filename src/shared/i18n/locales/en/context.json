@@ -1,0 +1,493 @@
+{
+  "flag": {
+    "title": "Flag this moment",
+    "placeholder": "What did you expect, and what happened instead? Name the window if it isn't this one.",
+    "fieldLabel": "What happened?",
+    "save": "Save flag",
+    "saved": "Flag saved to the journal",
+    "failed": "Couldn't save the flag. Your note is still here.",
+    "unavailable": "Couldn't flag this moment",
+    "unavailableReason": "The journal folder isn't available.",
+    "openSettings": "Open settings"
+  },
+  "browserCapture": {
+    "pageSelection": "(page selection)"
+  },
+  "canvasCapture": {
+    "canvasLabel": "Canvas"
+  },
+  "documentCapture": {
+    "renderedSelection": "(rendered selection)"
+  },
+  "editorCapture": {
+    "untitled": "Untitled",
+    "cursor": "L{{line}}:C{{column}}",
+    "range": "L{{startLine}}:C{{startColumn}}–L{{endLine}}:C{{endColumn}}",
+    "renderedSelection": "(rendered selection)"
+  },
+  "extensionCapture": {
+    "extensionLabel": "Extension"
+  },
+  "outlineCapture": {
+    "readerUnavailable": "Bound editor reader is unavailable"
+  },
+  "searchCapture": {
+    "searchLabel": "Search"
+  },
+  "terminalCapture": {
+    "terminalLabel": "Terminal",
+    "bufferSelection": "(buffer selection)"
+  },
+  "captureClipboard": {
+    "notImage": "not an image"
+  },
+  "captureRequests": {
+    "invalidEnvelope": "not a context envelope",
+    "notImage": "not an image"
+  },
+  "interruptStore": {
+    "invalidFile": "Invalid interrupt file",
+    "disposed": "Interrupt store disposed",
+    "timeoutActionRequired": "A positive timeout requires onTimeout",
+    "acquireRequiresBrowser": "Acquire needs a visible browser panel.",
+    "invalidResolution": "Invalid interrupt resolution",
+    "approvalClosed": "Tool approval is closed",
+    "participationMissing": "Participation request not found"
+  },
+  "interruptRequests": {
+    "invalidResponse": "Invalid interrupt response",
+    "actorUnknown": "Unknown actor",
+    "invalidDismissalTarget": "Invalid actor dismissal target",
+    "agentUnknown": "Unknown agent",
+    "differentWorkspace": "Agent does not belong to this workspace",
+    "invalidPanelId": "Invalid panel id",
+    "invalidDraft": "Invalid question draft",
+    "invalidAnswer": "Invalid interrupt answer",
+    "answerRequiresAccept": "Only accept can carry an answer",
+    "replyRequiresQuestion": "Reply requires a waiting chat question and a message",
+    "pickedChoices": "\nAlready picked: {{choices}}",
+    "participationTargetUnavailable": "Participation target unavailable",
+    "invalidInterruptId": "Invalid interrupt id"
+  },
+  "interruptTier": {
+    "unknownReason": "Unknown interrupt reason"
+  },
+  "sourceFile": {
+    "open": "Choose file…",
+    "create": "Create new file…",
+    "change": "Change…",
+    "another": "Choose another file…",
+    "gone": "{{file}} can't be found.",
+    "new": "New file",
+    "read": "Only read it",
+    "write": "Read and change it",
+    "ods": "{{file}} can be read but not changed. To change it, save it as an Excel workbook (.xlsx) and choose that.",
+    "numbers": "{{appName}} can't read Numbers files. In Numbers, choose File ▸ Export To ▸ Excel…, then choose the exported file.",
+    "formats": "Choose a file in one of these formats: {{formats}}.",
+    "readSummary": "only read",
+    "writeSummary": "read and change",
+    "newSummary": "new file",
+    "statement": "The {{extension}} will read and change this file."
+  },
+  "readout": {
+    "title": "Context Capture",
+    "unbound": "(unbound)",
+    "pin": "Pin to canvas",
+    "close": "Close",
+    "copyJson": {
+      "label": "Copy JSON",
+      "copied": "Copied"
+    },
+    "unavailable": "unavailable · {{reason}}",
+    "truncated": "truncated",
+    "bands": {
+      "summary": "Summary",
+      "rendering": "Rendering — metadata a consumer may ignore",
+      "payload": "Payload"
+    },
+    "statement": {
+      "readoutFocused": "<b>The debug readout is focused — nothing captured.</b><br/>Click the surface you meant, then press <readout/> again.",
+      "noPanel": "<b>No panel focused.</b> The capture carries the workspace only.",
+      "nothingSelected": "<b>Nothing selected in this {{kind}}.</b> The capture stops at the {{kind}}."
+    },
+    "rows": {
+      "moment": "Moment",
+      "noTranscript": "No transcript",
+      "transcriptLine": ", line {{line}}",
+      "description": "Description",
+      "body": "Body",
+      "selection": "Selection",
+      "url": "URL",
+      "page": "Page",
+      "query": "Query",
+      "relations": "Relations",
+      "focus": "Focus",
+      "panel": "Panel",
+      "location": "Location",
+      "window": "Window"
+    },
+    "relations": {
+      "blocks": "blocks · {{list}}",
+      "waitsFor": "waits for · {{list}}",
+      "related": "related · {{list}}"
+    },
+    "rendering": {
+      "noPanel": "none",
+      "noLocation": "none",
+      "canvas": "canvas \"{{label}}\" · {{nodeId}}",
+      "dock": "dock {{zone}} · {{stackId}}",
+      "detached": "detached · window {{windowId}}"
+    },
+    "stamp": "captured {{time}}",
+    "footer": {
+      "summary": "capture #{{seq}} · assembled in {{ms}} ms",
+      "summaryWithError": "capture #{{seq}} · assembled in {{ms}} ms<error> · contributor error</error>",
+      "close": "<esc/> close"
+    },
+    "meta": {
+      "updates": "updates on every capture"
+    },
+    "empty": {
+      "head": "No capture yet"
+    },
+    "copyNotice": {
+      "copied": {
+        "lead": "Context copied",
+        "text": "Context copied · {{kind}} {{what}}"
+      },
+      "readoutFocused": {
+        "lead": "Nothing copied",
+        "reason": "The debug readout is focused."
+      },
+      "failed": {
+        "lead": "Couldn't copy context",
+        "text": "Couldn't copy context"
+      }
+    }
+  },
+  "interrupts": {
+    "needsInput": {
+      "title": "Needs Input",
+      "commentReply": "Reply",
+      "pendingCount_one": "{{count}} pending",
+      "pendingCount_other": "{{count}} pending",
+      "actorPending_one": "{{name}} has {{count}} pending",
+      "actorPending_other": "{{name}} has {{count}} pending",
+      "summary": {
+        "escalate": "{{name}} could not finish: {{detail}}",
+        "joinMap": "{{name}} asks to join map {{map}}",
+        "joinBoard": "{{name}} asks to join board {{board}}",
+        "login": "needs you to log in to {{site}}",
+        "terminalPermission": "waiting for permission in the terminal",
+        "fallback": "Needs input"
+      },
+      "alsoAskedBy": "{{text}} (also asked by {{names, list(style: short; type: unit)}})",
+      "answerInTerminal": "answer in the terminal",
+      "openMap": "Open map",
+      "openBoard": "Open board",
+      "reveal": "Reveal",
+      "revealLabel": "Reveal {{summary}}",
+      "skip": "Skip"
+    },
+    "participation": {
+      "request": "<actor/> requests participation.",
+      "applied": "Access has been granted. Finish approval to notify the agent and update all windows.",
+      "decline": "Decline",
+      "approve": "Approve",
+      "finishApproval": "Finish approval"
+    },
+    "workerModel": {
+      "choose": "Choose model",
+      "suggested": "Suggested ▾",
+      "clear": "Clear selection",
+      "firstAvailable": "First available"
+    },
+    "draftShareFailed": "Could not share this draft: {{reason}}",
+    "dismissFailed": "Couldn't dismiss {{failed}} of {{total}}",
+    "gaveUp": "{{name}} gave up waiting on: {{question}}",
+    "subject": {
+      "joinMap": "Join map {{map}}",
+      "panel": "Panel {{panel}}"
+    },
+    "narrative": {
+      "stalled": "This work has stalled.",
+      "escalateFallback": "Could not finish the assigned work."
+    },
+    "errors": {
+      "notPending": "Interrupt is not pending",
+      "answerInTerminal": "Answer in the terminal",
+      "unavailable": "Response is unavailable",
+      "approvalStarted": "Approval has already started; retry Approve to finish granting access",
+      "participationNotPending": "Participation request is not pending",
+      "itemControlNewerVersion": "{{item}} was saved with a newer version of its extension, so nothing in it can be changed here. Control of it wasn't given, and the request is still waiting.",
+      "itemControlUpgradeFailed": "{{item}} couldn't be updated for the current version of its extension, so nothing in it can be changed until that is fixed. Control of it wasn't given, and the request is still waiting."
+    }
+  },
+  "questions": {
+    "dialogLabel": "Agent questions",
+    "header": {
+      "asking": "{{name}} is asking",
+      "askingTwo": "{{first}} and {{second}} are asking",
+      "askingMore_one": "{{first}} and {{count}} others are asking",
+      "askingMore_other": "{{first}} and {{count}} others are asking",
+      "stoppedWaiting": "{{name}} stopped waiting",
+      "progress": "{{answered}} of {{total}} answered"
+    },
+    "about": "↗ About {{name}}",
+    "timeLimit": "◷ {{name}} carries on without answers in {{time}}",
+    "line": {
+      "login": "{{name}} needs you to log in to {{site}}. Agents will keep this session.",
+      "joinBoard": "{{name}} asks to join board {{board}}",
+      "joinMap": "{{name}} asks to join map {{map}}",
+      "joinResource": "{{name}} asks to join this resource",
+      "claimTerminal": "{{name}} asks to control this terminal",
+      "claimPanel": "{{name}} asks for this panel back"
+    },
+    "asker": {
+      "asked": "asked {{minutes}}m ago",
+      "openTerminal": "Open terminal ↗",
+      "openChat": "Open chat ↗"
+    },
+    "stopped": {
+      "partial": "{{name}} · stopped waiting",
+      "all": "{{name}} stopped waiting for these answers",
+      "remove": "Remove {{name}}'s stopped answers",
+      "theirAnswers": "{{name}}'S ANSWERS",
+      "yourAnswers": "YOUR ANSWERS",
+      "copy": "Copy",
+      "timeoutMinutes_one": "No answer within {{count}} minute, so {{name}} carried on without them.",
+      "timeoutMinutes_other": "No answer within {{count}} minutes, so {{name}} carried on without them.",
+      "timeoutSeconds_one": "No answer within {{count}} second, so {{name}} carried on without them.",
+      "timeoutSeconds_other": "No answer within {{count}} seconds, so {{name}} carried on without them.",
+      "wasStopped": "{{name}} was stopped."
+    },
+    "applied": "Access has been granted. Finish approval to notify the agent and update all windows.",
+    "group": {
+      "no": "No",
+      "decline": "Decline",
+      "done": "Done",
+      "finishApproval": "Finish approval",
+      "accept": "Accept",
+      "yes": "Yes",
+      "grantOwnership": "Grant ownership",
+      "giveBack": "Give it back"
+    },
+    "sendFailed": "Couldn't send: {{error}}. Your answers are kept; press Send to try again.",
+    "confirm": {
+      "skip": "Discard your answers and skip?",
+      "decline": "Discard your answers and decline?",
+      "keep": "Keep",
+      "discard": "Discard"
+    },
+    "footer": {
+      "hint": "⌘↵ to send",
+      "more": "More",
+      "no": "No",
+      "decline": "Decline"
+    },
+    "menu": {
+      "skip": "Skip for now",
+      "skipNote": "{{names}} carries on using its own judgment and may ask again later.",
+      "decline": "Decline to answer",
+      "declineNote": "{{names}} is told not to ask these again."
+    },
+    "primary": {
+      "close": "Close",
+      "done": "Done",
+      "finishApproval": "Finish approval",
+      "accept": "Accept",
+      "grantOwnership": "Grant ownership",
+      "giveBack": "Give it back",
+      "yes": "Yes",
+      "send": "Send"
+    },
+    "question": {
+      "change": "Change",
+      "addNote": "＋ Add a note",
+      "recommended": "Recommended",
+      "answerLabel": "Answer: {{question}}",
+      "placeholder": "Type your answer"
+    }
+  },
+  "spawn": {
+    "approval": {
+      "workerQuestion": "Allow {{name}} to create sub-agents for its assigned task?",
+      "workerAllow": "Allow this worker to spawn sub-agents",
+      "allow": "Allow {{kind}} to spawn in this workspace",
+      "notNow": "Not now",
+      "openTerminal": "{{name}} wants to open a terminal",
+      "question": "{{name}} wants to spawn {{workers}} worker(s) in this workspace.\n{{list}}\nWhy: {{why}}",
+      "questionChooseModel": "{{name}} wants to spawn {{workers}} worker(s) in this workspace.\n{{list}}\nWhy: Choose a model for the workers.",
+      "model": "Which model should the workers use?"
+    },
+    "errors": {
+      "onlyHuman": "Only the human can use the spawn dialog",
+      "roleNotFound": "Role not found",
+      "model": "Choose an available model before spawning workers",
+      "workspaceRequired": "A workspace is required",
+      "openProject": "Open a project before spawning workers",
+      "humanUnavailable": "Human actor unavailable",
+      "olderServer": "{{server}} runs an older {{appName}} that can't start workers from this computer. Start them on {{server}}, or ask the agent.",
+      "serverUnreachable": "Can't reach {{server}} now, so no workers were started."
+    },
+    "reason": {
+      "declined": "you declined",
+      "noProvider": "Connect a provider before spawning workers"
+    },
+    "released": {
+      "comment": "{{name}} held this card for {{minutes}} min and exited ({{outcome}}). Panels kept: {{panels}}.",
+      "commentNoPanels": "{{name}} held this card for {{minutes}} min and exited ({{outcome}}). Panels kept: none."
+    }
+  },
+  "owner": {
+    "tags": {
+      "owner": "owner",
+      "invited": "invited",
+      "finished": "finished"
+    },
+    "capabilities": {
+      "files": {
+        "allowed": "Edits files",
+        "denied": "Can't edit files"
+      },
+      "browser": {
+        "allowed": "Uses the browser",
+        "denied": "Can't use the browser"
+      },
+      "boards": {
+        "allowed": "Changes boards",
+        "denied": "Can't change boards"
+      },
+      "maps": {
+        "allowed": "Changes maps",
+        "denied": "Can't change maps"
+      },
+      "ask": {
+        "allowed": "Asks you",
+        "denied": "Can't ask you"
+      },
+      "spawn": {
+        "allowed": "Starts sub-agents",
+        "denied": "Can't start sub-agents"
+      }
+    },
+    "history": {
+      "action": "{{name}} · {{action}}",
+      "tookOver": "{{name}} took over from {{from}}",
+      "returned": "Returned to {{to}}",
+      "moved": "Moved to {{to}} ({{from}} finished)",
+      "newOwner": "New owner {{to}} (released)",
+      "userFallback": "user"
+    },
+    "card": {
+      "label": "Owner card",
+      "ownerPerson": "Owner · person",
+      "ownerParent": "Owner · {{parent}}",
+      "ownerAgent": "Owner · agent",
+      "startedBy": {
+        "actor": "Started by {{name}}",
+        "extension": "Started by an extension",
+        "background": "Started by a background process"
+      },
+      "createdBy": "Created by {{name}}",
+      "created": "Created {{date}}",
+      "role": "Role",
+      "contributors": "Contributors",
+      "visibility": {
+        "private": "Private",
+        "workspace": "Workspace"
+      },
+      "removeContributor": "Remove contributor {{name}}",
+      "removeConfirm_one": "Remove {{name}}? {{count}} card becomes unassigned.",
+      "removeConfirm_other": "Remove {{name}}? {{count}} cards become unassigned.",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "invite": "＋ Invite",
+      "history": "History"
+    },
+    "invite": {
+      "button": "Invite contributors",
+      "filterLabel": "Filter contributors",
+      "filterPlaceholder": "Filter…",
+      "agents": "AGENTS"
+    },
+    "dot": {
+      "label": "Owner: {{label}}"
+    }
+  },
+  "dictation": {
+    "failure": {
+      "notSetUp": "Voice needs a speech service: a Deepgram or Groq key, or a model server with speech models",
+      "micBlocked": "Microphone blocked",
+      "micOpenFailed": "Couldn't open the microphone",
+      "recordingFailed": "Audio recording failed",
+      "recordingUnavailable": "Audio recording is no longer available"
+    },
+    "popup": {
+      "label": "Dictation",
+      "title": "Dictation",
+      "notSetUp": "Dictation needs a speech service: a Deepgram or Groq key, or a model server with speech models.",
+      "close": "Close dictation",
+      "openSettings": "Set up in Connections",
+      "retry": "Retry",
+      "settings": "Voice settings",
+      "copy": "Copy text"
+    },
+    "pill": {
+      "empty": "Didn't catch anything",
+      "listening": "Dictating",
+      "transcribing": "Turning speech into text…",
+      "stillTranscribing": "Still turning speech into text…",
+      "level": "Microphone level",
+      "cancel": "Cancel <kbd/>"
+    }
+  },
+  "notifications": {
+    "agentFallbackName": "Agent",
+    "needsPermission": {
+      "title": "{{agent}} needs permission",
+      "fallbackBody": "Waiting for your approval."
+    },
+    "needsInput": {
+      "title": "{{agent}} needs input",
+      "body": "{{agent}} is waiting for your response."
+    }
+  },
+  "agentHooks": {
+    "unknownPreference": "The configured engineering agent “{{agent}}” is no longer available."
+  },
+  "providers": {
+    "readiness": {
+      "noProvider": "Connect an AI model to start chatting.",
+      "noModel": "No model selected.",
+      "noKey": "No {{company}} API key on this computer.",
+      "noSignIn": "This computer isn't signed in to your {{subscription}} subscription.",
+      "reauthProvider": "Your {{provider}} sign-in has expired. Reconnect to keep using the agent.",
+      "reauthGeneric": "Your provider sign-in has expired. Reconnect to keep using the agent.",
+      "unreachableProviderDetail": "Couldn't reach {{provider}}: {{error}}",
+      "unreachableProvider": "Couldn't reach {{provider}}.",
+      "unreachableGenericDetail": "Couldn't reach the provider: {{error}}",
+      "unreachableGeneric": "Couldn't reach the provider."
+    }
+  },
+  "errors": {
+    "fallback": "Something went wrong.",
+    "friendly": {
+      "remoteNewer": "The remote branch has newer commits. Update this worktree, then try publishing again.",
+      "branchDiverged": "That branch already exists locally and has diverged. Preserve or rename it, then try again.",
+      "branchExists": "A branch with that name already exists.",
+      "invalidBranchName": "That isn't a valid Git branch name.",
+      "baseBranchMissing": "The selected base branch no longer exists.",
+      "githubRejected": "GitHub rejected the operation. Check your authentication and repository access.",
+      "noRemote": "This repository doesn't have a usable remote.",
+      "runtimeNotConnected": "The runtime isn't connected on this host yet. Install it and try again.",
+      "fileMissing": "That file or folder no longer exists.",
+      "permissionDenied": "Permission denied.",
+      "hostUnreachable": "Couldn't reach the host. Check your connection and try again."
+    }
+  },
+  "defaults": {
+    "workerName": "Worker",
+    "chatTitle": "New chat"
+  }
+}

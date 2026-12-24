@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Retry policies · Coppice Queue Docs</title>
+  <link rel="stylesheet" href="/assets/docs.css" />
+</head>
+<body class="theme-light docs">
+  <header class="navbar">
+    <a class="navbar-brand" href="/">Coppice Queue</a>
+    <nav class="navbar-items">
+      <a href="/docs">Docs</a>
+      <a href="/api">API reference</a>
+      <a href="/changelog">Changelog</a>
+      <a href="https://github.com/example/coppice">GitHub</a>
+    </nav>
+    <div class="navbar-search">
+      <input type="search" placeholder="Search docs" aria-label="Search docs" />
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <nav class="docs-sidebar" aria-label="Docs navigation">
+      <ul>
+        <li><a href="/docs/install">Installation</a></li>
+        <li><a href="/docs/quickstart">Quickstart</a></li>
+        <li class="menu-group">
+          <span>Producing</span>
+          <ul>
+            <li><a href="/docs/enqueue">Enqueueing jobs</a></li>
+            <li><a href="/docs/scheduling">Scheduling</a></li>
+          </ul>
+        </li>
+        <li class="menu-group">
+          <span>Consuming</span>
+          <ul>
+            <li><a href="/docs/workers">Workers</a></li>
+            <li class="active"><a href="/docs/retry-policies">Retry policies</a></li>
+            <li><a href="/docs/dead-letter">Dead letter queues</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="docs-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumbs">
+        <a href="/docs">Docs</a> › <a href="/docs/workers">Consuming</a> › <span>Retry policies</span>
+      </nav>
+
+      <article class="markdown-body">
+        <h1>Retry policies</h1>
+
+        <p>A retry policy decides what happens to a job after its handler throws. Coppice ships three
+        built-in policies and lets you register your own. The policy is resolved per queue, not per job,
+        so a queue with mixed workloads should be split rather than made clever.</p>
+
+        <div class="admonition note">
+          <p class="admonition-title">Note</p>
+          <p>Policies are evaluated on the worker, not the broker. A worker running an older release
+          will keep applying the policy it was compiled with until it restarts.</p>
+        </div>
+
+        <h2>Built-in policies</h2>
+
+        <p>Set the policy when you declare the queue. The default is <code>exponential</code> with a
+        ceiling of six attempts.</p>
+
+        <pre><code class="language-typescript">import { defineQueue, exponential } from '@coppice/queue'
+
+export const emails = defineQueue('emails', {
+  concurrency: 8,
+  retry: exponential({
+    maxAttempts: 6,
+    baseMs: 250,
+    jitter: 'full',
+  }),
+})</code></pre>
+
+        <p>The three built-ins are <code>immediate</code>, <code>fixed</code>, and
+        <code>exponential</code>. Only <code>exponential</code> applies jitter.</p>
+
+        <h3>Choosing a jitter strategy</h3>
+
+        <p>Full jitter spreads a thundering herd best and is the right default. Use
+        <code>'equal'</code> when you need a guaranteed minimum delay between attempts, for example when
+        the downstream service rate-limits on a fixed window.</p>
+
+        <pre><code class="language-bash">coppice queue inspect emails --show-retry
+# retry: exponential(maxAttempts=6, baseMs=250, jitter=full)
+# attempt 1 → 0-250ms
+# attempt 2 → 0-500ms</code></pre>
+
+        <h2>Writing a custom policy</h2>
+
+        <p>A policy is a function from attempt context to a decision. Return <code>false</code> to send
+        the job straight to the dead letter queue.</p>
+
+        <pre><code class="language-typescript">import type { RetryPolicy } from '@coppice/queue'
+
+export const onlyTransient: RetryPolicy = ({ attempt, error }) =&gt; {
+  if (error.name === 'ValidationError') return false
+  if (attempt &gt;= 3) return false
+  return { delayMs: attempt * 1_000 }
+}</code></pre>
+
+        <div class="admonition warning">
+          <p class="admonition-title">Warning</p>
+          <p>Do not perform I/O inside a policy. It runs on the worker's hot path and a slow policy
+          will stall every consumer on that queue.</p>
+        </div>
+
+        <h2>Interaction with visibility timeouts</h2>
+
+        <p>A retry delay longer than the queue's visibility timeout is clamped to the timeout. Raise
+        <a href="/docs/workers#visibility-timeout">the visibility timeout</a> rather than lowering the
+        delay; see also the <a href="../dead-letter">dead letter queue guide</a>.</p>
+      </article>
+
+      <footer class="docs-page-footer">
+        <a class="edit-link" href="https://github.com/example/coppice/edit/main/docs/retry-policies.md">Edit this page on GitHub</a>
+        <nav class="pagination-nav">
+          <a class="pagination-nav-prev" href="/docs/workers">Previous: Workers</a>
+          <a class="pagination-nav-next" href="/docs/dead-letter">Next: Dead letter queues</a>
+        </nav>
+      </footer>
+    </main>
+
+    <aside class="docs-toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#built-in-policies">Built-in policies</a></li>
+        <li><a href="#choosing-a-jitter-strategy">Choosing a jitter strategy</a></li>
+        <li><a href="#writing-a-custom-policy">Writing a custom policy</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <p>Coppice Queue is maintained by Beltline Systems. Documentation licensed CC BY 4.0.</p>
+  </footer>
+</body>
+</html>

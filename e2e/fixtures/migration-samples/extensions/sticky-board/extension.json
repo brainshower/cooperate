@@ -1,0 +1,449 @@
+{
+  "id": "sticky-board",
+  "name": "Sticky Board",
+  "whenToUse": "A free-form board of sticky notes for loose thoughts, questions and ideas that belong together but aren't tasks yet. One board per topic or meeting.",
+  "data": {
+    "recordKinds": {
+      "note": {
+        "label": "note",
+        "plural": "notes",
+        "fields": {
+          "color": {
+            "meaning": "Paper colour",
+            "type": "choice",
+            "allowed": [
+              "yellow",
+              "gold",
+              "orange",
+              "red",
+              "pink",
+              "purple",
+              "blue",
+              "teal",
+              "green",
+              "gray"
+            ],
+            "required": true
+          },
+          "x": {
+            "meaning": "Left edge on the board, in pixels from the left",
+            "type": "number",
+            "min": 0,
+            "required": true
+          },
+          "y": {
+            "meaning": "Top edge on the board, in pixels from the top",
+            "type": "number",
+            "min": 0,
+            "required": true
+          },
+          "z": {
+            "meaning": "Stacking layer; higher sits on top",
+            "type": "number",
+            "min": 0
+          },
+          "w": {
+            "meaning": "Width in pixels, only when resized",
+            "type": "number",
+            "min": 120
+          },
+          "h": {
+            "meaning": "Height in pixels, only when resized",
+            "type": "number",
+            "min": 80
+          }
+        },
+        "body": {
+          "meaning": "The note's text",
+          "type": "markdown"
+        }
+      }
+    }
+  },
+  "sources": {},
+  "actions": {
+    "add-note": {
+      "title": "Add note",
+      "description": "Add a note to the board. Without a position, it goes at the bottom of the column its colour already uses, or in a new column to the right.",
+      "access": "write",
+      "uses": [
+        "note"
+      ],
+      "inputs": {
+        "text": {
+          "type": "markdown",
+          "required": true,
+          "meaning": "The note: a short first line as its title, a blank line, then the detail. **bold**, *italic*, __underline__ and lines starting with \u2022 are shown formatted"
+        },
+        "color": {
+          "type": "choice",
+          "allowed": [
+            "yellow",
+            "gold",
+            "orange",
+            "red",
+            "pink",
+            "purple",
+            "blue",
+            "teal",
+            "green",
+            "gray"
+          ],
+          "default": "gold",
+          "meaning": "Paper colour. Notes on the same theme share a colour"
+        },
+        "x": {
+          "type": "number",
+          "min": 0,
+          "meaning": "Left edge in pixels. Give x and y together, or neither"
+        },
+        "y": {
+          "type": "number",
+          "min": 0,
+          "meaning": "Top edge in pixels"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "note",
+        "meaning": "The new note"
+      },
+      "errors": {
+        "position-half": "Give both x and y, or neither."
+      },
+      "examples": [
+        {
+          "meaning": "Add a note in the gold column",
+          "input": {
+            "text": "Pricing page\n\nTest annual-only pricing with five customers."
+          },
+          "then": [
+            {
+              "added": {
+                "color": "gold",
+                "x": 576,
+                "y": 538,
+                "z": 2
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Add a note at a set place",
+          "input": {
+            "text": "Risks\n\n\u2022 Hiring\n\u2022 Vendor delay",
+            "color": "red",
+            "x": 856,
+            "y": 16
+          },
+          "then": [
+            {
+              "added": {
+                "color": "red",
+                "x": 856,
+                "y": 16,
+                "z": 2
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A colour that isn't allowed",
+          "input": {
+            "text": "x",
+            "color": "brown"
+          },
+          "expect": "invalid-input",
+          "help": false
+        },
+        {
+          "meaning": "Only x, no y",
+          "input": {
+            "text": "x",
+            "x": 40
+          },
+          "expect": "position-half",
+          "help": false
+        },
+        {
+          "meaning": "No text",
+          "input": {
+            "color": "teal"
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "move-note": {
+      "title": "Move note",
+      "description": "Move a note to a new place. It's put on top of the others.",
+      "access": "write",
+      "uses": [
+        "note"
+      ],
+      "inputs": {
+        "note": {
+          "type": "record",
+          "in": "note",
+          "required": true,
+          "meaning": "The note, by its id"
+        },
+        "x": {
+          "type": "number",
+          "min": 0,
+          "required": true,
+          "meaning": "New left edge in pixels"
+        },
+        "y": {
+          "type": "number",
+          "min": 0,
+          "required": true,
+          "meaning": "New top edge in pixels"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "note",
+        "meaning": "The moved note"
+      },
+      "examples": [
+        {
+          "meaning": "Move a note to the second column",
+          "input": {
+            "note": "note_a1b2c3",
+            "x": 296,
+            "y": 520
+          },
+          "then": [
+            {
+              "record": "note_a1b2c3",
+              "fields": {
+                "x": 296,
+                "y": 520,
+                "z": 2
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A note that isn't there",
+          "input": {
+            "note": "note_000000",
+            "x": 10,
+            "y": 10
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "Off the board",
+          "input": {
+            "note": "note_a1b2c3",
+            "x": -5,
+            "y": 10
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "edit-note": {
+      "title": "Edit note",
+      "description": "Change a note's text or colour.",
+      "access": "write",
+      "uses": [
+        "note"
+      ],
+      "inputs": {
+        "note": {
+          "type": "record",
+          "in": "note",
+          "required": true,
+          "meaning": "The note, by its id"
+        },
+        "text": {
+          "type": "markdown",
+          "meaning": "The new text"
+        },
+        "color": {
+          "type": "choice",
+          "allowed": [
+            "yellow",
+            "gold",
+            "orange",
+            "red",
+            "pink",
+            "purple",
+            "blue",
+            "teal",
+            "green",
+            "gray"
+          ],
+          "meaning": "The new colour"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "note",
+        "meaning": "The changed note"
+      },
+      "errors": {
+        "nothing-to-change": "Give the new text, the new colour, or both."
+      },
+      "examples": [
+        {
+          "meaning": "Recolour a note",
+          "input": {
+            "note": "note_b2c3d4",
+            "color": "purple"
+          },
+          "then": [
+            {
+              "record": "note_b2c3d4",
+              "fields": {
+                "color": "purple",
+                "x": 16,
+                "y": 300
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Nothing to change",
+          "input": {
+            "note": "note_b2c3d4"
+          },
+          "expect": "nothing-to-change",
+          "help": false
+        }
+      ]
+    },
+    "remove-note": {
+      "title": "Remove note",
+      "description": "Remove a note from the board.",
+      "access": "write",
+      "uses": [
+        "note"
+      ],
+      "inputs": {
+        "note": {
+          "type": "record",
+          "in": "note",
+          "required": true,
+          "meaning": "The note, by its id"
+        }
+      },
+      "returns": {
+        "type": "nothing",
+        "meaning": "Nothing"
+      },
+      "examples": [
+        {
+          "meaning": "Remove a note",
+          "input": {
+            "note": "note_e5f6a7"
+          },
+          "then": [
+            {
+              "removed": "note_e5f6a7"
+            },
+            {
+              "record": "note_a1b2c3",
+              "fields": {
+                "color": "teal"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "A note that isn't there",
+          "input": {
+            "note": "note_000000"
+          },
+          "expect": "not-found",
+          "help": false
+        }
+      ]
+    },
+    "list-notes": {
+      "title": "List notes",
+      "description": "The board's notes, left to right and top to bottom. With a colour, only that colour.",
+      "access": "read",
+      "uses": [
+        "note"
+      ],
+      "inputs": {
+        "color": {
+          "type": "choice",
+          "allowed": [
+            "yellow",
+            "gold",
+            "orange",
+            "red",
+            "pink",
+            "purple",
+            "blue",
+            "teal",
+            "green",
+            "gray"
+          ],
+          "meaning": "Only notes of this colour"
+        }
+      },
+      "returns": {
+        "type": "records",
+        "of": "note",
+        "meaning": "The notes"
+      },
+      "examples": [
+        {
+          "meaning": "Every note",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                "note_a1b2c3",
+                "note_b2c3d4",
+                "note_c3d4e5",
+                "note_d4e5f6",
+                "note_e5f6a7"
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "The teal notes",
+          "input": {
+            "color": "teal"
+          },
+          "then": [
+            {
+              "result": [
+                "note_a1b2c3",
+                "note_b2c3d4"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "skills": [
+    {
+      "folder": "skills/writing-notes",
+      "for": [
+        "add-note",
+        "edit-note"
+      ],
+      "trials": [
+        {
+          "request": "Put our three open questions from today on the board: who owns onboarding, whether we cut the free tier, and the launch date.",
+          "expect": [
+            "add-note"
+          ]
+        }
+      ]
+    }
+  ]
+}

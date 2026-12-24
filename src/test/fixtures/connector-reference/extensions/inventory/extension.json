@@ -1,0 +1,190 @@
+{
+  "id": "inventory",
+  "name": "Inventory",
+  "whenToUse": "Track the studio's stock in the user's stock spreadsheet: add items, record deliveries and use, record stock counts, and see what's running low.",
+  "data": { "recordKinds": {} },
+  "sources": {
+    "stock": {
+      "title": "Stock spreadsheet",
+      "meaning": "The Stock sheet of stock.xlsx: one row per item, named by its SKU, with where it's kept, how many there are, the level to reorder at and when it was last counted.",
+      "kind": "spreadsheet",
+      "formats": ["xlsx"],
+      "access": "read-write",
+      "contract": "sources/stock.contract.json"
+    }
+  },
+  "actions": {
+    "add-item": {
+      "title": "Add item",
+      "description": "Adds a new item as a row under the list. Fails if the SKU is already used, if a date counted is in the future, or if there's no free row under the list (something such as a total sits right under it).",
+      "access": "write",
+      "uses": ["stock"],
+      "inputs": {
+        "sku": { "type": "text", "required": true, "meaning": "The item's code, such as PAP-A4: letters and digits in groups joined by \"-\". Written in capitals. It can't be changed later." },
+        "name": { "type": "text", "required": true, "meaning": "What the item is, with its unit, such as \"Copy paper, A4 (box)\"." },
+        "location": { "type": "choice", "allowed": ["Shelf A", "Shelf B", "Shelf C", "Cold room"], "required": true, "meaning": "Where the item is kept." },
+        "quantity": { "type": "number", "min": 0, "whole": true, "default": 0, "meaning": "How many are in stock now, in whole units. 0 if none have arrived yet." },
+        "reorder-at": { "type": "number", "min": 0, "whole": true, "required": true, "meaning": "The item counts as running low when the quantity drops below this." },
+        "counted-on": { "type": "date", "meaning": "The day the quantity was counted, if it was. Leave empty if it hasn't been counted." }
+      },
+      "returns": { "type": "record", "of": "stock", "meaning": "The new item." },
+      "errors": {
+        "duplicate-sku": "There's already an item with that SKU.",
+        "future-date": "The date counted is in the future.",
+        "no-room": "There's no free row under the list in the sheet. Move what's under the list (such as the total) beside or above it, or leave a blank row."
+      },
+      "examples": [
+        { "meaning": "A new item goes in the first free row, on a sheet whose total sits beside the list",
+          "replace": { "stock.xlsx": "stock-total-beside.xlsx" },
+          "input": { "sku": "TONER-K", "name": "Printer toner, black", "location": "Shelf A", "quantity": 2, "reorder-at": 1, "counted-on": "2026-11-24" },
+          "then": [
+            { "added": { "sku": "TONER-K", "name": "Printer toner, black", "location": "Shelf A", "quantity": 2, "reorderAt": 1, "lastCounted": "2026-11-24" } },
+            { "record": "CUP-PPR", "fields": { "quantity": 0, "lastCounted": "2026-11-18" } }
+          ] },
+        { "meaning": "A lowercase SKU is written in capitals; quantity defaults to 0 and an uncounted item has no date",
+          "replace": { "stock.xlsx": "stock-total-beside.xlsx" },
+          "input": { "sku": " staple-26 ", "name": "Staples, 26/6 (box)", "location": "Shelf B", "reorder-at": 2 },
+          "then": [{ "added": { "sku": "STAPLE-26", "quantity": 0, "reorderAt": 2, "lastCounted": null } }] },
+        { "meaning": "On the sheet as it is, the total right under the list leaves no room for a new row",
+          "input": { "sku": "TONER-K", "name": "Printer toner, black", "location": "Shelf A", "quantity": 2, "reorder-at": 1 },
+          "expect": "no-room", "help": false },
+        { "meaning": "A SKU already in use, in any case, is refused",
+          "replace": { "stock.xlsx": "stock-total-beside.xlsx" },
+          "input": { "sku": "pap-a4", "name": "More paper", "location": "Shelf A", "reorder-at": 5 },
+          "expect": "duplicate-sku", "help": false },
+        { "meaning": "A count date in the future is refused",
+          "replace": { "stock.xlsx": "stock-total-beside.xlsx" },
+          "input": { "sku": "TONER-K", "name": "Printer toner, black", "location": "Shelf A", "quantity": 2, "reorder-at": 1, "counted-on": "2099-01-01" },
+          "expect": "future-date", "help": false },
+        { "meaning": "A location that isn't one of the sheet's locations is refused",
+          "replace": { "stock.xlsx": "stock-total-beside.xlsx" },
+          "input": { "sku": "TONER-K", "name": "Printer toner, black", "location": "Shelf D", "reorder-at": 1 },
+          "expect": "invalid-input", "help": false },
+        { "meaning": "A negative quantity is refused",
+          "replace": { "stock.xlsx": "stock-total-beside.xlsx" },
+          "input": { "sku": "TONER-K", "name": "Printer toner, black", "location": "Shelf A", "quantity": -1, "reorder-at": 1 },
+          "expect": "invalid-input", "help": false },
+        { "meaning": "A part unit is refused: quantities are whole units",
+          "replace": { "stock.xlsx": "stock-total-beside.xlsx" },
+          "input": { "sku": "TONER-K", "name": "Printer toner, black", "location": "Shelf A", "quantity": 1.5, "reorder-at": 1 },
+          "expect": "invalid-input", "help": false },
+        { "meaning": "A SKU with spaces or symbols is refused",
+          "replace": { "stock.xlsx": "stock-total-beside.xlsx" },
+          "input": { "sku": "TONER K!", "name": "Printer toner, black", "location": "Shelf A", "reorder-at": 1 },
+          "expect": "invalid-input", "help": false }
+      ]
+    },
+    "receive-stock": {
+      "title": "Stock came in",
+      "description": "Adds a delivery to an item's quantity. It doesn't change the date last counted. Fails if there's no item with that SKU.",
+      "access": "write",
+      "uses": ["stock"],
+      "inputs": {
+        "sku": { "type": "record", "in": "stock", "required": true, "meaning": "The item that came in." },
+        "amount": { "type": "number", "min": 1, "whole": true, "required": true, "meaning": "How many came in, in whole units." }
+      },
+      "returns": { "type": "record", "of": "stock", "meaning": "The item with its new quantity." },
+      "errors": { "not-found": "There's no item with that SKU." },
+      "examples": [
+        { "meaning": "A delivery of 5 gel pens takes them from 3 to 8; the date counted stays",
+          "input": { "sku": "PEN-BLK", "amount": 5 },
+          "then": [
+            { "record": "PEN-BLK", "fields": { "quantity": 8, "lastCounted": "2026-11-03", "reorderAt": 4 } },
+            { "record": "PAP-A4", "fields": { "quantity": 12 } }
+          ] },
+        { "meaning": "A lowercase SKU finds the item",
+          "input": { "sku": "cup-ppr", "amount": 4 },
+          "then": [{ "record": "CUP-PPR", "fields": { "quantity": 4 } }] },
+        { "meaning": "An unknown SKU is refused", "input": { "sku": "NOPE-1", "amount": 5 }, "expect": "not-found", "help": false },
+        { "meaning": "An amount of 0 is refused", "input": { "sku": "PEN-BLK", "amount": 0 }, "expect": "invalid-input", "help": false },
+        { "meaning": "A part unit is refused", "input": { "sku": "PEN-BLK", "amount": 1.5 }, "expect": "invalid-input", "help": false }
+      ]
+    },
+    "use-stock": {
+      "title": "Stock used",
+      "description": "Takes what was used off an item's quantity. Fails if there's no item with that SKU, or if more would be used than the sheet says is there.",
+      "access": "write",
+      "uses": ["stock"],
+      "inputs": {
+        "sku": { "type": "record", "in": "stock", "required": true, "meaning": "The item that was used." },
+        "amount": { "type": "number", "min": 1, "whole": true, "required": true, "meaning": "How many were used, in whole units." }
+      },
+      "returns": { "type": "record", "of": "stock", "meaning": "The item with its new quantity." },
+      "errors": {
+        "not-found": "There's no item with that SKU.",
+        "not-enough-stock": "More would be used than the sheet says is in stock. Record a count if the sheet is out of date."
+      },
+      "examples": [
+        { "meaning": "Using the last 2 oat milks takes them to 0; the date counted stays",
+          "input": { "sku": "MILK-OAT", "amount": 2 },
+          "then": [
+            { "record": "MILK-OAT", "fields": { "quantity": 0, "lastCounted": "2026-11-20", "reorderAt": 6 } },
+            { "record": "COFF-BN", "fields": { "quantity": 4 } }
+          ] },
+        { "meaning": "Using more than is in stock is refused", "input": { "sku": "PEN-BLK", "amount": 4 }, "expect": "not-enough-stock", "help": false },
+        { "meaning": "Using an item that's out of stock is refused", "input": { "sku": "CUP-PPR", "amount": 1 }, "expect": "not-enough-stock", "help": false },
+        { "meaning": "An unknown SKU is refused", "input": { "sku": "NOPE-1", "amount": 1 }, "expect": "not-found", "help": false },
+        { "meaning": "A negative amount is refused: use Stock came in", "input": { "sku": "PEN-BLK", "amount": -2 }, "expect": "invalid-input", "help": false }
+      ]
+    },
+    "record-count": {
+      "title": "Record count",
+      "description": "Records a stock count of one item: sets its quantity to what was counted and its date last counted. Fails if there's no item with that SKU or the date is in the future.",
+      "access": "write",
+      "uses": ["stock"],
+      "inputs": {
+        "sku": { "type": "record", "in": "stock", "required": true, "meaning": "The item that was counted." },
+        "counted": { "type": "number", "min": 0, "whole": true, "required": true, "meaning": "How many were found, in whole units." },
+        "on": { "type": "date", "default": "today", "meaning": "The day of the count. Today if left empty." }
+      },
+      "returns": { "type": "record", "of": "stock", "meaning": "The item with its counted quantity and date, and the quantity the sheet had before." },
+      "errors": {
+        "not-found": "There's no item with that SKU.",
+        "future-date": "The date of the count is in the future."
+      },
+      "examples": [
+        { "meaning": "Counting 6 bags of coffee sets the quantity and the date; the reorder level stays",
+          "input": { "sku": "COFF-BN", "counted": 6, "on": "2026-11-24" },
+          "then": [
+            { "record": "COFF-BN", "fields": { "quantity": 6, "lastCounted": "2026-11-24", "reorderAt": 2 } },
+            { "record": "CUP-PPR", "fields": { "quantity": 0, "lastCounted": "2026-11-18" } }
+          ] },
+        { "meaning": "A count of 0 is recorded, on a row with an older date",
+          "input": { "sku": "TAPE-MSK", "counted": 0, "on": "2026-11-25" },
+          "then": [{ "record": "TAPE-MSK", "fields": { "quantity": 0, "lastCounted": "2026-11-25", "location": "Shelf B" } }] },
+        { "meaning": "A count dated in the future is refused", "input": { "sku": "COFF-BN", "counted": 6, "on": "2099-01-01" }, "expect": "future-date", "help": false },
+        { "meaning": "An unknown SKU is refused", "input": { "sku": "NOPE-1", "counted": 6, "on": "2026-11-24" }, "expect": "not-found", "help": false },
+        { "meaning": "A negative count is refused", "input": { "sku": "COFF-BN", "counted": -1, "on": "2026-11-24" }, "expect": "invalid-input", "help": false }
+      ]
+    },
+    "list-items": {
+      "title": "Items",
+      "description": "Every item, in the sheet's order, or only those in one location.",
+      "access": "read",
+      "uses": ["stock"],
+      "inputs": {
+        "location": { "type": "choice", "allowed": ["Shelf A", "Shelf B", "Shelf C", "Cold room"], "meaning": "Only items kept here. Every item if left empty." }
+      },
+      "returns": { "type": "records", "of": "stock", "meaning": "The items." },
+      "examples": [
+        { "meaning": "Every item, in the sheet's order; the total under the list isn't an item", "input": {},
+          "then": [{ "result": ["PAP-A4", "PEN-BLK", "TAPE-MSK", "GLUE-STK", "MILK-OAT", "COFF-BN", "CUP-PPR"] }] },
+        { "meaning": "Only the items on Shelf B", "input": { "location": "Shelf B" },
+          "then": [{ "result": ["TAPE-MSK", "GLUE-STK"] }] }
+      ]
+    },
+    "list-low-stock": {
+      "title": "Running low",
+      "description": "The items whose quantity is below their reorder level (the rule the sheet highlights): out of stock first, then the furthest below. Each comes with how many it's short of the reorder level.",
+      "access": "read",
+      "uses": ["stock"],
+      "inputs": {},
+      "returns": { "type": "records", "of": "stock", "meaning": "The items running low, most urgent first." },
+      "examples": [
+        { "meaning": "Paper cups are out, oat milk is 4 short, gel pens 1 short; coffee at 4 with a reorder level of 2 isn't low", "input": {},
+          "then": [{ "result": ["CUP-PPR", "MILK-OAT", "PEN-BLK"] }] }
+      ]
+    }
+  },
+  "skills": []
+}

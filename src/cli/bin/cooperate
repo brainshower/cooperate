@@ -1,0 +1,8 @@
+#!/bin/sh
+# POSIX launcher for the `{{brand.pinned.cliCommand}}` CLI. Resolves the bundled Node and the bundled
+# CLI RELATIVE to this shim's own location, so `{{brand.pinned.cliCommand}}` works without node on PATH.
+# Staged layout: <install>/{{brand.pinned.cliCommand}}/bin/{{brand.pinned.cliCommand}}, <install>/{{brand.pinned.cliCommand}}/dist/cli.cjs,
+#                <install>/runtime/bin/node
+# Brand tokens are filled when the runtime tarball is staged (scripts/runtimeCliStage.mjs).
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$here/../../runtime/bin/node" "$here/../dist/cli.cjs" "$@"

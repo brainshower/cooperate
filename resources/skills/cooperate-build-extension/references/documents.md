@@ -1,0 +1,7 @@
+# Read-only documents
+
+Declare a source with `kind: "document"`, `access: "read"`, a title and meaning, a `formats` array such as `["docx"]`, and `contract: "sources/document.mjs"`. The module exports an asynchronous `parse(bytes)` and a named `contract`. The host passes the file as an ArrayBuffer. Return plain serializable data.
+
+Word and PowerPoint documents are ZIP archives. Copy the [ZIP reader](templates/document-zip.mjs) into your extension beside the parser and import `readZip` from that local module. Use `await readZip(bytes).text("word/document.xml")` for a Word document. Collect the runs in each paragraph, respecting XML entity escaping, spaces, and paragraph order. For PowerPoint use the presentation relationships and slide order in `ppt/presentation.xml`; locate each slide's title placeholder and collect its text runs. Use every document's own parts, including on refresh.
+
+Export a contract such as `{ format: 'docx', summarize: (parsed, { title }) => ({ title, paragraphs: parsed.paragraphs.length }), rules: [] }`. In an action, `await source.document()` returns the parsed document, and `await source.read()` returns summary rows. Package fresh, independently generated binary examples under `test-files/` and select them with `replace` in the manifest examples. Open each fixture with its native application or validate its archive before using it. Exercise a second document with different contents to verify the parser reads the selected file.

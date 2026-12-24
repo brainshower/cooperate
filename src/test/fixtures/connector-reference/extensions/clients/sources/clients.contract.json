@@ -1,0 +1,37 @@
+{
+  "format": "xlsx",
+  "sheet": "Clients",
+  "headerRow": 1,
+  "identifier": "name",
+  "end": "blank-row",
+  "fields": {
+    "name": {
+      "column": "Name",
+      "type": "text",
+      "required": true,
+      "width": 24
+    },
+    "company": {
+      "column": "Company",
+      "type": "text",
+      "width": 24
+    },
+    "email": {
+      "column": "Email",
+      "type": "text",
+      "format": "email",
+      "width": 28
+    },
+    "phone": {
+      "column": "Phone",
+      "type": "text",
+      "width": 16,
+      "numberFormat": "@"
+    },
+    "added": {
+      "column": "Added",
+      "type": "date",
+      "width": 14
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}tools",
+  "description": "{{brand.name}} External tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

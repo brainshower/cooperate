@@ -1,0 +1,235 @@
+{
+  "wordArchive": {
+    "entryLimit": "Office ZIP entry limit exceeded",
+    "decompressionLimit": "Office decompression limit exceeded"
+  },
+  "deckMethods": {
+    "argumentRequired": "{{field}} is required.",
+    "outsideWorkspace": "{{file}} is outside the workspace.",
+    "missingFile": "{{file}} doesn't exist.",
+    "pdfWithoutDeck": "{{file}} wasn't made by pptx_pdf, so it can't be mapped to a deck.",
+    "invalidDeckExtension": "{{file}} isn't a .pptx or .potx file.",
+    "newDeckExtension": "path must end in .pptx: new decks are always .pptx.",
+    "scriptRequired": "script is required.",
+    "strictBoolean": "strict must be a boolean.",
+    "startingFileAlreadyExists": "{{file}} already exists. A deck made from a starting file needs a new name.",
+    "slidesRequired": "slides must list 1 to 10 slide numbers.",
+    "slideLimit": "At most {{limit}} slides per call; got {{countValue}}.",
+    "slideMissing": "No such slide: {{slide}} (the deck has {{countValue}}).",
+    "duplicateSlide": "Each slide may be listed once.",
+    "deckEmpty": "The deck has no slides.",
+    "drawingUnavailable": "not drawn",
+    "noVisibleSlides": "no visible slides",
+    "invalidPdfOutput": "out must end in .pdf.",
+    "unknownMethod": "Unknown method {{method}}."
+  },
+  "deckWorkerClient": {
+    "timedOut": "The deck work took longer than {{seconds}} seconds and was stopped. Nothing was written.",
+    "startFailed": "The deck worker could not start: {{detail}}",
+    "workerFailed": "The deck worker failed: {{detail}}",
+    "exitedBeforeAnswer": "The deck worker stopped (exit code {{exitCode}}) without answering."
+  },
+  "deckWrite": {
+    "powerPointLock": "{{file}} is open in PowerPoint, so it wasn't changed. Ask the user to close it there, then try again.",
+    "alreadyExists": "{{file}} already exists. Choose a new name for the new deck.",
+    "editedDuringWrite": "{{file}} changed on disk while the edit ran, so the edit wasn't written. Run it again on the current file.",
+    "writeFailed": "{{file}} could not be written: {{detail}}",
+    "noFreeName": "No free file name was found."
+  },
+  "deckHost": {
+    "workspaceRequired": "No open workspace for this call."
+  },
+  "deckWorker": {
+    "wrongThread": "pptxWorker must run as a worker thread",
+    "promiseRejected": "A promise rejected.",
+    "imageUnreadable": "The image could not be read.",
+    "imagePathRequired": "readImage needs a path."
+  },
+  "slideRender": {
+    "timedOut": "timed out"
+  },
+  "scriptedDeck": {
+    "unreadableDeck": "The file isn't a PowerPoint deck it can read{{detail}}.",
+    "invalidMainPart": "A .pptx must declare its main part ({{part}}) as {{expected}}, but it would be {{actual}}. PowerPoint wouldn't open it, so nothing was written.",
+    "unreadableTemplate": "The starting file isn't a deck or template it can read{{detail}}.",
+    "unawaitedAction": "{{detail}}{{error}} (from a call the script didn't await; await or return every async call). Nothing was written.",
+    "saveFailed": "The deck could not be saved: {{detail}}{{suggestion}}",
+    "invalidCandidate": "Validation found problems in the candidate deck. Nothing was written."
+  },
+  "deckLockdown": {
+    "unavailable": "{{name}} is not available. {{detail}}"
+  },
+  "deckScript": {
+    "unavailableImport": "Scripts can't use {{module}}. Everything the script needs is passed to its default export: { deck, PptxTs, Presentation, readImage, log }.",
+    "defaultExportRequired": "The script must have a default export: export default async function ({ deck }) { … }.",
+    "defaultExportFunction": "The default export must be a function: export default async function ({ deck }) { … }.",
+    "timedOut": "The script ran for longer than 60 seconds.",
+    "pptxError": "{{detail}} (pptx-ts code {{code}})"
+  },
+  "spreadsheet": {
+    "contract": {
+      "needsSheet": "A workbook contract needs a sheet, an identifier and its fields.",
+      "fieldNeedsColumn": "The field \"{{name}}\" needs a column and a type.",
+      "binaryWorkbook": "{{file}} is a binary XLSB workbook. Save it as .xlsx to connect it.",
+      "macroWorkbook": "{{file}} is a macro-enabled XLSM workbook. Save it as .xlsx to connect it.",
+      "notXlsx": "{{file}} isn't an XLSX workbook. Choose an unencrypted .xlsx file.",
+      "unreadable": "{{file}} can't be read as an Excel workbook. Choose an unencrypted .xlsx file.",
+      "sheetMissing": "The sheet \"{{sheet}}\" isn't there.",
+      "identifierNotField": "The identifier {{identifier}} isn't one of the fields.",
+      "tableMissing": "The table \"{{table}}\" isn't on the sheet \"{{sheet}}\".",
+      "tableNoHeader": "The table \"{{table}}\" has no header row, so its columns can't be found. Turn its header row on in Excel.",
+      "columnsMissing": "Columns missing: {{columns}}.",
+      "columnHeadedTwice": "More than one column is headed {{columns}}. The contract must say which list it means, with \"table\" or \"columns\".",
+      "columnHeadedAt": "\"{{column}}\" ({{cells}})",
+      "choiceNeedsAllowed": "The {{column}} choice column needs an allowed list.",
+      "allowedSheetMissing": "The sheet \"{{sheet}}\" with the {{column}} list isn't there.",
+      "formulaColumn": "\"{{column}}\" is a formula column; leave it out of the contract.",
+      "definedNameUnnamed": "The workbook has a defined name without a name.",
+      "ruleMissingRange": "A worksheet rule on {{sheet}} is missing its cell range.",
+      "overrideMissingPart": "A workbook content type override is missing its part name.",
+      "tableMissingRange": "The workbook table {{path}} has no readable cell range.",
+      "valueMissing": "The value \"{{name}}\" ({{where}}) isn't there.",
+      "partMissing": "The workbook is missing {{part}}.",
+      "xmlValueMissing": "Workbook XML is missing a required value.",
+      "sheetRelationshipMissing": "Missing workbook sheet relationship.",
+      "cellReferenceMissing": "Missing cell reference.",
+      "tableDefinitionMissing": "The workbook table {{path}} has no table definition.",
+      "sheetDataMissing": "The worksheet is missing its sheet data."
+    },
+    "problems": {
+      "required": "required",
+      "notAllowed": "not one of {{allowed}}",
+      "notNumber": "not a valid number",
+      "notYesNo": "not yes or no",
+      "notDate": "not a date",
+      "notEmail": "not an email address",
+      "duplicate": "used by more than one row",
+      "hidden": "rows below a blank row aren't read"
+    },
+    "values": {
+      "controlCharacter": "{{column}}: the text has a character a workbook can't hold (a control character, such as one pasted from another app). Take it out and try again.",
+      "tooLong": "{{column}}: the text is {{length}} characters long; a cell holds at most {{max}}.",
+      "notFinite": "{{column}}: {{value}} isn't a number a workbook can hold.",
+      "notDate": "{{column}}: {{value}} isn't a date. A date is written like 2026-12-01, and must be a day that exists.",
+      "tooEarly": "{{column}}: {{value}} is before {{earliest}}, the first day this workbook can hold reliably.",
+      "notList": "{{column}}: must be a list of values.",
+      "listItem": "{{column}}: an item of a list can't be empty, start or end with a space, or hold the separator ({{separator}}).",
+      "listOrObject": "{{column}}: a list or object isn't a value a cell can hold.",
+      "notCellValue": "{{column}}: this isn't a value a cell can hold."
+    },
+    "plan": {
+      "notList": "A plan is a list of steps.",
+      "step": "Step {{number}}",
+      "notStep": "{{step}} isn't a step.",
+      "unknownOp": "{{step}}: \"{{op}}\" isn't a step. A step is add, set or remove.",
+      "extraPartAdd_one": "{{step}}: {{parts}} isn't part of an add step.",
+      "extraPartAdd_other": "{{step}}: {{parts}} aren't parts of an add step.",
+      "extraPart_one": "{{step}}: {{parts}} isn't part of a {{op}} step.",
+      "extraPart_other": "{{step}}: {{parts}} aren't parts of a {{op}} step.",
+      "needsFieldsAdd": "{{step}}: an add step needs its fields.",
+      "needsFields": "{{step}}: a {{op}} step needs its fields.",
+      "unknownField_one": "{{step}}: {{names}} isn't a field of this list. Its fields are {{fields}}.",
+      "unknownField_other": "{{step}}: {{names}} aren't fields of this list. Its fields are {{fields}}.",
+      "addNeedsIdentifier": "{{step}}: an add needs its {{identifier}}.",
+      "idOrRow": "{{step}}: name the row by its {{identifier}} (id) or by its row number (row), one of them.",
+      "idType": "{{step}}: the id must be text or a number.",
+      "rowType": "{{step}}: the row must be a row number.",
+      "alreadyThere": "{{id}} is already there.",
+      "rowNotFixable": "{{step}}: row {{row}} isn't a row with a missing or repeated {{identifier}}. Name other rows by their {{identifier}}.",
+      "rowRemoved": "{{step}}: row {{row}} was removed by an earlier step.",
+      "noRow": "No row for {{id}}.",
+      "idOnManyRows": "{{step}}: {{id}} is the {{identifier}} of more than one row (rows {{rows}}). Name the row by its number instead.",
+      "identifierCleared": "{{step}}: the {{identifier}} can't be cleared.",
+      "formulaCell": "{{ref}} holds a formula, so its {{column}} can't be changed here; the formula would be lost. Change the cells the formula uses, or change {{ref}} in Excel."
+    },
+    "moves": {
+      "cantRemove": "The row can't be removed: {{reason}}",
+      "cantAdd": "The row can't be added: {{reason}}",
+      "formulaIn": "The formula in {{cell}}",
+      "name": "The name \"{{name}}\"",
+      "colourRule": "The colour rule on {{range}}",
+      "dropdown": "The dropdown on {{range}}",
+      "chart": "A chart",
+      "pivotTable": "A pivot table",
+      "ruleOutsideColumns": "{{what}} reaches outside the list's columns, so it can't move with the rows. Change it to cover only the list's columns, or the whole of them.",
+      "reference": "{{what}} uses {{ref}}, which is in a row that would move, so it would then point at the wrong row. Remove or add the row in Excel instead, which updates it, or make it cover the whole column.",
+      "merged": "cells {{ref}} are merged across rows that would move. Unmerge them first.",
+      "table": "the table \"{{table}}\" is over rows that would move.",
+      "thread": "{{ref}} has a comment thread, which can't move with its row. Remove or add the row in Excel instead.",
+      "manyCellFormula": "{{cell}} holds a formula that fills several cells at once, which can't move with its row. Remove or add the row in Excel instead.",
+      "totalFormula": "the table's Total Row has a formula in {{cell}} that points at cells, not at the table's columns, so it can't move. Pick its total from the Total Row's menu in Excel instead.",
+      "besideLink": "a link",
+      "besideValue": "\"{{value}}\"",
+      "beside": "{{cell}} holds {{what}} beside the list on a row that would move; it would stay put and end up beside another row. Give its column a header next to the list's, so it's part of the list, or move it away from the list's rows.",
+      "note": "the note on {{ref}}, beside the list on a row that would move, would end up beside another row. Move the note into the list's columns."
+    },
+    "room": {
+      "noRoomBlank": "There's no room under the data: row {{row}} is in use. A new row needs a free row, with a blank row still under it. Move what's under the data beside or above it, or onto another sheet.",
+      "noRoomWhy": "There's no room under the data: row {{row}} is in use ({{why}}). A new row needs a free row. Move what's under the data beside or above it, or onto another sheet.",
+      "noRoomWhyBlank": "There's no room under the data: row {{row}} is in use ({{why}}). A new row needs a free row, with a blank row still under it. Move what's under the data beside or above it, or onto another sheet.",
+      "underTotalRow": "under the table's Total Row",
+      "underTotalRowLook": "under the table's Total Row, and hidden or with a height of its own",
+      "merged": "{{range}} is merged"
+    },
+    "write": {
+      "changedSinceCheck": "The file changed since its problem rows were checked. Check it again.",
+      "changedSinceRead": "The file changed since it was read. Read it again and retry.",
+      "changedSinceReadShort": "The file changed since it was read.",
+      "emptyPlanChanged": "The empty plan changed the file.",
+      "copyChanged": "The copy changed after it was checked.",
+      "notExact": "The write didn't do exactly what it meant to.",
+      "otherParts": "The write changed parts of the file it didn't mean to.",
+      "breaksRules": "The write would break the sheet's rules.",
+      "partRecalculationMissing": "{{part}} (recalculation on open is missing)",
+      "partBeyondRecalculation": "{{part}} (beyond its recalculation flag)",
+      "partBeyondLinks": "{{part}} (beyond links)",
+      "partBeyondRange": "{{part}} (beyond its range)",
+      "partAdded": "{{part}} (added)",
+      "partRemoved": "{{part}} (removed)",
+      "exists": "{{file}} is already there. A file is never replaced.",
+      "newFileHasRows": "The new file has rows in it."
+    }
+  },
+  "ods": {
+    "unreadable": "{{file}} can't be read as an OpenDocument spreadsheet.",
+    "readOnly": "{{file}} can be read but not changed. To change it, save it as an Excel workbook (.xlsx) and choose that."
+  },
+  "document": {
+    "notSetUp": "The document source for {{file}} isn't set up right: {{reason}}.",
+    "setup": {
+      "noContract": "it has no contract",
+      "noFormat": "its contract has no format",
+      "noSummarize": "its contract has no summarize",
+      "rulesNotList": "its rules must be a list",
+      "ruleNeedsTest": "each rule needs a test and a problem to show",
+      "noParser": "it has no parser"
+    },
+    "unreadableAs": "{{file}} can't be read as {{format}}: {{reason}}",
+    "notFile": "{{file}} isn't a file.",
+    "cantOpen": "{{file}} can't be opened. Allow {{appName}} to read it, then try again.",
+    "cantRead": "{{file}} can't be read: {{reason}}",
+    "noReason": "no reason given",
+    "tooSlow": "reading it took too long (over {{seconds}} s)",
+    "parserFoundNothing": "its parser found nothing in it",
+    "summaryFailed": "its summary failed: {{reason}}",
+    "summaryNotFields": "its summary must be a set of fields",
+    "summaryNotPlain": "its summary must hold only plain values",
+    "readOnly": "{{file}} is read-only.",
+    "ruleCheckFailed": "{{problem}} (its check failed: {{reason}})",
+    "ruleCantWait": "{{problem}} (its check can't wait for anything)",
+    "hook": {
+      "bareImport": "File hooks may only import installed modules.",
+      "outside": "File hook module outside extension.",
+      "timeout": "Reading the file took too long.",
+      "stopped": "The file parser stopped.",
+      "outOfMemory": "The file parser was stopped because it used too much memory.",
+      "contractIncomplete": "A document contract needs a format, parser and summary.",
+      "parserFoundNothing": "Its parser found nothing in the document.",
+      "summaryNotPlain": "Its summary must hold plain fields.",
+      "rulesNotList": "Its rules must be a list.",
+      "ruleNeedsTest": "Each rule needs a test and a problem.",
+      "ruleCantWait": "{{problem}} (its check cannot wait for anything)",
+      "ruleCheckFailed": "{{problem}} (its check failed: {{reason}})"
+    }
+  }
+}

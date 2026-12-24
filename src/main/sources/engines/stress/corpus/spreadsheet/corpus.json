@@ -1,0 +1,430 @@
+[
+  {
+    "name": "inventory.xlsx",
+    "producer": "Microsoft Excel (POC 2 make-inventory.mjs, alerts off and isolated source directory)",
+    "exercises": [
+      "Excel storage",
+      "notes",
+      "frozen panes",
+      "blank rows",
+      "named ranges"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "../../../fixtures/samples/inventory/stock.xlsx",
+    "sheet": "Stock",
+    "header": 2,
+    "id": "SKU",
+    "label": "Item"
+  },
+  {
+    "name": "numbers.xlsx",
+    "producer": "Apple Numbers Creator Studio",
+    "exercises": [
+      "Apple Numbers Excel export",
+      "shared strings"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "numbers.xlsx",
+    "header": 2
+  },
+  {
+    "name": "libreoffice.xlsx",
+    "producer": "LibreOffice Calc 26.8.3.1",
+    "exercises": [
+      "LibreOffice XLSX export",
+      "ODS twin"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "libreoffice.xlsx"
+  },
+  {
+    "name": "features.xlsx",
+    "producer": "ExcelJS / CoOperate",
+    "exercises": [
+      "merged cells",
+      "inline and shared strings",
+      "images",
+      "conditional formatting",
+      "dropdowns",
+      "tables",
+      "defined names",
+      "notes",
+      "threaded comments",
+      "hyperlinks",
+      "rich text",
+      "shared and array formulas",
+      "external links",
+      "protected hidden sheets",
+      "frozen panes",
+      "1900 dates",
+      "right-to-left and other scripts",
+      "gaps in rows"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "generated": "features"
+  },
+  {
+    "name": "calendar-1904.xlsx",
+    "producer": "ExcelJS",
+    "exercises": [
+      "1904 date system"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "generated": "1904"
+  },
+  {
+    "name": "SimpleScatterChart.xlsx",
+    "producer": "Apache POI test-data/spreadsheet",
+    "exercises": [
+      "charts",
+      "numeric cells"
+    ],
+    "license": "Apache-2.0 (apache/poi legal/LICENSE at f63b77bb7497d950073969f9d418f2270dd87edd)",
+    "remote": {
+      "url": "https://raw.githubusercontent.com/apache/poi/f63b77bb7497d950073969f9d418f2270dd87edd/test-data/spreadsheet/SimpleScatterChart.xlsx",
+      "sha256": "c3024ac94d6d42cbe48d20a798eda98b06d8dba6e2ed2b1fcda10659883c7be4"
+    },
+    "sheet": "Sheet1",
+    "id": "X",
+    "label": "Y"
+  },
+  {
+    "name": "SimpleWithComments.xlsx",
+    "producer": "Apache POI test-data/spreadsheet",
+    "exercises": [
+      "legacy comments",
+      "numeric headers"
+    ],
+    "license": "Apache-2.0 (apache/poi legal/LICENSE at f63b77bb7497d950073969f9d418f2270dd87edd)",
+    "remote": {
+      "url": "https://raw.githubusercontent.com/apache/poi/f63b77bb7497d950073969f9d418f2270dd87edd/test-data/spreadsheet/SimpleWithComments.xlsx",
+      "sha256": "d7d337b3436e863487d26439a57ef749950c599862325d7bce7e830acf1df0ba"
+    },
+    "sheet": "Sheet1",
+    "id": "1",
+    "label": "one"
+  },
+  {
+    "name": "ExcelPivotTableSample.xlsx",
+    "producer": "Apache POI test-data/spreadsheet",
+    "exercises": [
+      "pivot tables",
+      "German text",
+      "multiple tables sharing header labels"
+    ],
+    "license": "Apache-2.0 (apache/poi legal/LICENSE at f63b77bb7497d950073969f9d418f2270dd87edd)",
+    "remote": {
+      "url": "https://raw.githubusercontent.com/apache/poi/f63b77bb7497d950073969f9d418f2270dd87edd/test-data/spreadsheet/ExcelPivotTableSample.xlsx",
+      "sha256": "f0ef1d61c9f3d8b27b18a876b8e24676314c6450ed64a725a7bfaa603fdd67e3"
+    },
+    "sheet": "Tabelle1",
+    "table": "Tabelle1",
+    "id": "Field1",
+    "label": "Field2"
+  },
+  {
+    "name": "Simple.xlsb",
+    "producer": "Apache POI test-data/spreadsheet",
+    "exercises": [
+      "renamed binary workbook"
+    ],
+    "license": "Apache-2.0 (apache/poi legal/LICENSE at f63b77bb7497d950073969f9d418f2270dd87edd)",
+    "remote": {
+      "url": "https://raw.githubusercontent.com/apache/poi/f63b77bb7497d950073969f9d418f2270dd87edd/test-data/spreadsheet/Simple.xlsb",
+      "sha256": "41b0c82bfa682f968d69e05e23137232d6c89ea4f24439786f0b779be319929b"
+    },
+    "refusal": [
+      "contract",
+      "unreadable",
+      "read-only"
+    ],
+    "refusalText": "binary|xlsb|isn't an XLSX workbook"
+  },
+  {
+    "name": "SimpleMacro.xlsm",
+    "producer": "Apache POI test-data/spreadsheet",
+    "exercises": [
+      "renamed macro-enabled workbook"
+    ],
+    "license": "Apache-2.0 (apache/poi legal/LICENSE at f63b77bb7497d950073969f9d418f2270dd87edd)",
+    "remote": {
+      "url": "https://raw.githubusercontent.com/apache/poi/f63b77bb7497d950073969f9d418f2270dd87edd/test-data/spreadsheet/SimpleMacro.xlsm",
+      "sha256": "f76c986f4ebc25c2cc57c088b2511a1269f4bd61d6223a2ab58db351da348ba6"
+    },
+    "refusal": [
+      "contract",
+      "unreadable",
+      "read-only"
+    ],
+    "refusalText": "macro|xlsm|isn't an XLSX workbook"
+  },
+  {
+    "name": "protected.xlsx",
+    "producer": "xlsx-populate",
+    "exercises": [
+      "encrypted password-protected workbook"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "protected.xlsx",
+    "refusal": [
+      "contract",
+      "unreadable",
+      "read-only"
+    ]
+  },
+  {
+    "name": "truncated.xlsx",
+    "producer": "CoOperate stress suite",
+    "exercises": [
+      "truncated archive"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "generated": "truncated",
+    "refusal": [
+      "contract",
+      "unreadable",
+      "read-only"
+    ]
+  },
+  {
+    "name": "corrupt.xlsx",
+    "producer": "CoOperate stress suite",
+    "exercises": [
+      "corrupt archive"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "generated": "corrupt",
+    "refusal": [
+      "contract",
+      "unreadable",
+      "read-only"
+    ]
+  },
+  {
+    "name": "100000-rows.xlsx",
+    "producer": "ExcelJS",
+    "exercises": [
+      "100000 rows across two populated columns"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "generated": "large",
+    "timeoutMs": 300000
+  },
+  {
+    "name": "random-sequences",
+    "producer": "fast-check / ExcelJS",
+    "exercises": [
+      "200 seeded sequences of 12 writes, independently observed with SheetJS"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "generated": "random",
+    "timeoutMs": 480000
+  },
+  {
+    "name": "contacts-companies.xlsx (Contacts)",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "related sheets: Contacts points at Companies by Company ID",
+      "hyperlink",
+      "dropdown reading another sheet",
+      "frozen panes"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "contacts-companies.xlsx",
+    "sheet": "Contacts",
+    "id": "Contact ID",
+    "label": "Name"
+  },
+  {
+    "name": "contacts-companies.xlsx (Companies)",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "related sheets: the second source of the same workbook"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "contacts-companies.xlsx",
+    "sheet": "Companies",
+    "id": "Company ID",
+    "label": "Company"
+  },
+  {
+    "name": "contacts-lookalikes.xlsx (Contacts)",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "look-alike sheets: Contacts, Contacts (old), Contacts Nov 2026"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "contacts-lookalikes.xlsx",
+    "sheet": "Contacts",
+    "id": "Contact ID",
+    "label": "Name"
+  },
+  {
+    "name": "contacts-lookalikes.xlsx (Contacts (old))",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "look-alike sheet: the older copy"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "contacts-lookalikes.xlsx",
+    "sheet": "Contacts (old)",
+    "id": "Contact ID",
+    "label": "Name"
+  },
+  {
+    "name": "contacts-lookalikes.xlsx (Contacts Nov 2026)",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "look-alike sheet: the dated copy with an extra row"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "contacts-lookalikes.xlsx",
+    "sheet": "Contacts Nov 2026",
+    "id": "Contact ID",
+    "label": "Name"
+  },
+  {
+    "name": "list-with-features.xlsx",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "features on the mapped list itself",
+      "title above the header, merged cells",
+      "formula column",
+      "hyperlink",
+      "rich text",
+      "note",
+      "dropdown and number validation",
+      "conditional formatting",
+      "autofilter",
+      "defined name over the list",
+      "blank row inside the list",
+      "frozen panes below the header"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "list-with-features.xlsx",
+    "sheet": "List",
+    "header": 3,
+    "id": "ID",
+    "label": "Name"
+  },
+  {
+    "name": "list-in-table.xlsx",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "Excel table starting at B2 under a title",
+      "list not starting at column A"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "list-in-table.xlsx",
+    "sheet": "List",
+    "table": "Plants",
+    "id": "ID",
+    "label": "Name"
+  },
+  {
+    "name": "scripts-list.xlsx",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "right-to-left sheet view",
+      "Arabic, Hebrew, Japanese, Cyrillic, accents, emoji in the list",
+      "hidden row"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "scripts-list.xlsx"
+  },
+  {
+    "name": "inline-strings-list.xlsx",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "inline strings in the mapped list beside shared strings"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "inline-strings-list.xlsx"
+  },
+  {
+    "name": "list-1904-dates.xlsx",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "1904 date system with a date column in the mapped list"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "list-1904-dates.xlsx"
+  },
+  {
+    "name": "protected-list.xlsx",
+    "producer": "ExcelJS via scripts/make-spreadsheet-fixtures.mjs",
+    "exercises": [
+      "sheet protection without a password",
+      "hidden column in the mapped list"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "protected-list.xlsx"
+  },
+  {
+    "name": "excel-contacts-companies.xlsx",
+    "producer": "Microsoft Excel for Mac 16.x, drafted by scripts/make-spreadsheet-fixtures.mjs and re-saved by scripts/make-excel-fixtures.mjs (alerts off, Excel's own sandbox folder)",
+    "exercises": [
+      "Excel storage of related sheets",
+      "dropdown reading another sheet",
+      "hyperlink"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "excel-contacts-companies.xlsx",
+    "sheet": "Contacts",
+    "id": "Contact ID",
+    "label": "Name"
+  },
+  {
+    "name": "excel-list-with-features.xlsx",
+    "producer": "Microsoft Excel for Mac 16.x, drafted by scripts/make-spreadsheet-fixtures.mjs and re-saved by scripts/make-excel-fixtures.mjs (alerts off, Excel's own sandbox folder)",
+    "exercises": [
+      "Excel storage of features on the mapped list",
+      "title above the header, merged cells",
+      "formula column with calcChain",
+      "notes",
+      "rich text",
+      "conditional formatting",
+      "dropdown and validation",
+      "defined name",
+      "blank row in the list"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "excel-list-with-features.xlsx",
+    "sheet": "List",
+    "header": 3,
+    "id": "ID",
+    "label": "Name"
+  },
+  {
+    "name": "excel-scripts-list.xlsx",
+    "producer": "Microsoft Excel for Mac 16.x, drafted by scripts/make-spreadsheet-fixtures.mjs and re-saved by scripts/make-excel-fixtures.mjs (alerts off, Excel's own sandbox folder)",
+    "exercises": [
+      "Excel storage of right-to-left and other scripts",
+      "hidden row"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "excel-scripts-list.xlsx"
+  },
+  {
+    "name": "excel-list-1904-dates.xlsx",
+    "producer": "Microsoft Excel for Mac 16.x, drafted by scripts/make-spreadsheet-fixtures.mjs and re-saved by scripts/make-excel-fixtures.mjs (alerts off, Excel's own sandbox folder)",
+    "exercises": [
+      "Excel storage of the 1904 date system with dates in the list"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "excel-list-1904-dates.xlsx"
+  },
+  {
+    "name": "numbers-list.xlsx",
+    "producer": "Apple Numbers Creator Studio, built by AppleScript (scripts/make-numbers-fixture.applescript), exported as Excel",
+    "exercises": [
+      "Numbers Excel export with a formula column",
+      "table title row above the header",
+      "array-flagged formula cells (cm attribute)"
+    ],
+    "license": "CoOperate synthetic fixture",
+    "file": "numbers-list.xlsx",
+    "sheet": "List",
+    "header": 2
+  }
+]

@@ -1,0 +1,6 @@
+[
+  { "nr": 101, "date": "2026-10-28", "description": "Copyshop Falz", "amount": 7.2, "category": "Büro", "receipt": true },
+  { "nr": 102, "date": "2026-12-01", "description": "Imbiss Ecke", "amount": 9.9, "category": "Essen", "receipt": false },
+  { "nr": 103, "date": "2026-11-30", "description": "Taxi; Flughafen", "amount": 38.5, "category": "Reise", "receipt": false },
+  { "nr": 104, "date": "2026-10-31", "description": "Kiosk Nord", "amount": 3.1, "category": "Essen", "receipt": true }
+]

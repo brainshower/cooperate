@@ -1,0 +1,20 @@
+import type { AuthProviderDescriptor } from './types'
+export const BUILTIN_API_KEY_PROVIDERS: Array<Pick<AuthProviderDescriptor, 'id' | 'name' | 'helpUrl'>> = [
+  { id: 'openai', name: 'OpenAI', helpUrl: 'https://platform.openai.com/api-keys' },
+  { id: 'anthropic', name: 'Anthropic (API key)', helpUrl: 'https://console.anthropic.com/settings/keys' },
+  { id: 'openrouter', name: 'OpenRouter', helpUrl: 'https://openrouter.ai/keys' },
+  { id: 'google', name: 'Google Gemini', helpUrl: 'https://aistudio.google.com/app/apikey' },
+  { id: 'groq', name: 'Groq', helpUrl: 'https://console.groq.com/keys' },
+  { id: 'xai', name: 'xAI (Grok)', helpUrl: 'https://console.x.ai/team/default/api-keys' },
+  { id: 'mistral', name: 'Mistral', helpUrl: 'https://console.mistral.ai/api-keys' },
+  { id: 'deepseek', name: 'DeepSeek', helpUrl: 'https://platform.deepseek.com/api_keys' },
+  { id: 'moonshotai', name: 'Moonshot (Kimi)', helpUrl: 'https://platform.moonshot.ai/console/api-keys' },
+  { id: 'zai', name: 'z.ai (Zhipu)', helpUrl: 'https://z.ai/manage-apikey/apikey-list' },
+  { id: 'minimax', name: 'MiniMax', helpUrl: 'https://platform.minimax.io/user-center/basic-information/interface-key' },
+  { id: 'cerebras', name: 'Cerebras', helpUrl: 'https://cloud.cerebras.ai/platform' },
+  { id: 'together', name: 'Together AI', helpUrl: 'https://api.together.xyz/settings/api-keys' },
+  { id: 'fireworks', name: 'Fireworks', helpUrl: 'https://fireworks.ai/account/api-keys' },
+  { id: 'huggingface', name: 'Hugging Face', helpUrl: 'https://huggingface.co/settings/tokens' },
+  { id: 'cloudflare-workers-ai', name: 'Cloudflare Workers AI', helpUrl: 'https://dash.cloudflare.com/profile/api-tokens' },
+  { id: 'vercel-ai-gateway', name: 'Vercel AI Gateway', helpUrl: 'https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys' },
+]

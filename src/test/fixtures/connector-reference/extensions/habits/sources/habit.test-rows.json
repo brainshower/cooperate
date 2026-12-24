@@ -1,0 +1,8 @@
+[
+  {"id": "habit_read", "name": "Read", "daysPerWeek": 7, "body": "20 pages before bed.\n"},
+  {"id": "habit_gym", "name": "Gym", "daysPerWeek": 3},
+  {"id": "habit_med", "name": "Meditate", "daysPerWeek": 7},
+  {"id": "habit_walk", "name": "Walk", "daysPerWeek": 5},
+  {"id": "habit_stretch", "name": "Stretch", "daysPerWeek": 2},
+  {"id": "habit_floss", "name": "Floss", "daysPerWeek": 1}
+]

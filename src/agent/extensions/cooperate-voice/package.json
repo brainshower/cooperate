@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}voice",
+  "description": "{{brand.name}} voice agent: reply instructions and the repeated-write skip",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

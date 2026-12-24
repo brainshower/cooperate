@@ -1,0 +1,26 @@
+{
+  "sleepOffer": {
+    "titleHere": "Keep this computer awake when it's plugged in?",
+    "bodyHere": "While {{appName}} runs, it keeps this computer awake so your other computers can connect. After you quit {{appName}} fully, this computer may go to sleep, and then they can't reach it.",
+    "changeHere": "{{appName}} can turn off this computer's sleep while it's plugged in. The display still turns off. You can change this later in Global Settings.",
+    "accept": "Turn off sleep",
+    "decline": "Leave it as it is",
+    "failed": "Couldn't change the sleep setting. Nothing was changed."
+  },
+  "control": {
+    "controlledFrom": "Controlled from {{screen}}",
+    "watching": "You can watch here. Take control to work here.",
+    "take": "Take control",
+    "lost": "{{screen}} took control",
+    "lostBody": "You can watch here until you take it back.",
+    "takeBack": "Take control back",
+    "nudge": "This screen isn't in control, so nothing changed.",
+    "discarded": {
+      "anotherScreen": "another screen",
+      "lead_one": "{{fileName}} was closed on {{screen}}",
+      "lead_other": "{{count}} files were closed on {{screen}}",
+      "what_one": "Its unsaved edits here were discarded.",
+      "what_other": "Their unsaved edits here were discarded."
+    }
+  }
+}

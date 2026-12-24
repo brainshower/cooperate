@@ -1,0 +1,15 @@
+{
+  "$comment": "Packages only the app's window uses. Its build (dist/renderer, dist/artifact-frame, dist/extension-kit) already holds their code, so electron-builder.cjs leaves them out of the app; scripts/packaged-app-check.mjs fails a build whose other code loads one. Remove a package from here before code outside the window imports it.",
+  "packages": [
+    "monaco-editor",
+    "mermaid",
+    "@phosphor-icons/react",
+    "cytoscape",
+    "cytoscape-fcose",
+    "cytoscape-cose-bilkent",
+    "elkjs",
+    "katex",
+    "react-day-picker",
+    "date-fns"
+  ]
+}

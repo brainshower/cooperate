@@ -1,0 +1,20 @@
+{
+  "format": "json",
+  "records": "books",
+  "identifier": "isbn",
+  "normalize": "digits",
+  "absent": "omit",
+  "fields": {
+    "isbn":    { "path": "isbn", "type": "text", "required": true },
+    "title":   { "path": "title", "type": "text", "required": true },
+    "authors": { "path": "authors[].name", "type": "list", "of": "text", "required": true },
+    "year":    { "path": "year", "type": "number", "whole": true },
+    "status":  { "path": "status", "type": "choice", "allowed": ["to-read", "reading", "read"], "required": true },
+    "rating":  { "path": "rating", "type": "number", "min": 1, "max": 5, "whole": true },
+    "tags":    { "path": "tags", "type": "list", "of": "text" }
+  },
+  "fileFields": {
+    "updated": { "path": "updated", "type": "date", "onWrite": "today" }
+  },
+  "check": { "path": "version", "equals": 2 }
+}

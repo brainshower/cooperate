@@ -1,0 +1,135 @@
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, expect, vi, test } from 'vitest'
+import type { AuthProviderStatus, OAuthFlowEvent } from '../../../shared/types'
+import { ConnectionSignInRow } from '../ConnectionSignInRow'
+import { ConnectionKeyRow } from '../ConnectionKeyRow'
+Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true})
+let host:HTMLDivElement,root:Root,event:(id:string,next:OAuthFlowEvent)=>void
+const refresh=vi.fn(),remove=vi.fn(),retry=vi.fn()
+beforeEach(()=>{
+  host=document.createElement('div');document.body.append(host);root=createRoot(host)
+  refresh.mockReset().mockResolvedValue(undefined);remove.mockReset().mockResolvedValue(undefined);retry.mockReset().mockResolvedValue(undefined)
+  Object.assign(window,{electronAPI:{onAuthOAuthEvent:(fn:typeof event)=>{event=fn;return ()=>{}},authOAuthStart:vi.fn(()=>new Promise(()=>{})),authOAuthCancel:vi.fn(async()=>{}),authRetry:retry,openExternalUrl:vi.fn(async()=>{}),keyCheckCancel:vi.fn(async()=>{})}})
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:vi.fn(async()=>{})}})
+})
+afterEach(()=>{act(()=>root.unmount());host.remove();vi.useRealTimers()})
+const find=(text:string)=>[...host.querySelectorAll<HTMLButtonElement>('button')].find(button=>button.textContent===text)!
+const click=(text:string)=>act(async()=>find(text).click())
+const signIn=(id='openai-codex',status?:AuthProviderStatus)=>act(async()=>root.render(<ConnectionSignInRow id={id} name={id==='anthropic'?'Claude':id==='github-copilot'?'Copilot':'ChatGPT'} status={status} onRefresh={refresh} onRemove={remove}/>))
+const keyRow=(status:{stored?:boolean;health?:'ok'|'needsAttention'|'unreachable';environment?:string}={})=>act(async()=>root.render(<ConnectionKeyRow id="company" name="Company" description="Pay per use with an API key." stored={status.stored??false} health={status.health} environment={status.environment} onSave={async()=>({result:'saved'})} onRemove={remove} onRefresh={refresh} onRetry={retry}/>))
+test('phase17 T-I-115 connection rows render not connected, connected, rejected, environment and browser sign-in states with their actions',async()=>{
+  await keyRow();expect(host.textContent).toContain('Not connected');expect(find('Add key')).toBeDefined();expect(host.querySelector('.connection-dot-missing')).toBeTruthy()
+  await keyRow({stored:true});expect(host.textContent).toContain('Key saved');expect(find('Replace key')).toBeDefined();expect(find('Remove key')).toBeDefined()
+  await keyRow({stored:true,health:'needsAttention'});expect(host.textContent).toContain("This key wasn't accepted");expect(find('Replace key').classList.contains('connection-primary')).toBe(true);expect(host.querySelector('.connection-status-attention svg')).toBeTruthy()
+  await keyRow({environment:'COMPANY_API_KEY'});expect(host.textContent).toContain('Using the key from your environment (COMPANY_API_KEY)');expect(find('Remove key')).toBeUndefined();expect(host.querySelector('code')?.textContent).toBe('COMPANY_API_KEY')
+  await signIn();await click('Sign in with ChatGPT')
+  act(()=>event('openai-codex',{type:'auth',url:'https://signin.example/test'}))
+  expect(host.textContent).toContain('Finish signing in in your browser…')
+  await click('Open the sign-in page again')
+  expect(window.electronAPI.openExternalUrl).toHaveBeenCalledWith('https://signin.example/test')
+  // Can't reach: the key stays saved and the row offers Try again.
+  await keyRow({stored:true,health:'unreachable'})
+  expect(host.textContent).toContain("Can't reach Company right now")
+  expect(host.querySelector('.connection-dot-unreachable')).toBeTruthy()
+  expect(find('Try again')).toBeDefined()
+  // Sign-in didn't finish, then connected by subscription.
+  act(()=>root.unmount());root=createRoot(host)
+  vi.mocked(window.electronAPI.authOAuthStart).mockResolvedValueOnce({ok:false,error:'Sign-in failed'})
+  await signIn();await click('Sign in with ChatGPT')
+  expect(host.textContent).toContain("Sign-in didn't finish.");expect(find('Try again')).toBeDefined()
+  await signIn('openai-codex',{id:'openai-codex',method:'oauth',connected:true})
+  expect(host.querySelector('.connection-status')?.textContent)
+    .toBe('Signed in with your ChatGPT subscription')
+  expect(host.querySelector('.connection-dot-connected')).toBeTruthy()
+  expect(find('Sign out')).toBeDefined()
+})
+test('phase17 T-I-116 Try again checks the chosen key or sign-in and retains the grey mark until a successful refreshed status',async()=>{
+  await keyRow({stored:true,health:'unreachable'})
+  retry.mockRejectedValueOnce(new Error('still offline'))
+  await click('Try again');expect(host.querySelector('.connection-dot-unreachable')).toBeTruthy()
+  refresh.mockImplementationOnce(async()=>{root.render(<ConnectionKeyRow id="company" name="Company" description="Connection" stored health="ok" onSave={async()=>({result:'saved'})} onRemove={remove} onRefresh={refresh} onRetry={retry}/>)})
+  await click('Try again');expect(retry).toHaveBeenCalledTimes(2);expect(host.querySelector('.connection-dot-unreachable')).toBeNull();expect(host.querySelector('.connection-dot-connected')).toBeTruthy()
+  await signIn('openai-codex',{id:'openai-codex',method:'oauth',connected:true,health:'unreachable'})
+  await click('Try again');expect(window.electronAPI.authRetry).toHaveBeenLastCalledWith('openai-codex')
+})
+test('phase17 T-I-117 removal returns focus to Add key on the same row',async()=>{
+  await keyRow({stored:true})
+  refresh.mockImplementationOnce(async()=>{root.render(<ConnectionKeyRow id="company" name="Company" description="Connection" stored={false} onSave={async()=>({result:'saved'})} onRemove={remove} onRefresh={refresh}/>)})
+  await click('Remove key')
+  await act(async()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve())))
+  expect(document.activeElement).toBe(find('Add key'));expect(remove).toHaveBeenCalledOnce()
+})
+test('phase17 T-I-124 Copilot shows and copies device codes, expires them, renews them and exposes expired-sign-in recovery',async()=>{
+  vi.useFakeTimers()
+  await signIn('github-copilot');await click('Sign in')
+  act(()=>event('github-copilot',{type:'deviceCode',userCode:'ABCD-EFGH',verificationUri:'https://github.com/login/device',expiresInSeconds:3}))
+  expect(host.querySelector('.connection-device-code code')?.textContent).toBe('ABCD-EFGH')
+  await click('Copy code');expect(navigator.clipboard.writeText).toHaveBeenCalledWith('ABCD-EFGH')
+  await click('Open the page again');expect(window.electronAPI.openExternalUrl).toHaveBeenCalledWith('https://github.com/login/device')
+  await act(async()=>vi.advanceTimersByTimeAsync(3001))
+  expect(host.textContent).toContain('This code expired.');expect(find('Get a new code')).toBeDefined()
+  await click('Get a new code');expect(window.electronAPI.authOAuthStart).toHaveBeenCalledTimes(2)
+  act(()=>event('github-copilot',{type:'deviceCode',userCode:'NEW-CODE',verificationUri:'https://github.com/login/device',expiresInSeconds:5}))
+  expect(host.textContent).toContain('NEW-CODE')
+  await click('Cancel');await signIn('github-copilot',{id:'github-copilot',method:'oauth',connected:true})
+  expect(host.querySelector('.connection-status')?.textContent).toBe('Signed in with your Copilot subscription')
+  expect(find('Sign out')).toBeDefined();expect(find('Sign in with Copilot')).toBeUndefined()
+  await signIn('github-copilot',{id:'github-copilot',method:'oauth',connected:true,health:'needsAttention'})
+  expect(host.textContent).toContain('Sign-in expired');expect(find('Sign in again')).toBeDefined();expect(find('Sign out')).toBeDefined()
+})
+test('phase17 T-I-123 the ChatGPT line reads "Signed in" after its method and starts with Sign in with ChatGPT',async()=>{
+  const chatgpt=(status?:AuthProviderStatus)=>act(async()=>root.render(<ConnectionSignInRow embedded methodLabel="ChatGPT subscription" id="openai-codex" name="ChatGPT" status={status} onRefresh={refresh} onRemove={remove}/>))
+  await chatgpt()
+  expect(find('Sign in with ChatGPT')).toBeDefined();expect(find('Sign in')).toBeUndefined()
+  await chatgpt({id:'openai-codex',method:'oauth',connected:true})
+  expect(host.querySelector('.connection-status')?.textContent).toBe('ChatGPT subscription · Signed in')
+  expect(host.textContent).not.toContain('Signed in with your ChatGPT subscription')
+  expect(find('Sign out')).toBeDefined()
+})
+test('phase17 T-I-125 cancellation stays silent, failure offers retry, and a sign-in completed in another window ends the pending UI',async()=>{
+  for(const id of ['anthropic','openai-codex','github-copilot']) {
+    act(()=>root.unmount());root=createRoot(host)
+    await signIn(id)
+    const name=id==='anthropic'?'Claude':id==='github-copilot'?'Copilot':'ChatGPT'
+    const start=id==='github-copilot'?'Sign in':`Sign in with ${name}`
+    vi.mocked(window.electronAPI.authOAuthStart).mockReturnValue(new Promise(()=>{}))
+    await click(start);await click('Cancel')
+    expect(host.textContent).not.toContain("Sign-in didn't finish.")
+    vi.mocked(window.electronAPI.authOAuthStart).mockResolvedValueOnce({ok:false,error:'Sign-in failed'})
+    await click(start);expect(host.textContent).toContain("Sign-in didn't finish.");expect(find('Try again')).toBeDefined()
+    // A sign-in that times out in main rejects; it reads the same as a failure.
+    vi.mocked(window.electronAPI.authOAuthStart)
+      .mockRejectedValueOnce(new Error('Sign-in timed out'))
+    await click('Try again')
+    expect(host.textContent).toContain("Sign-in didn't finish.");expect(find('Try again')).toBeDefined()
+    await click('Try again')
+    expect(host.textContent).toContain('Finish signing in in your browser…')
+    // Another window finished the sign-in: the AUTH_CHANGED refresh brings a connected status.
+    await signIn(id,{id,method:'oauth',connected:true})
+    expect(host.textContent).not.toContain('Finish signing in in your browser…')
+    expect(host.textContent).not.toContain("Sign-in didn't finish.")
+    expect(find('Sign out')).toBeDefined()
+  }
+})
+test.each(['anthropic','openai-codex','github-copilot'])('phase17 T-I-115 an expired %s sign-in reads "Sign-in expired" with Sign in again',async id=>{
+  await signIn(id,{id,method:'oauth',connected:true,health:'needsAttention'})
+  const status=host.querySelector('.connection-status-attention')
+  expect(status?.textContent).toBe('Sign-in expired')
+  expect(host.textContent).not.toContain('Needs sign-in again')
+  expect(find('Sign in again')).toBeDefined()
+})
+
+test('phase17 T-I-019 a failed sign-out keeps the sign-in and says so; a failed Try again keeps its own message',async()=>{
+  remove.mockRejectedValue(new Error('disk unavailable'))
+  await signIn('openai-codex',{id:'openai-codex',method:'oauth',connected:true})
+  await click('Sign out')
+  expect(remove).toHaveBeenCalledOnce()
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("Couldn't sign out. Try again.")
+  expect(find('Sign out')).toBeDefined()
+  act(()=>root.unmount());root=createRoot(host)
+  retry.mockRejectedValueOnce(new Error('still offline'))
+  await signIn('openai-codex',{id:'openai-codex',method:'oauth',connected:true,health:'unreachable'})
+  await click('Try again')
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("Couldn't save this change. Try again.")
+})

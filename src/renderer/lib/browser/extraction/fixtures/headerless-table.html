@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Submission record — arXiv-style metadata page</title>
+  </head>
+  <body>
+    <nav id="site-nav">
+      <a href="/browse">Browse all submissions</a>
+      <a href="/help">Submission help</a>
+    </nav>
+
+    <main>
+      <article>
+        <h1>Sparse Retrieval Baselines for Long-Context Summarisation</h1>
+
+        <p>
+          This record describes a preprint studying whether sparse lexical retrieval remains
+          competitive with dense retrieval once the generator's context window grows past one
+          hundred thousand tokens. The authors report that lexical methods hold up considerably
+          better than the recent literature assumes, and that the gap narrows further when the
+          retrieval budget is held fixed rather than scaled with context length.
+        </p>
+
+        <p>
+          The evaluation covers four public summarisation corpora and one internal legal corpus.
+          Across all five, the ranking of methods is stable, which the authors argue is evidence
+          that the effect is a property of the retrieval budget rather than of any one dataset.
+          They also note a reproducibility caveat: two of the dense baselines were retrained
+          rather than taken from published checkpoints, because the published checkpoints predate
+          the tokeniser change described in the appendix.
+        </p>
+
+        <h2>Submission metadata</h2>
+
+        <!-- The point of this fixture: a metadata table with NO header row and no
+             <th> cells anywhere. This is the shape turndown-plugin-gfm refuses to
+             convert, and the shape that leaked raw HTML into `read` output. -->
+        <table summary="Additional metadata">
+          <tbody>
+            <tr>
+              <td class="tablecell label">Comments:</td>
+              <td class="tablecell comments">Accepted at a 2026 workshop; 14 pages, 6 figures</td>
+            </tr>
+            <tr>
+              <td class="tablecell label">Subjects:</td>
+              <td class="tablecell subjects">Computation and Language; Information Retrieval</td>
+            </tr>
+            <tr>
+              <td class="tablecell label">Cite as:</td>
+              <td class="tablecell arxivid">arXiv:2601.00042</td>
+            </tr>
+            <tr>
+              <td class="tablecell label">Licence:</td>
+              <td class="tablecell licence">Creative Commons Attribution 4.0 International</td>
+            </tr>
+            <tr>
+              <!-- Block content inside a cell: Turndown emits newlines for these,
+                   which would split the row across lines and end the table. -->
+              <td class="tablecell label">Funding:</td>
+              <td class="tablecell funding">
+                <div>Grant 44-119, national research council</div>
+                <div>Supplementary compute credits, university cluster</div>
+              </td>
+            </tr>
+            <tr>
+              <!-- A literal pipe in cell text splits the row for the same reason. -->
+              <td class="tablecell label">Pipeline:</td>
+              <td class="tablecell pipeline">retrieve | rerank | generate</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Revision history</h2>
+
+        <!-- A second header-less table, laid out without a tbody wrapper, so the
+             normaliser is exercised against both DOM shapes. -->
+        <table>
+          <tr>
+            <td>v1</td>
+            <td>Fri, 3 Jan 2026</td>
+            <td>Initial submission</td>
+          </tr>
+          <tr>
+            <td>v2</td>
+            <td>Mon, 19 Jan 2026</td>
+            <td>Added the fixed-budget ablation requested in review</td>
+          </tr>
+          <tr>
+            <td>v3</td>
+            <td>Tue, 10 Feb 2026</td>
+            <td>Corrected the tokeniser description in the appendix</td>
+          </tr>
+        </table>
+
+        <p>
+          Correspondence should be directed to the submitting author. Requests for the internal
+          legal corpus cannot be granted, as it is licensed rather than owned by the authors.
+        </p>
+      </article>
+    </main>
+
+    <footer id="site-footer">
+      <p>Operated by the preprint consortium. Contact the help desk for submission problems.</p>
+    </footer>
+  </body>
+</html>

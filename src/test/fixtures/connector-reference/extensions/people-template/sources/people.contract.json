@@ -1,0 +1,33 @@
+{
+  "format": "xlsx",
+  "sheet": "Contacts",
+  "headerRow": 1,
+  "identifier": "email",
+  "fields": {
+    "name": {
+      "column": "Name",
+      "type": "text",
+      "required": true
+    },
+    "email": {
+      "column": "Email",
+      "type": "text",
+      "required": true,
+      "format": "email"
+    },
+    "company": {
+      "column": "Company",
+      "type": "text"
+    },
+    "status": {
+      "column": "Status",
+      "type": "choice",
+      "allowed": [
+        "Lead",
+        "Proposal",
+        "Won",
+        "Lost"
+      ]
+    }
+  }
+}

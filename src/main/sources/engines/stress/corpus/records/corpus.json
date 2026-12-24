@@ -1,0 +1,5 @@
+[
+  {"name":"100000-record-item","generated":"large","producer":"CoOperate data-layer stress fixture","exercises":["100000 physical Markdown records","eight queued item writers","independent per-file result check"],"license":"CoOperate synthetic fixture","timeoutMs":900000},
+  {"name":"interrupted-record-batch","generated":"crash","producer":"CoOperate data-layer stress fixture","exercises":["process killed between file commits","restart from durable preimages"],"license":"CoOperate synthetic fixture"},
+  {"name":"random-sequences","generated":"random","producer":"CoOperate seeded generator","exercises":["200 plans","2400 ordered steps","independent YAML reader"],"license":"CoOperate synthetic fixture","timeoutMs":180000}
+]

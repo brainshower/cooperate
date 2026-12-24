@@ -1,0 +1,62 @@
+{
+  "global": {
+    "general": "warn-before-quit your-name-and-color open-files-for-new-workspaces privacy enable-notifications only-when-window-unfocused receive-beta-builds notifications updates keep-awake let-other-computers-connect",
+    "connections": "ai-models openai anthropic openrouter google xai mistral deepseek moonshotai zai minimax cerebras together fireworks huggingface cloudflare-workers-ai vercel-ai-gateway openai-codex-subscription github-copilot-subscription custom-endpoints voice deepgram groq speech-model-servers github github-token",
+    "appearance": "theme your-own-themes light-appearance dark-appearance toolbar-position layout size-and-text interface-size text-size-in-tabs text-size-on-the-canvas editor-font markdown-preview-text-size terminal-font",
+    "ai": "default-model collapse-finished-work agent-details agent-width timeline timeline-model web-search web-search-provider global-skills",
+    "voice": "input-device speech-services show-words-as-you-speak test voice-model send-immediately play-sounds finished-chime other-tones voice-mode dictation",
+    "canvas": "zoom-speed auto-focus-largest-visible-panel snap-to-grid recommend-where-new-panels-go",
+    "browser": "homepage search-engine new-tab-opens open-terminal-links proxy clear-browsing-data clear-agent-jar sites-with-data",
+    "extensions": "extensions",
+    "external-tools": "external-tools built-in-tools brave firecrawl",
+    "keyboard-shortcuts": "keyboard-shortcuts switch-workspace-window shortcuts-view shortcuts-panels shortcuts-navigator shortcuts-canvas shortcuts-context shortcuts-voice new-terminal new-browser new-editor new-agent quick-chat new-canvas new-workspace open-workspace close-panel toggle-sidebar toggle-file-explorer toggle-search toggle-minimap command-palette shortcut-help next-workspace previous-workspace zoom-in zoom-out interface-bigger interface-smaller interface-reset zoom-reset focus-next focus-previous release-to-canvas show-related next-tab previous-tab save-file markdown-preview toggle-outline workspace-configuration zoom-to-fit zoom-to-selection zoom-to-pointer fit-to-contents auto-layout tidy-up fit-section undo redo delete-node toggle-tool navigate-up navigate-down navigate-left navigate-right pan-up pan-down pan-left pan-right context-readout context-copy context-flag voice-new voice-continue dictate",
+    "terminal": "default-shell scroll-speed text-contrast blink-cursor use-option-as-meta auto-suspend-idle-background-terminals",
+    "terminal-agents": "let-terminal-agents-control-cooperate permissions browser-read browser-navigate browser-control workspace-read terminal-read terminal-control panels-read panels-control editor-read editor-control notifications-control agents-read agents-control search-control external-tools-read external-tools-control",
+    "advanced": "optimization-capture-switch optimization-capture-status optimization-capture-collected optimization-capture-folder optimization-capture-keep-for optimization-capture-size-cap optimization-capture-last-cleanup optimization-capture-clear optimization-capture-server-switch optimization-capture-server-status optimization-capture-server-collected optimization-capture-server-folder optimization-capture-server-keep-for optimization-capture-server-size-cap optimization-capture-server-last-cleanup optimization-capture-server-clear close-panels-when-discarding-a-worktree worktree-territories disable-gpu-text-rendering open-settings-json"
+  },
+  "workspace": {
+    "about": "workspace-description",
+    "appearance": "grid-style background-image image-opacity",
+    "skills": "skills",
+    "external-tools": "workspace-external-tools",
+    "files": "excluded-folders-and-files restore-defaults",
+    "voice": "keep-a-voice-log open-log",
+    "chats": "agents-can-search-past-chats",
+    "terminal-agents": "show-status claude-code codex cursor grok opencode pi teach-agents-the-cate-command reinstall-skill",
+    "worktrees": "linked-paths"
+  },
+  "leavesGlobal": {
+    "Agent Hooks (whole section)": {
+      "oldAnchors": "agent-hooks",
+      "workspace": "terminal-agents#show-status terminal-agents#claude-code terminal-agents#codex terminal-agents#cursor terminal-agents#grok terminal-agents#opencode terminal-agents#pi"
+    },
+    "\"Install bundled skills\" + Reinstall": {
+      "oldAnchors": "install-bundled-skills reinstall",
+      "workspace": "terminal-agents#teach-agents-the-cate-command terminal-agents#reinstall-skill"
+    },
+    "Skills → Workspace tab and its workspace picker": {
+      "oldAnchors": "workspace-tab workspace-picker",
+      "workspace": "skills#skills"
+    },
+    "Excluded folders (whole File Explorer section)": {
+      "oldAnchors": "file-explorer excluded-folders",
+      "workspace": "files#excluded-folders-and-files files#restore-defaults"
+    },
+    "Canvas background (grid style, image, opacity)": {
+      "oldAnchors": "canvas-background",
+      "workspace": "appearance#grid-style appearance#background-image appearance#image-opacity"
+    },
+    "Worktree link list": {
+      "oldAnchors": "worktrees worktree-link-list",
+      "workspace": "worktrees#linked-paths"
+    },
+    "Voice turn log + Open log": {
+      "oldAnchors": "voice-turn-log",
+      "workspace": "voice#keep-a-voice-log voice#open-log"
+    },
+    "Agents list (rename, color, Terminate)": {
+      "oldAnchors": "agents-list agents terminate",
+      "workspace": ""
+    }
+  }
+}

@@ -1,0 +1,1 @@
+export { requestResourceReveal as requestBoardReveal, requestResourceRevealConfirmed as requestBoardRevealConfirmed, takeResourceReveal as takeBoardReveal, takeResourceRevealRequest as takeBoardRevealRequest, subscribeResourceReveal as subscribeBoardReveal } from '../shared/resourceReveal'

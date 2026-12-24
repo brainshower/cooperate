@@ -1,0 +1,46 @@
+{
+  "actors": [
+    {
+      "id": "human:3a94f3a3-329f-40f8-8bba-a96cfa488cd6",
+      "displayName": "Matt",
+      "kind": "human",
+      "createdAt": "2026-09-07T15:15:08.483Z"
+    },
+    {
+      "id": "agent:codex:15101e12-4046-4480-b39b-b59c1be16cdf",
+      "displayName": "Codex",
+      "kind": "agent",
+      "createdAt": "2026-09-07T15:15:08.490Z"
+    },
+    {
+      "id": "agent:claude-code:c5fed9fb-7626-4ab6-b2b0-16a466fd5104",
+      "displayName": "Claude Code",
+      "kind": "agent",
+      "createdAt": "2026-09-07T15:15:08.490Z"
+    },
+    {
+      "id": "agent:codex:cf7405eb-bb2d-4273-9c23-11900d1ecbae",
+      "displayName": "Codex 2",
+      "kind": "agent",
+      "createdAt": "2026-09-07T15:15:08.491Z",
+      "endedAt": "2026-09-07T15:15:08.492Z"
+    }
+  ],
+  "bindings": [
+    {
+      "sessionKey": "human:process",
+      "actorId": "human:3a94f3a3-329f-40f8-8bba-a96cfa488cd6",
+      "createdAt": "2026-09-07T15:15:08.490Z"
+    },
+    {
+      "sessionKey": "15101e12-4046-4480-b39b-b59c1be16cdf",
+      "actorId": "agent:codex:15101e12-4046-4480-b39b-b59c1be16cdf",
+      "createdAt": "2026-09-07T15:15:08.490Z"
+    },
+    {
+      "sessionKey": "c5fed9fb-7626-4ab6-b2b0-16a466fd5104",
+      "actorId": "agent:claude-code:c5fed9fb-7626-4ab6-b2b0-16a466fd5104",
+      "createdAt": "2026-09-07T15:15:08.491Z"
+    }
+  ]
+}

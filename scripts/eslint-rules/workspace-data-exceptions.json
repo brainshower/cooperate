@@ -1,0 +1,317 @@
+{
+  "_about": "Remote Works Like Local REQ-007: scripts/workspace-data-guard.mjs. localBranches: files with a local-only branch (isLocalLocator, or localFolderOf, which wraps it) and why. dataPaths: workspace data paths that may have no isLocalLocator. dataPathLocalFolders: a data path's localFolderOf calls, each file with its count (only goes down) and why its server is asked first. fsImports: node fs import ceilings per file (only go down: scripts/workspace-data-guard.mjs --update). fsImportReasons: why a file listed in fsImports after the ceilings were first recorded reads this computer's disk.",
+  "dataPaths": [
+    "src/main/boards/boardService.ts",
+    "src/main/boards/boardRequests.ts",
+    "src/main/boards/ipcBoards.ts",
+    "src/main/maps/mapService.ts",
+    "src/main/maps/mapRequests.ts",
+    "src/main/maps/ipcMaps.ts",
+    "src/main/artifacts/artifactService.ts",
+    "src/main/search/artifactSearchScope.ts",
+    "src/main/search/boardMapSearchScope.ts",
+    "src/main/search/extensionSearchScope.ts",
+    "src/main/ipc/workspaceSearch.ts",
+    "src/main/voice/turnLog.ts",
+    "src/main/voice/voiceIpc.ts"
+  ],
+  "dataPathLocalFolders": {
+    "src/main/artifacts/artifactService.ts": {
+      "count": 2,
+      "reason": "A joined workspace's artifacts are its server's, asked first (each served handler asks servedArtifacts before getWorkspaceArtifacts); this is reached only for a folder of this computer, or one elsewhere that isn't joined (WSL), which has none yet. The second call matches a save on this computer's disk to this computer's workspaces (noteUserSavedFile)."
+    },
+    "src/main/boards/boardService.ts": {
+      "count": 1,
+      "reason": "A joined workspace's boards are its server's, asked first (ipcBoards.ts asks servedBoards before getWorkspaceBoards); this is reached only for a folder of this computer, or one elsewhere that isn't joined (WSL), which has none yet."
+    },
+    "src/main/maps/mapService.ts": {
+      "count": 1,
+      "reason": "A joined workspace's maps are its server's, asked first (ipcMaps.ts asks servedMaps before getWorkspaceMaps); this is reached only for a folder of this computer, or one elsewhere that isn't joined (WSL), which has none yet."
+    },
+    "src/main/search/boardMapSearchScope.ts": {
+      "count": 1,
+      "reason": "A joined workspace's boards and maps for search are its server's, asked first (the scope's served source, joinedSearchScope); this is reached only for a folder of this computer, or one elsewhere that isn't joined (WSL), which has none yet."
+    },
+    "src/main/search/extensionSearchScope.ts": {
+      "count": 1,
+      "reason": "A joined workspace's extension items for search are its server's, asked first (the scope's served source, joinedSearchScope); this is reached only for a folder of this computer, or one elsewhere that isn't joined (WSL), which has none yet."
+    },
+    "src/main/voice/turnLog.ts": {
+      "count": 1,
+      "reason": "A joined workspace's voice log are its server's, asked first (appendVoiceTurn sends the line to the server first); this is reached only for a folder of this computer, or one elsewhere that isn't joined (WSL), which has none yet."
+    }
+  },
+  "localBranches": {
+    "src/main/agents/agentOverviewRuntime.ts": {
+      "count": 2,
+      "reason": "Session files kept on this computer; a remote workspace's overview is its server's (overviewServed)."
+    },
+    "src/main/browserRoute.ts": {
+      "count": 1,
+      "reason": "A browser's own route on this computer; a remote workspace's browser has its own."
+    },
+    "src/main/extensionData/extensionDataService.ts": {
+      "count": 2,
+      "reason": "Picks this computer's file access or the runtime's for the workspace's items; a joined panel's calls are answered by its server."
+    },
+    "src/main/ipc/capture.ts": {
+      "count": 1,
+      "reason": "Local by nature: a picture saved to this computer."
+    },
+    "src/main/ipc/dialogs.ts": {
+      "count": 4,
+      "reason": "Local by nature: the system file picker, Show in Finder / File Explorer and Open With act on this computer."
+    },
+    "src/main/ipc/download.ts": {
+      "count": 1,
+      "reason": "Download… is offered only for a file on another computer: a file of this computer is already here, so its locator is refused."
+    },
+    "src/main/ipc/media.ts": {
+      "count": 1,
+      "reason": "Local by nature: the system picker starts in a folder of this computer only."
+    },
+    "src/main/ipc/pathValidation.ts": {
+      "count": 1,
+      "reason": "Checks a path of this computer against its workspace; a remote path is checked by its runtime."
+    },
+    "src/main/projectChatsStore.ts": {
+      "count": 4,
+      "reason": "Both paths use scoped runtime files. Remote saves require a successful read on that connection and only local corrupt lists are quarantined."
+    },
+    "src/main/projectWorkspaceStore.ts": {
+      "count": 2,
+      "reason": "The workspace's saved state: a remote folder's goes through the runtime beside the local branch."
+    },
+    "src/main/search/chatSearchScope.ts": {
+      "count": 1,
+      "reason": "Picks the path style (this computer's or POSIX) for chat files; no read."
+    },
+    "src/main/serve/joinedWorktrees.ts": {
+      "count": 1,
+      "reason": "Turns the server's worktree path into a locator of the joined folder; no read."
+    },
+    "src/main/serve/serverWindowBrowsers.ts": {
+      "count": 1,
+      "reason": "Local by nature: the server app's own windows draw the hosted browser pages of this computer's workspaces; a joined screen's pictures come from its server (joinedBrowser)."
+    },
+    "src/main/serve/serverWorkspacesWiring.ts": {
+      "count": 2,
+      "reason": "The server's list of its own workspaces (Remote Works Like Local REQ-008) holds folders of this computer only: a server workspace opened here belongs to that server's list, not this one's."
+    },
+    "src/main/workspaceAbout.ts": {
+      "count": 6,
+      "reason": "The About sheet: a local folder is read here and a remote one through the runtime."
+    },
+    "src/main/workspaceChooserIpc.ts": {
+      "count": 3,
+      "reason": "Tells this computer's own history entries from a server's by their root: a server folder's name and removal go to its server (askServer); only a folder here is checked here for being gone."
+    },
+    "src/main/workspaceConfigStore.ts": {
+      "count": 5,
+      "reason": "The workspace's settings file: local on disk, remote through the runtime's cache."
+    },
+    "src/main/workspaceFolder.ts": {
+      "count": 1,
+      "reason": "localFolderOf itself: whether a workspace's folder is on this computer. Every call of it counts as a local-only branch of its own file (the data paths' in dataPathLocalFolders)."
+    },
+    "src/main/workspaceHistoryWiring.ts": {
+      "count": 6,
+      "reason": "This computer's own list of what it opened: seeds from this computer's recent folders, reads a folder here's canvases from its file, and drops a forgotten server's roots; a server workspace's entry comes from the server's list. A start's reopen list and a closed workspace's saved layout concern server workspaces only: a folder here is read through projectStateLoad, which goes through the runtime either way."
+    },
+    "src/main/workspaceManager.ts": {
+      "count": 7,
+      "reason": "Where a workspace lives decides how it is opened, watched and joined; every branch has its remote way."
+    },
+    "src/main/workspaceModel/appControl.ts": {
+      "count": 6,
+      "reason": "Control of a screen: joined folders are told apart from this computer's own; no workspace data read."
+    },
+    "src/main/workspaceModel/appLayoutModel.ts": {
+      "count": 2,
+      "reason": "The live layout: this computer's folders are kept here, a joined folder's by its server."
+    }
+  },
+  "fsImports": {
+    "src/main/actions/actionBatch.ts": 1,
+    "src/main/actions/actionModule.ts": 1,
+    "src/main/actions/exampleScratch.ts": 1,
+    "src/main/actions/extensionSandbox.ts": 1,
+    "src/main/actions/itemExamples.ts": 1,
+    "src/main/actions/workspaceAction.ts": 1,
+    "src/main/agents/agentFiles.ts": 2,
+    "src/main/agents/agentOverviewRuntime.ts": 1,
+    "src/main/artifacts/artifactExport.ts": 1,
+    "src/main/artifacts/artifactFrameProtocol.ts": 1,
+    "src/main/artifacts/artifactRelease.ts": 1,
+    "src/main/artifacts/artifactScreenshot.ts": 1,
+    "src/main/artifacts/artifactService.ts": 1,
+    "src/main/artifacts/artifactStore.ts": 2,
+    "src/main/boards/boardOps.ts": 1,
+    "src/main/boards/todoBoard.ts": 1,
+    "src/main/browser/agentBrowser.ts": 1,
+    "src/main/browser/browserCredentials.ts": 1,
+    "src/main/browser/remoteStores.ts": 1,
+    "src/main/canvasBackgroundStore.ts": 1,
+    "src/main/projectStateGitignore.ts": 1,
+    "src/main/extensionData/attachmentStandIn.ts": 1,
+    "src/main/extensionData/extensionDataService.ts": 2,
+    "src/main/extensionData/itemFs.ts": 1,
+    "src/main/extensionData/recordsChoices.cases.mjs": 1,
+    "src/main/extensionData/recordsConnector.ts": 1,
+    "src/main/extensionData/recordsCrashRecovery.cases.mjs": 1,
+    "src/main/extensionData/testWorkspace.ts": 1,
+    "src/main/extensionData/workspaceSources.ts": 1,
+    "src/main/extensions/agentExtensions.ts": 2,
+    "src/main/extensions/catalog.ts": 2,
+    "src/main/extensions/download.ts": 2,
+    "src/main/extensions/extensionKitServing.ts": 1,
+    "src/main/extensions/extensionScreenshot.ts": 1,
+    "src/main/extensions/extensionSkills.ts": 1,
+    "src/main/extensions/extensionVersion.ts": 2,
+    "src/main/extensions/install.ts": 1,
+    "src/main/extensions/installedFile.ts": 1,
+    "src/main/extensions/manifest.ts": 1,
+    "src/main/extensions/proxyServer.ts": 1,
+    "src/main/extensions/skillTrials.ts": 1,
+    "src/main/externalTools/attachment.ts": 1,
+    "src/main/externalTools/imports.ts": 2,
+    "src/main/externalTools/proposals.ts": 1,
+    "src/main/externalTools/testServers/stdio.mjs": 1,
+    "src/main/externalTools/toolSecrets.ts": 1,
+    "src/main/firstDayMark.ts": 1,
+    "src/main/index.ts": 6,
+    "src/main/installBundledSkill.ts": 2,
+    "src/main/interrupts/instrumentation.ts": 1,
+    "src/main/interrupts/interruptStore.ts": 1,
+    "src/main/ipc/capture.ts": 1,
+    "src/main/ipc/clickedFiles.ts": 1,
+    "src/main/ipc/dialogs.ts": 1,
+    "src/main/ipc/download.ts": 1,
+    "src/main/ipc/pathValidation.ts": 2,
+    "src/main/ipc/runtime.ts": 1,
+    "src/main/ipc/terminal.ts": 1,
+    "src/main/ipc/terminalLogger.ts": 1,
+    "src/main/journal/clearJournal.ts": 1,
+    "src/main/journal/dayContents.ts": 1,
+    "src/main/journal/flags.ts": 2,
+    "src/main/journal/folderChecks.ts": 2,
+    "src/main/journal/journalAssets.ts": 1,
+    "src/main/journal/journalFiles.ts": 1,
+    "src/main/journal/journalIndex.ts": 1,
+    "src/main/journal/journalTools.ts": 1,
+    "src/main/journal/journalWriter.ts": 2,
+    "src/main/journal/retention.ts": 1,
+    "src/main/journal/runRecovery.ts": 2,
+    "src/main/journal/testRunGate.ts": 1,
+    "src/main/journal/transcriptArchive.ts": 1,
+    "src/main/jsonFileStore.ts": 1,
+    "src/main/jsonStateFile.ts": 2,
+    "src/main/maps/mapOps.ts": 1,
+    "src/main/maps/mapRegistry.ts": 1,
+    "src/main/maps/mapStore.ts": 1,
+    "src/main/maps/operationFixtures.ts": 1,
+    "src/main/nodes/cursor.ts": 1,
+    "src/main/nodes/history.ts": 1,
+    "src/main/nodes/paths.ts": 1,
+    "src/main/nodes/readMark.ts": 1,
+    "src/main/nodes/registry.ts": 2,
+    "src/main/nodes/store.ts": 1,
+    "src/main/nodes/transaction.ts": 1,
+    "src/main/pptx/slideRender.ts": 1,
+    "src/main/pptx/worker/lockdown.ts": 1,
+    "src/main/projectLock.ts": 1,
+    "src/main/projectWorkspaceStore.ts": 2,
+    "src/main/quarantineCorruptFile.ts": 1,
+    "src/main/runtime/askpassRelay.ts": 1,
+    "src/main/runtime/computerKey.ts": 1,
+    "src/main/runtime/knownHosts.ts": 1,
+    "src/main/runtime/localRuntimeCleanup.ts": 1,
+    "src/main/runtime/runtimeArtifacts.ts": 2,
+    "src/main/runtime/serverSignInSsh.ts": 1,
+    "src/main/runtime/sshSecretStore.ts": 1,
+    "src/main/runtime/test-support/standInSshServer.ts": 1,
+    "src/main/runtime/transports/e2eLoopbackTransport.ts": 2,
+    "src/main/runtime/transports/localTransport.ts": 2,
+    "src/main/runtime/transports/sshTransport.ts": 1,
+    "src/main/runtime/uploadEntries.ts": 1,
+    "src/main/search/searchKeyStore.ts": 1,
+    "src/main/serve/authorizedComputers.ts": 1,
+    "src/main/serve/captureServed.ts": 1,
+    "src/main/serve/computerName.ts": 1,
+    "src/main/serve/headlessStart.ts": 1,
+    "src/main/serve/joinServer.ts": 2,
+    "src/main/serve/serverFolders.ts": 1,
+    "src/main/serve/serverIdentity.ts": 1,
+    "src/main/serve/sleepOffer.ts": 1,
+    "src/main/serve/staleBackEnd.ts": 1,
+    "src/main/serve/startServer.ts": 1,
+    "src/main/settingsFile.ts": 1,
+    "src/main/sources/customProof.ts": 2,
+    "src/main/sources/datalessFile.ts": 1,
+    "src/main/sources/engines/csv/csvConnector.ts": 1,
+    "src/main/sources/engines/customConnector.ts": 1,
+    "src/main/sources/engines/document/documentFixtures.mjs": 1,
+    "src/main/sources/engines/document/fileHookWorker.ts": 1,
+    "src/main/sources/engines/fieldMatrix.mjs": 1,
+    "src/main/sources/engines/markdownFolder/markdownFolder.ts": 1,
+    "src/main/sources/engines/markdownFolder/trash.ts": 1,
+    "src/main/sources/engines/recordsFile/fieldMatrixFiles.mjs": 1,
+    "src/main/sources/engines/rules.ts": 1,
+    "src/main/sources/engines/spreadsheet/fieldMatrixSheets.mjs": 1,
+    "src/main/sources/engines/spreadsheet/inspect.ts": 1,
+    "src/main/sources/engines/spreadsheet/keepResults.ts": 1,
+    "src/main/sources/engines/spreadsheet/spreadsheetConnector.ts": 1,
+    "src/main/sources/engines/spreadsheet/variant.mjs": 1,
+    "src/main/sources/engines/stress/csv.worker.ts": 1,
+    "src/main/sources/engines/stress/document.worker.ts": 1,
+    "src/main/sources/engines/stress/everydayTimings.ts": 1,
+    "src/main/sources/engines/stress/markdown-folder.worker.ts": 1,
+    "src/main/sources/engines/stress/ods.worker.ts": 1,
+    "src/main/sources/engines/stress/propose.ts": 1,
+    "src/main/sources/engines/stress/records-file.worker.ts": 1,
+    "src/main/sources/engines/stress/records.worker.ts": 1,
+    "src/main/sources/engines/stress/shared.corpus.ts": 1,
+    "src/main/sources/engines/stress/spreadsheet.checks.ts": 1,
+    "src/main/sources/engines/stress/spreadsheet.worker.ts": 1,
+    "src/main/sources/fileMetadata.ts": 1,
+    "src/main/sources/fileSafety.ts": 1,
+    "src/main/sources/findSource.ts": 1,
+    "src/main/sources/folderObservation.ts": 1,
+    "src/main/sources/folderUndo.ts": 1,
+    "src/main/sources/formats.ts": 1,
+    "src/main/sources/parseWorker.ts": 1,
+    "src/main/sources/parsedSources.ts": 1,
+    "src/main/sources/registry.ts": 1,
+    "src/main/sources/reportedPositions.ts": 1,
+    "src/main/sources/safeWrite.ts": 1,
+    "src/main/sources/sideFiles.ts": 1,
+    "src/main/sources/snapshots.ts": 1,
+    "src/main/sources/sourceHealth.ts": 1,
+    "src/main/sources/suggestedFiles.ts": 1,
+    "src/main/sources/watchSources.ts": 1,
+    "src/main/sources/writeWorker.ts": 1,
+    "src/main/thirdPartyNotices.ts": 1,
+    "src/main/voice/liveLedger.ts": 1,
+    "src/main/voice/speechKeyStore.ts": 1,
+    "src/main/voice/turnLog.ts": 1,
+    "src/main/workspaceAbout.ts": 1,
+    "src/main/workspaceConfigStore.ts": 1,
+    "src/main/workspaceManager.ts": 1,
+    "src/main/workspaceModel/terminals.ts": 1,
+    "src/main/workspaceModel/windowless.ts": 1,
+    "src/main/workspaceRoots.ts": 2,
+    "src/main/writeJsonAtomic.ts": 2
+  },
+  "fsImportReasons": {
+    "src/main/runtime/askpassRelay.ts": "The askpass relay's private folder (Remote Works Like Local REQ-015; INV-01): a 0700 temporary folder on this computer holding the helper OpenSSH runs and its socket; no workspace data.",
+    "src/main/runtime/computerKey.ts": "This computer's own SSH key (REQ-017): made and read in CoOperate's data folder on this computer, its passphrase sealed by the system's secure storage; no workspace data.",
+    "src/main/runtime/knownHosts.ts": "CoOperate's own known-hosts file (REQ-013): the servers this computer trusts, kept in its data folder on this computer; no workspace data.",
+    "src/main/runtime/serverSignInSsh.ts": "The connection steps' OpenSSH runs (REQ-012 to REQ-016): a throwaway known-hosts file for reading a server's key, and CoOperate's own known-hosts file, both on this computer; nothing is joined yet, so there is no runtime to ask.",
+    "src/main/runtime/test-support/standInSshServer.ts": "Test only (Test Plan §2.3): the stand-in SSH server reads its test home's authorized_keys in a temporary folder; never imported by the app.",
+    "src/main/thirdPartyNotices.ts": "The third-party licenses file (License Notices Brief; Help → Third-Party Licenses): checks that THIRD_PARTY_NOTICES.txt, which ships inside CoOperate on this computer, is there before opening it; no workspace data.",
+    "src/main/serve/authorizedComputers.ts": "The server's own account's ~/.ssh/authorized_keys (REQ-018 AC1, REQ-019): the server editing its own sign-in file, marked lines only (INV-03); no workspace data.",
+    "src/main/serve/serverFolders.ts": "The server's own folder browser before joining (Remote Works Like Local REQ-009, REQ-010 AC5): it is the server reading its own disk for the computer that asks, under the account's own permissions; no workspace is joined yet, so there is no runtime to ask.",
+    "src/main/ipc/download.ts": "Download… (Remote Works Like Local REQ-041): writes the file read from its own computer's runtime to the place this computer's save dialog chose, through a temporary file beside it; never reads workspace data from this computer's disk.",
+    "src/main/firstDayMark.ts": "The first day's mark (Remote Works Like Local Spec §7.5, GAP-040): an empty file in CoOperate's data folder on this computer saying the history and the first session were made from the old lists; no workspace data."
+  }
+}

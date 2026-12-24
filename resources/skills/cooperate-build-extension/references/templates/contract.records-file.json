@@ -1,0 +1,17 @@
+{
+  "format": "<json or yaml>",
+  "records": "<the path to the list of records, such as books; empty when the file is the list>",
+  "identifier": "<the field that picks out one record>",
+  "normalize": "<case, or digits for an ISBN or phone number written with or without dashes>",
+  "fields": {
+    "<fieldName>": { "path": "<the key in each record>", "type": "text", "required": true },
+    "<aNested>":   { "path": "<parent.key>", "type": "text" },
+    "<aListOf>":   { "path": "<listKey[].key>", "type": "list" },
+    "<aChoice>":   { "path": "<key>", "type": "choice", "allowed": ["<value>", "<value>"] },
+    "<aNumber>":   { "path": "<key>", "type": "number", "min": 1, "max": 5, "whole": true }
+  },
+  "fileFields": {
+    "<updated>": { "path": "<key at the top of the file>", "type": "date", "onWrite": "today" }
+  },
+  "check": { "path": "<version key>", "equals": "<the value this contract was written for>" }
+}

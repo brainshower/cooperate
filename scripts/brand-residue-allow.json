@@ -1,0 +1,116 @@
+{
+  "$comment": "Spelled-out renamed names the residue check (scripts/brand-residue-check.mjs) accepts. Each entry: 'reason' (required), and any of 'path' (regex on the repo-relative path), 'word' (the exact renamed name), 'text' (regex removed from the line before re-checking it). Keep it short; every entry must say why the name can't come from the registry. Entries without 'path' or 'word' are also the brand lint rule's allow list (eslint.config.mjs).",
+  "entries": [
+    {
+      "text": "CATE_(E2E|PERF|LIVE|DEV|FRESH_USERDATA|CLEAN_BUILD|I18N_PSEUDO|RUNTIME_CACHE|RUNTIME_DEV|RUNTIME_OFFLINE|SMOKE_TEST|PACKAGED_EXECUTABLE|FAKE_PLATFORM|DISABLE_|SIMULATE_UPDATE|AGENT_SLEEP_MS|MAC_SIGN_IDENTITY|SERVE_ROOT)\\w*",
+      "reason": "Developer and test switches stay CATE_* (Requirements \u00a73.2 item 3)."
+    },
+    {
+      "text": "CATE_(BINARY_FILE|FILE_TOO_LARGE|BAD_RANGE|EXTRACT_OK|PULL_OK|NO_FETCHER|PROVISIONED|CJS_OK)\\b",
+      "reason": "Internal error codes and shell output markers, never shown or typed by anyone."
+    },
+    {
+      "text": "cate-agent:",
+      "reason": "Stored actor ids of the app's own agent (cate-agent:<workspace>:\u2026), Requirements \u00a73.2 item 2."
+    },
+    {
+      "text": "system:cate",
+      "reason": "Stored author id of the app itself, Requirements \u00a73.2 item 2."
+    },
+    {
+      "text": "cate-ask-user:",
+      "reason": "Internal ask-user dialog marker."
+    },
+    {
+      "text": "^cate-agent$",
+      "reason": "The app's own agent as a caller/owner/extension id in the CLI\u2194app protocol (a whole string, never a path: the agent folder comes from BRAND.pinned)."
+    },
+    {
+      "text": "^cate\\.$",
+      "reason": "The CLI\u2194app method namespace prefix (`cate.${family}.${command}`): internal method names."
+    },
+    {
+      "path": "^(dist|dist-runtime)/",
+      "text": "[\\w./@+-]*/cate/(node_modules|src|scripts|dist|dist-runtime)/[\\w./@+-]*",
+      "reason": "Build-time paths into the repo folder cate/ that bundlers keep (module ids, source names): the repo folder keeps its name (Requirements \u00a73.2 item 1)."
+    },
+    {
+      "path": "^(dist|dist-runtime)/",
+      "text": "^cate$",
+      "reason": "A whole string 'cate' in built code is one of the internal or stored ids the lint rule allows at its source line (extension-data change-author kind and setBy, analytics app id, agent-browser session, skill-id namespace, chat surface id, Sentry release prefix). A use of the command name is caught by the lint rule in src."
+    },
+    {
+      "path": "^(dist|dist-runtime)/",
+      "text": "\"setBy\" can only be \"cate\"",
+      "reason": "Validation message for the stored setBy value (see the entry above)."
+    },
+    {
+      "path": "^(dist|dist-runtime)/",
+      "text": "^ \\(cate $",
+      "reason": "Style-name suffix written into the user's .docx files (docxHtml.ts): a stored name."
+    },
+    {
+      "text": "^cate-runtime(: --(root|bridge) .*)?\\n?$",
+      "reason": "The daemon's program and temp-folder name, named like the cate-runtime build artifact (Requirements \u00a73.2 item 1)."
+    },
+    {
+      "path": "^resources/skills/",
+      "text": "kind: \"cate\"",
+      "reason": "The stored change-author kind, taught in the extension skill."
+    },
+    {
+      "text": "https://github\\.com/planoramadesign/cooperate(?:\\.git|/[\\w./{}-]*)?",
+      "reason": "Links to the fork's own repository, planoramadesign/cooperate: package metadata, Help, changelog and theme guide."
+    },
+    {
+      "path": "^dist/renderer/",
+      "text": "^# Changelog[\\s\\S]*",
+      "reason": "CHANGELOG.md bundled for the post-update dialog: historical release notes, not edited (Requirements \u00a73.2 item 8)."
+    },
+    {
+      "path": "^dist/",
+      "text": "docs/branding/cooperate/[\\w./-]*",
+      "reason": "A comment inside the bundled logo SVGs citing their source file in docs/."
+    },
+    {
+      "word": "cate",
+      "text": "/opt/CoOperate/cate\\b",
+      "reason": "The Linux build's own program: electron-builder names it after the package name (package.json \"name\": \"cate\"); the journal launcher's fallback must match it until the package is renamed."
+    },
+    {
+      "word": "cate",
+      "text": "%LOCALAPPDATA%\\\\Programs\\\\cate\\\\",
+      "reason": "The Windows per-user install folder: electron-builder names it after the package name (package.json \"name\": \"cate\"); the journal launcher's fallback must match it until the package is renamed."
+    },
+    {
+      "path": "^(?:dist/main/index\\.js|dist-runtime/stage/[^/]+/[^/]+/dist/harness-journal\\.mjs)$",
+      "word": "COOPERATE_*",
+      "text": "\\bCOOPERATE_(?:APP|SOURCE_MAPS)\\b",
+      "reason": "The stand-alone journal reader and launchers accept these documented environment overrides when copied out of the app."
+    },
+    {
+      "path": "^(?:dist/main/index\\.js|dist-runtime/stage/[^/]+/[^/]+/dist/harness-journal\\.mjs)$",
+      "word": "cooperate",
+      "text": "\\bcooperate dev journal\\b",
+      "reason": "The stand-alone journal help names the shipped CLI entry point for readers without the application registry."
+    },
+    {
+      "path": "^dist/main/index\\.js$",
+      "word": "cooperate",
+      "text": "^(?:One request the cooperate CLI made: method, duration, normalised code\\.|cooperate CLI cate\\.search\\.query(?::| failed:) missing-key\\.)$",
+      "reason": "Exact CLI wording in the published synthetic journal schema examples."
+    },
+    {
+      "path": "^dist/main/index\\.js$",
+      "word": "cooperate-cli",
+      "text": "^(?:cooperate-cli|Skill cooperate-cli loaded\\.)$",
+      "reason": "The journal example shows a skill name stored in a captured event."
+    },
+    {
+      "path": "^dist/main/index\\.js$",
+      "word": ".cooperate",
+      "text": "^/Users/robin-poc4/Projects/orchard-notes/\\.cooperate/agent/sessions/(?:--Users-robin-poc4-Projects-orchard-notes--/2026-12-09T15-01-00-000Z_01a25b52-73e0-7d77-a32b-354ab4263d4a\\.jsonl|attached-chats/71b83ee70371f6c07ac4b300fc6bacc525c7fe0cd5d122f814ec486e1f77dcec/9616ad33-b183-47ab-a0f8-a83ff31e6373/)$",
+      "reason": "Two paths in synthetic journal schema examples illustrate persisted session and attached-chat storage."
+    }
+  ]
+}

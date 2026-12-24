@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Sam Rivera",
+    "email": "sam@example.example",
+    "company": "Example Co",
+    "status": "Lead"
+  },
+  {
+    "name": "Robin Ng",
+    "email": "robin@example.example",
+    "company": null,
+    "status": "Proposal"
+  }
+]

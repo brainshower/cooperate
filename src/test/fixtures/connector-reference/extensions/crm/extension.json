@@ -1,0 +1,118 @@
+{
+  "id": "crm",
+  "name": "CRM",
+  "whenToUse": "People and companies the user works with, kept in their contacts spreadsheet, and the calls made to them.",
+  "data": {
+    "recordKinds": {
+      "call": {
+        "label": "call", "plural": "calls",
+        "fields": {
+          "contact": { "meaning": "Who was called, by email", "type": "text", "required": true },
+          "on": { "meaning": "When the call was", "type": "date", "required": true }
+        },
+        "body": { "meaning": "Notes from the call", "type": "markdown" }
+      }
+    }
+  },
+  "sources": {
+    "contacts": {
+      "title": "Contacts sheet",
+      "meaning": "The people and companies the CRM shows and changes",
+      "kind": "spreadsheet",
+      "formats": ["xlsx"],
+      "access": "read-write",
+      "contract": "sources/contacts.contract.json"
+    }
+  },
+  "actions": {
+    "add-contact": {
+      "title": "Add contact",
+      "description": "Add a person to the contacts sheet. Fails if the email is already there.",
+      "access": "write",
+      "uses": ["contacts"],
+      "inputs": {
+        "name": { "type": "text", "required": true, "meaning": "Full name" },
+        "email": { "type": "text", "required": true, "meaning": "Email address; identifies the contact" },
+        "company": { "type": "text", "meaning": "Where they work" },
+        "status": { "type": "choice", "allowed": ["Lead", "Proposal", "Won", "Lost"], "default": "Lead", "meaning": "Where the deal stands" },
+        "tag": { "type": "list", "of": "text", "meaning": "Labels, such as client or supplier" }
+      },
+      "returns": { "type": "record", "of": "contacts", "meaning": "The new contact" },
+      "errors": { "duplicate-email": "A contact with that email is already in the sheet." },
+      "examples": [
+        { "meaning": "Add a client", "input": { "name": "Kit Cole", "email": "kit@contoso.example", "company": "Contoso", "tag": ["client"] },
+          "then": [{ "added": { "name": "Kit Cole", "email": "kit@contoso.example", "status": "Lead", "tags": ["client"] } }] },
+        { "meaning": "The email is already there", "input": { "name": "A. Hart", "email": "avery@northwind.example" }, "expect": "duplicate-email", "help": false },
+        { "meaning": "Not an email address", "input": { "name": "No Mail", "email": "nomail" }, "expect": "contract", "help": false }
+      ]
+    },
+    "update-contact": {
+      "title": "Update contact",
+      "description": "Change a contact's company, status, deal value or tags.",
+      "access": "write",
+      "uses": ["contacts"],
+      "inputs": {
+        "contact": { "type": "record", "in": "contacts", "required": true, "meaning": "The contact, by email" },
+        "company": { "type": "text", "meaning": "Where they work" },
+        "status": { "type": "choice", "allowed": ["Lead", "Proposal", "Won", "Lost"], "meaning": "Where the deal stands" },
+        "deal-value": { "type": "number", "min": 0, "meaning": "The deal's value" },
+        "tag": { "type": "list", "of": "text", "meaning": "Labels; replaces the contact's labels" }
+      },
+      "returns": { "type": "record", "of": "contacts", "meaning": "The changed contact" },
+      "errors": { "nothing-to-change": "Give at least one thing to change." },
+      "examples": [
+        { "meaning": "Mark a deal as won", "input": { "contact": "casey@fabrikam.example", "status": "Won", "deal-value": 11000 },
+          "then": [{ "record": "casey@fabrikam.example", "fields": { "status": "Won", "dealValue": 11000, "company": "Fabrikam" } }] },
+        { "meaning": "Nothing to change", "input": { "contact": "casey@fabrikam.example" }, "expect": "nothing-to-change", "help": false },
+        { "meaning": "A contact that isn't there", "input": { "contact": "nobody@example.example", "status": "Won" }, "expect": "not-found", "help": false }
+      ]
+    },
+    "log-call": {
+      "title": "Log a call",
+      "description": "Record a call with a contact in the CRM, and set their last-contacted date in the sheet.",
+      "access": "write",
+      "uses": ["call", "contacts"],
+      "inputs": {
+        "contact": { "type": "record", "in": "contacts", "required": true, "meaning": "Who was called, by email" },
+        "on": { "type": "date", "required": true, "meaning": "When the call was" },
+        "notes": { "type": "markdown", "meaning": "What was said" }
+      },
+      "returns": { "type": "record", "of": "call", "meaning": "The new call" },
+      "examples": [
+        { "meaning": "Log today's call", "input": { "contact": "gray@wingtip.example", "on": "2026-11-25", "notes": "Wants a revised quote." },
+          "then": [{ "added": { "contact": "gray@wingtip.example", "on": "2026-11-25" } }, { "record": "gray@wingtip.example", "fields": { "lastContacted": "2026-11-25", "status": "Proposal" } }] },
+        { "meaning": "A contact that isn't there", "input": { "contact": "nobody@example.example", "on": "2026-11-25" }, "expect": "not-found", "help": false }
+      ]
+    },
+    "find-contacts": {
+      "title": "Find contacts",
+      "description": "Contacts by status, company or tag, in sheet order. With nothing given, every contact.",
+      "access": "read",
+      "uses": ["contacts"],
+      "inputs": {
+        "status": { "type": "choice", "allowed": ["Lead", "Proposal", "Won", "Lost"], "meaning": "Only this status" },
+        "company": { "type": "text", "meaning": "Part of the company name" },
+        "tag": { "type": "text", "meaning": "A label they have" }
+      },
+      "returns": { "type": "records", "of": "contacts", "meaning": "Contacts that match" },
+      "examples": [
+        { "meaning": "Won deals", "input": { "status": "Won" }, "then": [{ "result": ["blake@contoso.example", "emery@litware.example", "harper@proseware.example"] }] },
+        { "meaning": "Suppliers", "input": { "tag": "supplier" }, "then": [{ "result": ["emery@litware.example", "jules@woodgrove.example"] }] }
+      ]
+    },
+    "remove-contact": {
+      "title": "Remove contact",
+      "description": "Remove a contact's row from the sheet. The rows below move up.",
+      "access": "write",
+      "uses": ["contacts"],
+      "inputs": { "contact": { "type": "record", "in": "contacts", "required": true, "meaning": "The contact, by email" } },
+      "returns": { "type": "nothing", "meaning": "Nothing" },
+      "examples": [
+        { "meaning": "Remove a lost lead", "input": { "contact": "devon@tailspin.example" },
+          "then": [{ "removed": "devon@tailspin.example" }, { "record": "emery@litware.example", "fields": { "status": "Won", "dealValue": 26000, "company": "Litware" } }] },
+        { "meaning": "A contact that isn't there", "input": { "contact": "nobody@example.example" }, "expect": "not-found", "help": false }
+      ]
+    }
+  },
+  "skills": []
+}

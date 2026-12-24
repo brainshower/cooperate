@@ -1,0 +1,932 @@
+{
+  "darwin": {
+    "newTerminal": {
+      "key": "t",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "newBrowser": {
+      "key": "b",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newEditor": {
+      "key": "e",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newAgent": {
+      "key": "a",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newCanvas": {
+      "key": "c",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newFile": {
+      "key": "n",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "closePanel": {
+      "key": "w",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleSidebar": {
+      "key": "b",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleFileExplorer": {
+      "key": "x",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "toggleSearch": {
+      "key": "f",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "toggleMinimap": {
+      "key": "m",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "commandPalette": {
+      "key": "k",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "shortcutHelp": {
+      "key": "h",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "nextWorkspace": {
+      "key": "→",
+      "command": true,
+      "shift": false,
+      "option": true,
+      "control": false
+    },
+    "previousWorkspace": {
+      "key": "←",
+      "command": true,
+      "shift": false,
+      "option": true,
+      "control": false
+    },
+    "zoomIn": {
+      "key": "=",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomOut": {
+      "key": "-",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomReset": {
+      "key": "0",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "focusNext": {
+      "key": "\t",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "focusPrevious": {
+      "key": "\t",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": true
+    },
+    "releaseToCanvas": {
+      "key": "Escape",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "nextTab": {
+      "key": "]",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "previousTab": {
+      "key": "[",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "saveFile": {
+      "key": "s",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomToFit": {
+      "key": "1",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomToSelection": {
+      "key": "2",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "autoLayout": {
+      "key": "l",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "undo": {
+      "key": "z",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "redo": {
+      "key": "z",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "deleteNode": {
+      "key": "Backspace",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleTool": {
+      "key": " ",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "navigateUp": {
+      "key": "↑",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateDown": {
+      "key": "↓",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateLeft": {
+      "key": "←",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateRight": {
+      "key": "→",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "panUp": {
+      "key": "↑",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panDown": {
+      "key": "↓",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panLeft": {
+      "key": "←",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panRight": {
+      "key": "→",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "contextReadout": {
+      "key": "e",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "contextCopy": {
+      "key": "c",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "voiceNew": {
+      "key": "s",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "voiceContinue": {
+      "key": "x",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "dictate": {
+      "key": "a",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": true
+    }
+  },
+  "linux": {
+    "newTerminal": {
+      "key": "t",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "newBrowser": {
+      "key": "b",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newEditor": {
+      "key": "e",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newAgent": {
+      "key": "a",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newCanvas": {
+      "key": "c",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newFile": {
+      "key": "n",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "closePanel": {
+      "key": "w",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleSidebar": {
+      "key": "b",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleFileExplorer": {
+      "key": "x",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "toggleSearch": {
+      "key": "f",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "toggleMinimap": {
+      "key": "m",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "commandPalette": {
+      "key": "k",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "shortcutHelp": {
+      "key": "h",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "nextWorkspace": {
+      "key": "→",
+      "command": true,
+      "shift": false,
+      "option": true,
+      "control": false
+    },
+    "previousWorkspace": {
+      "key": "←",
+      "command": true,
+      "shift": false,
+      "option": true,
+      "control": false
+    },
+    "zoomIn": {
+      "key": "=",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomOut": {
+      "key": "-",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomReset": {
+      "key": "0",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "focusNext": {
+      "key": "\t",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "focusPrevious": {
+      "key": "\t",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": true
+    },
+    "releaseToCanvas": {
+      "key": "Escape",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "nextTab": {
+      "key": "pagedown",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "previousTab": {
+      "key": "pageup",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "saveFile": {
+      "key": "s",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomToFit": {
+      "key": "1",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomToSelection": {
+      "key": "2",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "autoLayout": {
+      "key": "l",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "undo": {
+      "key": "z",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "redo": {
+      "key": "z",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "deleteNode": {
+      "key": "Backspace",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleTool": {
+      "key": " ",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "navigateUp": {
+      "key": "↑",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateDown": {
+      "key": "↓",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateLeft": {
+      "key": "←",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateRight": {
+      "key": "→",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "panUp": {
+      "key": "↑",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panDown": {
+      "key": "↓",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panLeft": {
+      "key": "←",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panRight": {
+      "key": "→",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "contextReadout": {
+      "key": "e",
+      "command": false,
+      "shift": false,
+      "option": true,
+      "control": true
+    },
+    "contextCopy": {
+      "key": "c",
+      "command": false,
+      "shift": false,
+      "option": true,
+      "control": true
+    },
+    "voiceNew": {
+      "key": "s",
+      "command": false,
+      "shift": false,
+      "option": true,
+      "control": true
+    },
+    "voiceContinue": {
+      "key": "x",
+      "command": false,
+      "shift": false,
+      "option": true,
+      "control": true
+    },
+    "dictate": {
+      "key": "a",
+      "command": false,
+      "shift": false,
+      "option": true,
+      "control": true
+    }
+  },
+  "win32": {
+    "newTerminal": {
+      "key": "t",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "newBrowser": {
+      "key": "b",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newEditor": {
+      "key": "e",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newAgent": {
+      "key": "a",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newCanvas": {
+      "key": "c",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "newFile": {
+      "key": "n",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "closePanel": {
+      "key": "w",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleSidebar": {
+      "key": "b",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleFileExplorer": {
+      "key": "x",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "toggleSearch": {
+      "key": "f",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "toggleMinimap": {
+      "key": "m",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "commandPalette": {
+      "key": "k",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "shortcutHelp": {
+      "key": "h",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "nextWorkspace": {
+      "key": "→",
+      "command": true,
+      "shift": false,
+      "option": true,
+      "control": false
+    },
+    "previousWorkspace": {
+      "key": "←",
+      "command": true,
+      "shift": false,
+      "option": true,
+      "control": false
+    },
+    "zoomIn": {
+      "key": "=",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomOut": {
+      "key": "-",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomReset": {
+      "key": "0",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "focusNext": {
+      "key": "\t",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "focusPrevious": {
+      "key": "\t",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": true
+    },
+    "releaseToCanvas": {
+      "key": "Escape",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "nextTab": {
+      "key": "pagedown",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "previousTab": {
+      "key": "pageup",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "saveFile": {
+      "key": "s",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomToFit": {
+      "key": "1",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "zoomToSelection": {
+      "key": "2",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "autoLayout": {
+      "key": "l",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "undo": {
+      "key": "z",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "redo": {
+      "key": "z",
+      "command": true,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "deleteNode": {
+      "key": "Backspace",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "toggleTool": {
+      "key": " ",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": true
+    },
+    "navigateUp": {
+      "key": "↑",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateDown": {
+      "key": "↓",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateLeft": {
+      "key": "←",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "navigateRight": {
+      "key": "→",
+      "command": true,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "panUp": {
+      "key": "↑",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panDown": {
+      "key": "↓",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panLeft": {
+      "key": "←",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "panRight": {
+      "key": "→",
+      "command": false,
+      "shift": true,
+      "option": false,
+      "control": false
+    },
+    "contextReadout": {
+      "key": "",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "contextCopy": {
+      "key": "",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "voiceNew": {
+      "key": "",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "voiceContinue": {
+      "key": "",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": false
+    },
+    "dictate": {
+      "key": "",
+      "command": false,
+      "shift": false,
+      "option": false,
+      "control": false
+    }
+  }
+}

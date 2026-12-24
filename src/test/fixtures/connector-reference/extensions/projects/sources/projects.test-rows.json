@@ -1,0 +1,5 @@
+[
+  { "code": "P-201", "name": "Holiday mailer", "owner": "Sam",   "status": "Active",  "due": "2026-12-05" },
+  { "code": "P-202", "name": "Year in review", "owner": "Alex",  "status": "Done",    "due": "2026-11-30" },
+  { "code": "P-203", "name": "Office move",    "owner": "Robin", "status": "Planned", "due": "2026-12-20" }
+]

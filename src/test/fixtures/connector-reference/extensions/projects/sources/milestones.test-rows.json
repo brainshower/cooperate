@@ -1,0 +1,7 @@
+[
+  { "project": "P-101", "milestone": "Copy deadline",  "due": "2026-11-18", "done": "No" },
+  { "project": "P-102", "milestone": "Content freeze", "due": "2026-11-25", "done": "No" },
+  { "project": "P-102", "milestone": "Style tiles",    "due": "2026-12-01", "done": "Yes" },
+  { "project": "P-103", "milestone": "Stand booking",  "due": "2026-12-09", "done": "No" },
+  { "project": "P-103", "milestone": "Print run",      "due": "2026-12-10", "done": "No" }
+]

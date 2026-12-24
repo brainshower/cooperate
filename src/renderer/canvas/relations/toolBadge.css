@@ -1,0 +1,51 @@
+.tool-canvas-layer, .tool-canvas-routes { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.tool-canvas-routes { width: 1px; height: 1px; }
+.tool-canvas-layer [hidden] { display: none; }
+
+.tool-canvas-badge {
+  position: absolute; display: flex; align-items: center; width: max-content; height: 48px;
+  padding: 0 16px 0 8px; gap: 10px; border-radius: 12px; border: 1px solid var(--border-strong);
+  color: var(--text-primary); background: var(--surface-0); box-shadow: 0 6px 18px var(--shadow-node);
+  font-size: 15px; font-weight: 600; transform-origin: top left;
+}
+.tool-canvas-badge:not(:disabled) { pointer-events: auto; cursor: pointer; }
+.tool-canvas-name { max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool-canvas-badge .tool-canvas-icon {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; overflow: hidden;
+  font-size: 13px;
+}
+.tool-canvas-count {
+  position: absolute; top: -10px; right: -10px; display: grid; place-items: center; height: 22px; min-width: 22px;
+  padding: 0 7px; border-radius: 999px; font-size: 12px; color: var(--surface-0); background: var(--text-primary);
+}
+.tool-canvas-spinner {
+  position: absolute; bottom: -9px; right: -9px; display: none; width: 14px; height: 14px;
+  border: 3px solid var(--surface-4); border-top-color: var(--tool-actor-color); border-radius: 50%;
+  background: var(--surface-0); animation: tool-badge-spin .9s linear infinite;
+}
+[data-tool-state=working] .tool-canvas-spinner { display: block; }
+.tool-canvas-badge[data-tool-state^=waiting-] {
+  border-color: var(--status-needs-input); animation: tool-badge-needs-you 1.8s ease-in-out infinite;
+}
+.tool-canvas-badge[data-tool-state=failed] { border-color: var(--status-failed); box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-failed) 18%, transparent); }
+[data-tool-state=failed] .tool-canvas-count { background: var(--status-failed); color: #fff; }
+.tool-canvas-label {
+  position: absolute; display: flex; align-items: center; gap: 4px; padding: 0 10px;
+  height: 22px; border-radius: 999px; white-space: nowrap; transform-origin: top left;
+  font-size: 12px; color: var(--text-primary); background: color-mix(in srgb, var(--surface-3) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 60%, transparent); box-shadow: 0 1px 4px var(--shadow-node);
+}
+.tool-canvas-label [data-tool-verb-mark] { font-weight: 700; }
+.tool-canvas-label strong { font-weight: 500; }
+.tool-canvas-label[data-strong=true] { border-color: var(--text-primary); }
+.tool-canvas-label[data-strong=true] strong { font-weight: 600; }
+.tool-canvas-label small { font-size: inherit; color: var(--text-muted); }
+@keyframes tool-badge-spin { to { transform: rotate(360deg); } }
+@keyframes tool-badge-needs-you {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-needs-input) 30%, transparent), 0 6px 18px var(--shadow-node); }
+  50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-needs-input) 50%, transparent), 0 0 18px color-mix(in srgb, var(--status-needs-input) 42%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-canvas-badge[data-tool-state^=waiting-] { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-needs-input) 45%, transparent); }
+  .tool-canvas-spinner { animation: none; }
+}

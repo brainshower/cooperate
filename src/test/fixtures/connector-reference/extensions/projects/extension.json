@@ -1,0 +1,768 @@
+{
+  "id": "projects",
+  "name": "Projects",
+  "whenToUse": "Keeps track of the studio's projects and their milestones on the Board sheet of the projects workbook: add projects and milestones, tick milestones off, change a project's status, and see what's due soon.",
+  "data": {
+    "recordKinds": {}
+  },
+  "sources": {
+    "projects": {
+      "title": "Projects (Board sheet, the Projects table)",
+      "meaning": "Each project by its code (such as P-101), with its name, owner, status (Planned, Active or Done) and due date.",
+      "kind": "spreadsheet",
+      "formats": [
+        "xlsx"
+      ],
+      "access": "read-write",
+      "contract": "sources/projects.contract.json"
+    },
+    "milestones": {
+      "title": "Milestones (Board sheet, the Milestones table)",
+      "meaning": "Each milestone by its name, with the project code it belongs to, its due date, and whether it's done (Yes or No).",
+      "kind": "spreadsheet",
+      "formats": [
+        "xlsx"
+      ],
+      "access": "read-write",
+      "contract": "sources/milestones.contract.json"
+    }
+  },
+  "actions": {
+    "add-project": {
+      "title": "Add project",
+      "description": "Adds a project, and any milestones it starts with (not done yet). Fails if another project already has that code, or a milestone's name is already used.",
+      "access": "write",
+      "uses": [
+        "projects",
+        "milestones"
+      ],
+      "inputs": {
+        "code": {
+          "type": "text",
+          "required": true,
+          "meaning": "The project's code, such as P-105. It picks the project out and never changes."
+        },
+        "name": {
+          "type": "text",
+          "required": true,
+          "meaning": "The project's name, such as \"Winter sale\"."
+        },
+        "owner": {
+          "type": "text",
+          "meaning": "Who runs the project. Can be left empty."
+        },
+        "status": {
+          "type": "choice",
+          "from": "projects.status",
+          "default": "Planned",
+          "meaning": "Planned, Active or Done. Planned unless you say otherwise."
+        },
+        "due": {
+          "type": "date",
+          "required": true,
+          "meaning": "The day the project is due."
+        },
+        "milestones": {
+          "type": "list",
+          "of": "object",
+          "fields": {
+            "milestone": {
+              "type": "text",
+              "required": true,
+              "meaning": "The milestone's name. No two milestones can share a name."
+            },
+            "due": {
+              "type": "date",
+              "required": true,
+              "meaning": "The day the milestone is due."
+            }
+          },
+          "meaning": "Milestones to add with the project, each with a name and a due date. Can be left out."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "projects",
+        "meaning": "The new project, with `milestones`: the names of the milestones added with it."
+      },
+      "errors": {
+        "duplicate-project": "Another project already has that code.",
+        "duplicate-milestone": "Another milestone already has that name."
+      },
+      "examples": [
+        {
+          "meaning": "Add a project with two milestones",
+          "input": {
+            "code": "P-105",
+            "name": "Winter sale",
+            "owner": "Alex",
+            "status": "Active",
+            "due": "2027-02-15",
+            "milestones": [
+              {
+                "milestone": "Sale brief",
+                "due": "2026-12-15"
+              },
+              {
+                "milestone": "Sale artwork",
+                "due": "2027-01-20"
+              }
+            ]
+          },
+          "then": [
+            {
+              "added": {
+                "code": "P-105",
+                "name": "Winter sale",
+                "owner": "Alex",
+                "status": "Active",
+                "due": "2027-02-15"
+              },
+              "in": "projects"
+            },
+            {
+              "added": {
+                "project": "P-105",
+                "milestone": "Sale brief",
+                "due": "2026-12-15",
+                "done": "No"
+              },
+              "in": "milestones"
+            },
+            {
+              "added": {
+                "project": "P-105",
+                "milestone": "Sale artwork",
+                "due": "2027-01-20",
+                "done": "No"
+              },
+              "in": "milestones"
+            },
+            {
+              "record": "P-104",
+              "fields": {
+                "name": "Brand guidelines",
+                "status": "Done",
+                "due": "2026-10-30"
+              },
+              "in": "projects"
+            },
+            {
+              "record": "Final PDF",
+              "fields": {
+                "project": "P-104",
+                "done": "Yes"
+              },
+              "in": "milestones"
+            }
+          ]
+        },
+        {
+          "meaning": "Add a project with no owner and no milestones: it starts as Planned",
+          "input": {
+            "code": "P-106",
+            "name": "Price list",
+            "due": "2027-03-31"
+          },
+          "then": [
+            {
+              "added": {
+                "code": "P-106",
+                "name": "Price list",
+                "owner": null,
+                "status": "Planned",
+                "due": "2027-03-31"
+              },
+              "in": "projects"
+            },
+            {
+              "record": "P-103",
+              "fields": {
+                "name": "Trade show stand",
+                "status": "Planned"
+              },
+              "in": "projects"
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "Both lists end on the same row: each table grows on its own",
+          "data": "as-is",
+          "replace": {
+            "projects.xlsx": "board-same-end.xlsx"
+          },
+          "input": {
+            "code": "P-107",
+            "name": "Shop signage",
+            "owner": "Robin",
+            "due": "2027-04-10",
+            "milestones": [
+              {
+                "milestone": "Sign proofs",
+                "due": "2027-03-20"
+              }
+            ]
+          },
+          "then": [
+            {
+              "added": {
+                "code": "P-107",
+                "name": "Shop signage",
+                "status": "Planned"
+              },
+              "in": "projects"
+            },
+            {
+              "added": {
+                "project": "P-107",
+                "milestone": "Sign proofs",
+                "done": "No"
+              },
+              "in": "milestones"
+            },
+            {
+              "record": "Launch",
+              "fields": {
+                "project": "P-102",
+                "due": "2027-01-15"
+              },
+              "in": "milestones"
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "A code another project has, in another case",
+          "input": {
+            "code": "p-101",
+            "name": "Spring catalogue again",
+            "due": "2027-05-01"
+          },
+          "expect": "duplicate-project",
+          "help": false
+        },
+        {
+          "meaning": "A milestone name that's already used",
+          "input": {
+            "code": "P-108",
+            "name": "Pop-up shop",
+            "due": "2027-06-01",
+            "milestones": [
+              {
+                "milestone": "LAUNCH",
+                "due": "2027-05-20"
+              }
+            ]
+          },
+          "expect": "duplicate-milestone",
+          "help": false
+        },
+        {
+          "meaning": "The same milestone name twice",
+          "input": {
+            "code": "P-108",
+            "name": "Pop-up shop",
+            "due": "2027-06-01",
+            "milestones": [
+              {
+                "milestone": "Kick-off",
+                "due": "2027-01-10"
+              },
+              {
+                "milestone": "kick-off",
+                "due": "2027-01-11"
+              }
+            ]
+          },
+          "expect": "duplicate-milestone",
+          "help": false
+        },
+        {
+          "meaning": "A status that isn't one of the three",
+          "input": {
+            "code": "P-108",
+            "name": "Pop-up shop",
+            "due": "2027-06-01",
+            "status": "On hold"
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "add-milestone": {
+      "title": "Add milestone",
+      "description": "Adds a milestone to a project, not done yet. Fails if there's no such project, or if another milestone already has that name.",
+      "access": "write",
+      "uses": [
+        "projects",
+        "milestones"
+      ],
+      "inputs": {
+        "project": {
+          "type": "record",
+          "in": "projects",
+          "required": true,
+          "meaning": "The project's code, such as P-101."
+        },
+        "milestone": {
+          "type": "text",
+          "required": true,
+          "meaning": "The milestone's name, such as \"Proofs to printer\". No two milestones can share a name."
+        },
+        "due": {
+          "type": "date",
+          "required": true,
+          "meaning": "The day the milestone is due."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "milestones",
+        "meaning": "The new milestone."
+      },
+      "errors": {
+        "not-found": "There's no project with that code.",
+        "duplicate-milestone": "Another milestone already has that name."
+      },
+      "examples": [
+        {
+          "meaning": "Add a milestone to a project",
+          "input": {
+            "project": "P-103",
+            "milestone": "Stand build",
+            "due": "2027-04-30"
+          },
+          "then": [
+            {
+              "added": {
+                "project": "P-103",
+                "milestone": "Stand build",
+                "due": "2027-04-30",
+                "done": "No"
+              },
+              "in": "milestones"
+            },
+            {
+              "record": "Stand design",
+              "fields": {
+                "project": "P-103",
+                "done": "No"
+              },
+              "in": "milestones"
+            }
+          ]
+        },
+        {
+          "meaning": "A project code typed in lower case is the same project",
+          "input": {
+            "project": "p-102",
+            "milestone": "Go live",
+            "due": "2027-01-20"
+          },
+          "then": [
+            {
+              "added": {
+                "project": "P-102",
+                "milestone": "Go live",
+                "done": "No"
+              },
+              "in": "milestones"
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "Add a milestone to the workbook as it is, with no made-up rows",
+          "data": "as-is",
+          "input": {
+            "project": "P-104",
+            "milestone": "Handover",
+            "due": "2026-12-04"
+          },
+          "then": [
+            {
+              "added": {
+                "project": "P-104",
+                "milestone": "Handover",
+                "due": "2026-12-04",
+                "done": "No"
+              },
+              "in": "milestones"
+            },
+            {
+              "record": "Final PDF",
+              "fields": {
+                "done": "Yes"
+              },
+              "in": "milestones"
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "Both lists end on the same row: only the Milestones table grows",
+          "data": "as-is",
+          "replace": {
+            "projects.xlsx": "board-same-end.xlsx"
+          },
+          "input": {
+            "project": "P-101",
+            "milestone": "Catalogue launch",
+            "due": "2027-03-01"
+          },
+          "then": [
+            {
+              "added": {
+                "project": "P-101",
+                "milestone": "Catalogue launch",
+                "due": "2027-03-01",
+                "done": "No"
+              },
+              "in": "milestones"
+            },
+            {
+              "record": "P-104",
+              "fields": {
+                "name": "Brand guidelines",
+                "status": "Done"
+              },
+              "in": "projects"
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "A project that isn't there",
+          "input": {
+            "project": "P-999",
+            "milestone": "Kick-off",
+            "due": "2027-01-05"
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "A name another milestone already has, in another case",
+          "input": {
+            "project": "P-103",
+            "milestone": "launch",
+            "due": "2027-06-01"
+          },
+          "expect": "duplicate-milestone",
+          "help": false
+        },
+        {
+          "meaning": "A due date that isn't a date",
+          "input": {
+            "project": "P-103",
+            "milestone": "Stand build",
+            "due": "next Friday"
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "mark-milestone-done": {
+      "title": "Mark done",
+      "description": "Marks a milestone done. A milestone that's already done stays as it is. Fails if there's no milestone with that name.",
+      "access": "write",
+      "uses": [
+        "milestones"
+      ],
+      "inputs": {
+        "milestone": {
+          "type": "record",
+          "in": "milestones",
+          "required": true,
+          "meaning": "The milestone's name, such as \"Proofs to printer\"."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "milestones",
+        "meaning": "The milestone, now done. `already` is true if it was done before."
+      },
+      "errors": {
+        "not-found": "There's no milestone with that name."
+      },
+      "examples": [
+        {
+          "meaning": "Mark a milestone done",
+          "input": {
+            "milestone": "Launch"
+          },
+          "then": [
+            {
+              "record": "Launch",
+              "fields": {
+                "done": "Yes",
+                "project": "P-102",
+                "due": "2027-01-15"
+              },
+              "in": "milestones"
+            },
+            {
+              "record": "Proofs to printer",
+              "fields": {
+                "done": "No"
+              },
+              "in": "milestones"
+            }
+          ]
+        },
+        {
+          "meaning": "On a highlighted row, typed in lower case: the highlight stays",
+          "input": {
+            "milestone": "proofs to printer"
+          },
+          "replace": {
+            "projects.xlsx": "board-highlighted.xlsx"
+          },
+          "then": [
+            {
+              "record": "Proofs to printer",
+              "fields": {
+                "done": "Yes",
+                "project": "P-101"
+              },
+              "in": "milestones"
+            },
+            {
+              "record": "Launch",
+              "fields": {
+                "done": "No"
+              },
+              "in": "milestones"
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "A milestone that's already done stays done",
+          "input": {
+            "milestone": "Photo shoot"
+          },
+          "then": [
+            {
+              "record": "Photo shoot",
+              "fields": {
+                "done": "Yes"
+              },
+              "in": "milestones"
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "A milestone that isn't there",
+          "input": {
+            "milestone": "Press day"
+          },
+          "expect": "not-found",
+          "help": false
+        }
+      ]
+    },
+    "set-project-status": {
+      "title": "Change status",
+      "description": "Changes a project's status to Planned, Active or Done. Fails if there's no project with that code.",
+      "access": "write",
+      "uses": [
+        "projects"
+      ],
+      "inputs": {
+        "project": {
+          "type": "record",
+          "in": "projects",
+          "required": true,
+          "meaning": "The project's code, such as P-101."
+        },
+        "status": {
+          "type": "choice",
+          "from": "projects.status",
+          "required": true,
+          "meaning": "The project's new status: Planned, Active or Done."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "projects",
+        "meaning": "The project with its new status."
+      },
+      "errors": {
+        "not-found": "There's no project with that code."
+      },
+      "examples": [
+        {
+          "meaning": "Start a planned project",
+          "input": {
+            "project": "P-103",
+            "status": "Active"
+          },
+          "then": [
+            {
+              "record": "P-103",
+              "fields": {
+                "status": "Active",
+                "owner": "Robin",
+                "name": "Trade show stand",
+                "due": "2027-05-20"
+              },
+              "in": "projects"
+            },
+            {
+              "record": "P-101",
+              "fields": {
+                "status": "Active"
+              },
+              "in": "projects"
+            }
+          ]
+        },
+        {
+          "meaning": "On a highlighted row, typed in lower case: the highlight stays",
+          "input": {
+            "project": "p-102",
+            "status": "Done"
+          },
+          "replace": {
+            "projects.xlsx": "board-highlighted.xlsx"
+          },
+          "then": [
+            {
+              "record": "P-102",
+              "fields": {
+                "status": "Done",
+                "owner": "Sam"
+              },
+              "in": "projects"
+            },
+            {
+              "record": "P-104",
+              "fields": {
+                "status": "Done"
+              },
+              "in": "projects"
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "A project that isn't there",
+          "input": {
+            "project": "P-999",
+            "status": "Done"
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "A status that isn't one of the three",
+          "input": {
+            "project": "P-103",
+            "status": "On hold"
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "due-soon": {
+      "title": "Due soon",
+      "description": "Lists the projects and milestones not yet done that are due in the next two weeks, earliest first, including any that are overdue.",
+      "access": "read",
+      "uses": [
+        "projects",
+        "milestones"
+      ],
+      "inputs": {
+        "days": {
+          "type": "number",
+          "min": 1,
+          "max": 366,
+          "whole": true,
+          "default": 14,
+          "meaning": "How many days ahead to look, from today. Two weeks unless you say otherwise."
+        }
+      },
+      "returns": {
+        "type": "records",
+        "meaning": "Projects (not Done) and milestones (not done) due by the end of the window, earliest first. Each has `kind` (project or milestone), `name`, `due` and `overdue` (its due date has passed); a milestone also has `project` (the code) and `projectName`."
+      },
+      "examples": [
+        {
+          "meaning": "What's due in the next two weeks, overdue first",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                {
+                  "id": "Copy deadline",
+                  "kind": "milestone",
+                  "project": "P-101",
+                  "projectName": "Spring catalogue",
+                  "due": "2026-11-18",
+                  "overdue": true
+                },
+                {
+                  "id": "Content freeze",
+                  "kind": "milestone",
+                  "projectName": "Website refresh",
+                  "due": "2026-11-25",
+                  "overdue": false
+                },
+                {
+                  "id": "P-201",
+                  "kind": "project",
+                  "name": "Holiday mailer",
+                  "due": "2026-12-05",
+                  "overdue": false
+                },
+                {
+                  "id": "Stand booking",
+                  "kind": "milestone",
+                  "projectName": "Trade show stand",
+                  "due": "2026-12-09",
+                  "overdue": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "Looking three weeks ahead",
+          "input": {
+            "days": 21
+          },
+          "then": [
+            {
+              "result": [
+                "Copy deadline",
+                "Content freeze",
+                "P-201",
+                "Stand booking",
+                "Print run"
+              ]
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "Nothing due on the workbook as it is",
+          "data": "as-is",
+          "input": {},
+          "then": [
+            {
+              "result": []
+            }
+          ],
+          "help": false
+        }
+      ]
+    }
+  },
+  "skills": []
+}

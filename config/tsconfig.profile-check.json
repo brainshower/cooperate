@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "allowJs": true, "checkJs": false },
+  "include": ["../src/**/*.ts", "../src/**/*.tsx", "../electron.vite.config.ts", "../e2e/fixtures/telemetry.ts", "../e2e/fixtures/profile*.ts", "../e2e/perf-leak-*.spec.ts", "../e2e/perf-profile-*.spec.ts"]
+}

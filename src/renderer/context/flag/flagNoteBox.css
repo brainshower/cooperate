@@ -1,0 +1,30 @@
+.flag-note-box {
+  position: fixed;
+  z-index: 100000;
+  width: min(460px, calc(100vw - 48px));
+  padding: 14px 16px 16px;
+}
+
+.cx-crumbs.flag-note-crumbs { margin: 10px 0 0; }
+
+.flag-note-field {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  max-height: 200px;
+  resize: none;
+  padding: 9px 44px 9px 11px;
+  font-size: 13px;
+  line-height: 19.5px;
+  color: var(--text-primary);
+  background: var(--surface-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+}
+
+.flag-note-field::placeholder { color: var(--text-muted); }
+
+.flag-note-field:focus {
+  border-color: var(--focus-blue);
+  outline: none;
+}

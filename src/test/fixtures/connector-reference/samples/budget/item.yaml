@@ -1,0 +1,10 @@
+id: itm_3f0002
+extension: budget
+kind: book
+name: December budget
+description: The household budget for December.
+settings: {}
+formatVersion: 1
+created: 2026-11-10T09:00:00.000Z
+archivedAt: null
+controllers: []

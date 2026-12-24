@@ -1,0 +1,6 @@
+[
+  { "id": "call_ada001", "client": "Ada Brook", "date": "2026-09-10", "notes": "Intro call." },
+  { "id": "call_ada002", "client": "Ada Brook", "date": "2026-10-26", "notes": "Talked about the spring order." },
+  { "id": "call_ben001", "client": "Ben Carter", "date": "2026-10-27", "notes": "Sent a quote." },
+  { "id": "call_dev001", "client": "Dev Patel", "date": "2026-08-15", "notes": "Left a message." }
+]

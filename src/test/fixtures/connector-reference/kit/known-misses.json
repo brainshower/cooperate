@@ -1,0 +1,12 @@
+{
+  "engine": {},
+  "extensions": {
+    "crm": {
+      "the same stray cell, with the check removed": "the check itself removed: with correct code nothing goes wrong for a test to notice, which is why the check lives in CoOperate",
+      "connector forgets to put formula results back": "the CRM's formulas are all on its Summary sheet, and a write now keeps every other sheet's bytes as they were, so nothing there can lose its result. The engine's own tests cover keep-results on the list's sheet"
+    },
+    "expenses": {
+      "Decimals: amounts are added as floats, not in cents": "an example is missing: none of the made-up amounts happen to add up with a rounding error"
+    }
+  }
+}

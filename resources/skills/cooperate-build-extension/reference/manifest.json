@@ -1,0 +1,84 @@
+{
+  "id": "reading-shelf",
+  "name": "Reading Shelf",
+  "icon": "books",
+  "whenToUse": "Books to read for a topic, and who has borrowed which one. One reading list per topic, one lending circle per group of people, and an overview of all of them.",
+  "howTo": "Type a title to add a book. Pick a book to change its status or write notes.",
+  "actions": {
+    "list-books": {
+      "title": "List books", "description": "List the books in this reading list, with their statuses.",
+      "access": "read", "uses": ["book"],
+      "returns": {"type": "records", "of": "book", "meaning": "Books in the current reading list."}
+    }
+  },
+  "panels": [{ "id": "main", "label": "Reading Shelf" }],
+  "cateApi": [],
+  "data": {
+    "formatVersion": 2,
+    "upgrade": "upgrade.js",
+    "newItemsIn": "workspace",
+    "sample": "sample",
+    "itemKinds": {
+      "reading-list": {
+        "label": "reading list",
+        "plural": "reading lists",
+        "actions": ["new", "open", "rename", "archive", "delete"],
+        "records": ["book", "section"]
+      },
+      "lending-circle": {
+        "label": "lending circle",
+        "plural": "lending circles",
+        "actions": ["new", "open", "rename", "archive", "delete"],
+        "records": ["loan", "member"]
+      },
+      "overview": {
+        "label": "overview",
+        "plural": "overviews",
+        "actions": ["open"],
+        "single": true
+      }
+    },
+    "recordKinds": {
+      "book": {
+        "label": "book",
+        "plural": "books",
+        "fields": {
+          "title": { "meaning": "The book's title", "type": "text", "required": true },
+          "author": { "meaning": "Who wrote it", "type": "text" },
+          "status": { "meaning": "How far along it is", "type": "choice", "allowed": ["to-read", "reading", "finished"], "required": true },
+          "finished": { "meaning": "The day it was finished", "type": "date" },
+          "tags": { "meaning": "Topics it covers", "type": "list", "of": "text" },
+          "section": { "meaning": "The section of the list it sits in", "type": "link", "to": { "kind": "section", "scope": "same-item" } },
+          "cover": { "meaning": "A picture of the cover", "type": "file" }
+        },
+        "body": { "meaning": "Notes on the book", "type": "markdown" }
+      },
+      "section": {
+        "label": "section",
+        "plural": "sections",
+        "fields": {
+          "name": { "meaning": "The section's name", "type": "text", "required": true }
+        }
+      },
+      "loan": {
+        "label": "loan",
+        "plural": "loans",
+        "fields": {
+          "book": { "meaning": "The book that was lent", "type": "link", "required": true, "to": { "kind": "book", "scope": "other-item", "itemKind": "reading-list" } },
+          "member": { "meaning": "Who has it", "type": "link", "required": true, "to": { "kind": "member", "scope": "same-item" } },
+          "lentOn": { "meaning": "The day it was lent", "type": "date", "required": true },
+          "returned": { "meaning": "Whether it came back", "type": "yesno" }
+        },
+        "body": { "meaning": "A note about the loan", "type": "text" }
+      },
+      "member": {
+        "label": "member",
+        "plural": "members",
+        "fields": {
+          "name": { "meaning": "The person's name", "type": "text", "required": true },
+          "contact": { "meaning": "How to reach them", "type": "text" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Signal — community link aggregator</title>
+  </head>
+  <body>
+    <nav id="site-nav">
+      <a href="/newest">newest</a>
+      <a href="/front">past</a>
+      <a href="/ask">ask</a>
+      <a href="/submit">submit</a>
+    </nav>
+
+    <main>
+      <article>
+        <h1>Signal</h1>
+
+        <p>
+          The front page ranks submissions by a decay function over votes and age. The whole
+          listing is laid out with a table, one submission per pair of rows, exactly as the
+          oldest link aggregators still do. Between each pair sits a presentational spacer row
+          that has no cells at all — it exists only to put five pixels between entries.
+        </p>
+
+        <table id="itemlist">
+          <tr class="athing">
+            <td align="right" valign="top" class="rank">1.</td>
+            <td valign="top" class="votelinks"><a href="/vote?id=101&amp;how=up"></a></td>
+            <td class="title">
+              <a href="https://ropeworks.example.com/laying">How rope is laid</a>
+              <span class="sitebit"> (<a href="/from?site=ropeworks.example.com">ropeworks.example.com</a>)</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2"></td>
+            <td class="subtext">
+              218 points by <a href="/user?id=hawser">hawser</a>
+              <a href="/item?id=101">1 hour ago</a> | <a href="/item?id=101">99 comments</a>
+            </td>
+          </tr>
+          <tr class="spacer" style="height:5px"></tr>
+
+          <tr class="athing">
+            <td align="right" valign="top" class="rank">2.</td>
+            <td valign="top" class="votelinks"><a href="/vote?id=102&amp;how=up"></a></td>
+            <td class="title">
+              <a href="https://knots.example.org/bowline">The bowline does not slip under load</a>
+              <span class="sitebit"> (<a href="/from?site=knots.example.org">knots.example.org</a>)</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2"></td>
+            <td class="subtext">
+              415 points by <a href="/user?id=marlinspike">marlinspike</a>
+              <a href="/item?id=102">4 hours ago</a> | <a href="/item?id=102">299 comments</a>
+            </td>
+          </tr>
+          <tr class="spacer" style="height:5px"></tr>
+
+          <tr class="athing">
+            <td align="right" valign="top" class="rank">3.</td>
+            <td valign="top" class="votelinks"><a href="/vote?id=103&amp;how=up"></a></td>
+            <td class="title">
+              <a href="https://cordage.example.net/synthetic">Synthetic cordage and UV degradation</a>
+              <span class="sitebit"> (<a href="/from?site=cordage.example.net">cordage.example.net</a>)</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2"></td>
+            <td class="subtext">
+              297 points by <a href="/user?id=splice">splice</a>
+              <a href="/item?id=103">4 hours ago</a> | <a href="/item?id=103">92 comments</a>
+            </td>
+          </tr>
+          <tr class="spacer" style="height:5px"></tr>
+
+          <tr class="athing">
+            <td align="right" valign="top" class="rank">4.</td>
+            <td valign="top" class="votelinks"><a href="/vote?id=104&amp;how=up"></a></td>
+            <td class="title">
+              <a href="https://ropeworks.example.com/whipping">Whipping a rope end so it never frays</a>
+              <span class="sitebit"> (<a href="/from?site=ropeworks.example.com">ropeworks.example.com</a>)</span>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2"></td>
+            <td class="subtext">
+              41 points by <a href="/user?id=fid">fid</a>
+              <a href="/item?id=104">1 hour ago</a> | <a href="/item?id=104">17 comments</a>
+            </td>
+          </tr>
+          <tr class="spacer" style="height:5px"></tr>
+        </table>
+
+        <p>
+          A second table records the site's own posting limits. It carries a real header row and
+          a genuinely empty data row — a row whose cells exist but hold nothing. That row is
+          content, not decoration, and must survive as a table row rather than being discarded
+          along with the spacers.
+        </p>
+
+        <p>
+          Controls for the content-less-link rule, deliberately outside a table so the rule is
+          not table-specific. This icon link has nothing inside it but a CSS-rendered glyph and
+          must vanish: <a href="/rss"><span class="icon-rss"></span></a>. These two carry
+          content and must survive — a link whose child is an image with alt text,
+          <a href="https://chandlery.example.com/"><img src="/logo.png" alt="Harbour Chandlery" /></a>,
+          and an ordinary text link to the <a href="/faq">frequently asked questions</a>.
+        </p>
+
+        <p>
+          Two more controls, for the case the first version of this rule missed. A link
+          wrapping an image is only worth keeping if the image carries alt text, because
+          that alt text is all the Markdown will show. This thumbnail has a source but no
+          alt at all, so it renders as nothing and its link must vanish:
+          <a href="/thumb-noalt"><img src="/thumbnail.png" /></a>. This one has an alt
+          attribute that is only whitespace, which amounts to the same thing:
+          <a href="/thumb-blank"><img src="/blank.png" alt="   " /></a>.
+        </p>
+
+        <table id="limits">
+          <thead>
+            <tr><th>Account age</th><th>Submissions per day</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Under a week</td><td>3</td></tr>
+            <tr><td></td><td></td></tr>
+            <tr><td>Over a year</td><td>50</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </main>
+
+    <footer id="site-footer">
+      <a href="/guidelines">Guidelines</a>
+      <a href="/legal">Legal</a>
+      <p>Operated by the Signal community trust.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,874 @@
+[
+  {
+    "file": "src/main/sources/engines/recordsFile/jsonText.ts",
+    "line": 42,
+    "column": 17,
+    "source": "{\n          return false\n        }",
+    "replacement": "{}",
+    "reason": "Array.every converts callback results to booleans. Returning undefined versus false from the catch rejects the same malformed line."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/jsonText.ts",
+    "line": 95,
+    "column": 25,
+    "source": "() => englishT('engines:records.theCopy')",
+    "replacement": "() => undefined",
+    "reason": "The description only names a text that doesn't parse. Every text it is given is the original, already parsed by load, or the result of jsonc-parser's own edits of it, which parses."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/jsonText.ts",
+    "line": 95,
+    "column": 40,
+    "source": "'engines:records.theCopy'",
+    "replacement": "\"\"",
+    "reason": "The description only names a text that doesn't parse. Every text it is given is the original, already parsed by load, or the result of jsonc-parser's own edits of it, which parses."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/jsonText.ts",
+    "line": 160,
+    "column": 5,
+    "source": "entries.length === 1",
+    "replacement": "true",
+    "reason": "Both neighbouring text slices must contain only whitespace (and an optional final comma). Any preceding or following JSON value has non-whitespace tokens, so both tests can be true only in a one-entry collection."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/jsonText.ts",
+    "line": 228,
+    "column": 9,
+    "source": "value !== slice(text, node)",
+    "replacement": "true",
+    "reason": "The skipped replacement has content byte-identical to the existing token at the same offsets; applying it produces the same document before every subsequent edit."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordValues.ts",
+    "line": 27,
+    "column": 7,
+    "source": "a instanceof Exact || b instanceof Exact",
+    "replacement": "a instanceof Exact && b instanceof Exact",
+    "reason": "With just one side an Exact, the comparisons that follow also give false: an Exact is not an array, isObj excludes it on either side, and Number.isNaN is false for it."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordValues.ts",
+    "line": 45,
+    "column": 19,
+    "source": "places >= decimal.decimalPlaces()",
+    "replacement": "places > decimal.decimalPlaces()",
+    "reason": "At equality the exact decimal already has the requested number of places. Calling toDecimalPlaces with that same scale or using the existing decimal returns the same value, and both branches normalize zero identically."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 97,
+    "column": 7,
+    "source": "!isSeq(node) && !isMap(node)",
+    "replacement": "false",
+    "reason": "Both calls to collection get a node whose shape load has already checked (or its counterpart in the Document and its rendering), so the guard never fails; it only narrows the type."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 97,
+    "column": 59,
+    "source": "'contract'",
+    "replacement": "\"\"",
+    "reason": "Both calls to collection receive the same node shape previously enforced by load. On read, shape rejects anything except the declared YAMLMap or YAMLSeq immediately before collection. On write, the same parsed document is cloned, and an aliased container is refused before the cloned node is cast. This defensive diagnostic cannot be reached with a records source."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 97,
+    "column": 70,
+    "source": "{ key: 'engines:records.noYamlListOrMap' }",
+    "replacement": "{}",
+    "reason": "Both calls to collection get a node whose shape load has already checked (or its counterpart in the Document and its rendering), so this error is never made."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 97,
+    "column": 77,
+    "source": "'engines:records.noYamlListOrMap'",
+    "replacement": "\"\"",
+    "reason": "Both calls to collection receive the same node shape previously enforced by load. On read, shape rejects anything except the declared YAMLMap or YAMLSeq immediately before collection. On write, the same parsed document is cloned, and an aliased container is refused before the cloned node is cast. This defensive diagnostic cannot be reached with a records source."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 128,
+    "column": 50,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "The injected segment is neither empty nor __proto__, which is all the check looks for, so a path with no [] is judged by its own segments alone."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 201,
+    "column": 33,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "The checkContract local paths object is unconditionally assigned its parsed records path before publishing it to the engine. Its initial records array is never read."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 235,
+    "column": 64,
+    "source": "'omit'",
+    "replacement": "\"\"",
+    "reason": "absentOf is consumed solely by a comparison to the literal null policy. Both fallback strings take the omit branch whenever neither the field nor the top-level contract has an absent policy."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 259,
+    "column": 25,
+    "source": "x === null",
+    "replacement": "false",
+    "reason": "JavaScript typeof null is object and null cannot be an Exact instance. Removing the explicit null disjunct still rejects null in exactly the next condition in the same predicate."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 284,
+    "column": 106,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "load overwrites readRecord().dups with the duplicate list from the physical parser before use. Its other consumer idOf reads only readRecord().id. No caller reads that initial array."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 288,
+    "column": 71,
+    "source": "c.bad",
+    "replacement": "true",
+    "reason": "For successful typed reads c.bad is undefined. Setting an own undefined key on the private bad object gives the identical lookup in problemsOf, which checks only bad[field] truthiness. No caller enumerates bad or exposes it on read."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 290,
+    "column": 84,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "problemsOf receives only rows constructed by load, with an explicit duplicate array (including when empty). The fallback array in destructuring cannot be evaluated."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 294,
+    "column": 65,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "problemsOf receives only rows constructed by load, with an explicit duplicate array (including when empty). The fallback array in destructuring cannot be evaluated."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 302,
+    "column": 25,
+    "source": "v === undefined",
+    "replacement": "false",
+    "reason": "Every missing or null raw field is exposed as null in readField/readValue. Keyed-map identifier values come only from actual mapping keys, which the parsers convert to strings. No checked row has an undefined logical value."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 302,
+    "column": 54,
+    "source": "f.type === 'list'",
+    "replacement": "true",
+    "reason": "At this point a field with a read error has already taken continue. Non-array non-null values under a list contract get not a list; arrays supplied for other field types produce a read error or become string values. Hence for the remaining non-null values the list-type check and Array.isArray agree."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 302,
+    "column": 54,
+    "source": "f.type === 'list' && Array.isArray(v)",
+    "replacement": "f.type === 'list' || Array.isArray(v)",
+    "reason": "At this point a field with a read error has already taken continue. Non-array non-null values under a list contract get not a list; arrays supplied for other field types produce a read error or become string values. Hence for the remaining non-null values the list-type check and Array.isArray agree."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 304,
+    "column": 59,
+    "source": "f.min !== undefined",
+    "replacement": "true",
+    "reason": "The schema bound is absent when undefined. A JavaScript relational comparison with undefined converts it to NaN and is always false. For present min or max the same comparison still runs."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 304,
+    "column": 105,
+    "source": "f.max !== undefined",
+    "replacement": "true",
+    "reason": "The schema bound is absent when undefined. A JavaScript relational comparison with undefined converts it to NaN and is always false. For present min or max the same comparison still runs."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 364,
+    "column": 188,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "For a parse error produced by YAML.parseDocument, YAMLParseError always has its pos tuple; when prettyErrors omits linePos the fallback computes line/column from pos. The unlocated diagnostic suffix cannot execute on a parser-created error."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 391,
+    "column": 23,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "Both records arrays from textParts are read only in the explicitly JSON branch. YAML returns an unused records array; its contents cannot affect the result."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 395,
+    "column": 116,
+    "source": "it => it.raw",
+    "replacement": "() => undefined",
+    "reason": "The proposed list only feeds validation of the path to a file-wide date. writePath rejects descent through an array immediately without looking at its members. Replacing each member leaves its array identity/type intact. The list does not escape the private, disposable validation clone."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 407,
+    "column": 48,
+    "source": "isMap(n) || isSeq(n)",
+    "replacement": "true",
+    "reason": "isFlow is only asked about nodes of parsed documents, which are never null, and nodes other than maps and lists have no flow property, so the second half is false for them."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 412,
+    "column": 11,
+    "source": "shifted === null",
+    "replacement": "false",
+    "reason": "shiftLines is null only when a line has less indentation than is taken off. The Document's serializer indents every line of a pair after its first at least as far as the pair's own key column, and the old key's column is never below zero."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 426,
+    "column": 48,
+    "source": "(o.anchor ?? null) === (n.anchor ?? null)",
+    "replacement": "true",
+    "reason": "A flow list or map that replaces another is new and written in block form, so when both are flow the Document kept the node, and its anchor, whose name the serializer writes unchanged."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 428,
+    "column": 23,
+    "source": "{ if (error instanceof SourceError) return null; throw error }",
+    "replacement": "{}",
+    "reason": "renderFlow's only throw is its own SourceError; with the block empty the function goes on to its final return, which is also null."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 428,
+    "column": 29,
+    "source": "error instanceof SourceError",
+    "replacement": "true",
+    "reason": "renderFlow's only throw is its own SourceError, so the test is always true."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 434,
+    "column": 27,
+    "source": "e.items.length !== n.items.length",
+    "replacement": "false",
+    "reason": "n is the serializer's text of e parsed again. It writes every pair of a map once, and uniqueKeys is off, so repeated keys are kept too; the lengths are always equal."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 438,
+    "column": 52,
+    "source": "true",
+    "replacement": "false",
+    "reason": "applyYaml keeps a map's own pairs in the order the file has them and adds new ones after them, so no kept pair ever comes after an added one or out of order."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 438,
+    "column": 73,
+    "source": "added || i <= last",
+    "replacement": "added && i <= last",
+    "reason": "applyYaml keeps a map's own pairs in the order the file has them and adds new ones after them, so no kept pair ever comes after an added one or out of order."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 438,
+    "column": 73,
+    "source": "added || i <= last",
+    "replacement": "false",
+    "reason": "applyYaml keeps a map's own pairs in the order the file has them and adds new ones after them, so no kept pair ever comes after an added one or out of order."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 438,
+    "column": 82,
+    "source": "i <= last",
+    "replacement": "false",
+    "reason": "applyYaml keeps a map's own pairs in the order the file has them and adds new ones after them, so no kept pair ever comes after an added one or out of order."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 438,
+    "column": 82,
+    "source": "i <= last",
+    "replacement": "i < last",
+    "reason": "applyYaml keeps a map's own pairs in the order the file has them and adds new ones after them, so no kept pair ever comes after an added one or out of order."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 447,
+    "column": 13,
+    "source": "text === null",
+    "replacement": "false",
+    "reason": "pairText is null only when shiftLines is, and the Document's serializer indents every line of a pair at least as far as its key, so taking off the difference to a column of zero or more never fails."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 453,
+    "column": 23,
+    "source": "i < last",
+    "replacement": "i <= last",
+    "reason": "The extra turn is for the last kept pair itself, which kept.has(i) skips."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 463,
+    "column": 97,
+    "source": "text === null",
+    "replacement": "false",
+    "reason": "pairText is null only when shiftLines is, and the Document's serializer indents every line of a pair at least as far as its key, so taking off the difference to a column of zero or more never fails."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 479,
+    "column": 13,
+    "source": "!isPair<YamlNode,YamlNode|null>(o) || !isPair<YamlNode,YamlNode|null>(e)",
+    "replacement": "!isPair<YamlNode, YamlNode | null>(o) && !isPair<YamlNode, YamlNode | null>(e)",
+    "reason": "Keyed records are a map (load checks it), its items are Pairs, the planned members are those Pairs or new Pairs, and the rendered map is parsed from them; the guard only narrows the types."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 479,
+    "column": 13,
+    "source": "!isPair<YamlNode,YamlNode|null>(o) || !isPair<YamlNode,YamlNode|null>(e)",
+    "replacement": "false",
+    "reason": "Keyed records are a map (load checks it), its items are Pairs, the planned members are those Pairs or new Pairs, and the rendered map is parsed from them; the guard only narrows the types."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 479,
+    "column": 13,
+    "source": "!isPair<YamlNode,YamlNode|null>(o) || !isPair<YamlNode,YamlNode|null>(e) || !isPair<YamlNode,YamlNode|null>(n)",
+    "replacement": "(!isPair<YamlNode, YamlNode | null>(o) || !isPair<YamlNode, YamlNode | null>(e)) && !isPair<YamlNode, YamlNode | null>(n)",
+    "reason": "Keyed records are a map (load checks it), its items are Pairs, the planned members are those Pairs or new Pairs, and the rendered map is parsed from them; the guard only narrows the types."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 479,
+    "column": 13,
+    "source": "!isPair<YamlNode,YamlNode|null>(o) || !isPair<YamlNode,YamlNode|null>(e) || !isPair<YamlNode,YamlNode|null>(n)",
+    "replacement": "false",
+    "reason": "Keyed records are a map (load checks it), its items are Pairs, the planned members are those Pairs or new Pairs, and the rendered map is parsed from them; the guard only narrows the types."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 482,
+    "column": 15,
+    "source": "!o.key.range || !n.key.range",
+    "replacement": "!o.key.range && !n.key.range",
+    "reason": "Both keys come from parsed documents, where every key has a range."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 482,
+    "column": 15,
+    "source": "!o.key.range || !n.key.range",
+    "replacement": "false",
+    "reason": "Both keys come from parsed documents, where every key has a range."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 486,
+    "column": 37,
+    "source": "x.at < start",
+    "replacement": "false",
+    "reason": "start is the start of the record's first line. Every edit is at one of its values, at its key, or at the start of the line (or comment line) of a pair after its first, so none comes before it."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 490,
+    "column": 71,
+    "source": "b.at - a.at || b.end - a.end",
+    "replacement": "b.at - a.at && b.end - a.end",
+    "reason": "The edits never overlap, so for two that start at different places the ends differ the same way, or are equal only where an insertion stands at the end of the other edit; that insertion was made later, so the order by i puts it first, as the order by place does. Two that start at one place are both insertions, ordered by i."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 559,
+    "column": 16,
+    "source": "isNode(n)",
+    "replacement": "true",
+    "reason": "yaml.visit accepts null and undefined, treating them as empty traversals. guardTree separately unwraps every Pair; its remaining inputs are original YAML nodes or absent values, so visiting the latter cannot find an anchor or change a file."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 573,
+    "column": 19,
+    "source": "isPlain(n) && typeof n.value === 'string'",
+    "replacement": "isPlain(n) || typeof n.value === 'string'",
+    "reason": "The only subsequent use of was is inside another isPlain(n) test. For quoted nodes computing a classification early has no effect, and for nonstrings misreadAs always returns null."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 573,
+    "column": 19,
+    "source": "isPlain(n) && typeof n.value === 'string'",
+    "replacement": "true",
+    "reason": "When a scalar is quoted, its style remains quoted and the outer isPlain(n) branch cannot run. For plain nonstring scalars misreadAs returns null, exactly matching the conditional fallback."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 573,
+    "column": 33,
+    "source": "typeof n.value === 'string'",
+    "replacement": "true",
+    "reason": "misreadAs explicitly returns null on nonstring values. A nonstring scalar therefore yields the same prior ambiguity class without the extra typeof guard."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 608,
+    "column": 39,
+    "source": "from[j] >= 0",
+    "replacement": "true",
+    "reason": "When no existing sequence item matches, from[j] is -1, and old[-1] is undefined on YAMLSeq.items. applyYaml(undefined,value) immediately takes its newNode path, the same operation as the original unmatched branch."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 611,
+    "column": 29,
+    "source": "v !== null",
+    "replacement": "true",
+    "reason": "typeof null is object. Even if v !== null is removed, the very next conjunct typeof v !== object excludes null before setScalar can be called."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 638,
+    "column": 11,
+    "source": "!isMap(rec)",
+    "replacement": "false",
+    "reason": "followFile is invoked on newly constructed records or on touched records immediately after their fields were applied. The plan constructor and typed checks supply an object for each new/touched record, and applyYaml/newNode make it a YAMLMap. Unchanged malformed scalar rows bypass followFile."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 648,
+    "column": 62,
+    "source": "it.orig !== j",
+    "replacement": "false",
+    "reason": "The engine supports add (append), set and remove, with no reorder operation. With equal lengths, a changed original index needs a removal compensated by an appended row. Every appended row is touched, so the subsequent touched predicate still guards the container. With unequal lengths the first disjunct already guards it. A plan that adds and removes only temporary rows restores every original index."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 652,
+    "column": 102,
+    "source": "it.touched",
+    "replacement": "true",
+    "reason": "For an untouched list row, applyYaml receives exactly the original JS value and returns its existing node on its first deepEqual check. Applying the no-op to the row cannot change its physical subtree or emitted bytes."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 655,
+    "column": 11,
+    "source": "it.touched",
+    "replacement": "true",
+    "reason": "Calling applyYaml for an untouched keyed record immediately returns the original node because R.js(node) deep-equals the unchanged it.raw. followFile only changes newly generated scalars in made; no original scalar belongs to made."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 669,
+    "column": 34,
+    "source": "s.eol === '\\n'",
+    "replacement": "false",
+    "reason": "toEol only receives text from the YAML library’s serializer, which emits LF exclusively. Replacing LF with LF on an LF source is an identity operation; on CRLF sources the regex converts generated LF to CRLF in either implementation."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 669,
+    "column": 44,
+    "source": "'\\n'",
+    "replacement": "\"\"",
+    "reason": "toEol only receives text from the YAML library’s serializer, which emits LF exclusively. Replacing LF with LF on an LF source is an identity operation; on CRLF sources the regex converts generated LF to CRLF in either implementation."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 692,
+    "column": 20,
+    "source": "spans1.starts.length !== items.length",
+    "replacement": "false",
+    "reason": "The generated document being measured is the direct serialization of the cloned YAML collection populated by mapping each planned item exactly once. If yamlItemSpans succeeds it returns one start for every member, hence exactly items.length. Invalid or non-spliceable collections are already detected by the neighboring absent-spans guards."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 712,
+    "column": 47,
+    "source": "j < pieces.length - 1",
+    "replacement": "j <= pieces.length - 1",
+    "reason": "Appending a terminator to the final body piece when it lacks one can happen only when the source-local splice reaches the physical file end. If the source had no final newline, the following final-newline restoration removes that added terminator. For an interior block the last physical member already ends in a newline before the following source key."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 712,
+    "column": 47,
+    "source": "j < pieces.length - 1",
+    "replacement": "true",
+    "reason": "Appending a terminator to the final body piece when it lacks one can happen only when the source-local splice reaches the physical file end. If the source had no final newline, the following final-newline restoration removes that added terminator. For an interior block the last physical member already ends in a newline before the following source key."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 712,
+    "column": 51,
+    "source": "pieces.length - 1",
+    "replacement": "pieces.length + 1",
+    "reason": "Appending a terminator to the final body piece when it lacks one can happen only when the source-local splice reaches the physical file end. If the source had no final newline, the following final-newline restoration removes that added terminator. For an interior block the last physical member already ends in a newline before the following source key."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 715,
+    "column": 9,
+    "source": "to === s.text.length",
+    "replacement": "true",
+    "reason": "An interior splice always leaves the file suffix, including its original terminal newline state, in place. In that case s.text.endsWith(newline) and out.endsWith(newline) are equal, so eliminating the to===s.text.length guard cannot run the adjustment."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 733,
+    "column": 25,
+    "source": "typeof step.row === 'number'",
+    "replacement": "true",
+    "reason": "Number.isInteger never coerces a non-number and returns false for every such value. Consequently replacing the typeof-number guard beside Number.isInteger cannot admit any additional position."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 771,
+    "column": 11,
+    "source": "f.type === 'list'",
+    "replacement": "true",
+    "reason": "The plan validates every declared list value as an array. checkContract permits an each path only for a list field. This mapping branch also requires p.each to be present; therefore each accepted value reaching it must satisfy both list and array predicates independently."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 771,
+    "column": 11,
+    "source": "f.type === 'list' && Array.isArray(v)",
+    "replacement": "f.type === 'list' || Array.isArray(v)",
+    "reason": "The plan validates every declared list value as an array. checkContract permits an each path only for a list field. This mapping branch also requires p.each to be present; therefore each accepted value reaching it must satisfy both list and array predicates independently."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 771,
+    "column": 11,
+    "source": "f.type === 'list' && Array.isArray(v)",
+    "replacement": "true",
+    "reason": "Only list contracts can have a parsed each path: checkContract rejects a projection on any other type. The plan has passed checkPlan, which rejects non-arrays for a list, and null/undefined have already continued. Thus the entire projected-list condition reduces to p.each."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 773,
+    "column": 75,
+    "source": "old.slice()",
+    "replacement": "old",
+    "reason": "applyFields operates on a fresh clone of the entire physical record for set, or on a fresh literal for add. Both map calls consume each old member at most once. Splicing that private array instead of its slice has no observer, since setAt then replaces it in the same detached record. clone recursively separates all references including former YAML aliases."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 773,
+    "column": 89,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "The substituted sentinel in the fallback old-item pool is a string. findIndex explicitly tests isObj(element) before comparison, so the sentinel never matches and is never returned. The output is built from the requested values only."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 862,
+    "column": 9,
+    "source": "datedFields.length",
+    "replacement": "true",
+    "reason": "If no dated fields exist, this performs an extra writePath on a disposable clone of an already validated object/list; the date loop is empty and no reference to the clone escapes."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 898,
+    "column": 39,
+    "source": "[null, null]",
+    "replacement": "[]",
+    "reason": "An omitted element is undefined. Both textParts parameters default that value to null, matching the original two nulls. Explicit YAML spans always replace the pair as a unit."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 901,
+    "column": 14,
+    "source": "item.orig>=0",
+    "replacement": "true",
+    "reason": "All newly inserted items (orig=-1) are constructed with touched:true, so the remaining !item.touched predicate independently excludes every new record."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 947,
+    "column": 18,
+    "source": "format === 'json'",
+    "replacement": "true",
+    "reason": "For YAML the before and after records arrays are both empty; indexed reads return undefined for every untouched row. The extra comparison is always false; YAML byte checks already ran on record spans."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 950,
+    "column": 11,
+    "source": "format === 'yaml'",
+    "replacement": "true",
+    "reason": "A JSON row has no YAML node, so keptText finds no map to compare and gives an empty list."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 970,
+    "column": 30,
+    "source": "r => problemsOf(r).length",
+    "replacement": "() => undefined",
+    "reason": "An untouched row must have equal raw values, keys and text before reaching this stage. Per-row problems derive only from that data; a previously clean untouched row cannot add errors. The separate duplicate pass handles cross-row identity changes."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 1028,
+    "column": 78,
+    "source": "'engines:records.what.records'",
+    "replacement": "\"\"",
+    "reason": "create initializes root to a fresh empty object before assigning the nonempty records path. None of its intermediate keys exists or can obstruct writePath. Therefore setAt never uses this diagnostic label at this call."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/recordsFile.ts",
+    "line": 1049,
+    "column": 91,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "A file-level diagnostic has no row. The injected string can name only a keyed row, where findRow independently requires a null or duplicated identifier. Every such eligible row is already explicitly present in found with its own row position. For a unique, otherwise valid keyed row, findRow rejects by id before checking this set. A numeric list position can never equal the string."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 18,
+    "column": 25,
+    "source": "last?.range",
+    "replacement": "last.range",
+    "reason": "For a null sequence member first and last are both null and the first incomplete-range guard short-circuits. For a Pair, last defaults to the nonnull key when the value is null. For a regular member last is that member. A successful first range check therefore proves last is nonnull."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 23,
+    "column": 7,
+    "source": "isSeq<Node | null>(node) || isMap<Node, Node | null>(node)",
+    "replacement": "true",
+    "reason": "The pinned YAML scalar and alias classes have no items property. On these objects removing the collection discriminator still yields undefined; on YAMLMap and YAMLSeq both branches already return the same items array."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 46,
+    "column": 9,
+    "source": "isPair(old) && isPair(next)",
+    "replacement": "isPair(old) || isPair(next)",
+    "reason": "A retained entry within a map is a Pair in the original, its cloned map member and its re-parsed emitted map. For a retained sequence entry, a map key or a pair value, all three are Nodes. Collection-kind changes replace the entire node before matching children. The three Pair predicates therefore have the same truth value on every reachable member triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 46,
+    "column": 9,
+    "source": "isPair(old) && isPair(next)",
+    "replacement": "true",
+    "reason": "A retained entry within a map is a Pair in the original, its cloned map member and its re-parsed emitted map. For a retained sequence entry, a map key or a pair value, all three are Nodes. Collection-kind changes replace the entire node before matching children. The three Pair predicates therefore have the same truth value on every reachable member triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 46,
+    "column": 9,
+    "source": "isPair(old) && isPair(next) && isPair(generated)",
+    "replacement": "isPair(old) && isPair(next) || isPair(generated)",
+    "reason": "A retained entry within a map is a Pair in the original, its cloned map member and its re-parsed emitted map. For a retained sequence entry, a map key or a pair value, all three are Nodes. Collection-kind changes replace the entire node before matching children. The three Pair predicates therefore have the same truth value on every reachable member triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next",
+    "replacement": "!old && !next",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next",
+    "replacement": "false",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next || !generated",
+    "replacement": "(!old || !next) && !generated",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next || !generated",
+    "replacement": "false",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next || !generated || isPair(old)",
+    "replacement": "(!old || !next || !generated) && isPair(old)",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next || !generated || isPair(old)",
+    "replacement": "false",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next || !generated || isPair(old) || isPair(next)",
+    "replacement": "(!old || !next || !generated || isPair(old)) && isPair(next)",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next || !generated || isPair(old) || isPair(next)",
+    "replacement": "false",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next || !generated || isPair(old) || isPair(next) || isPair(generated)",
+    "replacement": "(!old || !next || !generated || isPair(old) || isPair(next)) && isPair(generated)",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 54,
+    "column": 9,
+    "source": "!old || !next || !generated || isPair(old) || isPair(next) || isPair(generated)",
+    "replacement": "false",
+    "reason": "At recursive node comparison, an absent pair value already returns the emitted Pair text in the previous branch, and a new collection member is emitted without recursing when its original index is undefined. Admitted source collections contain parsed Nodes for every physical token. Thus each triple here consists of three present Nodes, or of three Pairs already returned by the preceding all-Pair branch. The mixed-shape/null fallback cannot run on an engine-created triple."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 56,
+    "column": 9,
+    "source": "isScalar(old) && isScalar(next)",
+    "replacement": "isScalar(old) || isScalar(next)",
+    "reason": "A scalar’s .value differs from every nonscalar YAML collection or alias .value (undefined), unless the scalar also has undefined. Such a scalar is not produced for a parsed YAML token; an absent pair member is handled before comparing scalars."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 70,
+    "column": 14,
+    "source": "initial?.range",
+    "replacement": "initial.range",
+    "reason": "indices iterates the edited collection members. A pair always has a key node. The other entries are retained parsed Nodes or new Nodes produced by createNode, including a Scalar for an explicit null value. Undefined ranges designate new nodes; the node being tested is never null."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 84,
+    "column": 34,
+    "source": "index !== undefined",
+    "replacement": "true",
+    "reason": "For a newly made item index is undefined. The adjacent index > 0 already returns false for undefined, so the extra index!==undefined guard cannot change the separator choice."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 85,
+    "column": 21,
+    "source": "index === undefined",
+    "replacement": "false",
+    "reason": "For a new member, origins cannot supply an index; indexing the old member array with undefined yields undefined. content(undefined,item,emittedMember) takes its absent-input fallback and emits the same text selected directly by the original branch."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 125,
+    "column": 13,
+    "source": "!changes.has(old.range[0])",
+    "replacement": "true",
+    "reason": "When several declarations point inside one source flow collection they have exactly the same original span and the same complete edited and formatted collection. Replacing that Map entry twice recomputes the same deterministic string under the same numeric key."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 132,
+    "column": 56,
+    "source": "result?.range",
+    "replacement": "result.range",
+    "reason": "Each present fully traversed metadata path is also present in the generated document: it is either the declared records collection or a file date just assigned in the cloned AST. For a missing path, the earlier missing-parent insertion branch runs before this range access."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlFlow.ts",
+    "line": 148,
+    "column": 11,
+    "source": "!pair",
+    "replacement": "false",
+    "reason": "Absent metadata is looked up in the serialized form of a successfully completed setIn on that same path, or on a new ancestor of it. Each path segment is a map property established by the prior checked setter, so this lookup always finds its generated pair for engine inputs."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlLayout.ts",
+    "line": 20,
+    "column": 10,
+    "source": "newline < 0",
+    "replacement": "newline <= 0",
+    "reason": "newline could be zero only if the item range ends at or before the very first character of the file. Each accepted nonempty physical member has a token beyond offset zero, so an indexOf starting at the end of its range can never find a newline at index zero."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlLayout.ts",
+    "line": 62,
+    "column": 12,
+    "source": "at > previousRow",
+    "replacement": "at >= previousRow",
+    "reason": "If the loop examines the byte at the previous row start, the preceding line may be a comment; however at that lower bound the current scan has already passed only complete comment-only lines and cannot cross a non-comment row that starts at previousRow. For previousRow=0 the candidate slice is empty and the comment regex fails. For a nonzero previous row, reaching its starting offset would have required classifying its data line as comment-only, which the block item token prevents."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlLayout.ts",
+    "line": 157,
+    "column": 12,
+    "source": "at > 0",
+    "replacement": "at >= 0",
+    "reason": "The scan starts below a pair, whose line is never a comment, and stops at that line, so it is always past the start of the text when the bound is read."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlLayout.ts",
+    "line": 182,
+    "column": 7,
+    "source": "by === 0",
+    "replacement": "false",
+    "reason": "Zero indentation adjustment returns the original string under both map branches: splitting and joining on newline is identity and adding zero spaces or slicing from zero preserves every line including whitespace-only lines."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlLayout.ts",
+    "line": 184,
+    "column": 7,
+    "source": "by > 0",
+    "replacement": "by >= 0",
+    "reason": "The first statement of shiftLines returns immediately for by === 0. All remaining numeric values compare identically with > 0 and >= 0, including NaN."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlReader.ts",
+    "line": 21,
+    "column": 16,
+    "source": "node.anchor",
+    "replacement": "true",
+    "reason": "Unanchored YAML nodes have undefined anchor. They can only add an undefined key to the anchor map; every Alias.source is a nonempty string from a parsed alias token. Such aliases can only resolve via actual string anchor names."
+  },
+  {
+    "file": "src/main/sources/engines/recordsFile/yamlReader.ts",
+    "line": 32,
+    "column": 34,
+    "source": "typeof n.source === 'string'",
+    "replacement": "true",
+    "reason": "Scalar.source is either a string or undefined. If undefined, holdsExactly attempts source.replaceAll inside its try/catch, catches the exception, and returns true; !holdsExactly is false. No Exact value is constructed. When source is a string both predicates are identical."
+  }
+]

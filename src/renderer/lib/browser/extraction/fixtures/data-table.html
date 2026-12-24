@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>UK offshore wind capacity by farm — Grid Register</title>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="wordmark">Grid Register</a>
+    <nav aria-label="Site">
+      <a href="/datasets">Browse every dataset</a>
+      <a href="/methodology">How we compile this</a>
+      <a href="/api">Developer API access</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>UK offshore wind capacity by farm</h1>
+
+      <p>Operational offshore wind farms connected to the GB transmission network, as at the end of
+      Q4 2025. Capacity figures are nameplate, not load-factor adjusted. Farms below 100 MW are
+      excluded; see <a href="/methodology#thresholds">the methodology note</a> for the full
+      exclusion list.</p>
+
+      <table class="dataset">
+        <caption>Operational offshore wind farms, GB transmission network, Q4 2025</caption>
+        <thead>
+          <tr>
+            <th scope="col">Farm</th>
+            <th scope="col">Region</th>
+            <th scope="col">Capacity (MW)</th>
+            <th scope="col">Turbines</th>
+            <th scope="col">Commissioned</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Dogger Bank A</td>
+            <td>North Sea</td>
+            <td>1200</td>
+            <td>95</td>
+            <td>2024</td>
+          </tr>
+          <tr>
+            <td>Hornsea Two</td>
+            <td>North Sea</td>
+            <td>1320</td>
+            <td>165</td>
+            <td>2022</td>
+          </tr>
+          <tr>
+            <td>Seagreen</td>
+            <td>Firth of Forth</td>
+            <td>1075</td>
+            <td>114</td>
+            <td>2023</td>
+          </tr>
+          <tr>
+            <td>Moray East</td>
+            <td>Moray Firth</td>
+            <td>950</td>
+            <td>100</td>
+            <td>2022</td>
+          </tr>
+          <tr>
+            <td>Triton Knoll</td>
+            <td>North Sea</td>
+            <td>857</td>
+            <td>90</td>
+            <td>2021</td>
+          </tr>
+          <tr>
+            <td>Beatrice</td>
+            <td>Moray Firth</td>
+            <td>588</td>
+            <td>84</td>
+            <td>2019</td>
+          </tr>
+          <tr>
+            <td>Walney Extension</td>
+            <td>Irish Sea</td>
+            <td>659</td>
+            <td>87</td>
+            <td>2018</td>
+          </tr>
+          <tr>
+            <td>Burbo Bank Extension</td>
+            <td>Irish Sea</td>
+            <td>258</td>
+            <td>32</td>
+            <td>2017</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>The North Sea accounts for 3,377 MW of the 6,907 MW listed, or 49 per cent. Two further
+      farms — Dogger Bank B and Inch Cape — were energising at the reporting date and are therefore
+      absent from the table above; both are expected to appear in the Q2 2026 release.</p>
+
+      <h2>Notes on the capacity column</h2>
+
+      <p>Capacity is taken from the transmission entry capacity in the connection agreement, which
+      can differ from the developer's published figure where a farm is curtailed at the boundary. Where
+      the two disagree by more than five per cent the connection figure is used and the difference is
+      recorded in the source dataset.</p>
+
+      <table class="revisions">
+        <thead>
+          <tr>
+            <th scope="col">Release</th>
+            <th scope="col">Rows changed</th>
+            <th scope="col">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Q3 2025</td><td>2</td><td>Seagreen uprated after commissioning of final string</td></tr>
+          <tr><td>Q2 2025</td><td>1</td><td>Beatrice corrected from 588.0 to 588 MW</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </main>
+
+  <aside class="download-rail">
+    <h2>Download</h2>
+    <ul>
+      <li><a href="/datasets/offshore-wind.csv">CSV</a></li>
+      <li><a href="/datasets/offshore-wind.json">JSON</a></li>
+    </ul>
+  </aside>
+
+  <footer class="site-footer">
+    <p>Grid Register is an independent project. Data reused under the Open Government Licence.</p>
+  </footer>
+</body>
+</html>

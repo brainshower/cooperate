@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sequence generators — highlighted code fixture</title>
+  </head>
+  <body>
+    <nav id="site-nav" aria-label="Site">
+      <a href="/index.html">Documentation home</a>
+      <a href="/genindex.html">General index</a>
+      <a href="/py-modindex.html">Module index</a>
+      <a href="/search.html">Search page</a>
+      <a href="/download.html">Download</a>
+      <a href="/bugs.html">Report a bug</a>
+    </nav>
+
+    <div id="sphinxsidebar" role="navigation" aria-label="Main navigation">
+      <h3><a href="/docs/current/index.html">Table of contents</a></h3>
+      <ul>
+          <li><a href="/docs/current/numeric-types.html">Numeric types</a>
+            <ul>
+              <li><a href="/docs/current/numeric-types.html#integer-types">Integer types</a></li>
+              <li><a href="/docs/current/numeric-types.html#arbitrary-precision-numbers">Arbitrary precision numbers</a></li>
+              <li><a href="/docs/current/numeric-types.html#floating-point-types">Floating-point types</a></li>
+              <li><a href="/docs/current/numeric-types.html#serial-types">Serial types</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/monetary-types.html">Monetary types</a>
+            <ul>
+              <li><a href="/docs/current/monetary-types.html#currency-formatting">currency formatting</a></li>
+              <li><a href="/docs/current/monetary-types.html#locale-sensitivity">locale sensitivity</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/character-types.html">Character types</a>
+            <ul>
+              <li><a href="/docs/current/character-types.html#character-varying">character varying</a></li>
+              <li><a href="/docs/current/character-types.html#character">character</a></li>
+              <li><a href="/docs/current/character-types.html#text">text</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/binary-data-types.html">Binary data types</a>
+            <ul>
+              <li><a href="/docs/current/binary-data-types.html#bytea-hex-format">bytea hex format</a></li>
+              <li><a href="/docs/current/binary-data-types.html#bytea-escape-format">bytea escape format</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/date-time-types.html">Date/time types</a>
+            <ul>
+              <li><a href="/docs/current/date-time-types.html#date/time-input">Date/time input</a></li>
+              <li><a href="/docs/current/date-time-types.html#date/time-output">Date/time output</a></li>
+              <li><a href="/docs/current/date-time-types.html#time-zones">Time zones</a></li>
+              <li><a href="/docs/current/date-time-types.html#interval-input">Interval input</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/boolean-type.html">Boolean type</a>
+          </li>
+          <li><a href="/docs/current/enumerated-types.html">Enumerated types</a>
+            <ul>
+              <li><a href="/docs/current/enumerated-types.html#declaration-of-enumerated-types">Declaration of enumerated types</a></li>
+              <li><a href="/docs/current/enumerated-types.html#ordering">Ordering</a></li>
+              <li><a href="/docs/current/enumerated-types.html#type-safety">Type safety</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/geometric-types.html">Geometric types</a>
+            <ul>
+              <li><a href="/docs/current/geometric-types.html#points">Points</a></li>
+              <li><a href="/docs/current/geometric-types.html#lines">Lines</a></li>
+              <li><a href="/docs/current/geometric-types.html#line-segments">Line segments</a></li>
+              <li><a href="/docs/current/geometric-types.html#boxes">Boxes</a></li>
+              <li><a href="/docs/current/geometric-types.html#paths">Paths</a></li>
+              <li><a href="/docs/current/geometric-types.html#polygons">Polygons</a></li>
+              <li><a href="/docs/current/geometric-types.html#circles">Circles</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/network-address-types.html">Network address types</a>
+            <ul>
+              <li><a href="/docs/current/network-address-types.html#inet">inet</a></li>
+              <li><a href="/docs/current/network-address-types.html#cidr">cidr</a></li>
+              <li><a href="/docs/current/network-address-types.html#macaddr">macaddr</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/bit-string-types.html">Bit string types</a>
+          </li>
+          <li><a href="/docs/current/text-search-types.html">Text search types</a>
+            <ul>
+              <li><a href="/docs/current/text-search-types.html#tsvector">tsvector</a></li>
+              <li><a href="/docs/current/text-search-types.html#tsquery">tsquery</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/uuid-type.html">UUID type</a>
+          </li>
+          <li><a href="/docs/current/xml-type.html">XML type</a>
+            <ul>
+              <li><a href="/docs/current/xml-type.html#creating-xml-values">Creating XML values</a></li>
+              <li><a href="/docs/current/xml-type.html#encoding-handling">Encoding handling</a></li>
+              <li><a href="/docs/current/xml-type.html#accessing-xml-values">Accessing XML values</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/json-types.html">JSON types</a>
+            <ul>
+              <li><a href="/docs/current/json-types.html#json-input-and-output-syntax">JSON input and output syntax</a></li>
+              <li><a href="/docs/current/json-types.html#designing-json-documents">Designing JSON documents</a></li>
+              <li><a href="/docs/current/json-types.html#jsonb-containment">jsonb containment</a></li>
+              <li><a href="/docs/current/json-types.html#jsonb-indexing">jsonb indexing</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/arrays.html">Arrays</a>
+            <ul>
+              <li><a href="/docs/current/arrays.html#declaration-of-array-types">Declaration of array types</a></li>
+              <li><a href="/docs/current/arrays.html#array-value-input">Array value input</a></li>
+              <li><a href="/docs/current/arrays.html#accessing-arrays">Accessing arrays</a></li>
+              <li><a href="/docs/current/arrays.html#modifying-arrays">Modifying arrays</a></li>
+              <li><a href="/docs/current/arrays.html#searching-in-arrays">Searching in arrays</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/composite-types.html">Composite types</a>
+            <ul>
+              <li><a href="/docs/current/composite-types.html#declaration">Declaration</a></li>
+              <li><a href="/docs/current/composite-types.html#constructing">Constructing</a></li>
+              <li><a href="/docs/current/composite-types.html#accessing">Accessing</a></li>
+              <li><a href="/docs/current/composite-types.html#modifying">Modifying</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/range-types.html">Range types</a>
+            <ul>
+              <li><a href="/docs/current/range-types.html#built-in-range-types">Built-in range types</a></li>
+              <li><a href="/docs/current/range-types.html#examples">Examples</a></li>
+              <li><a href="/docs/current/range-types.html#inclusive-and-exclusive-bounds">Inclusive and exclusive bounds</a></li>
+              <li><a href="/docs/current/range-types.html#constructing-ranges">Constructing ranges</a></li>
+            </ul>
+          </li>
+          <li><a href="/docs/current/domain-types.html">Domain types</a>
+          </li>
+          <li><a href="/docs/current/object-identifier-types.html">Object identifier types</a>
+          </li>
+          <li><a href="/docs/current/pseudo-types.html">Pseudo-types</a>
+          </li>
+      </ul>
+      <h3>Navigation</h3>
+      <ul>
+        <li><a href="/docs/current/datatype-money.html">Next: Monetary types</a></li>
+        <li><a href="/docs/current/datatype.html">Previous: Data types</a></li>
+        <li><a href="/docs/current/index.html">Documentation index</a></li>
+        <li><a href="/docs/current/bookindex.html">General index</a></li>
+      </ul>
+      <h3>This page</h3>
+      <ul>
+        <li><a href="?format=html">Show as HTML</a></li>
+        <li><a href="?format=pdf">Show as PDF</a></li>
+        <li><a href="/docs/current/release.html">Release notes</a></li>
+      </ul>
+    </div>
+
+    <main>
+      <article>
+        <h1>Sequence generators</h1>
+
+        <p>
+          A sequence generator produces successive integers on demand and is the mechanism
+          behind the serial pseudo-types. Creating a column as <code>serial</code> is
+          shorthand: the server creates a sequence, gives the column a default drawn from
+          that sequence, and marks the sequence as owned by the column so the two are
+          dropped together.
+        </p>
+
+        <p>
+          A sequence is a special single-row table created with <code>CREATE SEQUENCE</code>.
+          It holds the last value the generator produced, the increment, and the bounds within
+          which it operates. Because a sequence is not transactional in the way ordinary tables
+          are, a value drawn from it is consumed even when the surrounding transaction rolls
+          back, which is why serial columns commonly show gaps. That behaviour is deliberate:
+          making the generator transactional would serialise every insert against it and remove
+          the concurrency it exists to provide.
+        </p>
+
+        <p>
+          The generated column is not constrained to be unique on its own. The default supplies
+          a distinct value on each insert, but nothing prevents a client from supplying its own,
+          and nothing prevents an update from setting a duplicate afterwards. Where uniqueness
+          matters it must be declared, either as a primary key or as a unique constraint, and
+          the sequence should be understood as a convenient source of candidate values rather
+          than a guarantee about the column that draws from it.
+        </p>
+
+        <!-- The defect this fixture exists for. Sphinx and Pygments emit a
+             <pre> containing <span> tokens and NO <code> element, so Turndown's
+             fenced-code rule — which tests firstChild.nodeName === 'CODE' —
+             never matches. The block is then treated as prose, and Markdown
+             escaping mangles the identifiers: `tablename_colname_seq` arrives
+             as ``_`tablename`_\__`colname`_\_seq``. -->
+        <div class="highlight-sql notranslate">
+          <div class="highlight"><pre class="highlight"><span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">tablename</span> <span class="p">(</span>
+    <span class="n">colname</span> <span class="nb">SERIAL</span>
+<span class="p">);</span>
+
+<span class="c1">-- is shorthand for:</span>
+<span class="k">CREATE</span> <span class="k">SEQUENCE</span> <span class="n">tablename_colname_seq</span> <span class="k">AS</span> <span class="nb">integer</span><span class="p">;</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> <span class="n">tablename</span> <span class="p">(</span>
+    <span class="n">colname</span> <span class="nb">integer</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="n">nextval</span><span class="p">(</span><span class="s1">'tablename_colname_seq'</span><span class="p">)</span>
+<span class="p">);</span>
+<span class="k">ALTER</span> <span class="k">SEQUENCE</span> <span class="n">tablename_colname_seq</span> <span class="k">OWNED</span> <span class="k">BY</span> <span class="n">tablename</span><span class="p">.</span><span class="n">colname</span><span class="p">;</span></pre></div>
+        </div>
+
+        <p>
+          The generated sequence is named after the table and column it serves, joined by
+          underscores. Those underscores are load-bearing: an identifier is not the same
+          identifier once emphasis markers have been inserted into the middle of it.
+        </p>
+
+        <h2>Selecting a range</h2>
+
+        <p>
+          The example below uses a set-returning function to produce a range of values and
+          rounds each one, which is the ordinary way to demonstrate rounding behaviour
+          without creating a table first.
+        </p>
+
+        <div class="highlight-sql notranslate">
+          <div class="highlight"><pre class="highlight"><span class="k">SELECT</span> <span class="n">x</span><span class="p">,</span> <span class="n">round</span><span class="p">(</span><span class="n">x</span><span class="p">::</span><span class="nb">numeric</span><span class="p">)</span> <span class="k">AS</span> <span class="n">num_round</span>
+<span class="k">FROM</span> <span class="n">generate_series</span><span class="p">(</span><span class="o">-</span><span class="mf">3.5</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">as</span> <span class="n">x</span><span class="p">;</span></pre></div>
+        </div>
+
+        <p>
+          Rounding deserves care because the two numeric families answer differently. The
+          arbitrary-precision type rounds halves away from zero, so a value exactly between two
+          representable results moves to the larger magnitude. The floating-point types round
+          halves to even, following the underlying platform, so the same input can land on
+          either neighbour depending on which is even. Neither behaviour is wrong; they answer
+          different questions, and a report that mixes them without saying so will disagree with
+          itself at the boundaries.
+        </p>
+
+        <p>
+          When the distinction matters — currency, invoicing, anything reconciled against an
+          external ledger — the arbitrary-precision type is the one to reach for, at the cost of
+          slower arithmetic. Where throughput dominates and small representational error is
+          acceptable, the floating-point types are considerably faster because they are
+          implemented in hardware rather than in software. The choice is a trade the schema
+          makes once and every query inherits.
+        </p>
+
+        <h2>A block that already declares its code</h2>
+
+        <p>
+          The control. This block is written the way Turndown already expects, with a
+          <code>code</code> element inside the <code>pre</code>, and must keep converting
+          exactly as it did before — the fix must not disturb markup that was already right.
+        </p>
+
+        <pre><code class="language-python">def make_default(table_name, column_name):
+    sequence = f"{table_name}_{column_name}_seq"
+    return f"nextval('{sequence}')"
+</code></pre>
+
+        <p>
+          Both forms describe the same underlying mechanism; only the markup that carries
+          them to the reader differs, and that difference should not be visible in the
+          extracted text.
+        </p>
+
+        <p>
+          In practice the two markup forms above appear side by side in the same generated
+          site: prose examples emitted by the documentation toolchain carry syntax highlighting,
+          while examples pasted into the source as literal blocks often do not. A reader should
+          not be able to tell which is which from the extracted text, and neither should a model
+          consuming it.
+        </p>
+
+      </article>
+    </main>
+
+    <aside id="related" aria-label="Related">
+
+      <h3>See also</h3>
+      <a href="/datatype.html">Data types</a>
+      <a href="/functions-sequence.html">Sequence manipulation functions</a>
+      <a href="/sql-createsequence.html">CREATE SEQUENCE</a>
+      <a href="/sql-altersequence.html">ALTER SEQUENCE</a>
+    </aside>
+
+    <footer id="site-footer">
+      <p>Documentation licensed under the PostgreSQL Licence.</p>
+      <p>Copyright 1996 to 2026, the PostgreSQL Global Development Group. Last updated on
+        24 August 2026. Created using a documentation generator.</p>
+      <a href="/support/versioning/">Versioning policy</a>
+      <a href="/docs/current/release.html">Release notes</a>
+      <a href="/about/press/">Press</a>
+      <a href="/community/">Community</a>
+      <a href="/legalnotice.html">Legal notice</a>
+      <a href="/privacy.html">Privacy policy</a>
+    </footer>
+  </body>
+</html>

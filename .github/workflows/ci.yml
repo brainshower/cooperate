@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+    # Without this, a hung step (e.g. a test leaving a child process that holds
+    # the step's stdout pipe open) runs until GitHub's 6-hour default. Bound it
+    # so CI fails fast and surfaces the culprit instead of hanging for hours.
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          # Pi RPC requires Node >=22.19; keep the regression harness on the
+          # same LTS line as the bundled runtime on every runner OS.
+          node-version: 22.19.0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install setuptools (needed by node-gyp)
+        run: pip install setuptools
+
+      # npm ci honors the committed package-lock.json so PR runs are
+      # deterministic — a fresh upstream release (pi publishes often) can't
+      # break an unrelated PR. It fails loudly if package.json and the
+      # lockfile drift out of sync; regenerate with `npm install` locally.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and start staged Pi RPC offline
+        run: |
+          npm run pi:tarball
+          node scripts/pi-rpc-smoke.mjs
+
+      - name: Verify bundled OAuth flow registration offline
+        run: node scripts/oauth-bundle-smoke.mjs
+
+      - name: Build
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Install OpenSSH server for loopback E2E
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v sshd >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y openssh-server
+          fi
+          sudo mkdir -p /run/sshd
+
+      - name: System OpenSSH loopback E2E
+        if: runner.os != 'Windows'
+        run: npm run test:ssh:loopback
+
+      - name: Electron smoke test (macOS only)
+        if: matrix.os == 'macos-latest'
+        run: npm run test:smoke:electron
+
+      # NOTE: the Playwright e2e suite is intentionally NOT run here. The content-
+      # search specs drive the real local runtime daemon, whose ripgrep ships in
+      # the runtime tarball — building that tarball (node-pty compile + node/rg
+      # download + pi bundle) adds ~5min to every PR. The release workflow builds
+      # the tarball anyway, so e2e runs there instead (see release.yml). Keep this
+      # PR gate fast: build + typecheck + unit + smoke.

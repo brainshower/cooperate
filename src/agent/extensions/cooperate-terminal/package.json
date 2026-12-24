@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}terminal",
+  "description": "Visible canvas terminal tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

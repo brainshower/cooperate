@@ -1,0 +1,15 @@
+{
+  "format": "csv",
+  "delimiter": "<, or ; or a tab; detected if left out>",
+  "decimal": "<. or , for numbers like 4,80>",
+  "dateFormat": "<the file's own, such as DD.MM.YYYY; leave out for YYYY-MM-DD>",
+  "headerRow": 1,
+  "identifier": "<the field that picks out one row>",
+  "fields": {
+    "<fieldName>": { "column": "<header text exactly>", "type": "text", "required": true },
+    "<aNumber>":   { "column": "<header>", "type": "number", "min": 0, "decimals": 2 },
+    "<aDate>":     { "column": "<header>", "type": "date" },
+    "<aYesNo>":    { "column": "<header>", "type": "yesno", "values": ["<yes word>", "<no word>"] },
+    "<aChoice>":   { "column": "<header>", "type": "choice", "allowed": ["<value>", "<value>"] }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  // Type-checks the Playwright E2E specs and fixtures (the app tsconfig covers src/).
+  // The renderer harness and shared types are included for window.__cateE2E and the
+  // types the specs import.
+  "extends": "../tsconfig.json",
+  // The perf and profile fixtures import plain .mjs helpers from scripts/; infer
+  // their types rather than check them (as config/tsconfig.profile-check.json does).
+  "compilerOptions": { "allowJs": true, "checkJs": false },
+  "include": ["../e2e/**/*.ts", "../src/**/*.d.ts", "../src/renderer/lib/e2eHarness.ts"],
+  "exclude": ["../node_modules", "../dist"]
+}

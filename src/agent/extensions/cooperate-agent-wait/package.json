@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}agent-wait",
+  "description": "{{brand.name}} event-driven worker wait and bounded rate-limit pause",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

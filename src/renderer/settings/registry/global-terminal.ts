@@ -1,0 +1,52 @@
+import type { SettingEntry } from './types'
+export const globalTerminal = [
+  {
+    screen: 'global',
+    section: 'terminal',
+    kind: 'row',
+    anchor: 'default-shell',
+    labelKey: 'settings:terminal.shell.label',
+    descriptionKey: 'settings:terminal.shell.description',
+  },
+  {
+    screen: 'global',
+    section: 'terminal',
+    kind: 'row',
+    anchor: 'scroll-speed',
+    labelKey: 'settings:terminal.scrollSpeed.label',
+    descriptionKey: 'settings:terminal.scrollSpeed.description',
+  },
+  {
+    screen: 'global',
+    section: 'terminal',
+    kind: 'row',
+    anchor: 'text-contrast',
+    labelKey: 'settings:terminal.contrast.label',
+    descriptionKey: 'settings:terminal.contrast.description',
+  },
+  {
+    screen: 'global',
+    section: 'terminal',
+    kind: 'row',
+    anchor: 'blink-cursor',
+    labelKey: 'settings:terminal.cursorBlink.label',
+    descriptionKey: 'settings:terminal.cursorBlink.description',
+  },
+  {
+    screen: 'global',
+    section: 'terminal',
+    kind: 'row',
+    anchor: 'use-option-as-meta',
+    platforms: ['mac'],
+    labelKey: 'settings:terminal.optionIsMeta.label',
+    descriptionKey: 'settings:terminal.optionIsMeta.description',
+  },
+  {
+    screen: 'global',
+    section: 'terminal',
+    kind: 'row',
+    anchor: 'auto-suspend-idle-background-terminals',
+    labelKey: 'settings:terminal.autoSuspend.label',
+    descriptionKey: 'settings:terminal.autoSuspend.description',
+  },
+] as const satisfies readonly SettingEntry[]

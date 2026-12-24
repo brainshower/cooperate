@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}file-observation",
+  "description": "Private pre-execution file metadata for the agent overview",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

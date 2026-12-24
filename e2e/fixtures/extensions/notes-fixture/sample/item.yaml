@@ -1,0 +1,5 @@
+kind: board
+name: Sample board
+description: Notes the fixture shows when nothing real is open.
+settings: {}
+formatVersion: 1

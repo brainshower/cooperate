@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}team",
+  "description": "{{brand.name}} worker fan-out, typed outcomes and scoped termination",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

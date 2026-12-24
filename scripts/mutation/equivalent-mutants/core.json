@@ -1,0 +1,90 @@
+[
+  {
+    "file": "src/main/actions/runner.ts",
+    "line": 107,
+    "column": 93,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "When the change option is absent both fallback strings fail the exact ch_ plus sixteen hexadecimal digits validation and return the same expired refusal before reading a file."
+  },
+  {
+    "file": "src/main/actions/runner.ts",
+    "line": 141,
+    "column": 9,
+    "source": "d.type !== 'choice'",
+    "replacement": "false",
+    "reason": "The install checker accepts from only on a choice. Every non-choice installed input therefore reaches the same continue through the empty from condition."
+  },
+  {
+    "file": "src/main/actions/runner.ts",
+    "line": 199,
+    "column": 79,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "The install checker requires every action to declare uses as an array. This nullish fallback cannot be selected by an installed action, including an action with zero sources."
+  },
+  {
+    "file": "src/main/actions/runner.ts",
+    "line": 247,
+    "column": 64,
+    "source": "workspace?.bindings[source]?.entryId",
+    "replacement": "workspace?.bindings[source].entryId",
+    "reason": "A source the plan writes is one the action uses, and an action with a workspace is refused before it runs when one it uses has no binding."
+  },
+  {
+    "file": "src/main/actions/runner.ts",
+    "line": 319,
+    "column": 78,
+    "source": "st.prepared?.discard?.()",
+    "replacement": "st.prepared?.discard()",
+    "reason": "Prepared writes define discard. If an erroneous connector omits that method, the changed call throws a TypeError inside the cleanup-only catch, yielding the same subsequent rollback."
+  },
+  {
+    "file": "src/main/actions/runner.ts",
+    "line": 319,
+    "column": 78,
+    "source": "st.prepared?.discard",
+    "replacement": "st.prepared.discard",
+    "reason": "A staged source has a prepared write. If an erroneous connector omitted it, the changed access throws inside the cleanup-only catch and the same remaining rollback still runs."
+  },
+  {
+    "file": "src/main/sources/engines/rules.ts",
+    "line": 22,
+    "column": 51,
+    "source": "{ problem: '{{problem}}' }",
+    "replacement": "{}",
+    "reason": "The messages are resolved without a value for a placeholder: i18next then leaves it as written, which is the same text."
+  },
+  {
+    "file": "src/main/sources/engines/rules.ts",
+    "line": 22,
+    "column": 121,
+    "source": "{ problem: '{{problem}}', detail: '{{detail}}' }",
+    "replacement": "{}",
+    "reason": "The messages are resolved without a value for a placeholder: i18next then leaves it as written, which is the same text."
+  },
+  {
+    "file": "src/main/sources/fileSafety.ts",
+    "line": 87,
+    "column": 88,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "The missing errno fallback is compared only with EACCES, EPERM and EROFS. Both strings miss every entry, and the original error is rethrown."
+  },
+  {
+    "file": "src/main/sources/safeWrite.ts",
+    "line": 10,
+    "column": 9,
+    "source": "error instanceof SourceError && error.code === 'no-file'",
+    "replacement": "error instanceof SourceError || error.code === 'no-file'",
+    "reason": "The resolved-target helper creates SourceError only with code no-file for ENOENT. Other realpathSync failures are Node system errors with uppercase errno codes, so both conditions accept precisely the translated missing-file case."
+  },
+  {
+    "file": "src/main/sources/safeWrite.ts",
+    "line": 10,
+    "column": 41,
+    "source": "error.code === 'no-file'",
+    "replacement": "true",
+    "reason": "The sole SourceError thrown by the resolved-target helper is the translation of ENOENT to no-file. The preceding instanceof check excludes all native realpathSync failures."
+  }
+]

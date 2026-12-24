@@ -1,0 +1,19 @@
+.tool-approval-card { border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; border: 1px solid color-mix(in srgb, var(--status-needs-input) 45%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-needs-input) 8%, transparent); }
+.tool-approval-card h3 { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; }
+.tool-approval-card p { font-size: 12.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-approval-card .external-tools-mark { width: 22px; height: 22px; border-radius: 5px; }
+.external-tool-mark { display: inline-grid; place-items: center; flex-shrink: 0; color: var(--text-secondary); }
+.tool-approval-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.tool-approval-buttons button { min-height: 30px; padding: 0 9px; border-radius: 7px; font-size: 12.5px; font-weight: 500; }
+.tool-approval-buttons :disabled { opacity: .4; }
+.tool-approval-review { background: var(--surface-3); border: 1px solid var(--border-strong); }
+.tool-approval-review[aria-pressed=true] { background: var(--text-primary); color: var(--surface-0); }
+.activity-external-icon { width: 14px; height: 14px; display: grid; place-items: center; flex-shrink: 0; }
+.activity-external-icon .external-tools-mark { width: 14px; height: 14px; border-radius: 4px; font-size: 8px; }
+.activity-external-icon svg { width: 14px; height: 14px; }
+[data-activity-failed] .activity-external-icon { border-radius: 4px; box-shadow: 0 0 0 1.5px var(--status-failed); }
+.external-tool-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; margin: 2px 0 6px 21px; padding: 6px 10px; border-radius: 6px; background: color-mix(in srgb, var(--status-failed) 10%, transparent); font-size: 12px; }
+.external-tool-banner[data-refused] { background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+.external-tool-banner > svg { color: var(--status-failed); flex-shrink: 0; }
+.external-tool-banner[data-refused] > svg { color: var(--text-muted); }
+.external-tool-banner > button { min-height: 24px; color: var(--link); font-weight: 500; }

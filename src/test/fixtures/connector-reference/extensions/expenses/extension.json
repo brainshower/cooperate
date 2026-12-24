@@ -1,0 +1,137 @@
+{
+  "id": "expenses",
+  "name": "Expenses",
+  "whenToUse": "Keep your business expenses in the CSV your bank exports: add an expense, change its category, mark whether you have the receipt, and see each category's total for a month.",
+  "data": { "recordKinds": {} },
+  "sources": {
+    "expenses": {
+      "title": "Expenses file",
+      "meaning": "Your business expenses, one per line, as your bank exports them (expenses.csv), with a number (Nr) for each expense. The extension adds expenses and changes their category and receipt mark.",
+      "kind": "spreadsheet",
+      "formats": ["csv"],
+      "access": "read-write",
+      "contract": "sources/expenses.contract.json"
+    }
+  },
+  "actions": {
+    "add-expense": {
+      "title": "Add expense",
+      "description": "Adds an expense at the end of the file, numbered one higher than the highest number there. A new expense has no receipt unless you say so.",
+      "access": "write",
+      "uses": ["expenses"],
+      "inputs": {
+        "date": { "type": "date", "default": "today", "meaning": "The day you paid. Leave it out for today." },
+        "description": { "type": "text", "required": true, "meaning": "Who you paid or what for, as it should appear in the file." },
+        "amount": { "type": "number", "required": true, "min": 0.01, "meaning": "What you paid, in euros, such as 12.50. It's rounded to the cent." },
+        "category": { "type": "choice", "from": "expenses.category", "required": true, "meaning": "The expense's category." },
+        "has-receipt": { "type": "yesno", "default": false, "meaning": "Yes if you have the receipt." }
+      },
+      "returns": { "type": "record", "of": "expenses", "meaning": "The new expense, with its number." },
+      "examples": [
+        { "meaning": "Add an expense with its receipt", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "date": "2026-11-24", "description": "Papeterie Bogen", "amount": 31.9, "category": "Büro", "has-receipt": true },
+          "then": [{ "added": { "nr": 105, "date": "2026-11-24", "description": "Papeterie Bogen", "amount": 31.9, "category": "Büro", "receipt": true } },
+                   { "record": "5", "fields": { "description": "Druckerei Satz", "amount": 140 } }] },
+        { "meaning": "Add today's expense without a receipt", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "description": "Kiosk; Zeitung", "amount": 3.456, "category": "Essen" },
+          "then": [{ "added": { "nr": 105, "date": "2026-11-25", "description": "Kiosk; Zeitung", "amount": 3.46, "category": "Essen", "receipt": false } }] },
+        { "meaning": "The first expense in a file with only the five original ones is number 6", "replace": { "expenses.csv": "expenses-with-nr.csv" }, "data": "as-is",
+          "input": { "date": "2026-11-26", "description": "Druckerei Satz", "amount": 140, "category": "Büro", "has-receipt": true },
+          "then": [{ "added": { "nr": 6, "date": "2026-11-26", "amount": 140, "receipt": true } }] },
+        { "meaning": "A category that isn't in the list is refused", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "description": "Software", "amount": 10, "category": "Software" }, "expect": "invalid-input", "help": false },
+        { "meaning": "An amount of zero is refused", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "description": "Nichts", "amount": 0, "category": "Büro" }, "expect": "invalid-input", "help": false },
+        { "meaning": "A date that doesn't exist is refused", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "date": "2026-02-30", "description": "Bahn", "amount": 5, "category": "Reise" }, "expect": "invalid-input", "help": false },
+        { "meaning": "Before the file has an Nr column, nothing can be added", "data": "as-is",
+          "input": { "description": "Papeterie Bogen", "amount": 31.9, "category": "Büro" }, "expect": "contract", "help": false }
+      ]
+    },
+    "set-category": {
+      "title": "Change category",
+      "description": "Changes an expense's category. Fails if there's no expense with that number.",
+      "access": "write",
+      "uses": ["expenses"],
+      "inputs": {
+        "expense": { "type": "record", "in": "expenses", "required": true, "meaning": "The expense's number (Nr)." },
+        "category": { "type": "choice", "from": "expenses.category", "required": true, "meaning": "Its new category." }
+      },
+      "returns": { "type": "record", "of": "expenses", "meaning": "The expense, with its new category." },
+      "errors": { "not-found": "There's no expense with that number." },
+      "examples": [
+        { "meaning": "Move a café bill to Büro", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "expense": "4", "category": "Büro" },
+          "then": [{ "record": "4", "fields": { "category": "Büro", "amount": 12.5, "receipt": false, "date": "2026-11-19" } },
+                   { "record": "3", "fields": { "category": "Büro", "receipt": true } },
+                   { "record": "1", "fields": { "category": "Essen" } }] },
+        { "meaning": "Change the expense whose description has a semicolon in it", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "expense": "2", "category": "Büro" },
+          "then": [{ "record": "2", "fields": { "category": "Büro", "description": "Bahn; Monatskarte", "amount": 89 } }] },
+        { "meaning": "Change one of the added test expenses", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "expense": "103", "category": "Büro" },
+          "then": [{ "record": "103", "fields": { "category": "Büro", "description": "Taxi; Flughafen", "date": "2026-11-30" } }] },
+        { "meaning": "No such expense", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "expense": "99", "category": "Büro" }, "expect": "not-found", "help": false }
+      ]
+    },
+    "mark-receipt": {
+      "title": "Mark receipt",
+      "description": "Marks whether you have an expense's receipt. Fails if there's no expense with that number.",
+      "access": "write",
+      "uses": ["expenses"],
+      "inputs": {
+        "expense": { "type": "record", "in": "expenses", "required": true, "meaning": "The expense's number (Nr)." },
+        "has-receipt": { "type": "yesno", "required": true, "meaning": "Yes if you have the receipt, no if you don't." }
+      },
+      "returns": { "type": "record", "of": "expenses", "meaning": "The expense, with its receipt mark." },
+      "errors": { "not-found": "There's no expense with that number." },
+      "examples": [
+        { "meaning": "Mark that you have the bakery receipt", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "expense": "1", "has-receipt": true },
+          "then": [{ "record": "1", "fields": { "receipt": true, "category": "Essen", "amount": 4.8 } },
+                   { "record": "4", "fields": { "receipt": false } }] },
+        { "meaning": "Mark a receipt as missing", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "expense": "3", "has-receipt": false },
+          "then": [{ "record": "3", "fields": { "receipt": false, "amount": 23.45, "category": "Büro" } }] },
+        { "meaning": "Marking a receipt that's already marked changes nothing", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "expense": "2", "has-receipt": true },
+          "then": [{ "record": "2", "fields": { "receipt": true } }] },
+        { "meaning": "No such expense", "replace": { "expenses.csv": "expenses-with-nr.csv" },
+          "input": { "expense": "99", "has-receipt": true }, "expect": "not-found", "help": false }
+      ]
+    },
+    "month-totals": {
+      "title": "Totals for a month",
+      "description": "Each category's total in a month, A to Z, and the month's total. Categories with no expenses that month are left out. An expense whose amount can't be read is counted as unreadable, not added.",
+      "access": "read",
+      "uses": ["expenses"],
+      "inputs": {
+        "month": { "type": "date", "default": "today", "meaning": "Any day in the month. Leave it out for this month." }
+      },
+      "returns": { "type": "object", "meaning": "The month (YYYY-MM), one entry per category with its total in euros and how many expenses it has, the month's total, and how many expenses that month have an amount that can't be read." },
+      "examples": [
+        { "meaning": "This month's totals", "replace": { "expenses.csv": "expenses-with-nr.csv" }, "input": {},
+          "then": [{ "value": { "month": "2026-11", "total": 308.25, "unreadable": 0, "categories": [
+            { "category": "Büro", "total": 163.45, "count": 2 },
+            { "category": "Essen", "total": 17.3, "count": 2 },
+            { "category": "Reise", "total": 127.5, "count": 2 } ] } }] },
+        { "meaning": "October, up to its last day", "replace": { "expenses.csv": "expenses-with-nr.csv" }, "input": { "month": "2026-10-01" },
+          "then": [{ "value": { "month": "2026-10", "total": 10.3, "categories": [
+            { "category": "Büro", "total": 7.2, "count": 1 },
+            { "category": "Essen", "total": 3.1, "count": 1 } ] } }] },
+        { "meaning": "December, from its first day", "replace": { "expenses.csv": "expenses-with-nr.csv" }, "input": { "month": "2026-12-31" },
+          "then": [{ "value": { "month": "2026-12", "total": 9.9, "categories": [{ "category": "Essen", "total": 9.9, "count": 1 }] } }] },
+        { "meaning": "A month with no expenses", "replace": { "expenses.csv": "expenses-with-nr.csv" }, "input": { "month": "2025-11-15" },
+          "then": [{ "value": { "month": "2025-11", "total": 0, "unreadable": 0, "categories": [] } }] },
+        { "meaning": "An amount written with a dot is counted as unreadable, not added", "replace": { "expenses.csv": "expenses-bad-amount.csv" }, "input": { "month": "2026-11-01" }, "data": "as-is",
+          "then": [{ "value": { "month": "2026-11", "total": 257.25, "unreadable": 1, "categories": [
+            { "category": "Büro", "total": 163.45, "count": 2 },
+            { "category": "Essen", "total": 4.8, "count": 1 },
+            { "category": "Reise", "total": 89, "count": 1 } ] } }] },
+        { "meaning": "Before the file has an Nr column, it can't be read", "input": {}, "data": "as-is", "expect": "contract", "help": false }
+      ]
+    }
+  },
+  "skills": []
+}

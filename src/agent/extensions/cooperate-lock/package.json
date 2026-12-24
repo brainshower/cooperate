@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}lock",
+  "description": "{{brand.name}} session-scoped resource locks and service semaphores",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

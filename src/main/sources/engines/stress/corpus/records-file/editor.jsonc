@@ -1,0 +1,10 @@
+{
+	// Labels maintained by another application.
+	"library": {
+		"items": [
+			{"id":"a","name":"First","vendor":{"preserve":"\u0041"},"cost":1.00},
+			{"id":"b","name":"Second","vendor":{"keep":true}},
+		],
+	},
+	"edition": 2,
+}

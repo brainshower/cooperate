@@ -1,0 +1,46 @@
+{
+  "format": "xlsx",
+  "sheet": "Stock",
+  "headerRow": 2,
+  "identifier": "sku",
+  "end": "blank-row",
+  "fields": {
+    "sku": {
+      "column": "SKU",
+      "type": "text",
+      "required": true
+    },
+    "name": {
+      "column": "Item",
+      "type": "text",
+      "required": true
+    },
+    "location": {
+      "column": "Location",
+      "type": "choice",
+      "required": true,
+      "allowedFrom": {
+        "sheet": "Locations",
+        "range": "A1:A20"
+      }
+    },
+    "quantity": {
+      "column": "Quantity",
+      "type": "number",
+      "required": true,
+      "min": 0,
+      "whole": true
+    },
+    "reorderAt": {
+      "column": "Reorder at",
+      "type": "number",
+      "required": true,
+      "min": 0,
+      "whole": true
+    },
+    "lastCounted": {
+      "column": "Last counted",
+      "type": "date"
+    }
+  }
+}

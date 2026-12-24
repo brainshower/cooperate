@@ -1,0 +1,9 @@
+{"type":"session","version":3,"id":"01a0925d-d7bb-79bb-b8fc-173ba951c5f1","timestamp":"2026-09-11T21:26:58.747Z","cwd":"/cate-fixture-workspace"}
+{"type":"model_change","id":"6de1ee1b","parentId":null,"timestamp":"2026-09-11T21:26:58.749Z","provider":"faux","modelId":"faux-1"}
+{"type":"thinking_level_change","id":"48042be2","parentId":"6de1ee1b","timestamp":"2026-09-11T21:26:58.749Z","thinkingLevel":"high"}
+{"type":"session_info","id":"e1b68cbe","parentId":"48042be2","timestamp":"2026-09-11T21:26:58.749Z","name":"Fixture 0.80.6"}
+{"type":"message","id":"1187e68c","parentId":"e1b68cbe","timestamp":"2026-09-11T21:26:58.749Z","message":{"role":"user","content":"First fixture question","timestamp":1789162018749}}
+{"type":"message","id":"30068b0d","parentId":"1187e68c","timestamp":"2026-09-11T21:26:58.749Z","message":{"role":"assistant","content":[{"type":"text","text":"First fixture answer"}],"api":"faux","provider":"faux","model":"faux-1","usage":{"input":10,"output":5,"cacheRead":0,"cacheWrite":0,"totalTokens":15,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0}},"stopReason":"stop","timestamp":1789162018749}}
+{"type":"message","id":"b9ba7289","parentId":"30068b0d","timestamp":"2026-09-11T21:26:58.750Z","message":{"role":"user","content":"Second fixture question","timestamp":1789162018750}}
+{"type":"message","id":"3b0779b9","parentId":"b9ba7289","timestamp":"2026-09-11T21:26:58.751Z","message":{"role":"assistant","content":[{"type":"text","text":"Second fixture answer"}],"api":"faux","provider":"faux","model":"faux-1","usage":{"input":10,"output":5,"cacheRead":0,"cacheWrite":0,"totalTokens":15,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0}},"stopReason":"stop","timestamp":1789162018751}}
+{"type":"compaction","id":"6c5db554","parentId":"3b0779b9","timestamp":"2026-09-11T21:26:58.751Z","summary":"The first question was answered.","firstKeptEntryId":"b9ba7289","tokensBefore":200}

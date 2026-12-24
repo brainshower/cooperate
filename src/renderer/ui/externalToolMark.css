@@ -1,0 +1,17 @@
+.external-tools-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tool-icon-color) 30%, var(--surface-3));
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.external-tools-mark[data-icon-kind=brand] { background: var(--surface-2); }
+.external-tools-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.external-tools-mark svg { max-width: 85%; max-height: 85%; }

@@ -1,0 +1,13 @@
+# Library export
+library:
+  items:
+    - id: a
+      name: First # label
+      vendor: &label
+        multiline: |
+          A line
+          Another line
+    - id: b
+      name: Second
+      inherited: *label
+edition: 2

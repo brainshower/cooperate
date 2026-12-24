@@ -1,0 +1,56 @@
+{
+  "format": "xlsx",
+  "sheet": "<the sheet's name; leave out for csv>",
+  "table": "<the Excel table's name, if the list is one; then leave out headerRow>",
+  "headerRow": 1,
+  "identifier": "<the field that picks out one row>",
+  "end": "blank-row",
+  "fields": {
+    "<fieldName>": {
+      "column": "<header text exactly>",
+      "type": "text",
+      "required": true
+    },
+    "<aChoice>": {
+      "column": "<header>",
+      "type": "choice",
+      "allowed": [
+        "<value>",
+        "<value>"
+      ]
+    },
+    "<aListedChoice>": {
+      "column": "<header>",
+      "type": "choice",
+      "allowedFrom": {
+        "sheet": "<sheet with the list>",
+        "range": "A1:A50"
+      }
+    },
+    "<aNumber>": {
+      "column": "<header>",
+      "type": "number",
+      "min": 0,
+      "whole": true
+    },
+    "<aDate>": {
+      "column": "<header>",
+      "type": "date"
+    },
+    "<aList>": {
+      "column": "<header>",
+      "type": "list",
+      "separator": ", "
+    },
+    "<aMoney>": {
+      "column": "<header>",
+      "type": "number",
+      "decimals": 2
+    }
+  },
+  "values": {
+    "<aValue>": {
+      "name": "<a defined name, or use sheet and cell>"
+    }
+  }
+}

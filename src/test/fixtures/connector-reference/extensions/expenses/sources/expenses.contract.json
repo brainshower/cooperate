@@ -1,0 +1,16 @@
+{
+  "format": "csv",
+  "delimiter": ";",
+  "decimal": ",",
+  "dateFormat": "DD.MM.YYYY",
+  "headerRow": 1,
+  "identifier": "nr",
+  "fields": {
+    "nr":          { "column": "Nr", "type": "number", "whole": true, "min": 1, "required": true },
+    "date":        { "column": "Datum", "type": "date", "required": true },
+    "description": { "column": "Beschreibung", "type": "text", "required": true },
+    "amount":      { "column": "Betrag", "type": "number", "min": 0, "decimals": 2, "required": true },
+    "category":    { "column": "Kategorie", "type": "choice", "allowed": ["Büro", "Essen", "Reise"], "required": true },
+    "receipt":     { "column": "Beleg", "type": "yesno", "values": ["ja", "nein"], "required": true }
+  }
+}

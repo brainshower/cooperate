@@ -1,0 +1,159 @@
+/* The Voice view (Voice Interface Build Spec C-9 … C-23). Every colour is a
+   Cate token; every translucent colour is one of B.1's tint recipes. */
+
+/* C-9 — shell */
+.voice-view { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; background: var(--canvas-bg); }
+.voice-body { position: relative; display: flex; flex: 1; min-height: 0; }
+.voice-body[hidden] { display: none; }
+.voice-conversation { display: flex; flex: 1; flex-direction: column; min-height: 0; min-width: 0; }
+.voice-thread-empty { display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; padding: 0 24px; }
+.voice-start-hint { margin: 0; max-width: 240px; font-size: 12px; line-height: 20px; text-align: center; color: var(--text-muted); }
+.voice-start-key { display: inline-block; margin: 0 2px; padding: 0 5px; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--surface-2); font-family: inherit; font-size: 11px; line-height: 16px; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+
+/* C-10 — row one */
+.voice-row-one { display: flex; flex-shrink: 0; align-items: center; gap: 4px; height: 34px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-0); box-sizing: border-box; }
+.voice-row-title { font-size: 11px; font-weight: 650; line-height: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+.voice-row-spacer { flex: 1; }
+.voice-row-button { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 8px; color: var(--text-secondary); }
+.voice-row-button:hover { background: var(--surface-hover); }
+.voice-row-button[data-on="true"] { background: var(--surface-hover-strong); color: var(--text-primary); }
+.voice-overview { display: inline-flex; flex-shrink: 0; }
+.voice-overview[data-dim="true"] { opacity: .35; }
+
+/* C-11 — setup states */
+.voice-setup { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 0; padding: 24px; text-align: center; }
+.voice-setup-tile { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-secondary); box-sizing: border-box; }
+.voice-setup-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+.voice-setup .voice-button { margin-top: 6px; }
+
+/* Buttons of the strip and the setup states */
+.voice-button { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface-3); font-size: 11px; line-height: normal; white-space: nowrap; color: var(--text-primary); }
+.voice-button.is-primary { border-color: rgb(var(--agent-rgb) / .45); background: rgb(var(--agent-rgb) / .2); }
+.voice-button:disabled { opacity: .45; }
+
+/* C-15 — header block: the focus bar is the one left bar in the live view */
+.voice-header { flex-shrink: 0; background: var(--surface-1); box-shadow: inset 3px 0 0 var(--voice-continue); }
+
+/* C-12 — recording card */
+.voice-reccard { --voice-mode: var(--voice-new); flex-shrink: 0; margin: 0 10px 10px; padding: 12px 13px 13px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--voice-mode) 60%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--voice-mode) 28%, transparent), color-mix(in srgb, var(--voice-mode) 12%, transparent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--voice-mode) 12%, transparent); }
+.voice-reccard[data-voice-mode="continue"] { --voice-mode: var(--voice-continue); }
+.voice-reccard-mode { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 750; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--voice-mode); }
+.voice-reccard-context { display: flex; min-width: 0; margin-top: 9px; }
+.voice-reccard-level { display: flex; align-items: center; gap: 10px; height: 18px; margin-top: 10px; }
+.voice-recdot { flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--voice-recording); box-shadow: 0 0 0 4px color-mix(in srgb, var(--voice-recording) 22%, transparent); }
+.voice-bars { display: flex; align-items: center; gap: 2px; height: 18px; }
+.voice-bars > span { flex-shrink: 0; width: 3px; border-radius: 2px; background: var(--text-primary); opacity: .8; }
+.voice-timer { margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; line-height: 13px; color: var(--text-secondary); }
+/* Voice Models C-12 — words as you speak: 13.5/21, at most four lines with the newest in view, the tail a step dimmer. */
+.voice-reccard-words { display: flex; flex-direction: column; justify-content: flex-end; margin: 10px 0 0; max-height: 84px; overflow: hidden; font-size: 13.5px; line-height: 21px; color: var(--text-primary); overflow-wrap: anywhere; }
+.voice-reccard-words:empty { margin-top: 0; }
+.voice-reccard-unsettled { color: var(--text-secondary); }
+.voice-reccard-actions { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.voice-reccard-actions button { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: color-mix(in srgb, black 25%, transparent); font-size: 10.5px; line-height: normal; color: var(--text-primary); }
+.voice-reccard-actions button:hover { background: var(--surface-hover-strong); }
+/* DGAP-012 (ruling B): the artboard's black 25% is a dark-theme recess; a light
+   theme raises the buttons on surface-0 instead, and hover darkens them. */
+:root[data-theme="light"] .voice-reccard-actions button { background: color-mix(in srgb, var(--surface-0) 70%, transparent); }
+:root[data-theme="light"] .voice-reccard-actions button:hover { background: var(--surface-hover-strong); }
+.voice-view kbd.voice-kbd { margin-left: 4px; padding: 0 5px; border-radius: 6px; border: 1px solid var(--border-subtle); border-bottom-width: 2px; background: var(--surface-3); font-family: inherit; font-size: 9.5px; font-weight: 400; line-height: normal; color: var(--text-secondary); }
+
+/* C-13 — include chip */
+.voice-include { display: inline-flex; align-items: center; gap: 6px; height: 24px; max-width: 100%; min-width: 0; padding: 0 9px 0 5px; border-radius: 7px; border: 1px dashed var(--border-strong); background: transparent; box-sizing: border-box; font-size: 11.5px; font-weight: 400; line-height: normal; color: var(--text-muted); cursor: pointer; }
+.voice-include:hover { border-color: color-mix(in srgb, var(--voice-continue) 80%, transparent); background: color-mix(in srgb, var(--voice-continue) 10%, transparent); color: var(--text-secondary); }
+.voice-include[data-included="true"] { border: 1px solid color-mix(in srgb, var(--voice-continue) 90%, transparent); background: color-mix(in srgb, var(--voice-continue) 20%, transparent); font-weight: 600; color: var(--text-primary); }
+.voice-include-box { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--border-strong); box-sizing: border-box; font-size: 12px; font-weight: 400; line-height: 1; color: var(--text-secondary); }
+.voice-include[data-included="true"] .voice-include-box { border-color: var(--voice-continue); background: var(--voice-continue); color: var(--text-on-accent); }
+.voice-include-kind { flex-shrink: 0; font-size: 8.5px; font-weight: 400; letter-spacing: .5px; text-transform: uppercase; color: var(--voice-include-panel, var(--text-muted)); }
+.voice-include-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-composer-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 8px 0; }
+
+/* C-14 — user message: "+ context" and Transcribing… */
+.voice-context-marker { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--voice-continue) 12%, transparent); font-size: 9px; font-weight: 650; letter-spacing: .5px; text-transform: uppercase; color: var(--voice-continue); }
+.voice-transcribing { font-style: italic; color: var(--text-muted); }
+
+/* C-16 — Skipped line: neutral, in ToolCard's one-line form */
+.voice-skipped { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 12px; line-height: 1.5; }
+.voice-skipped > svg { flex-shrink: 0; color: var(--text-muted); }
+.voice-skipped-word { font-weight: 600; color: var(--text-secondary); }
+.voice-skipped-tool { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; text-decoration: line-through; text-decoration-color: var(--text-muted); opacity: .75; color: color-mix(in srgb, var(--text-primary) 90%, transparent); }
+.voice-skipped-why { color: var(--text-muted); }
+
+/* C-17 — Finished row */
+.voice-finished { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; border: 1px solid color-mix(in srgb, var(--status-finished) 40%, transparent); background: color-mix(in srgb, var(--status-finished) 8%, transparent); font-size: 11.5px; line-height: 13px; }
+.voice-finished > svg { flex-shrink: 0; color: var(--status-finished); }
+.voice-finished-label { font-weight: 650; color: var(--status-finished); }
+.voice-finished-duration { font-size: 10.5px; line-height: 12px; color: var(--text-muted); }
+
+/* C-18 — composer slot */
+.voice-composer { flex-shrink: 0; padding: 0 10px 10px; }
+
+/* C-19 — failure strip */
+.voice-strip { flex-shrink: 0; border-top: 1px solid var(--border-subtle); font-size: 11.5px; line-height: normal; color: var(--text-primary); }
+.voice-strip-line { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+.voice-strip-glyph { flex-shrink: 0; color: var(--text-muted); }
+.voice-strip-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.voice-strip-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 2px 12px 8px; }
+.voice-strip[data-variant="error"] { border-top-color: color-mix(in srgb, var(--status-failed) 28%, transparent); background: color-mix(in srgb, var(--status-failed) 10%, transparent); }
+/* DGAP-013: the error strips' drawn rules — between the reason and the
+   actions, and at the bottom; nothing-heard closes with a bottom rule too. */
+.voice-strip[data-variant="error"], .voice-strip[data-variant="error"] > .voice-strip-line { border-bottom: 1px solid color-mix(in srgb, var(--status-failed) 28%, transparent); }
+.voice-strip[data-voice-strip="empty"] { border-bottom: 1px solid var(--border-subtle); }
+.voice-strip[data-variant="error"] .voice-strip-glyph { color: var(--status-failed); }
+.voice-strip[data-variant="quiet"] { background: var(--surface-1); }
+.voice-strip[data-variant="cancelled"] { color: var(--text-secondary); }
+
+/* C-20 — conversation card: tinted in its status colour, no left bar */
+.voice-card { --voice-card-tone: var(--border-strong); --voice-card-fill: 8%; --voice-card-rule: 40%;
+  display: flex; flex-shrink: 0; flex-direction: column; gap: 5px; min-width: 0; padding: 8px 10px 9px 11px; border-radius: 10px; box-sizing: border-box; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--voice-card-tone) var(--voice-card-rule), transparent);
+  background: color-mix(in srgb, var(--voice-card-tone) var(--voice-card-fill), transparent); }
+.voice-card[data-status="working"] { --voice-card-tone: var(--status-working); }
+.voice-card[data-status="waiting-on-sub-agents"] { --voice-card-tone: var(--status-waiting); }
+.voice-card[data-status="needs-input"] { --voice-card-tone: var(--status-needs-input); --voice-card-fill: 12%; --voice-card-rule: 60%; --voice-card-ring: 0 0 0 3px color-mix(in srgb, var(--status-needs-input) 10%, transparent); box-shadow: var(--voice-card-ring); }
+.voice-card[data-status="failed"] { --voice-card-tone: var(--status-failed); --voice-card-fill: 9%; --voice-card-rule: 50%; }
+.voice-card[data-status="finished"] { --voice-card-tone: var(--status-finished); }
+.voice-card[data-status="closed"] { border-color: var(--border-strong); background: var(--surface-2); }
+.voice-card-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.voice-card-time { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; font-weight: 400; line-height: 12px; color: var(--text-muted); }
+.voice-card-time > svg { flex-shrink: 0; opacity: .85; }
+.voice-card-clear { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--border-strong); box-sizing: border-box; color: var(--text-secondary); }
+.voice-card-clear:hover { background: var(--surface-hover-strong); color: var(--text-primary); }
+.voice-card-goal { display: flex; align-items: flex-start; gap: 7px; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 17.5px; color: var(--text-primary); }
+.voice-card-goal > svg { flex-shrink: 0; margin-top: 2px; color: var(--text-muted); }
+.voice-card-goal > span { min-width: 0; overflow-wrap: anywhere; }
+.voice-card-line { display: flex; align-items: center; gap: 6px; min-width: 0; padding-left: 20px; font-size: 11px; font-weight: 400; line-height: 14px; color: var(--text-secondary); }
+.voice-card-line > svg { flex-shrink: 0; color: var(--text-muted); }
+.voice-card-line > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-card-line[data-voice-card-line="question"] { color: var(--text-primary); }
+
+/* C-21 — stack: at most 40% of the view, scrolled to the bottom */
+.voice-stack { display: flex; flex-shrink: 0; flex-direction: column; justify-content: flex-end; gap: 6px; max-height: 40%; min-height: 0; padding: 8px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-0); box-sizing: border-box; overflow: hidden; }
+.voice-stack[data-foldable="true"] { border-bottom: 0; }
+/* Room for a card's ring inside the scrolling area. */
+.voice-stack-cards { display: flex; flex: 0 1 auto; flex-direction: column; gap: 6px; min-height: 0; margin: -3px; padding: 3px; overflow-x: hidden; overflow-y: auto; }
+/* Scrolling, the scrollbar takes the stack's own right padding, so the cards keep their 8px. */
+.voice-stack[data-over="true"] .voice-stack-cards { margin-right: -8px; padding-right: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px); mask-image: linear-gradient(to bottom, transparent 0, #000 34px); }
+
+/* C-22 — deck and handle */
+.voice-deck { position: relative; flex-shrink: 0; padding: calc(8px + var(--voice-deck-edges) * 8px) 8px 8px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-0); box-sizing: border-box; cursor: pointer; }
+.voice-deck-edge { --voice-card-tone: var(--border-strong); --voice-card-rule: 45%; position: absolute; top: calc(8px + (var(--voice-deck-edges) - var(--voice-deck-edge)) * 8px); right: calc(8px + var(--voice-deck-edge) * 9px); left: calc(8px + var(--voice-deck-edge) * 9px); z-index: calc(5 - var(--voice-deck-edge)); height: 20px; border-radius: 9px 9px 0 0; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--voice-card-tone) var(--voice-card-rule), transparent); border-bottom: 0;
+  background: color-mix(in srgb, var(--voice-card-tone) 10%, var(--surface-0)); }
+.voice-deck-edge[data-status="working"] { --voice-card-tone: var(--status-working); }
+.voice-deck-edge[data-status="waiting-on-sub-agents"] { --voice-card-tone: var(--status-waiting); }
+.voice-deck-edge[data-status="needs-input"] { --voice-card-tone: var(--status-needs-input); --voice-card-rule: 60%; }
+.voice-deck-edge[data-status="failed"] { --voice-card-tone: var(--status-failed); --voice-card-rule: 50%; }
+.voice-deck-edge[data-status="finished"] { --voice-card-tone: var(--status-finished); }
+.voice-card[data-place="deck"] { position: relative; z-index: 6; gap: 6px; padding: 8px 10px 8px 11px; background: color-mix(in srgb, var(--voice-card-tone) var(--voice-card-fill), var(--surface-0)); }
+.voice-card[data-place="deck"] .voice-card-goal { align-items: center; }
+.voice-card[data-place="deck"] .voice-card-goal > svg { margin-top: 0; }
+.voice-card[data-place="deck"] .voice-card-goal > span { overflow: hidden; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; }
+.voice-card[data-place="deck"][data-fresh="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-needs-input) 18%, transparent), 0 0 18px color-mix(in srgb, var(--status-needs-input) 25%, transparent); }
+.voice-deck-more { display: inline-flex; flex-shrink: 0; align-items: center; gap: 3px; height: 18px; margin-left: 6px; padding: 0 5px 0 7px; border-radius: 9px; background: var(--surface-3); font-size: 10.5px; font-weight: 650; line-height: 12px; color: var(--text-secondary); }
+.voice-card[data-place="deck"] .voice-card-time { margin-left: auto; }
+.voice-deck-handle { display: flex; flex-shrink: 0; justify-content: center; margin-top: -1px; padding: 0 0 4px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-0); }
+.voice-deck-handle-pill { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 14px; border-radius: 7px; background: var(--surface-3); color: var(--text-secondary); }
+

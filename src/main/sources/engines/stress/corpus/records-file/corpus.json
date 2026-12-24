@@ -1,0 +1,212 @@
+[
+  {
+    "name": "editor-jsonc",
+    "exercises": [
+      "JSONC",
+      "trailing commas",
+      "nested records",
+      "tabs",
+      "exact number text"
+    ],
+    "producer": "Vim 9.1 (macOS arm64); resaved in Vim and verified byte-for-byte",
+    "license": "MIT",
+    "file": "editor.jsonc"
+  },
+  {
+    "name": "json-schema-tests",
+    "producer": "JSON Schema Test Suite",
+    "license": "MIT, pinned upstream LICENSE",
+    "exercises": [
+      "nested validation cases",
+      "four-space indentation",
+      "unknown keys and arrays"
+    ],
+    "remote": {
+      "url": "https://raw.githubusercontent.com/json-schema-org/JSON-Schema-Test-Suite/e2a68a15cd490750fd6b95e604e4054d7d978d1f/validation/tests/type.json",
+      "sha256": "ba9818a7b63bba299573c9c5bc7b4c9d97298a9539d84a2377800b0947ad4ecd"
+    }
+  },
+  {
+    "name": "editor-yaml",
+    "exercises": [
+      "comments",
+      "anchors",
+      "aliases",
+      "multiline"
+    ],
+    "producer": "Vim 9.1 (macOS arm64); resaved in Vim and verified byte-for-byte",
+    "license": "MIT",
+    "file": "editor.yaml"
+  },
+  {
+    "name": "minified-json",
+    "exercises": [
+      "minified-json"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "minified-json",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "json-bom-crlf",
+    "exercises": [
+      "json-bom-crlf"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "json-bom-crlf",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "keyed-json",
+    "exercises": [
+      "keyed-json"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "keyed-json",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "yaml-flow",
+    "exercises": [
+      "yaml-flow"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "yaml-flow",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "yaml-11",
+    "exercises": [
+      "yaml-11"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "yaml-11",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "yaml-tag",
+    "exercises": [
+      "yaml-tag"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "yaml-tag",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "large-json",
+    "exercises": [
+      "large-json"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "large-json",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "large-yaml",
+    "exercises": [
+      "large-yaml"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "large-yaml",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "random-sequences",
+    "exercises": [
+      "random-sequences"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "random-sequences",
+    "timeoutMs": 240000
+  },
+  {
+    "name": "duplicate-key",
+    "exercises": [
+      "duplicate-key"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "duplicate-key",
+    "refusal": [
+      "contract",
+      "cant-move"
+    ]
+  },
+  {
+    "name": "inexact-number",
+    "exercises": [
+      "inexact-number"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "inexact-number"
+  },
+  {
+    "name": "multiple-documents",
+    "exercises": [
+      "multiple-documents"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "multiple-documents",
+    "refusal": [
+      "contract",
+      "cant-move"
+    ]
+  },
+  {
+    "name": "shared-alias",
+    "exercises": [
+      "shared-alias"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "shared-alias",
+    "refusal": [
+      "contract",
+      "cant-move"
+    ]
+  },
+  {
+    "name": "json-invalid-utf8",
+    "exercises": [
+      "Invalid UTF-8 inside an unrelated field, rejection before rewriting"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "json-invalid-utf8",
+    "refusal": [
+      "contract"
+    ]
+  },
+  {
+    "name": "yaml-invalid-utf8",
+    "exercises": [
+      "Invalid UTF-8 inside an unrelated field, rejection before rewriting"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "yaml-invalid-utf8",
+    "refusal": [
+      "contract"
+    ]
+  },
+  {
+    "name": "yaml-flow-compact",
+    "exercises": [
+      "Noncanonical comma spacing, untouched numeric lexeme, scalar change, structural edits and byte-identical undo"
+    ],
+    "producer": "Generated with Node.js in the test worker",
+    "license": "MIT",
+    "generated": "yaml-flow-compact"
+  }
+]

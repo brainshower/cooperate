@@ -1,0 +1,2181 @@
+{
+  "plan absent identifier (json)": {
+    "error": {
+      "code": "not-found",
+      "message": "No record for missing."
+    }
+  },
+  "plan clear identifier (json)": {
+    "changed": [
+      "a",
+      ""
+    ]
+  },
+  "plan duplicate identifier (json)": {
+    "error": {
+      "code": "contract",
+      "message": "The write would break the file's rules.",
+      "details": [
+        {
+          "id": "B",
+          "field": "id",
+          "problem": "used by more than one record"
+        }
+      ]
+    }
+  },
+  "plan wrong scalar object (json)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: name is text, so it takes one value, not an object."
+    }
+  },
+  "plan wrong boolean array (json)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: flag is yes or no, so it takes one value, not a list."
+    }
+  },
+  "plan wrong number object (json)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: amount is a number, so it takes one value, not an object."
+    }
+  },
+  "plan nonfinite scalar (json)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: amount is given NaN or an infinite number, which a file can't hold."
+    }
+  },
+  "plan nonfinite list (json)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: tags is given a list with NaN or an infinite number, which a file can't hold."
+    }
+  },
+  "plan nested list (json)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: tags is a list of values, not of lists or objects."
+    }
+  },
+  "plan unknown field (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan gives wrong, which isn't a field in the contract. The fields are id, name, amount, flag, due, tags."
+    }
+  },
+  "plan row and id (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: a set names its record by id, or by row for a record whose id is missing or used more than once, not both."
+    }
+  },
+  "plan no selector (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: a set names its record by id, or by row for a record whose id is missing or used more than once."
+    }
+  },
+  "plan out of range (json)": {
+    "error": {
+      "code": "not-found",
+      "message": "There's no record at row 9."
+    }
+  },
+  "plan named row (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: \"named\" isn't a row. Use the row check() gives for the record."
+    }
+  },
+  "plan negative row (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: -1 isn't a row. Use the row check() gives for the record."
+    }
+  },
+  "plan fractional row (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: 1.3 isn't a row. Use the row check() gives for the record."
+    }
+  },
+  "plan healthy row (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "The record at row 0 has its own id, a: name it by id. A row is only for a record whose id is missing or used more than once."
+    }
+  },
+  "plan wrong fields (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: a set's fields are an object of field names and values, not false."
+    }
+  },
+  "plan nonlist (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "A plan is a list of steps, such as [{ \"op\": \"set\", \"id\": \"…\", \"fields\": { … } }], not false."
+    }
+  },
+  "plan null (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "A plan is a list of steps, such as [{ \"op\": \"set\", \"id\": \"…\", \"fields\": { … } }], not null."
+    }
+  },
+  "plan object (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "A plan is a list of steps, such as [{ \"op\": \"set\", \"id\": \"…\", \"fields\": { … } }], not an object."
+    }
+  },
+  "plan string (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "A plan is a list of steps, such as [{ \"op\": \"set\", \"id\": \"…\", \"fields\": { … } }], not \"set\"."
+    }
+  },
+  "plan no operation (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: a step is add, set or remove, not nothing."
+    }
+  },
+  "plan string step (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan is \"remove\"; a step is an object with an op: add, set or remove."
+    }
+  },
+  "plan null step (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan is null; a step is an object with an op: add, set or remove."
+    }
+  },
+  "plan nested plan (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan is a list; a step is an object with an op: add, set or remove."
+    }
+  },
+  "plan new with row (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: an add makes a new record, so it has no row. Give the new record's id in its fields."
+    }
+  },
+  "plan new without fields (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: an add needs the new record's fields, such as { \"id\": \"…\" }."
+    }
+  },
+  "plan new without id (json)": {
+    "error": {
+      "code": "contract",
+      "message": "A new record needs id."
+    }
+  },
+  "plan duplicate addition (json)": {
+    "error": {
+      "code": "duplicate",
+      "message": " A  is already there."
+    }
+  },
+  "plan step numbering (json)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 2 of the plan: a step is add, set or remove, not \"wrong\"."
+    }
+  },
+  "plan second remove (json)": {
+    "error": {
+      "code": "not-found",
+      "message": "No record for a."
+    }
+  },
+  "invalid today (json)": {
+    "error": {
+      "code": "contract",
+      "message": "today must be a date like 2026-12-01, not 2024-02-30."
+    }
+  },
+  "invalid timestamp as today (json)": {
+    "error": {
+      "code": "contract",
+      "message": "today must be a date like 2026-12-01, not 2024-02-29T10:20:00Z."
+    }
+  },
+  "read empty (json)": {
+    "error": {
+      "code": "contract",
+      "message": "source.json is empty."
+    }
+  },
+  "read missing list (json)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no list of records at \"rows\" in source.json."
+    }
+  },
+  "read expected array (json)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no list of records at \"rows\" in source.json."
+    }
+  },
+  "read expected keyed object (json)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no object of records, keyed by id, at \"rows\" in source.json."
+    }
+  },
+  "read root array where object expected (json)": {
+    "error": {
+      "code": "contract",
+      "message": "source.json doesn't hold an object with the records at \"rows\"."
+    }
+  },
+  "read top-level list missing (json)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no list of records in source.json."
+    }
+  },
+  "read keyed top-level object missing (json)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no object of records, keyed by id, in source.json."
+    }
+  },
+  "read file version wrong (json)": {
+    "error": {
+      "code": "contract",
+      "message": "source.json isn't the file the contract was written for: meta.version must be 2, and the file has null.",
+      "details": [
+        {
+          "id": null,
+          "field": "meta.version",
+          "problem": "must be 2, and the file has null"
+        }
+      ]
+    }
+  },
+  "read two file checks wrong (json)": {
+    "error": {
+      "code": "contract",
+      "message": "source.json isn't the file the contract was written for: version must be 2, and the file has null; meta.ready must be false, and the file has null.",
+      "details": [
+        {
+          "id": null,
+          "field": "version",
+          "problem": "must be 2, and the file has null"
+        },
+        {
+          "id": null,
+          "field": "meta.ready",
+          "problem": "must be false, and the file has null"
+        }
+      ]
+    }
+  },
+  "not a record {} (json)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record false (json)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record null (json)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record \"value\" (json)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record 43 (json)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record [] (json)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record {\"foo\":false} (json)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "duplicate groups (json)": {
+    "read": [
+      {
+        "id": "a",
+        "fields": {
+          "id": "a",
+          "name": "one",
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      },
+      {
+        "id": "a",
+        "fields": {
+          "id": "a",
+          "name": "two",
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      },
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      },
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "a",
+        "row": 0,
+        "field": "id",
+        "problem": "used by more than one record"
+      },
+      {
+        "id": "a",
+        "row": 1,
+        "field": "id",
+        "problem": "used by more than one record"
+      }
+    ],
+    "snapshot": {
+      "a": "[{\"id\":\"a\",\"name\":\"one\",\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null},{\"id\":\"a\",\"name\":\"two\",\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}]",
+      "": "[{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null},{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}]"
+    }
+  },
+  "field outside file check (json)": [
+    {
+      "id": null,
+      "field": "version",
+      "problem": "must be 3, and the file has 12"
+    },
+    {
+      "id": null,
+      "field": "label",
+      "problem": "must be \"current\", and the file has \"old\""
+    },
+    {
+      "id": null,
+      "field": "modified",
+      "problem": "not a date"
+    },
+    {
+      "id": null,
+      "field": "count",
+      "problem": "not a number"
+    }
+  ],
+  "numeric precision too large (json)": {
+    "read": [
+      {
+        "id": "source",
+        "fields": {
+          "id": "source",
+          "num": "99999999999999999999",
+          "text": "99999999999999999999",
+          "choice": "99999999999999999999",
+          "date": "99999999999999999999",
+          "list": "99999999999999999999",
+          "boolean": "99999999999999999999",
+          "nums": [
+            "99999999999999999999"
+          ],
+          "strings": [
+            "99999999999999999999"
+          ]
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "source",
+        "row": 0,
+        "field": "num",
+        "problem": "a number too long to hold exactly"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "choice",
+        "problem": "not one of one, two"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "date",
+        "problem": "not a date"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "list",
+        "problem": "not a list"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "boolean",
+        "problem": "not yes or no"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "nums",
+        "problem": "a number too long to hold exactly"
+      }
+    ],
+    "snapshot": {
+      "source": "{\"id\":\"source\",\"num\":\"99999999999999999999\",\"text\":\"99999999999999999999\",\"choice\":\"99999999999999999999\",\"date\":\"99999999999999999999\",\"list\":\"99999999999999999999\",\"boolean\":\"99999999999999999999\",\"nums\":[\"99999999999999999999\"],\"strings\":[\"99999999999999999999\"]}"
+    }
+  },
+  "numeric precision too precise (json)": {
+    "read": [
+      {
+        "id": "source",
+        "fields": {
+          "id": "source",
+          "num": "0.123456789012345678901",
+          "text": "0.123456789012345678901",
+          "choice": "0.123456789012345678901",
+          "date": "0.123456789012345678901",
+          "list": "0.123456789012345678901",
+          "boolean": "0.123456789012345678901",
+          "nums": [
+            "0.123456789012345678901"
+          ],
+          "strings": [
+            "0.123456789012345678901"
+          ]
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "source",
+        "row": 0,
+        "field": "num",
+        "problem": "a number too long to hold exactly"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "choice",
+        "problem": "not one of one, two"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "date",
+        "problem": "not a date"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "list",
+        "problem": "not a list"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "boolean",
+        "problem": "not yes or no"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "nums",
+        "problem": "a number too long to hold exactly"
+      }
+    ],
+    "snapshot": {
+      "source": "{\"id\":\"source\",\"num\":\"0.123456789012345678901\",\"text\":\"0.123456789012345678901\",\"choice\":\"0.123456789012345678901\",\"date\":\"0.123456789012345678901\",\"list\":\"0.123456789012345678901\",\"boolean\":\"0.123456789012345678901\",\"nums\":[\"0.123456789012345678901\"],\"strings\":[\"0.123456789012345678901\"]}"
+    }
+  },
+  "numeric precision tiny precision (json)": {
+    "read": [
+      {
+        "id": "source",
+        "fields": {
+          "id": "source",
+          "num": "3.127126765123456789e-35",
+          "text": "3.127126765123456789e-35",
+          "choice": "3.127126765123456789e-35",
+          "date": "3.127126765123456789e-35",
+          "list": "3.127126765123456789e-35",
+          "boolean": "3.127126765123456789e-35",
+          "nums": [
+            "3.127126765123456789e-35"
+          ],
+          "strings": [
+            "3.127126765123456789e-35"
+          ]
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "source",
+        "row": 0,
+        "field": "num",
+        "problem": "a number too long to hold exactly"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "choice",
+        "problem": "not one of one, two"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "date",
+        "problem": "not a date"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "list",
+        "problem": "not a list"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "boolean",
+        "problem": "not yes or no"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "nums",
+        "problem": "a number too long to hold exactly"
+      }
+    ],
+    "snapshot": {
+      "source": "{\"id\":\"source\",\"num\":\"3.127126765123456789e-35\",\"text\":\"3.127126765123456789e-35\",\"choice\":\"3.127126765123456789e-35\",\"date\":\"3.127126765123456789e-35\",\"list\":\"3.127126765123456789e-35\",\"boolean\":\"3.127126765123456789e-35\",\"nums\":[\"3.127126765123456789e-35\"],\"strings\":[\"3.127126765123456789e-35\"]}"
+    }
+  },
+  "numeric precision negative large (json)": {
+    "read": [
+      {
+        "id": "source",
+        "fields": {
+          "id": "source",
+          "num": "-9007199254740993",
+          "text": "-9007199254740993",
+          "choice": "-9007199254740993",
+          "date": "-9007199254740993",
+          "list": "-9007199254740993",
+          "boolean": "-9007199254740993",
+          "nums": [
+            "-9007199254740993"
+          ],
+          "strings": [
+            "-9007199254740993"
+          ]
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "source",
+        "row": 0,
+        "field": "num",
+        "problem": "a number too long to hold exactly"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "choice",
+        "problem": "not one of one, two"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "date",
+        "problem": "not a date"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "list",
+        "problem": "not a list"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "boolean",
+        "problem": "not yes or no"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "nums",
+        "problem": "a number too long to hold exactly"
+      }
+    ],
+    "snapshot": {
+      "source": "{\"id\":\"source\",\"num\":\"-9007199254740993\",\"text\":\"-9007199254740993\",\"choice\":\"-9007199254740993\",\"date\":\"-9007199254740993\",\"list\":\"-9007199254740993\",\"boolean\":\"-9007199254740993\",\"nums\":[\"-9007199254740993\"],\"strings\":[\"-9007199254740993\"]}"
+    }
+  },
+  "exact exponent and rounding (json)": {
+    "read": [
+      {
+        "id": "r0",
+        "fields": {
+          "id": "r0",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r1",
+        "fields": {
+          "id": "r1",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r2",
+        "fields": {
+          "id": "r2",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r3",
+        "fields": {
+          "id": "r3",
+          "amount": 1.5e+26
+        }
+      },
+      {
+        "id": "r4",
+        "fields": {
+          "id": "r4",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r5",
+        "fields": {
+          "id": "r5",
+          "amount": -2.72
+        }
+      },
+      {
+        "id": "r6",
+        "fields": {
+          "id": "r6",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r7",
+        "fields": {
+          "id": "r7",
+          "amount": 1.01
+        }
+      },
+      {
+        "id": "r8",
+        "fields": {
+          "id": "r8",
+          "amount": 1e+21
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "r0": "{\"id\":\"r0\",\"amount\":0}",
+      "r1": "{\"id\":\"r1\",\"amount\":0}",
+      "r2": "{\"id\":\"r2\",\"amount\":0}",
+      "r3": "{\"id\":\"r3\",\"amount\":1.5e+26}",
+      "r4": "{\"id\":\"r4\",\"amount\":0}",
+      "r5": "{\"id\":\"r5\",\"amount\":-2.72}",
+      "r6": "{\"id\":\"r6\",\"amount\":0}",
+      "r7": "{\"id\":\"r7\",\"amount\":1.01}",
+      "r8": "{\"id\":\"r8\",\"amount\":1e+21}"
+    }
+  },
+  "calendar and timezone dates (json)": {
+    "read": [
+      {
+        "id": "r0",
+        "fields": {
+          "id": "r0",
+          "day": "2024-02-29"
+        }
+      },
+      {
+        "id": "r1",
+        "fields": {
+          "id": "r1",
+          "day": "2023-02-29"
+        }
+      },
+      {
+        "id": "r2",
+        "fields": {
+          "id": "r2",
+          "day": "2026-00-20"
+        }
+      },
+      {
+        "id": "r3",
+        "fields": {
+          "id": "r3",
+          "day": "2026-12-00"
+        }
+      },
+      {
+        "id": "r4",
+        "fields": {
+          "id": "r4",
+          "day": "2026-12-32"
+        }
+      },
+      {
+        "id": "r5",
+        "fields": {
+          "id": "r5",
+          "day": "2026-13-01"
+        }
+      },
+      {
+        "id": "r6",
+        "fields": {
+          "id": "r6",
+          "day": "2026-05-25T12:00:00Z"
+        }
+      },
+      {
+        "id": "r7",
+        "fields": {
+          "id": "r7",
+          "day": "2026-05-25T12:00:00+03:00"
+        }
+      },
+      {
+        "id": "r8",
+        "fields": {
+          "id": "r8",
+          "day": "2026-05-25T12:00:00-0300"
+        }
+      },
+      {
+        "id": "r9",
+        "fields": {
+          "id": "r9",
+          "day": "2026-05-25T12:00:00.123"
+        }
+      },
+      {
+        "id": "r10",
+        "fields": {
+          "id": "r10",
+          "day": "x2026-01-01"
+        }
+      },
+      {
+        "id": "r11",
+        "fields": {
+          "id": "r11",
+          "day": "2026-01-01Z"
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "r1",
+        "row": 1,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r2",
+        "row": 2,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r3",
+        "row": 3,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r4",
+        "row": 4,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r5",
+        "row": 5,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r10",
+        "row": 10,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r11",
+        "row": 11,
+        "field": "day",
+        "problem": "not a date"
+      }
+    ],
+    "snapshot": {
+      "r0": "{\"id\":\"r0\",\"day\":\"2024-02-29\"}",
+      "r1": "{\"id\":\"r1\",\"day\":\"2023-02-29\"}",
+      "r2": "{\"id\":\"r2\",\"day\":\"2026-00-20\"}",
+      "r3": "{\"id\":\"r3\",\"day\":\"2026-12-00\"}",
+      "r4": "{\"id\":\"r4\",\"day\":\"2026-12-32\"}",
+      "r5": "{\"id\":\"r5\",\"day\":\"2026-13-01\"}",
+      "r6": "{\"id\":\"r6\",\"day\":\"2026-05-25T12:00:00Z\"}",
+      "r7": "{\"id\":\"r7\",\"day\":\"2026-05-25T12:00:00+03:00\"}",
+      "r8": "{\"id\":\"r8\",\"day\":\"2026-05-25T12:00:00-0300\"}",
+      "r9": "{\"id\":\"r9\",\"day\":\"2026-05-25T12:00:00.123\"}",
+      "r10": "{\"id\":\"r10\",\"day\":\"x2026-01-01\"}",
+      "r11": "{\"id\":\"r11\",\"day\":\"2026-01-01Z\"}"
+    }
+  },
+  "plan absent identifier (yaml)": {
+    "error": {
+      "code": "not-found",
+      "message": "No record for missing."
+    }
+  },
+  "plan clear identifier (yaml)": {
+    "changed": [
+      "a",
+      ""
+    ]
+  },
+  "plan duplicate identifier (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "The write would break the file's rules.",
+      "details": [
+        {
+          "id": "B",
+          "field": "id",
+          "problem": "used by more than one record"
+        }
+      ]
+    }
+  },
+  "plan wrong scalar object (yaml)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: name is text, so it takes one value, not an object."
+    }
+  },
+  "plan wrong boolean array (yaml)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: flag is yes or no, so it takes one value, not a list."
+    }
+  },
+  "plan wrong number object (yaml)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: amount is a number, so it takes one value, not an object."
+    }
+  },
+  "plan nonfinite scalar (yaml)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: amount is given NaN or an infinite number, which a file can't hold."
+    }
+  },
+  "plan nonfinite list (yaml)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: tags is given a list with NaN or an infinite number, which a file can't hold."
+    }
+  },
+  "plan nested list (yaml)": {
+    "error": {
+      "code": "invalid-value",
+      "message": "Step 1 of the plan: tags is a list of values, not of lists or objects."
+    }
+  },
+  "plan unknown field (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan gives wrong, which isn't a field in the contract. The fields are id, name, amount, flag, due, tags."
+    }
+  },
+  "plan row and id (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: a set names its record by id, or by row for a record whose id is missing or used more than once, not both."
+    }
+  },
+  "plan no selector (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: a set names its record by id, or by row for a record whose id is missing or used more than once."
+    }
+  },
+  "plan out of range (yaml)": {
+    "error": {
+      "code": "not-found",
+      "message": "There's no record at row 9."
+    }
+  },
+  "plan named row (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: \"named\" isn't a row. Use the row check() gives for the record."
+    }
+  },
+  "plan negative row (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: -1 isn't a row. Use the row check() gives for the record."
+    }
+  },
+  "plan fractional row (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: 1.3 isn't a row. Use the row check() gives for the record."
+    }
+  },
+  "plan healthy row (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "The record at row 0 has its own id, a: name it by id. A row is only for a record whose id is missing or used more than once."
+    }
+  },
+  "plan wrong fields (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: a set's fields are an object of field names and values, not false."
+    }
+  },
+  "plan nonlist (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "A plan is a list of steps, such as [{ \"op\": \"set\", \"id\": \"…\", \"fields\": { … } }], not false."
+    }
+  },
+  "plan null (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "A plan is a list of steps, such as [{ \"op\": \"set\", \"id\": \"…\", \"fields\": { … } }], not null."
+    }
+  },
+  "plan object (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "A plan is a list of steps, such as [{ \"op\": \"set\", \"id\": \"…\", \"fields\": { … } }], not an object."
+    }
+  },
+  "plan string (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "A plan is a list of steps, such as [{ \"op\": \"set\", \"id\": \"…\", \"fields\": { … } }], not \"set\"."
+    }
+  },
+  "plan no operation (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: a step is add, set or remove, not nothing."
+    }
+  },
+  "plan string step (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan is \"remove\"; a step is an object with an op: add, set or remove."
+    }
+  },
+  "plan null step (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan is null; a step is an object with an op: add, set or remove."
+    }
+  },
+  "plan nested plan (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan is a list; a step is an object with an op: add, set or remove."
+    }
+  },
+  "plan new with row (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: an add makes a new record, so it has no row. Give the new record's id in its fields."
+    }
+  },
+  "plan new without fields (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 1 of the plan: an add needs the new record's fields, such as { \"id\": \"…\" }."
+    }
+  },
+  "plan new without id (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "A new record needs id."
+    }
+  },
+  "plan duplicate addition (yaml)": {
+    "error": {
+      "code": "duplicate",
+      "message": " A  is already there."
+    }
+  },
+  "plan step numbering (yaml)": {
+    "error": {
+      "code": "invalid-plan",
+      "message": "Step 2 of the plan: a step is add, set or remove, not \"wrong\"."
+    }
+  },
+  "plan second remove (yaml)": {
+    "error": {
+      "code": "not-found",
+      "message": "No record for a."
+    }
+  },
+  "invalid today (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "today must be a date like 2026-12-01, not 2024-02-30."
+    }
+  },
+  "invalid timestamp as today (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "today must be a date like 2026-12-01, not 2024-02-29T10:20:00Z."
+    }
+  },
+  "read empty (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "source.yaml is empty."
+    }
+  },
+  "read missing list (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no list of records at \"rows\" in source.yaml."
+    }
+  },
+  "read expected array (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no list of records at \"rows\" in source.yaml."
+    }
+  },
+  "read expected keyed object (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no object of records, keyed by id, at \"rows\" in source.yaml."
+    }
+  },
+  "read root array where object expected (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "source.yaml doesn't hold an object with the records at \"rows\"."
+    }
+  },
+  "read top-level list missing (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no list of records in source.yaml."
+    }
+  },
+  "read keyed top-level object missing (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "There's no object of records, keyed by id, in source.yaml."
+    }
+  },
+  "read file version wrong (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "source.yaml isn't the file the contract was written for: meta.version must be 2, and the file has null.",
+      "details": [
+        {
+          "id": null,
+          "field": "meta.version",
+          "problem": "must be 2, and the file has null"
+        }
+      ]
+    }
+  },
+  "read two file checks wrong (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "source.yaml isn't the file the contract was written for: version must be 2, and the file has null; meta.ready must be false, and the file has null.",
+      "details": [
+        {
+          "id": null,
+          "field": "version",
+          "problem": "must be 2, and the file has null"
+        },
+        {
+          "id": null,
+          "field": "meta.ready",
+          "problem": "must be false, and the file has null"
+        }
+      ]
+    }
+  },
+  "not a record {} (yaml)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record false (yaml)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record null (yaml)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record \"value\" (yaml)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record 43 (yaml)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record [] (yaml)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "row": 0,
+        "field": null,
+        "problem": "not a record"
+      }
+    ],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "not a record {\"foo\":false} (yaml)": {
+    "read": [
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "": "{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "duplicate groups (yaml)": {
+    "read": [
+      {
+        "id": "a",
+        "fields": {
+          "id": "a",
+          "name": "one",
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      },
+      {
+        "id": "a",
+        "fields": {
+          "id": "a",
+          "name": "two",
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      },
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      },
+      {
+        "id": null,
+        "fields": {
+          "id": null,
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "a",
+        "row": 0,
+        "field": "id",
+        "problem": "used by more than one record"
+      },
+      {
+        "id": "a",
+        "row": 1,
+        "field": "id",
+        "problem": "used by more than one record"
+      }
+    ],
+    "snapshot": {
+      "a": "[{\"id\":\"a\",\"name\":\"one\",\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null},{\"id\":\"a\",\"name\":\"two\",\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}]",
+      "": "[{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null},{\"id\":null,\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}]"
+    }
+  },
+  "field outside file check (yaml)": [
+    {
+      "id": null,
+      "field": "version",
+      "problem": "must be 3, and the file has 12"
+    },
+    {
+      "id": null,
+      "field": "label",
+      "problem": "must be \"current\", and the file has \"old\""
+    },
+    {
+      "id": null,
+      "field": "modified",
+      "problem": "not a date"
+    },
+    {
+      "id": null,
+      "field": "count",
+      "problem": "not a number"
+    }
+  ],
+  "numeric precision too large (yaml)": {
+    "read": [
+      {
+        "id": "source",
+        "fields": {
+          "id": "source",
+          "num": "99999999999999999999",
+          "text": "99999999999999999999",
+          "choice": "99999999999999999999",
+          "date": "99999999999999999999",
+          "list": "99999999999999999999",
+          "boolean": "99999999999999999999",
+          "nums": [
+            "99999999999999999999"
+          ],
+          "strings": [
+            "99999999999999999999"
+          ]
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "source",
+        "row": 0,
+        "field": "num",
+        "problem": "a number too long to hold exactly"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "choice",
+        "problem": "not one of one, two"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "date",
+        "problem": "not a date"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "list",
+        "problem": "not a list"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "boolean",
+        "problem": "not yes or no"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "nums",
+        "problem": "a number too long to hold exactly"
+      }
+    ],
+    "snapshot": {
+      "source": "{\"id\":\"source\",\"num\":\"99999999999999999999\",\"text\":\"99999999999999999999\",\"choice\":\"99999999999999999999\",\"date\":\"99999999999999999999\",\"list\":\"99999999999999999999\",\"boolean\":\"99999999999999999999\",\"nums\":[\"99999999999999999999\"],\"strings\":[\"99999999999999999999\"]}"
+    }
+  },
+  "numeric precision too precise (yaml)": {
+    "read": [
+      {
+        "id": "source",
+        "fields": {
+          "id": "source",
+          "num": "0.123456789012345678901",
+          "text": "0.123456789012345678901",
+          "choice": "0.123456789012345678901",
+          "date": "0.123456789012345678901",
+          "list": "0.123456789012345678901",
+          "boolean": "0.123456789012345678901",
+          "nums": [
+            "0.123456789012345678901"
+          ],
+          "strings": [
+            "0.123456789012345678901"
+          ]
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "source",
+        "row": 0,
+        "field": "num",
+        "problem": "a number too long to hold exactly"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "choice",
+        "problem": "not one of one, two"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "date",
+        "problem": "not a date"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "list",
+        "problem": "not a list"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "boolean",
+        "problem": "not yes or no"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "nums",
+        "problem": "a number too long to hold exactly"
+      }
+    ],
+    "snapshot": {
+      "source": "{\"id\":\"source\",\"num\":\"0.123456789012345678901\",\"text\":\"0.123456789012345678901\",\"choice\":\"0.123456789012345678901\",\"date\":\"0.123456789012345678901\",\"list\":\"0.123456789012345678901\",\"boolean\":\"0.123456789012345678901\",\"nums\":[\"0.123456789012345678901\"],\"strings\":[\"0.123456789012345678901\"]}"
+    }
+  },
+  "numeric precision tiny precision (yaml)": {
+    "read": [
+      {
+        "id": "source",
+        "fields": {
+          "id": "source",
+          "num": "3.127126765123456789e-35",
+          "text": "3.127126765123456789e-35",
+          "choice": "3.127126765123456789e-35",
+          "date": "3.127126765123456789e-35",
+          "list": "3.127126765123456789e-35",
+          "boolean": "3.127126765123456789e-35",
+          "nums": [
+            "3.127126765123456789e-35"
+          ],
+          "strings": [
+            "3.127126765123456789e-35"
+          ]
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "source",
+        "row": 0,
+        "field": "num",
+        "problem": "a number too long to hold exactly"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "choice",
+        "problem": "not one of one, two"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "date",
+        "problem": "not a date"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "list",
+        "problem": "not a list"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "boolean",
+        "problem": "not yes or no"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "nums",
+        "problem": "a number too long to hold exactly"
+      }
+    ],
+    "snapshot": {
+      "source": "{\"id\":\"source\",\"num\":\"3.127126765123456789e-35\",\"text\":\"3.127126765123456789e-35\",\"choice\":\"3.127126765123456789e-35\",\"date\":\"3.127126765123456789e-35\",\"list\":\"3.127126765123456789e-35\",\"boolean\":\"3.127126765123456789e-35\",\"nums\":[\"3.127126765123456789e-35\"],\"strings\":[\"3.127126765123456789e-35\"]}"
+    }
+  },
+  "numeric precision negative large (yaml)": {
+    "read": [
+      {
+        "id": "source",
+        "fields": {
+          "id": "source",
+          "num": "-9007199254740993",
+          "text": "-9007199254740993",
+          "choice": "-9007199254740993",
+          "date": "-9007199254740993",
+          "list": "-9007199254740993",
+          "boolean": "-9007199254740993",
+          "nums": [
+            "-9007199254740993"
+          ],
+          "strings": [
+            "-9007199254740993"
+          ]
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "source",
+        "row": 0,
+        "field": "num",
+        "problem": "a number too long to hold exactly"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "choice",
+        "problem": "not one of one, two"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "date",
+        "problem": "not a date"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "list",
+        "problem": "not a list"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "boolean",
+        "problem": "not yes or no"
+      },
+      {
+        "id": "source",
+        "row": 0,
+        "field": "nums",
+        "problem": "a number too long to hold exactly"
+      }
+    ],
+    "snapshot": {
+      "source": "{\"id\":\"source\",\"num\":\"-9007199254740993\",\"text\":\"-9007199254740993\",\"choice\":\"-9007199254740993\",\"date\":\"-9007199254740993\",\"list\":\"-9007199254740993\",\"boolean\":\"-9007199254740993\",\"nums\":[\"-9007199254740993\"],\"strings\":[\"-9007199254740993\"]}"
+    }
+  },
+  "exact exponent and rounding (yaml)": {
+    "read": [
+      {
+        "id": "r0",
+        "fields": {
+          "id": "r0",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r1",
+        "fields": {
+          "id": "r1",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r2",
+        "fields": {
+          "id": "r2",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r3",
+        "fields": {
+          "id": "r3",
+          "amount": 1.5e+26
+        }
+      },
+      {
+        "id": "r4",
+        "fields": {
+          "id": "r4",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r5",
+        "fields": {
+          "id": "r5",
+          "amount": -2.72
+        }
+      },
+      {
+        "id": "r6",
+        "fields": {
+          "id": "r6",
+          "amount": 0
+        }
+      },
+      {
+        "id": "r7",
+        "fields": {
+          "id": "r7",
+          "amount": 1.01
+        }
+      },
+      {
+        "id": "r8",
+        "fields": {
+          "id": "r8",
+          "amount": 1e+21
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "r0": "{\"id\":\"r0\",\"amount\":0}",
+      "r1": "{\"id\":\"r1\",\"amount\":0}",
+      "r2": "{\"id\":\"r2\",\"amount\":0}",
+      "r3": "{\"id\":\"r3\",\"amount\":1.5e+26}",
+      "r4": "{\"id\":\"r4\",\"amount\":0}",
+      "r5": "{\"id\":\"r5\",\"amount\":-2.72}",
+      "r6": "{\"id\":\"r6\",\"amount\":0}",
+      "r7": "{\"id\":\"r7\",\"amount\":1.01}",
+      "r8": "{\"id\":\"r8\",\"amount\":1e+21}"
+    }
+  },
+  "calendar and timezone dates (yaml)": {
+    "read": [
+      {
+        "id": "r0",
+        "fields": {
+          "id": "r0",
+          "day": "2024-02-29"
+        }
+      },
+      {
+        "id": "r1",
+        "fields": {
+          "id": "r1",
+          "day": "2023-02-29"
+        }
+      },
+      {
+        "id": "r2",
+        "fields": {
+          "id": "r2",
+          "day": "2026-00-20"
+        }
+      },
+      {
+        "id": "r3",
+        "fields": {
+          "id": "r3",
+          "day": "2026-12-00"
+        }
+      },
+      {
+        "id": "r4",
+        "fields": {
+          "id": "r4",
+          "day": "2026-12-32"
+        }
+      },
+      {
+        "id": "r5",
+        "fields": {
+          "id": "r5",
+          "day": "2026-13-01"
+        }
+      },
+      {
+        "id": "r6",
+        "fields": {
+          "id": "r6",
+          "day": "2026-05-25T12:00:00Z"
+        }
+      },
+      {
+        "id": "r7",
+        "fields": {
+          "id": "r7",
+          "day": "2026-05-25T12:00:00+03:00"
+        }
+      },
+      {
+        "id": "r8",
+        "fields": {
+          "id": "r8",
+          "day": "2026-05-25T12:00:00-0300"
+        }
+      },
+      {
+        "id": "r9",
+        "fields": {
+          "id": "r9",
+          "day": "2026-05-25T12:00:00.123"
+        }
+      },
+      {
+        "id": "r10",
+        "fields": {
+          "id": "r10",
+          "day": "x2026-01-01"
+        }
+      },
+      {
+        "id": "r11",
+        "fields": {
+          "id": "r11",
+          "day": "2026-01-01Z"
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": "r1",
+        "row": 1,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r2",
+        "row": 2,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r3",
+        "row": 3,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r4",
+        "row": 4,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r5",
+        "row": 5,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r10",
+        "row": 10,
+        "field": "day",
+        "problem": "not a date"
+      },
+      {
+        "id": "r11",
+        "row": 11,
+        "field": "day",
+        "problem": "not a date"
+      }
+    ],
+    "snapshot": {
+      "r0": "{\"id\":\"r0\",\"day\":\"2024-02-29\"}",
+      "r1": "{\"id\":\"r1\",\"day\":\"2023-02-29\"}",
+      "r2": "{\"id\":\"r2\",\"day\":\"2026-00-20\"}",
+      "r3": "{\"id\":\"r3\",\"day\":\"2026-12-00\"}",
+      "r4": "{\"id\":\"r4\",\"day\":\"2026-12-32\"}",
+      "r5": "{\"id\":\"r5\",\"day\":\"2026-13-01\"}",
+      "r6": "{\"id\":\"r6\",\"day\":\"2026-05-25T12:00:00Z\"}",
+      "r7": "{\"id\":\"r7\",\"day\":\"2026-05-25T12:00:00+03:00\"}",
+      "r8": "{\"id\":\"r8\",\"day\":\"2026-05-25T12:00:00-0300\"}",
+      "r9": "{\"id\":\"r9\",\"day\":\"2026-05-25T12:00:00.123\"}",
+      "r10": "{\"id\":\"r10\",\"day\":\"x2026-01-01\"}",
+      "r11": "{\"id\":\"r11\",\"day\":\"2026-01-01Z\"}"
+    }
+  },
+  "YAML forward alias (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "source.yaml uses the alias *later with no anchor &later before it."
+    }
+  },
+  "YAML recursive alias (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "source.yaml has an alias inside the value it refers to, so it never ends."
+    }
+  },
+  "YAML bad merge map (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "source.yaml has a merge key (<<) that doesn't merge a map."
+    }
+  },
+  "YAML two merge maps (yaml)": {
+    "read": [
+      {
+        "id": "a",
+        "fields": {
+          "id": "a",
+          "name": "first",
+          "amount": 2,
+          "flag": true,
+          "due": null,
+          "tags": null
+        }
+      },
+      {
+        "id": "b",
+        "fields": {
+          "id": "b",
+          "name": "explicit",
+          "amount": 2,
+          "flag": true,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "a": "{\"id\":\"a\",\"name\":\"first\",\"amount\":2,\"flag\":true,\"due\":null,\"tags\":null}",
+      "b": "{\"id\":\"b\",\"name\":\"explicit\",\"amount\":2,\"flag\":true,\"due\":null,\"tags\":null}"
+    }
+  },
+  "YAML exact date timestamps (yaml)": {
+    "read": [
+      {
+        "id": "a",
+        "fields": {
+          "id": "a",
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": "2024-02-29",
+          "tags": null
+        }
+      },
+      {
+        "id": "b",
+        "fields": {
+          "id": "b",
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": "2024-02-29T14:20:00.000Z",
+          "tags": null
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "a": "{\"id\":\"a\",\"name\":null,\"amount\":null,\"flag\":null,\"due\":\"2024-02-29\",\"tags\":null}",
+      "b": "{\"id\":\"b\",\"name\":null,\"amount\":null,\"flag\":null,\"due\":\"2024-02-29T14:20:00.000Z\",\"tags\":null}"
+    }
+  },
+  "YAML complex YAML keys (yaml)": {
+    "read": [
+      {
+        "id": "a",
+        "fields": {
+          "id": "a",
+          "name": null,
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [],
+    "snapshot": {
+      "a": "{\"id\":\"a\",\"name\":null,\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "YAML duplicate paths (yaml)": {
+    "read": [
+      {
+        "id": "a",
+        "fields": {
+          "id": "a",
+          "name": "D",
+          "amount": null,
+          "flag": null,
+          "due": null,
+          "tags": null
+        }
+      }
+    ],
+    "problems": [
+      {
+        "id": null,
+        "field": null,
+        "problem": "the file has the key other.0.key twice"
+      },
+      {
+        "id": "a",
+        "row": 0,
+        "field": null,
+        "problem": "has the key nested.0.name twice"
+      },
+      {
+        "id": "a",
+        "row": 0,
+        "field": "name",
+        "problem": "has the key name twice"
+      }
+    ],
+    "snapshot": {
+      "a": "{\"id\":\"a\",\"name\":\"D\",\"amount\":null,\"flag\":null,\"due\":null,\"tags\":null}"
+    }
+  },
+  "YAML repeated documents (yaml)": {
+    "error": {
+      "code": "contract",
+      "message": "source.yaml holds more than one YAML document (separated by ---). This source reads a file that holds one.",
+      "details": {
+        "error": "Source contains multiple documents; please use YAML.parseAllDocuments()"
+      }
+    }
+  }
+}

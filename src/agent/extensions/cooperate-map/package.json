@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}map",
+  "description": "{{brand.name}} knowledge map tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

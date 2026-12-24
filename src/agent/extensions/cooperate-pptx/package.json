@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}pptx",
+  "description": "PowerPoint deck tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

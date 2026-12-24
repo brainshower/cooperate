@@ -1,0 +1,451 @@
+{
+  "$comment": "Read by scripts/third-party-notices.mjs. upstream: the projects CoOperate is built from, listed first. others: software that doesn't come from npm; versionFrom ties each to the version the build uses, so a change fails licenses:check until its text is reviewed. packages: decisions per npm package (name, or name@version for one version): files replaces the package's own license files (resources/licenses/... from the app root), extraFiles adds to them, license with chosen records the license taken or identified, approved records the decision for a license that needs one. cratePreference: for agent-browser's Rust crates (resources/licenses/agent-browser/crates.json, written by npm run licenses:agent-browser), the order in which a license is taken where a crate offers a choice, fewest obligations first; a license not listed is never taken while a listed one is offered. crates: decisions per crate (name@version), as approved for packages. crateTexts: per crate and license, where to fetch a text the crate names but doesn't ship, in place of the SPDX list's standard text.",
+  "cratePreference": ["0BSD", "Unlicense", "CC0-1.0", "MIT-0", "BSL-1.0", "Zlib", "MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0"],
+  "crates": {
+    "option-ext@0.2.0": {
+      "approved": "Used unmodified under MPL-2.0 (decided 2026-12-22, as for axe-core). Its source code is available at https://github.com/soc/option-ext and https://crates.io/crates/option-ext/0.2.0."
+    }
+  },
+  "crateTexts": {
+    "libfuzzer-sys": {
+      "NCSA": {
+        "url": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-19.1.7/llvm/LICENSE.TXT",
+        "file": "llvm-LICENSE.TXT",
+        "note": "LLVM's LICENSE.TXT (llvmorg-19.1.7), which the libFuzzer files it bundles cite; its NCSA part is the Legacy LLVM License"
+      }
+    }
+  },
+  "upstream": [
+    {
+      "name": "Cate",
+      "version": "the 2026 fork",
+      "license": "MIT",
+      "source": "https://github.com/0-AI-UG/cate",
+      "note": "CoOperate is a fork of Cate.",
+      "files": [
+        "resources/licenses/cate.txt"
+      ]
+    },
+    {
+      "name": "Pi",
+      "version": "0.87.1",
+      "license": "MIT",
+      "source": "https://github.com/earendil-works/pi",
+      "note": "The agent. Its packages ship without a license file; this is the repository's LICENSE at tag v0.87.1.",
+      "packagePrefix": "@earendil-works/",
+      "versionFrom": {
+        "package": "@earendil-works/pi-coding-agent",
+        "version": "0.87.1"
+      },
+      "files": [
+        "resources/licenses/pi.txt"
+      ]
+    }
+  ],
+  "others": [
+    {
+      "name": "Node.js",
+      "version": "22.19.0",
+      "license": "MIT, and the licenses of the parts it bundles, below",
+      "source": "https://github.com/nodejs/node",
+      "ships": "the runtime archive (runtime/bin/node)",
+      "versionFrom": {
+        "file": "scripts/build-runtime-tarball.mjs",
+        "pattern": "NODE_VERSION = '([^']+)'",
+        "version": "22.19.0"
+      },
+      "files": [
+        "resources/licenses/node.txt"
+      ]
+    },
+    {
+      "name": "ripgrep",
+      "version": "14.1.1",
+      "license": "Unlicense (offered as Unlicense or MIT; CoOperate takes the Unlicense)",
+      "source": "https://github.com/BurntSushi/ripgrep",
+      "ships": "the runtime archive (runtime/bin/rg)",
+      "versionFrom": {
+        "file": "scripts/build-runtime-tarball.mjs",
+        "pattern": "RIPGREP_VERSION = '([^']+)'",
+        "version": "14.1.1"
+      },
+      "files": [
+        "resources/licenses/ripgrep.txt"
+      ]
+    },
+    {
+      "name": "shadcn/ui",
+      "version": "new-york-v4 components, fetched 2026-11-11",
+      "license": "MIT",
+      "source": "https://github.com/shadcn-ui/ui",
+      "ships": "the artifact frame and the extension kit",
+      "versionFrom": {
+        "file": "src/artifact-frame/shadcn/upstream.json",
+        "pattern": "\"fetched\": \"([^\"]+)\"",
+        "version": "2026-11-11"
+      },
+      "files": [
+        "resources/licenses/shadcn-ui.txt"
+      ]
+    },
+    {
+      "name": "web-worker",
+      "version": "the copy inside elkjs 0.9.3",
+      "license": "Apache-2.0",
+      "source": "https://github.com/developit/web-worker",
+      "ships": "inside elkjs's bundled file, in the window, the artifact frame and the extension kit",
+      "note": "Copyright 2020 Google LLC",
+      "versionFrom": {
+        "package": "elkjs",
+        "version": "0.9.3"
+      },
+      "files": [
+        "resources/licenses/web-worker.txt"
+      ]
+    },
+    {
+      "name": "axe-core",
+      "version": "4.12.1, inside agent-browser 0.33.0",
+      "license": "MPL-2.0; its own third-party parts are MIT",
+      "source": "https://github.com/dequelabs/axe-core (tag v4.12.1)",
+      "ships": "agent-browser's programs (node_modules/agent-browser/bin)",
+      "note": "Used unmodified under MPL-2.0 (decided 2026-12-22). Its source code is available at https://github.com/dequelabs/axe-core/tree/v4.12.1.",
+      "versionFrom": {
+        "package": "agent-browser",
+        "version": "0.33.0"
+      },
+      "files": [
+        "node_modules/agent-browser/cli/src/native/a11y/LICENSE-axe-core.txt",
+        "node_modules/agent-browser/cli/src/native/a11y/LICENSE-axe-core-THIRD-PARTY.txt"
+      ]
+    },
+    {
+      "name": "Electron and Chromium",
+      "version": "41.10.3",
+      "license": "MIT (Electron); Chromium's components under their own licenses",
+      "source": "https://github.com/electron/electron",
+      "ships": "the app itself",
+      "note": "Their texts ship with the app as LICENSE.electron.txt and LICENSES.chromium.html: in the app's Resources folder on macOS, beside the program on Linux and Windows.",
+      "versionFrom": {
+        "package": "electron",
+        "version": "41.10.3"
+      },
+      "files": []
+    },
+    {
+      "name": "Squirrel.Mac",
+      "version": "the copy in Electron 41.10.3",
+      "license": "MIT",
+      "source": "https://github.com/Squirrel/Squirrel.Mac",
+      "ships": "the macOS app (Frameworks/Squirrel.framework)",
+      "versionFrom": {
+        "package": "electron",
+        "version": "41.10.3"
+      },
+      "files": [
+        "resources/licenses/squirrel-mac.txt"
+      ]
+    },
+    {
+      "name": "Mantle",
+      "version": "the copy in Electron 41.10.3",
+      "license": "MIT",
+      "source": "https://github.com/Mantle/Mantle",
+      "ships": "the macOS app (Frameworks/Mantle.framework)",
+      "versionFrom": {
+        "package": "electron",
+        "version": "41.10.3"
+      },
+      "files": [
+        "resources/licenses/mantle.txt"
+      ]
+    },
+    {
+      "name": "ReactiveObjC",
+      "version": "the copy in Electron 41.10.3",
+      "license": "MIT",
+      "source": "https://github.com/ReactiveCocoa/ReactiveObjC",
+      "ships": "the macOS app (Frameworks/ReactiveObjC.framework)",
+      "versionFrom": {
+        "package": "electron",
+        "version": "41.10.3"
+      },
+      "files": [
+        "resources/licenses/reactiveobjc.txt"
+      ]
+    },
+    {
+      "name": "Impeccable",
+      "version": "commit acb4cfe1",
+      "license": "Apache-2.0",
+      "source": "https://github.com/pbakaus/impeccable",
+      "ships": "the cooperate-design skill, a derivative work",
+      "files": [
+        "resources/licenses/impeccable-notice.md",
+        "resources/licenses/impeccable.txt"
+      ]
+    },
+    {
+      "name": "Anthropic pptx skill",
+      "version": "as of 2026-11-17",
+      "license": "Apache-2.0",
+      "source": "https://github.com/anthropics/skills",
+      "ships": "the cooperate-pptx skill (parts adapted)",
+      "files": [
+        "resources/licenses/anthropic-pptx-skill.txt"
+      ]
+    },
+    {
+      "name": "presentation-creator skill",
+      "version": "as of 2026-11-17",
+      "license": "MIT",
+      "source": "https://github.com/mblode/agent-skills",
+      "ships": "the cooperate-pptx skill (parts adapted)",
+      "files": [
+        "resources/licenses/presentation-creator-skill.txt"
+      ]
+    },
+    {
+      "name": "pptx-ts documentation",
+      "version": "5.0.0",
+      "license": "MIT",
+      "source": "https://github.com/shbernal/pptx-ts",
+      "ships": "the cooperate-pptx skill (reference pages)",
+      "files": [
+        "resources/licenses/pptx-ts.txt"
+      ]
+    }
+  ],
+  "packages": {
+    "@apm-js-collab/code-transformer-bundler-plugins": {
+      "files": [
+        "resources/licenses/apm-js-collab-code-transformer-bundler-plugins.txt"
+      ]
+    },
+    "@aws-sdk/credential-provider-http": {
+      "files": [
+        "resources/licenses/aws-sdk-js-v3.txt"
+      ]
+    },
+    "@aws-sdk/credential-provider-login": {
+      "files": [
+        "resources/licenses/aws-sdk-js-v3.txt"
+      ]
+    },
+    "@aws-sdk/nested-clients": {
+      "files": [
+        "resources/licenses/aws-sdk-js-v3.txt"
+      ]
+    },
+    "@earendil-works/chord": {
+      "files": [
+        "resources/licenses/pi.txt"
+      ]
+    },
+    "@earendil-works/pi-agent-core": {
+      "files": [
+        "resources/licenses/pi.txt"
+      ]
+    },
+    "@earendil-works/pi-ai": {
+      "files": [
+        "resources/licenses/pi.txt"
+      ]
+    },
+    "@earendil-works/pi-coding-agent": {
+      "files": [
+        "resources/licenses/pi.txt"
+      ]
+    },
+    "@earendil-works/pi-telemetry": {
+      "files": [
+        "resources/licenses/pi.txt"
+      ]
+    },
+    "@earendil-works/pi-tui": {
+      "files": [
+        "resources/licenses/pi.txt"
+      ]
+    },
+    "@puppeteer/browsers": {
+      "files": [
+        "resources/licenses/puppeteer.txt"
+      ]
+    },
+    "@sentry/server-utils": {
+      "files": [
+        "resources/licenses/sentry-server-utils.txt"
+      ]
+    },
+    "@simple-git/args-pathspec": {
+      "files": [
+        "resources/licenses/simple-git.txt"
+      ]
+    },
+    "@simple-git/argv-parser": {
+      "files": [
+        "resources/licenses/simple-git.txt"
+      ]
+    },
+    "@tokenizer/token": {
+      "files": [
+        "resources/licenses/tokenizer-token.txt"
+      ]
+    },
+    "@xterm/addon-serialize": {
+      "files": [
+        "resources/licenses/xterm.txt"
+      ]
+    },
+    "cuint": {
+      "files": [
+        "resources/licenses/cuint.txt"
+      ]
+    },
+    "data-uri-to-buffer@4.0.1": {
+      "files": [
+        "resources/licenses/data-uri-to-buffer.txt"
+      ]
+    },
+    "degenerator": {
+      "files": [
+        "resources/licenses/degenerator.txt"
+      ]
+    },
+    "dingbat-to-unicode": {
+      "files": [
+        "resources/licenses/dingbat-to-unicode.txt"
+      ]
+    },
+    "dompurify": {
+      "license": "Apache-2.0",
+      "files": [
+        "LICENSE"
+      ],
+      "chosen": "Offered as MPL-2.0 or Apache-2.0; CoOperate takes Apache-2.0 (decided 2026-12-22)."
+    },
+    "duck": {
+      "license": "BSD-2-Clause",
+      "chosen": "States \"BSD\"; its LICENSE is the 2-clause text."
+    },
+    "elkjs@0.9.3": {
+      "approved": "Copyright (c) 2017-2021 Kiel University and others. Used unmodified under EPL-2.0, with its own copyright and license headers kept in the built code (decided 2026-12-22). Its source code is available at https://github.com/kieler/elkjs/tree/0.9.3."
+    },
+    "embla-carousel": {
+      "files": [
+        "resources/licenses/embla-carousel.txt"
+      ]
+    },
+    "embla-carousel-react": {
+      "files": [
+        "resources/licenses/embla-carousel.txt"
+      ]
+    },
+    "embla-carousel-reactive-utils": {
+      "files": [
+        "resources/licenses/embla-carousel.txt"
+      ]
+    },
+    "imurmurhash": {
+      "files": [
+        "resources/licenses/imurmurhash.txt"
+      ]
+    },
+    "isarray@1.0.0": {
+      "files": [
+        "resources/licenses/isarray.txt"
+      ]
+    },
+    "jszip": {
+      "license": "MIT",
+      "files": [
+        "LICENSE.markdown"
+      ],
+      "chosen": "Offered as MIT or GPL-3.0-or-later; CoOperate takes MIT (decided 2026-12-22)."
+    },
+    "khroma": {
+      "license": "MIT",
+      "chosen": "States no license in package.json; its license file is MIT."
+    },
+    "lazy-val": {
+      "files": [
+        "resources/licenses/lazy-val.txt"
+      ]
+    },
+    "monaco-editor": {
+      "extraFiles": [
+        "ThirdPartyNotices.txt"
+      ]
+    },
+    "node-pty": {
+      "extraFiles": [
+        "deps/winpty/LICENSE",
+        "resources/licenses/conpty.txt"
+      ]
+    },
+    "pako@1.0.11": {
+      "extraFiles": [
+        "resources/licenses/pako-zlib.txt"
+      ]
+    },
+    "pdfjs-dist": {
+      "extraFiles": [
+        "wasm/LICENSE_JBIG2",
+        "wasm/LICENSE_PDFJS_JBIG2",
+        "wasm/LICENSE_OPENJPEG",
+        "wasm/LICENSE_PDFJS_OPENJPEG",
+        "wasm/LICENSE_QCMS",
+        "wasm/LICENSE_PDFJS_QCMS",
+        "standard_fonts/LICENSE_FOXIT",
+        "standard_fonts/LICENSE_LIBERATION",
+        "cmaps/LICENSE",
+        "iccs/LICENSE"
+      ]
+    },
+    "proxy-agent-negotiate": {
+      "files": [
+        "resources/licenses/proxy-agent-negotiate.txt"
+      ]
+    },
+    "puppeteer": {
+      "files": [
+        "resources/licenses/puppeteer.txt"
+      ]
+    },
+    "puppeteer-core": {
+      "files": [
+        "resources/licenses/puppeteer.txt"
+      ]
+    },
+    "react-remove-scroll-bar": {
+      "files": [
+        "resources/licenses/react-remove-scroll-bar.txt"
+      ]
+    },
+    "simple-git": {
+      "files": [
+        "resources/licenses/simple-git.txt"
+      ]
+    },
+    "standardwebhooks": {
+      "files": [
+        "resources/licenses/standardwebhooks.txt"
+      ]
+    },
+    "tr46@0.0.3": {
+      "files": [
+        "resources/licenses/tr46.txt"
+      ]
+    },
+    "typescript": {
+      "extraFiles": [
+        "ThirdPartyNoticeText.txt"
+      ]
+    },
+    "xlsx": {
+      "extraFiles": [
+        "resources/licenses/sheetjs-notice.txt"
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+.extension-source-row { color: var(--text-secondary); display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--surface-0); }
+.extension-source-row h4, .source-name { color: var(--text-primary); font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+.source-meaning { margin-top: 2px; color: var(--text-muted); font-size: 11.5px; line-height: 1.45; }
+.source-location { display: flex; align-items: flex-start; gap: 9px; }
+.source-identity { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.source-file-mark, .source-owned-mark { flex: none; margin-top: 1px; color: var(--focus-blue); }
+.source-owned-mark { color: var(--panel-extension); }
+.source-path { margin-top: 2px; overflow-wrap: anywhere; color: var(--text-muted); font-size: 11px; line-height: 1.45; }
+.source-reveal { padding: 0; font-size: 11.5px; color: var(--link); }
+.source-radios, .source-radios button { display: flex; align-items: center; }
+.source-radios { flex-wrap: wrap; gap: 18px; }
+.source-radios button { gap: 6px; color: var(--text-secondary); font-size: 12px; }
+.source-radios button:disabled { opacity: .5; }
+.source-radios button > span { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--text-muted); }
+.source-radios button[aria-checked=true] > span { border: 4px solid rgb(var(--agent-rgb)); }
+.source-actions, .source-picker-buttons { display: flex; align-items: center; gap: 8px; }
+.source-change, .source-picker-buttons button { height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--border-strong); color: var(--text-primary); font-size: 12px; }
+.source-picker-buttons button { display: flex; align-items: center; gap: 6px; background: var(--surface-0); font-weight: 500; }
+.source-disconnect { margin-left: auto; font-size: 12px; color: var(--status-failed); }
+.extension-source-row [role=alert], [data-source-dialog] > [role=alert] { font-size: 12.5px; color: var(--text-secondary); }
+.source-panel-state { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: 32px; height: 100%; overflow: auto; background: var(--surface-0); }
+.source-panel-state h3 { text-align: center; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.source-panel-state .extension-source-row { width: min(100%, 360px); gap: 10px; background: var(--surface-1); }
+.source-panel-state .source-radios { gap: 16px; }
+.source-last-path { max-width: 340px; text-align: center; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
+.source-suggestion { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; width: min(100%,360px); border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-1); }
+.source-band-path { display: inline-block; direction: rtl; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; vertical-align: bottom; }
+
+.source-statement { color: var(--text-secondary); font-size: 12.5px; line-height: 1.45; }
+.extension-source-row legend { margin-bottom: 3px; color: var(--text-secondary); font-size: 11px; font-weight: 600; line-height: 1.45; }
+.extension-source-row fieldset label { display: flex; align-items: center; gap: 6px; padding: 3px 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+.extension-source-row fieldset label:has(:disabled) { opacity: .5; }
+.extension-source-row fieldset input { appearance: none; flex: none; width: 13px; height: 13px; border: 1.5px solid var(--text-muted); border-radius: 50%; }
+.extension-source-row fieldset input:checked { border: 4px solid rgb(var(--agent-rgb)); }
+
+[data-extension-frame] .tool-approval-card { color: var(--text-primary); }

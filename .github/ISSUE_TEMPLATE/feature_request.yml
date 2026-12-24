@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest something CoOperate should do
+labels: ["enhancement"]
+body:
+  - type: checkboxes
+    attributes:
+      label: Before you file
+      options:
+        - label: I have searched the [issues](https://github.com/planoramadesign/cooperate/issues) for a request like this one, without success.
+          required: true
+        - label: I agree to follow the [Code of Conduct](https://github.com/planoramadesign/cooperate/blob/main/CODE_OF_CONDUCT.md).
+          required: true
+  - type: textarea
+    attributes:
+      label: What are you trying to do?
+      description: The problem or the task, in your own words. What you need matters more than how it should work.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What would help?
+      description: How you imagine it working.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What do you do today instead?
+  - type: checkboxes
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this myself (see [CONTRIBUTING.md](https://github.com/planoramadesign/cooperate/blob/main/CONTRIBUTING.md)).

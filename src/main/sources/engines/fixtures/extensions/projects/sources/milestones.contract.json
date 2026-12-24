@@ -1,0 +1,32 @@
+{
+  "format": "xlsx",
+  "sheet": "Board",
+  "table": "Milestones",
+  "identifier": "milestone",
+  "fields": {
+    "project": {
+      "column": "Project",
+      "type": "text",
+      "required": true
+    },
+    "milestone": {
+      "column": "Milestone",
+      "type": "text",
+      "required": true
+    },
+    "due": {
+      "column": "Due",
+      "type": "date",
+      "required": true
+    },
+    "done": {
+      "column": "Done",
+      "type": "choice",
+      "required": true,
+      "allowed": [
+        "Yes",
+        "No"
+      ]
+    }
+  }
+}

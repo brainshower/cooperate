@@ -1,0 +1,569 @@
+{
+  "runtimeFile": {
+    "binaryFile": "Unsupported binary file",
+    "editorSizeLimit": "File exceeds editor size limit",
+    "rangeNonnegative": "readRange: {{field}} must be a non-negative integer",
+    "copyIntoSelf": "Cannot copy a folder into itself",
+    "importIntoSelf": "Cannot import a folder into itself"
+  },
+  "runtimeCapabilities": {
+    "scopeRequired": "A path scope is required",
+    "workspaceScopeRequired": "A path scope is required for the workspace base cwd"
+  },
+  "runtimeVcs": {
+    "fileOutsideWorkspace": "filePath escapes workspace"
+  },
+  "runtimeRpc": {
+    "unknownMethod": "Unknown runtime method: {{method}}"
+  },
+  "searchProvider": {
+    "timedOut": "search request timed out after {{milliseconds}}ms",
+    "requestFailed": "search request failed: {{detail}}",
+    "httpStatus": "search provider returned HTTP {{status}}",
+    "malformedResponse": "search provider returned a malformed response"
+  },
+  "agentBrowser": {
+    "platformUnsupported": "agent-browser does not support {{platform}}-{{arch}}",
+    "devToolsPortMissing": "DevToolsActivePort was not created",
+    "noOutput": "agent-browser returned no output",
+    "invalidJson": "agent-browser returned invalid JSON: {{detail}}",
+    "commandFailed": "agent-browser command failed",
+    "discovered": "discovered {{detail}}",
+    "bindFailed": "agent-browser could not bind browser panel {{panel}} ({{detail}})",
+    "policyRequired": "policy-required: accept|dismiss"
+  },
+  "researchGrants": {
+    "invalidSite": "Invalid research site"
+  },
+  "startup": {
+    "unknownVoiceWorkspace": "Unknown voice workspace"
+  },
+  "dockReveal": {
+    "invalidChat": "Invalid chat reveal",
+    "invalidPanel": "Invalid panel reveal target",
+    "invalidInterrupt": "Invalid interrupt reveal"
+  },
+  "pathValidation": {
+    "scopeRequired": "A path scope is required",
+    "missingSegments": "Too many missing path segments while resolving \"{{path}}\""
+  },
+  "runtimeRequests": {
+    "localConnection": "local connection needs no runtime",
+    "runtimeMissing": "runtime not installed",
+    "localInstall": "the local runtime has nothing to install"
+  },
+  "terminalRequests": {
+    "workerNotReady": "Worker terminal did not become ready",
+    "spawnRequiresIdentity": "This process has no actor identity and cannot spawn a terminal",
+    "parentSessionUnavailable": "Worker parent session unavailable",
+    "terminateRequiresIdentity": "This process has no actor identity and cannot terminate a terminal"
+  },
+  "jsonState": {
+    "syncLoadUnavailable": "This JSON state backend does not support synchronous loading",
+    "syncWriteUnavailable": "Synchronous writes are unavailable",
+    "syncWriteConflict": "Cannot publish synchronously during an asynchronous write"
+  },
+  "runtimeDownload": {
+    "tarballMissing": "Runtime tarball not found for {{target}} at {{url}} (HTTP {{status}}). ",
+    "buildHint": "In dev, build it first: `npm run runtime:tarball` (optionally with --docker for linux)."
+  },
+  "runtimeManager": {
+    "buildHint": " In dev, build it first: `npm run runtime:tarball`.",
+    "localNotInitialized": "The local runtime has not been initialised yet.",
+    "localUnavailable": "The local runtime is unavailable.",
+    "daemonOutput": "{{detail}}. Daemon output: {{output}}"
+  },
+  "localTransport": {
+    "stdinClosed": "Runtime stdin is closed"
+  },
+  "sshTransport": {
+    "probeBeforePush": "pushTarball called before probeTarget"
+  },
+  "wslTransport": {
+    "pushFailed": "WSL dev runtime.cjs push failed: {{detail}}",
+    "probeBeforeCopy": "copyTarball called before arch probe",
+    "stdinClosed": "Runtime stdin is closed"
+  },
+  "runtimeFileAccess": {
+    "contextRequired": "Workspace access context is required"
+  },
+  "workItemSearch": {
+    "titleHeading": "Title"
+  },
+  "webSearch": {
+    "queryRequired": "search requires a non-empty query",
+    "unknownProvider": "unknown search provider '{{provider}}'. Choose one in {{settings}}.",
+    "apiKeyMissing": "no {{provider}} API key is stored. Add one in {{settings}}.",
+    "unexpectedFailure": "the search provider adapter failed unexpectedly"
+  },
+  "workspaceFileRuntime": {
+    "workspaceRootMissing": "No open workspace has the root {{root}}"
+  },
+  "lockRequests": {
+    "invalidWorkspace": "Invalid workspace id"
+  },
+  "lockHost": {
+    "identityRequired": "{{command}} lock needs an actor identity; run {{commandAlias}} agent whoami",
+    "invalidArgument": "Invalid {{argument}}",
+    "countNumber": "count must be a number",
+    "waitNumber": "waitSeconds must be a number",
+    "forceReleaseHumanOnly": "Only the human can force-release a lock",
+    "unknownMethod": "Unknown lock method {{method}}"
+  },
+  "lockStore": {
+    "invalidRequest": "Invalid resource, holder, count or waitSeconds",
+    "releasedByHuman": "Your lock on {{resource}} was released by the human",
+    "resourceHeld": "Resource {{resource}} is held by {{holder}}",
+    "waitTimedOut": "Timed out after {{seconds}} s waiting for {{resource}}; held by {{holder}}",
+    "lockMissing": "Lock {{lock}} does not exist",
+    "lockNotYours": "Lock {{lock}} is not held by you",
+    "holderChanged": "Resource {{resource}} changed holder",
+    "holderRequired": "A transfer requires a holder",
+    "matchingLockMissing": "Resource {{resource}} has no matching lock",
+    "sessionEnded": "Session ended while waiting for {{resource}}"
+  },
+  "lockDelivery": {
+    "releasedByHuman": "Your lock on {{resource}} was released by the human",
+    "unknownWaiter": "Unknown waiter or waiter belongs to another session or resource",
+    "releasedBeforeDelivery": "Lock on {{resource}} was released before delivery"
+  },
+  "workItemAccess": {
+    "privateItem": "{{kind}} {{name}} ({{id}}) is private; request access with {{command}}_join (CLI: {{cli}} {{kindName}} join) and provide a narrative. Access requires human approval."
+  },
+  "workItemHandoff": {
+    "humanUnknown": "Human actor identity unavailable"
+  },
+  "workItemLookup": {
+    "notFound": "{{kind}}{{label}} not found",
+    "ambiguous": "Ambiguous {{kind}} {{label}}: {{candidates}}"
+  },
+  "workItemType": {
+    "board": "Board",
+    "map": "Map"
+  },
+  "aboutWindow": {
+    "title": "About {{appName}}"
+  },
+  "errors": {
+    "chatsNotReadYet": "Not saving chats for {{path}}: its list has not been read yet",
+    "profileDirMissing": "Bundled {{appName}} profile directory not found",
+    "panelClaimFailed": "The agent could not claim its panel",
+    "profileMissing": "Bundled {{appName}} profile is missing",
+    "notAppWindow": "not a {{appName}} window",
+    "interruptWindowOnly": "Only a {{appName}} window can answer an interrupt",
+    "voiceWindowOnly": "Voice is available only in {{appName}} windows",
+    "workspaceRootUnreadable": "Workspace root is not a readable directory: {{path}}",
+    "workspaceFolderNotWritable": "Can't write to this folder, so no workspace was made there: {{path}}",
+    "workspaceRootDuplicate": "This folder is already open in another workspace: {{path}}",
+    "workspaceRootRegistrationFailed": "Could not register workspace root: {{reason}}",
+    "workspaceIdInvalid": "Workspace id is invalid: {{id}}",
+    "workspaceNotFound": "Workspace not found: {{id}}",
+    "workspaceHistoryInvalid": "That isn't a history of workspaces",
+    "sessionsInvalid": "That isn't a list of sessions",
+    "serverListsInvalid": "That isn't a list of servers' workspaces"
+  },
+  "spawn": {
+    "terminalInputDisabled": "Enable {{surface}} → {{access}} in {{appName}} Global Settings → Terminal agents before spawning terminal workers",
+    "roleCannotReview": "Role {{role}} cannot review this {{kind}}: missing {{missing}} in spawnTools. Choose a compatible role or update its permissions in the agent profile.",
+    "authorizeTerminal": "{{actor}} wants to open a terminal in this workspace. This grant also lets {{kind}} create {{appName}} workers."
+  },
+  "update": {
+    "manual": {
+      "outsideApplications": "{{appName}} is running from outside the Applications folder, so it can't update itself (macOS blocks self-updates there). Download the latest build, or move {{appName}} into Applications to enable automatic updates. Your settings and sessions are preserved.",
+      "installFailed": "{{appName}} couldn't finish installing the update automatically. Download and install the latest build to get the newest version. Your settings and sessions are preserved.",
+      "message": "Update available",
+      "messageVersion": "Update available (v{{version}})",
+      "buttons": {
+        "download": "Download latest",
+        "moveToApplications": "Move to Applications",
+        "later": "Later"
+      }
+    }
+  },
+  "quit": {
+    "confirm": "Quit {{appName}}?",
+    "terminalsRunning_one": "A terminal is still running. Quit anyway?",
+    "terminalsRunning_other": "{{count}} terminals are still running. Quit anyway?",
+    "processRunning": "“{{name}}” is still running. Quit anyway?",
+    "detail_one": "The process running in this terminal will be terminated.",
+    "detail_other": "The processes running in these terminals will be terminated.",
+    "buttons": {
+      "quit": "Quit",
+      "keepRunning": "Quit and Keep Server Running",
+      "cancel": "Cancel"
+    }
+  },
+  "menu": {
+    "documentation": "{{appName}} Documentation",
+    "app": {
+      "checkForUpdates": "Check for Updates...",
+      "preferences": "Global Settings…",
+      "quitKeepRunning": "Quit and Keep Server Running"
+    },
+    "file": {
+      "title": "File",
+      "newWorkspace": "New Workspace…",
+      "openWorkspace": "Open Workspace…",
+      "reloadWorkspace": "Reload Workspace from Disk",
+      "save": "Save",
+      "closeWindow": "Close {{appName}} Window"
+    },
+    "edit": {
+      "title": "Edit",
+      "pasteAndMatchStyle": "Paste and Match Style",
+      "findInFiles": "Search Inside Files"
+    },
+    "view": {
+      "title": "View",
+      "commandPalette": "Find Command, Setting, or File",
+      "goToFile": "Go to File...",
+      "showAllCommands": "Show All Commands",
+      "sidebarSections": "Sidebar Sections",
+      "forceReload": "Force Reload"
+    },
+    "go": {
+      "title": "Go"
+    },
+    "layouts": {
+      "title": "Layouts",
+      "saveCurrentCanvas": "Save Current Canvas…",
+      "manage": "Manage Layouts…"
+    },
+    "browser": {
+      "title": "Browser",
+      "reload": "Reload",
+      "forceReload": "Force Reload",
+      "back": "Back",
+      "forward": "Forward",
+      "focusAddressBar": "Focus Address Bar"
+    },
+    "window": {
+      "title": "Window",
+      "mainWindow": "Main Window",
+      "switchWorkspaceWindow": "Switch Workspace Across {{appName}} Windows"
+    },
+    "help": {
+      "title": "Help",
+      "reportIssue": "Report Issue...",
+      "thirdPartyLicenses": "Third-Party Licenses",
+      "checkForUpdates": "Check for Updates..."
+    }
+  },
+  "thirdPartyLicenses": {
+    "missing": "{{appName}} can't find its third-party licenses file.",
+    "missingDetail": "It should be at {{path}}.",
+    "openFailed": "{{appName}} couldn't open its third-party licenses file."
+  },
+  "search": {
+    "settingsLocation": "{{appName}} Global Settings → External tools"
+  },
+  "crash": {
+    "unresponsiveTitle": "{{appName}} is not responding",
+    "loop": {
+      "title": "A window keeps crashing",
+      "message": "This window's display process exited unexpectedly several times.",
+      "detail": "Reason: {{reason}}. Auto-reloading hasn't recovered it. You can try once more, or close the window. Your other windows and saved work are unaffected.",
+      "buttons": {
+        "reload": "Reload",
+        "closeWindow": "Close Window"
+      }
+    },
+    "unresponsive": {
+      "message": "This window has become unresponsive.",
+      "detail": "You can keep waiting in case it recovers, or force it to reload. Reloading discards any in-progress, unsaved work in this window.",
+      "buttons": {
+        "keepWaiting": "Keep Waiting",
+        "reload": "Reload"
+      }
+    }
+  },
+  "projectLock": {
+    "message": "Another {{appName}} instance has this project open",
+    "detail": "Changes you make to the workspace won't be saved while another {{appName}} instance has it open. Close the other instance to resume saving.",
+    "detailNamed": "Changes you make to the workspace \"{{name}}\" won't be saved while another {{appName}} instance has it open. Close the other instance to resume saving.",
+    "ok": "OK"
+  },
+  "skills": {
+    "folderExists": "The folder {{destination}} already exists; {{appName}} left it alone.",
+    "agentHasOwn": "{{agent}} already has its own {{skill}}; {{appName}} left it alone.",
+    "globalAppOnly": "Global skills are for {{appName}} only."
+  },
+  "permissions": {
+    "microphone": "{{appName}} uses the microphone for voice mode and dictation, only while you are recording.",
+    "localNetwork": "{{appName}} uses your local network to connect to servers and devices on it, such as your other computers."
+  },
+  "dialogs": {
+    "sourceNameTaken": "A file with that name already exists. Choose another name.",
+    "openFolder": {
+      "title": "Choose Project Folder"
+    },
+    "openImage": {
+      "title": "Choose Canvas Background Image",
+      "filterImages": "Images"
+    },
+    "openTranscript": {
+      "title": "Choose Transcript",
+      "filterTranscripts": "Transcripts"
+    },
+    "saveFile": {
+      "title": "Save File",
+      "defaultName": "Untitled.txt"
+    },
+    "exportArtifact": {
+      "title": "Export HTML"
+    },
+    "download": {
+      "title": "Download"
+    },
+    "keepArtifact": {
+      "title": "Keep in Workspace",
+      "message": "A new folder, {{folderName}}, is ready for “{{label}}”. Keep it there, or choose another empty folder.",
+      "choose": "Keep Here"
+    },
+    "moveArtifact": {
+      "title": "Move Artifact",
+      "message": "A new folder, {{folderName}}, is ready for “{{label}}”. Move it there, or choose another empty folder.",
+      "choose": "Move Here"
+    },
+    "unsaved": {
+      "message": "Do you want to save the changes you made to {{fileName}}?",
+      "messageThisFile": "Do you want to save the changes you made to this file?",
+      "messageTheseFiles": "Do you want to save the changes you made to these files?",
+      "messageFileCount_one": "Do you want to save the changes you made to {{count}} file?",
+      "messageFileCount_other": "Do you want to save the changes you made to {{count}} files?",
+      "detail": "Your changes will be lost if you don't save them.",
+      "detailPath": "{{filePath}}\n\nYour changes will be lost if you don't save them.",
+      "detailUntitled": "This file has not been saved yet. Save will prompt for a location.\n\nYour changes will be lost if you don't save them.",
+      "buttons": {
+        "save": "Save",
+        "dontSave": "Don't Save",
+        "cancel": "Cancel"
+      },
+      "elsewhere": {
+        "anotherScreen": "Another screen",
+        "message": "{{screens}} has unsaved edits in {{fileName}}.",
+        "messageMany": "{{screens}} have unsaved edits in {{fileName}}.",
+        "messageFileCount_one": "{{screens}} has unsaved edits in {{count}} file.",
+        "messageFileCount_other": "{{screens}} has unsaved edits in {{count}} files.",
+        "messageManyFileCount_one": "{{screens}} have unsaved edits in {{count}} file.",
+        "messageManyFileCount_other": "{{screens}} have unsaved edits in {{count}} files.",
+        "detail_one": "Closing it here closes it there too, and those edits are lost.",
+        "detail_other": "Closing them here closes them there too, and those edits are lost.",
+        "buttons": {
+          "closeAnyway": "Close Anyway",
+          "cancel": "Cancel"
+        }
+      }
+    },
+    "closeTerminal": {
+      "message_one": "This terminal is still running. Close it?",
+      "message_other": "Close {{count}} terminals that are still running?",
+      "messageNamed": "“{{name}}” is still running. Close this terminal?",
+      "detail_one": "The process running in this terminal will be terminated.",
+      "detail_other": "The processes running in these terminals will be terminated.",
+      "buttons": {
+        "close": "Close",
+        "cancel": "Cancel"
+      }
+    },
+    "closeCanvas": {
+      "message": "Close this canvas?",
+      "detailPanels_one": "Closing it will also close its {{count}} open panel.",
+      "detailPanels_other": "Closing it will also close its {{count}} open panels.",
+      "detailLast": "This is the only canvas in the workspace.",
+      "detailEmpty": "This canvas has no open panels.",
+      "detailMove_one": "This canvas contains {{count}} open panel. What would you like to do with them?",
+      "detailMove_other": "This canvas contains {{count}} open panels. What would you like to do with them?",
+      "buttons": {
+        "close": "Close",
+        "move": "Move to Another Canvas",
+        "deleteAll": "Delete All Panels",
+        "cancel": "Cancel"
+      }
+    },
+    "import": {
+      "message_one": "Add {{count}} item to \"{{destName}}\"?",
+      "message_other": "Add {{count}} items to \"{{destName}}\"?",
+      "messageThisFolder_one": "Add {{count}} item to \"this folder\"?",
+      "messageThisFolder_other": "Add {{count}} items to \"this folder\"?",
+      "detail": "Copy keeps the originals where they are. Move removes them from their current location.",
+      "buttons": {
+        "copy": "Copy",
+        "move": "Move",
+        "cancel": "Cancel"
+      }
+    },
+    "reloadWorkspace": {
+      "message": "Reload workspace from disk?",
+      "detail": "The workspace file changed on disk. Reload to apply it? This rebuilds the canvas and restarts terminals; the current in-app layout will be discarded.",
+      "detailNamed": "The workspace file for \"{{name}}\" changed on disk. Reload to apply it? This rebuilds the canvas and restarts terminals; the current in-app layout will be discarded.",
+      "buttons": {
+        "reload": "Reload",
+        "keepCurrent": "Keep Current"
+      }
+    },
+    "discardJob": {
+      "message": "Discard this job?",
+      "detailWorktree": "This deletes its worktree.",
+      "detailWorktreeTerminals": "This deletes its worktree and closes its terminals.",
+      "detailRemove": "This removes the job.",
+      "buttons": {
+        "discard": "Discard",
+        "cancel": "Cancel"
+      }
+    },
+    "switchAgentWorktree": {
+      "message": "Move this agent to another worktree?",
+      "messageNamed": "Move this agent to “{{name}}”?",
+      "detail_one": "This chat will be closed and a fresh one opened in the new worktree. Its transcript stays on disk.",
+      "detail_other": "The {{count}} chats open in this panel will be closed and a fresh chat opened in the new worktree. Their transcripts stay on disk.",
+      "buttons": {
+        "switch": "Switch",
+        "cancel": "Cancel"
+      }
+    },
+    "terminalLink": {
+      "message": "Open link",
+      "detail": "{{url}}\n\nYou can change this later in Global Settings → Browser.",
+      "buttons": {
+        "onCanvas": "On Canvas",
+        "systemBrowser": "In System Browser",
+        "cancel": "Cancel"
+      }
+    }
+  },
+  "dragGhost": {
+    "dropHere": "Drop to place here"
+  },
+  "stopTeam": {
+    "title": "Stop orchestrator",
+    "message": "What should happen to its workers?",
+    "detail": "Workers can continue independently after the orchestrator stops.",
+    "buttons": {
+      "leave": "Leave workers running",
+      "end": "End team"
+    }
+  },
+  "extensionConsent": {
+    "agent": {
+      "title": "Run agent?",
+      "message": "Allow “{{name}}” to run the agent?",
+      "detail": "This extension wants to run agent tasks on your behalf using your configured model and credentials. The agent can read and modify files in this workspace. You can watch and stop a run in the Agent panel."
+    },
+    "browser": {
+      "title": "Control the browser?",
+      "message": "Allow “{{name}}” to control the browser?",
+      "detail": "This extension wants to control the browser panel (navigate, go back/forward, run actions), which may act on your logged-in sessions. You can revoke this by disabling the extension."
+    },
+    "buttons": {
+      "allow": "Allow",
+      "deny": "Deny"
+    }
+  },
+  "extensionNotification": {
+    "fallbackTitle": "Extension"
+  },
+  "browser": {
+    "importPasswords": {
+      "title": "Import Chrome passwords",
+      "filterName": "Chrome password export"
+    },
+    "signInWindow": {
+      "title": "Sign in"
+    }
+  },
+  "actors": {
+    "defaultName": "Actor",
+    "kind": {
+      "agent": "agent",
+      "human": "human"
+    },
+    "activity": {
+      "active": "active",
+      "idle": "idle"
+    },
+    "confirm": {
+      "cancel": "Cancel",
+      "terminate": {
+        "title": "End this agent?",
+        "message": "End {{name}} ({{kind}})?\nActivity: {{activity}}",
+        "messagePanel": "End {{name}} ({{kind}})?\nActivity: {{activity}}\nPanel: {{panel}}",
+        "detail": "Its process ends and its claims are released. The panel and its output stay on the canvas.",
+        "confirm": "End agent"
+      },
+      "interrupt": {
+        "title": "Interrupt active actor?",
+        "message": "Interrupt {{name}} ({{kind}})?\nActivity: {{activity}}",
+        "messagePanel": "Interrupt {{name}} ({{kind}})?\nActivity: {{activity}}\nPanel: {{panel}}",
+        "detail": "This destructive action will interrupt the actor's current work.",
+        "confirm": "Continue"
+      }
+    },
+    "errors": {
+      "nameTaken": "Name '{{name}}' is already taken by {{owner}}",
+      "nameEmpty": "Actor name must not be empty",
+      "notFound": "Actor not found",
+      "humanUnavailable": "Human actor identity unavailable",
+      "refused": "Operation refused",
+      "cancelled": "Cancelled",
+      "capabilityMissingOnActor": "Actor {{holder}} does not hold '{{capability}}' on {{target}}",
+      "capabilityMissingOnWorkspace": "Actor {{holder}} does not hold '{{capability}}' on workspace"
+    },
+    "reopen": {
+      "noSavedConversation": "No saved conversation is available"
+    }
+  },
+  "serve": {
+    "testRootUnset": "Tests must set {{variable}} to a temporary folder: the serve folder must never be the real one",
+    "badServerId": "A server id may hold only letters, digits, dot, dash and underscore: {{id}}",
+    "socketPathTooLong": "No folder gives a socket path short enough for server {{id}} (limit {{limit}} bytes)",
+    "windowOutOfRange": "A joined screen named a window this server can't place",
+    "agentServerOnly": "A joined screen can't start the agent here: the server's {{appName}} runs its chats",
+    "layoutServerOnly": "A joined screen's layout is saved by the server's {{appName}}, not written directly",
+    "extensionServerServerOnly": "A joined screen can't start an extension's server here: the server's {{appName}} runs its own extensions",
+    "listenerServerOnly": "A joined screen can't open a listener on the server",
+    "alreadyServing": "Another copy is already serving from this folder",
+    "joinFailed": "Couldn't join the server",
+    "headless": {
+      "noVirtualDisplay": "This computer has no display, and Xvfb (the virtual display {{appName}} starts on) isn't installed. Install it, for example with \"sudo apt install xvfb\", then run this again.",
+      "started": "{{appName}} is starting on a virtual display. It keeps running and serves the computers that join it."
+    },
+    "notInControl": "This screen isn't in control, so nothing changed.",
+    "settingNotServers": "{{key}} is this computer's own setting, so it isn't changed on the server.",
+    "settingRefused": "The server didn't accept that value for {{key}}.",
+    "settingsFileInvalid": "That isn't a valid settings.json, so nothing was saved.",
+    "workspaceListInvalid": "That isn't a list of the server's workspaces",
+    "browserCantRun": "The server's {{appName}} couldn't open a web page.",
+    "browserNotOpen": "This browser panel isn't open on the server.",
+    "wallpaperRefused": "The server didn't accept that image.",
+    "grantRefused": "The server didn't give the agent access to that file.",
+    "grantFileNotOnServer": "{{file}} isn't on the server, so the agent there can't read it.",
+    "signInRelay": {
+      "title": "Sign-in finished",
+      "body": "You can close this tab and go back to {{appName}}."
+    },
+    "workspaceData": {
+      "unreachable": "Can't reach {{server}} now. Try again once it's back.",
+      "boardsNeedUpdate": "Update {{appName}} on {{server}} to open its boards from this computer.",
+      "mapsNeedUpdate": "Update {{appName}} on {{server}} to open its maps from this computer.",
+      "artifactsNeedUpdate": "Update {{appName}} on {{server}} to open its artifacts from this computer.",
+      "chooseFolderAtServer": "Choose the folder at {{server}}: this computer's folders aren't part of the workspace.",
+      "wallpapersNeedUpdate": "Update {{appName}} on {{server}} to change its wallpaper from this computer.",
+      "signInsNeedUpdate": "Update {{appName}} on {{server}} to change its saved sign-ins from this computer.",
+      "grantsNeedUpdate": "Update {{appName}} on {{server}} to change the agent's file access from this computer."
+    }
+  },
+  "serverTray": {
+    "tooltip": "{{appName}} is running",
+    "heading": "{{appName}} is running",
+    "nothingRunning": "Nothing running",
+    "runningOne": "{{what}} running",
+    "runningBoth": "{{chats}} and {{terminals}} running",
+    "chats_one": "{{count}} agent chat",
+    "chats_other": "{{count}} agent chats",
+    "terminals_one": "{{count}} terminal",
+    "terminals_other": "{{count}} terminals",
+    "open": "Open {{appName}}",
+    "quit": "Quit {{appName}}"
+  }
+}

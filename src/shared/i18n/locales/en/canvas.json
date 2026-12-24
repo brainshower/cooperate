@@ -1,0 +1,367 @@
+{
+  "section": {
+    "confirmTitle": "{{layout}} — Arrange Entire Canvas?",
+    "confirmBody": "Move {{items}}? Windows keep their positions within each section. One undo restores this layout.",
+    "areas_one": "{{count}} section",
+    "areas_other": "{{count}} sections",
+    "windows_one": "{{count}} standalone window",
+    "windows_other": "{{count}} standalone windows",
+    "create": "Create Section…",
+    "createTitle": "Create Section",
+    "rename": "Rename Section",
+    "suggest": "Section {{number}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "color": "Change Color",
+    "appearance": "Appearance",
+    "tinted": "Tinted",
+    "outline": "Outline",
+    "fit": "Fit Section to Contents",
+    "zoom": "Zoom to Section",
+    "dissolve": "Dissolve Section",
+    "padding": "A window is too close to the section edge. Make the section larger and try again.",
+    "invalid": "The section or its list of windows is invalid. Check the layout and try again.",
+    "blockedBy": "This section would overlap {{name}}. Clear some space and try again.",
+    "arrangeBlocked": "There isn't room to arrange these windows without covering other work. Clear some space and try again.",
+    "arrange": "Arrange",
+    "tidy": "Tidy Up Section",
+    "compact": "Compact",
+    "distribute": "Distribute",
+    "grid": "Grid",
+    "related": "Related",
+    "entire": "Arrange Entire Canvas…",
+    "selection": "Selection",
+    "canvas": "Canvas",
+    "zoomSelection": "Zoom to Selection",
+    "few": "Select at least two movable windows.",
+    "mixed": "Select windows within one section or select only loose windows.",
+    "protected": "Choose Arrange Entire Canvas… from the canvas menu, or select windows within one section.",
+    "yellow": "Yellow",
+    "gold": "Gold",
+    "orange": "Orange",
+    "red": "Red",
+    "pink": "Pink",
+    "purple": "Purple",
+    "blue": "Blue",
+    "teal": "Teal",
+    "green": "Green",
+    "gray": "Gray"
+  },
+  "lockedOverlap": "{{first}} and {{second}} overlap. Unlock one window to separate them.",
+  "showConflicts": "Show conflicts",
+  "overlapsRepaired": "Some windows overlapped, so they were moved apart.",
+  "layoutConflict": "The canvas changed or the server could not accept this edit. Review the latest layout and try again.",
+  "moveToCanvas": {
+    "label": "Move to Canvas",
+    "toTab": "Move to Tab",
+    "numberedDestination": "{{name}} ({{number}})",
+    "unlockSectionMembers": "Before moving the section, unlock {{windows}}."
+  },
+  "confirmCloseCanvas": {
+    "panelMoveFailed": "Failed to move panel {{panel}}"
+  },
+  "mapRequests": {
+    "workspaceRequired": "A workspace id is required",
+    "invalidOperation": "Invalid map operation",
+    "folderRequired": "A map folder is required",
+    "nodeMissing": "Node not found",
+    "invalidReadMark": "Read mark exceeds comment stream"
+  },
+  "mapOperations": {
+    "noAccessibleMap": "No accessible map",
+    "specifyMap": "Specify a map: {{maps}}",
+    "nodeChanged": "Node {{node}} changed; read it and retry with its current version",
+    "joinTarget": "Specify a map to join",
+    "alreadyHasHumanAccess": "You already have the human's access to this map; edit it with map_apply",
+    "alreadyParticipant": "Actor is already a participant",
+    "actorMissing": "No actor is registered for this session",
+    "approveHumanOnly": "Only the human can approve map participation",
+    "grantHumanOnly": "Only the human grants map participation"
+  },
+  "mapService": {
+    "humanUnknown": "Human actor identity unavailable",
+    "participationTargetUnavailable": "Map participation target unavailable",
+    "archived": "Map is archived",
+    "actorUnknown": "Actor identity unavailable",
+    "unknownOperation": "Unknown map operation"
+  },
+  "mapStore": {
+    "nodeMissing": "Node not found"
+  },
+  "mapPermissions": {
+    "humanOnly": "Only the human can {{action}}",
+    "ownerOnly": "Only the map owner or the human may {{action}}",
+    "participationRequired": "Actor {{actor}} is not a participant; run '{{command}} map join'"
+  },
+  "boot": {
+    "version": "v{{version}}"
+  },
+  "renderError": {
+    "title": "Render Error",
+    "reload": "Reload"
+  },
+  "app": {
+    "panelTitleFallback": "Panel"
+  },
+  "shell": {
+    "windowControls": {
+      "minimize": "Minimize",
+      "maximize": "Maximize",
+      "restore": "Restore",
+      "close": "Close"
+    },
+    "dockWindow": {
+      "loading": "Loading...",
+      "panelTitleFallback": "Panel"
+    },
+    "main": {
+      "showRightSidebar": "Show sidebar",
+      "showLeftSidebar": "Show sidebar"
+    }
+  },
+  "attachedChat": {
+    "previous": "Previous quick chats",
+    "backToQuick": "Back to the quick chat",
+    "backToList": "Back to Previous quick chats",
+    "deleteQuickTitle": "Delete this quick chat?",
+    "deleteQuickBody": "This deletes the quick chat “{{prompt}}”. You can’t bring it back.",
+    "archivedChat": "This chat is archived",
+    "restore": "Restore",
+    "closeBusy": "Wait for the agent to finish or press Stop before closing.",
+    "closeBusyTitle": "The quick chat is still working",
+    "closeBusySubject": "The quick chat is still working on {{name}}.",
+    "resize": "Resize quick chat",
+    "askDocument": "Ask about this document…",
+    "askItem": "Ask about this item…",
+    "title": "Quick chat",
+    "open": "Quick Chat on This Window",
+    "reopen": "Open quick chat",
+    "subject": "Quick chat · {{name}}",
+    "position": "{{index}} of {{total}}",
+    "preview": "This quick chat is read-only.",
+    "archived": "This is an archived quick chat.",
+    "message": "Message the agent…",
+    "asked": "You asked “{{instruction}}”",
+    "closed": "Closed",
+    "unfinished": "Closed before it finished",
+    "failed": "Couldn't do it: {{reason}}",
+    "noResponse": "the model failed to respond",
+    "show": "Show",
+    "working": "Working",
+    "done": "Done",
+    "asking": "Asking you",
+    "close": "Close quick chat",
+    "closeFailed": "Couldn't close the quick chat. Try closing it again.",
+    "openFailed": "Couldn't open the quick chat. Try again.",
+    "promptSubject": "The attached panel is the default subject of this conversation. Its latest available context follows.",
+    "extensionAccess": "You can edit this panel's item directly with the data tools. You already have control of this item.",
+    "promptIdentity": "The attached panel is {{name}} ({{type}}, panel ID {{id}}).",
+    "workspaceUnavailable": "The quick chat's workspace is unavailable."
+  },
+  "node": {
+    "panelTitleFallback": "Panel",
+    "empty": "Empty",
+    "controls": {
+      "lock": "Lock",
+      "locked": "Position locked",
+      "unlock": "Unlock",
+      "maximize": "Maximize",
+      "fitToContents": "Fit Window to Contents",
+      "restore": "Restore",
+      "close": "Close Window"
+    },
+    "menu": {
+      "maximize": "Maximize",
+      "restore": "Restore",
+      "lock": "Lock position",
+      "unlock": "Unlock position",
+      "moveToFront": "Move to Front",
+      "moveToBack": "Move to Back",
+      "forceReleaseClaim": "Force Release Claim",
+      "close": "Close Window"
+    }
+  },
+  "placementHint": {
+    "armed": "Click anywhere to place<dot/><kbd>F</kbd> to go back<dot/><kbd>Esc</kbd> to cancel",
+    "pickSingle": "Pick a spot<dot/><kbd>1</kbd> or click a ghost<dot/><kbd>F</kbd> anywhere<dot/><kbd>Esc</kbd> to cancel",
+    "pickRange": "Pick a spot<dot/><kbd>1</kbd>–<kbd>{{last}}</kbd> or click a ghost<dot/><kbd>F</kbd> anywhere<dot/><kbd>Esc</kbd> to cancel"
+  },
+  "contextMenu": {
+    "appsAndExtensions": "Apps & Extensions",
+    "autoLayout": "Auto Layout",
+    "smartOrganize": "Organize Related Windows",
+    "arrangeGrid": "Arrange in Grid"
+  },
+  "ghost": {
+    "placeHere": "Place here",
+    "best": "Best"
+  },
+  "minimap": {
+    "resize": "Drag to resize minimap",
+    "move": "Drag to move minimap"
+  },
+  "toolbar": {
+    "terminal": {
+      "tooltip": "New Terminal",
+      "ghostLabel": "Terminal"
+    },
+    "handTool": "Hand",
+    "selectTool": "Select",
+    "browser": "New Browser",
+    "editor": "New Document",
+    "agent": "New Agent Chat",
+    "zoomOut": "Zoom Out",
+    "zoomReset": "Zoom to 100%",
+    "zoomIn": "Zoom In",
+    "activity": "Show Agent Activity",
+    "activityOn": "Agent activity on",
+    "activityOff": "Agent activity off",
+    "collapse": "Collapse toolbar",
+    "expandHint": "Tools — hover to expand, click to keep open",
+    "label": "Toolbar",
+    "hideMinimap": "Show or Hide Minimap",
+    "showMinimap": "Show or Hide Minimap"
+  },
+  "toolCreation": {
+    "manageBoards": "Manage Boards…",
+    "newMapTitle": "New map",
+    "newBoardTitle": "New board",
+    "errorTitle": "Cannot open tool"
+  },
+  "worktreePill": {
+    "detached": "(detached)",
+    "clearFocus": "Clear focus",
+    "focus": "Focus “{{label}}” on canvas",
+    "currentItem": "{{label}}  ✓",
+    "tooltip": "Worktree: {{name}}"
+  },
+  "worktreeMenu": {
+    "button": "Parallel worktrees",
+    "initFailed": "Couldn't initialize git: {{message}}",
+    "operationFailed": "The operation failed.",
+    "noRepo": "Parallel branches need a git repository.<br/>This folder isn't one yet.",
+    "init": "Initialize git repository",
+    "heading": "Parallel work",
+    "create": "Create new worktree…",
+    "missing_one": "Couldn't find {{count}} branch",
+    "missing_other": "Couldn't find {{count}} branches",
+    "cleanUpTitle": "Remove the missing entries",
+    "cleanUp": "Clean up",
+    "removeOrphan": "Remove",
+    "pr": {
+      "open": "Open pull request on GitHub",
+      "draft": "draft"
+    },
+    "row": {
+      "detached": "(detached)",
+      "discarding": "Discarding…",
+      "changeColor": "Change color",
+      "base": "base",
+      "moreActions": "More actions",
+      "openOnCanvas": "Open on this canvas"
+    },
+    "spawn": {
+      "terminal": {
+        "label": "Terminal",
+        "tooltip": "Terminal — click to open here, or drag onto the canvas"
+      },
+      "agent": {
+        "label": "Agent",
+        "tooltip": "Agent — click to open here, or drag onto the canvas"
+      }
+    }
+  },
+  "switcher": {
+    "listLabel": "Switch to"
+  },
+  "relations": {
+    "verb": {
+      "read": "read",
+      "wrote": "wrote",
+      "drove": "drove",
+      "spawned": "spawned",
+      "returned": "returned",
+      "owns": "owns",
+      "opened": "opened",
+      "joined": "joined",
+      "requestAccess": "requesting access"
+    }
+  },
+  "docking": {
+    "noPanel": "No panel",
+    "tabBar": {
+      "placeholder": "+ new tab",
+      "browserFallbackTitle": "Browser"
+    },
+    "pathMenu": {
+      "home": "Home",
+      "revealInNavigator": "Reveal in Navigator",
+      "copyPath": "Copy Path",
+      "download": "Download…"
+    },
+    "moreControls": "More controls",
+    "tabMenu": {
+      "resetTerminalRendering": "Reset Terminal Rendering",
+      "rename": "Rename",
+      "close": "Close Window",
+      "closeOthers": "Close Others",
+      "closeRight": "Close to the Right",
+      "closeAll": "Close All",
+      "splitRight": "Split Right",
+      "moveToRightSplit": "Move to Right Split",
+      "moveToNewWindow": "Move into New Window",
+      "forceReleaseClaim": "Force Release Claim"
+    },
+    "barMenu": {
+      "newTab": "New Tab",
+      "splitWith": "Split With",
+      "closeAll": "Close All",
+      "forceReleaseClaim": "Force Release Claim"
+    },
+    "selectionMenu": {
+      "closeAll": "Close All"
+    },
+    "newTab": {
+      "terminal": "New Terminal",
+      "browser": "New Browser",
+      "editor": "New Document",
+      "outline": "New Outline",
+      "canvas": "New Canvas",
+      "cateAgent": "New Agent Chat",
+      "document": "New Document",
+      "extension": "New Extension",
+      "kanban": "New Board",
+      "map": "New Map",
+      "search": "New Search",
+      "contextReadout": "New Context Capture",
+      "artifact": "New Artifact",
+      "fallback": "New Tab"
+    },
+    "moreActions": "More actions",
+    "split": {
+      "tooltip": "Split",
+      "withType": "Split with {{label}}"
+    }
+  },
+  "drag": {
+    "dropToPlace": "Drop to place",
+    "fileDrop": {
+      "canvas": "Drop to open on canvas",
+      "dock": "Drop to open here",
+      "cateAgent": "Drop file to add to chat",
+      "terminal": "Drop to paste path",
+      "extension": "Drop file here"
+    }
+  },
+  "workspaceStatus": {
+    "idle": "Idle",
+    "failed": "Failed",
+    "waitingOnSubAgents": "Waiting on sub-agents",
+    "running": "Running",
+    "needsInput": "Needs Input",
+    "finished": "Finished"
+  },
+  "takeOver": {
+    "failed": "Could not take control of this panel. Please try again."
+  }
+}

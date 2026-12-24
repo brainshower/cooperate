@@ -1,0 +1,15 @@
+{
+  "providers": {
+    "custom-openai": {
+      "name": "Fixture endpoint",
+      "baseUrl": "http://127.0.0.1:1/v1",
+      "api": "openai-completions",
+      "apiKey": "fixture-key-not-real",
+      "models": [
+        {
+          "id": "fixture-model"
+        }
+      ]
+    }
+  }
+}

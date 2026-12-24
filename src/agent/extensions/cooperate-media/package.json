@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}media",
+  "description": "Video and audio player tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

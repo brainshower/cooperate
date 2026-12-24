@@ -1,0 +1,8 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}plan-mode",
+  "description": "Plan mode for the agent panel. Runs configurable parallel scouts, a planner synthesis, and main-agent finalization before /apply-plan re-enables writes.",
+  "private": true,
+  "pi": {
+    "extensions": ["./index.ts"]
+  }
+}

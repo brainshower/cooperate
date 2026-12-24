@@ -1,0 +1,3102 @@
+{
+  "$comment": "Written by npm run licenses:agent-browser; don't edit by hand. The crates in agent-browser's Cargo.lock, for every target it lists (build-time and other-platform crates included: Cargo.lock doesn't tell them apart). offered: the license on crates.io; license: the one taken (scripts/third-party-notices.json cratePreference); standard: licenses the crate ships no text for, given as the SPDX list's text.",
+  "agentBrowser": "0.33.0",
+  "repository": "https://github.com/vercel-labs/agent-browser",
+  "ref": "v0.33.0",
+  "commit": "1ed371f3af472cc0d6cd8fdaea75d1a085ff7534",
+  "lockFile": "cli/Cargo.lock",
+  "standardTexts": "https://github.com/spdx/license-list-data/tree/v3.29.0/text",
+  "crates": [
+    {
+      "name": "adler2",
+      "version": "2.0.1",
+      "offered": "0BSD OR MIT OR Apache-2.0",
+      "license": "0BSD",
+      "files": [
+        "resources/licenses/agent-browser/crates/adler2-2.0.1/LICENSE-0BSD"
+      ]
+    },
+    {
+      "name": "aead",
+      "version": "0.5.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/aead-0.5.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "aes",
+      "version": "0.8.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/aes-0.8.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "aes-gcm",
+      "version": "0.10.3",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/aes-gcm-0.10.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "aligned",
+      "version": "0.4.3",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/aligned-0.4.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "aligned-vec",
+      "version": "0.6.4",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/aligned-vec-0.6.4/LICENSE"
+      ]
+    },
+    {
+      "name": "android_system_properties",
+      "version": "0.1.5",
+      "offered": "MIT/Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/android_system_properties-0.1.5/LICENSE-APACHE",
+        "resources/licenses/agent-browser/crates/android_system_properties-0.1.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "anyhow",
+      "version": "1.0.102",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/anyhow-1.0.102/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "arbitrary",
+      "version": "1.4.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/arbitrary-1.4.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "arg_enum_proc_macro",
+      "version": "0.3.4",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/arg_enum_proc_macro-0.3.4/LICENSE"
+      ]
+    },
+    {
+      "name": "arrayvec",
+      "version": "0.7.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/arrayvec-0.7.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "as-slice",
+      "version": "0.2.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/as-slice-0.2.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "async-trait",
+      "version": "0.1.89",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/async-trait-0.1.89/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "atomic-waker",
+      "version": "1.1.2",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/atomic-waker-1.1.2/LICENSE-MIT",
+        "resources/licenses/agent-browser/crates/atomic-waker-1.1.2/LICENSE-THIRD-PARTY"
+      ]
+    },
+    {
+      "name": "autocfg",
+      "version": "1.5.0",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/autocfg-1.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "av-scenechange",
+      "version": "0.14.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/av-scenechange-0.14.1/LICENSE"
+      ]
+    },
+    {
+      "name": "av1-grain",
+      "version": "0.2.5",
+      "offered": "BSD-2-Clause",
+      "license": "BSD-2-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/av1-grain-0.2.5/LICENSE"
+      ]
+    },
+    {
+      "name": "avif-serialize",
+      "version": "0.8.8",
+      "offered": "BSD-3-Clause",
+      "license": "BSD-3-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/avif-serialize-0.8.8/LICENSE"
+      ]
+    },
+    {
+      "name": "base64",
+      "version": "0.22.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/base64-0.22.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "bit_field",
+      "version": "0.10.3",
+      "offered": "Apache-2.0/MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/bit_field-0.10.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "bitflags",
+      "version": "2.11.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/bitflags-2.11.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "bitstream-io",
+      "version": "4.9.0",
+      "offered": "MIT/Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/bitstream-io-4.9.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "block-buffer",
+      "version": "0.10.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/block-buffer-0.10.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "built",
+      "version": "0.8.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/built-0.8.0/LICENSE"
+      ]
+    },
+    {
+      "name": "bumpalo",
+      "version": "3.20.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/bumpalo-3.20.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "bytemuck",
+      "version": "1.25.0",
+      "offered": "Zlib OR Apache-2.0 OR MIT",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/bytemuck-1.25.0/LICENSE-ZLIB"
+      ]
+    },
+    {
+      "name": "byteorder",
+      "version": "1.5.0",
+      "offered": "Unlicense OR MIT",
+      "license": "Unlicense",
+      "files": [
+        "resources/licenses/agent-browser/crates/byteorder-1.5.0/COPYING",
+        "resources/licenses/agent-browser/crates/byteorder-1.5.0/UNLICENSE"
+      ]
+    },
+    {
+      "name": "byteorder-lite",
+      "version": "0.1.0",
+      "offered": "Unlicense OR MIT",
+      "license": "Unlicense",
+      "files": [
+        "resources/licenses/agent-browser/crates/byteorder-lite-0.1.0/UNLICENSE"
+      ]
+    },
+    {
+      "name": "bytes",
+      "version": "1.11.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/bytes-1.11.1/LICENSE"
+      ]
+    },
+    {
+      "name": "cc",
+      "version": "1.2.56",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/cc-1.2.56/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "cfg_aliases",
+      "version": "0.2.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/cfg_aliases-0.2.1/LICENSE",
+        "resources/licenses/agent-browser/crates/cfg_aliases-0.2.1/NOTICES.md"
+      ]
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/cfg-if-1.0.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "chrono",
+      "version": "0.4.44",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/chrono-0.4.44/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "cipher",
+      "version": "0.4.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/cipher-0.4.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "color_quant",
+      "version": "1.1.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/color_quant-1.1.0/LICENSE"
+      ]
+    },
+    {
+      "name": "core-foundation-sys",
+      "version": "0.8.7",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/core-foundation-sys-0.8.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "core2",
+      "version": "0.4.0",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/core2-0.4.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.2.17",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/cpufeatures-0.2.17/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "crc32fast",
+      "version": "1.5.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/crc32fast-1.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "crossbeam-deque",
+      "version": "0.8.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/crossbeam-deque-0.8.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "crossbeam-epoch",
+      "version": "0.9.18",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/crossbeam-epoch-0.9.18/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "crossbeam-utils",
+      "version": "0.8.21",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/crossbeam-utils-0.8.21/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "crunchy",
+      "version": "0.2.4",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/crunchy-0.2.4/LICENSE"
+      ]
+    },
+    {
+      "name": "crypto-common",
+      "version": "0.1.7",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/crypto-common-0.1.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "ctr",
+      "version": "0.9.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/ctr-0.9.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "data-encoding",
+      "version": "2.10.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/data-encoding-2.10.0/LICENSE"
+      ]
+    },
+    {
+      "name": "deranged",
+      "version": "0.5.8",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/deranged-0.5.8/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "digest",
+      "version": "0.10.7",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/digest-0.10.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "dirs",
+      "version": "5.0.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/dirs-5.0.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "dirs-sys",
+      "version": "0.4.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/dirs-sys-0.4.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "displaydoc",
+      "version": "0.2.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/displaydoc-0.2.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "either",
+      "version": "1.15.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/either-1.15.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "equator",
+      "version": "0.4.2",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/equator-0.4.2/LICENSE"
+      ]
+    },
+    {
+      "name": "equator-macro",
+      "version": "0.4.2",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/equator-macro-0.4.2/LICENSE"
+      ]
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.2",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/equivalent-1.0.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "errno",
+      "version": "0.3.14",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/errno-0.3.14/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "exr",
+      "version": "1.74.0",
+      "offered": "BSD-3-Clause",
+      "license": "BSD-3-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/exr-1.74.0/LICENSE.md"
+      ]
+    },
+    {
+      "name": "fastrand",
+      "version": "2.4.1",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/fastrand-2.4.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "fax",
+      "version": "0.2.6",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Sebastian K"
+      ]
+    },
+    {
+      "name": "fax_derive",
+      "version": "0.2.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Sebastian K"
+      ]
+    },
+    {
+      "name": "fdeflate",
+      "version": "0.3.7",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/fdeflate-0.3.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.9",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/find-msvc-tools-0.1.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "flate2",
+      "version": "1.1.9",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/flate2-1.1.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "foldhash",
+      "version": "0.1.5",
+      "offered": "Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/foldhash-0.1.5/LICENSE"
+      ]
+    },
+    {
+      "name": "form_urlencoded",
+      "version": "1.2.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/form_urlencoded-1.2.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "futures-channel",
+      "version": "0.3.32",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/futures-channel-0.3.32/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "futures-core",
+      "version": "0.3.32",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/futures-core-0.3.32/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "futures-io",
+      "version": "0.3.32",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/futures-io-0.3.32/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "futures-macro",
+      "version": "0.3.32",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/futures-macro-0.3.32/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "futures-sink",
+      "version": "0.3.32",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/futures-sink-0.3.32/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "futures-task",
+      "version": "0.3.32",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/futures-task-0.3.32/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "futures-util",
+      "version": "0.3.32",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/futures-util-0.3.32/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "generic-array",
+      "version": "0.14.7",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/generic-array-0.14.7/LICENSE"
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.2.17",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/getrandom-0.2.17/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.3.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/getrandom-0.3.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.4.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/getrandom-0.4.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "ghash",
+      "version": "0.5.1",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/ghash-0.5.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "gif",
+      "version": "0.14.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/gif-0.14.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "half",
+      "version": "2.7.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/half-2.7.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.15.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/hashbrown-0.15.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.16.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/hashbrown-0.16.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "heck",
+      "version": "0.5.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/heck-0.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "hex",
+      "version": "0.4.3",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/hex-0.4.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "hmac",
+      "version": "0.12.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/hmac-0.12.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "http",
+      "version": "1.4.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/http-1.4.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "http-body",
+      "version": "1.0.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/http-body-1.0.1/LICENSE"
+      ]
+    },
+    {
+      "name": "http-body-util",
+      "version": "0.1.3",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/http-body-util-0.1.3/LICENSE"
+      ]
+    },
+    {
+      "name": "httparse",
+      "version": "1.10.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/httparse-1.10.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "hyper",
+      "version": "1.8.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/hyper-1.8.1/LICENSE"
+      ]
+    },
+    {
+      "name": "hyper-rustls",
+      "version": "0.27.7",
+      "offered": "Apache-2.0 OR ISC OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/hyper-rustls-0.27.7/LICENSE",
+        "resources/licenses/agent-browser/crates/hyper-rustls-0.27.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "hyper-util",
+      "version": "0.1.20",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/hyper-util-0.1.20/LICENSE"
+      ]
+    },
+    {
+      "name": "iana-time-zone",
+      "version": "0.1.65",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/iana-time-zone-0.1.65/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "iana-time-zone-haiku",
+      "version": "0.1.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/iana-time-zone-haiku-0.1.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "icu_collections",
+      "version": "2.1.1",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/icu_collections-2.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_locale_core",
+      "version": "2.1.1",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/icu_locale_core-2.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_normalizer",
+      "version": "2.1.1",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/icu_normalizer-2.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_normalizer_data",
+      "version": "2.1.1",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/icu_normalizer_data-2.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_properties",
+      "version": "2.1.2",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/icu_properties-2.1.2/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_properties_data",
+      "version": "2.1.2",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/icu_properties_data-2.1.2/LICENSE"
+      ]
+    },
+    {
+      "name": "icu_provider",
+      "version": "2.1.1",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/icu_provider-2.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "id-arena",
+      "version": "2.3.0",
+      "offered": "MIT/Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/id-arena-2.3.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "idna",
+      "version": "1.1.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/idna-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "idna_adapter",
+      "version": "1.2.1",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/idna_adapter-1.2.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "image",
+      "version": "0.25.9",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/image-0.25.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "image-webp",
+      "version": "0.2.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/image-webp-0.2.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "imgref",
+      "version": "1.12.0",
+      "offered": "CC0-1.0 OR Apache-2.0",
+      "license": "CC0-1.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/imgref-1.12.0/LICENSE-CC0"
+      ]
+    },
+    {
+      "name": "indexmap",
+      "version": "2.13.0",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/indexmap-2.13.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "inout",
+      "version": "0.1.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/inout-0.1.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "interpolate_name",
+      "version": "0.2.4",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/interpolate_name-0.2.4/LICENSE"
+      ]
+    },
+    {
+      "name": "ipnet",
+      "version": "2.12.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/ipnet-2.12.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "iri-string",
+      "version": "0.7.10",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/iri-string-0.7.10/LICENSE-MIT.txt"
+      ]
+    },
+    {
+      "name": "itertools",
+      "version": "0.14.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/itertools-0.14.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "itoa",
+      "version": "1.0.17",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/itoa-1.0.17/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "jobserver",
+      "version": "0.1.34",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/jobserver-0.1.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "js-sys",
+      "version": "0.3.91",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/js-sys-0.3.91/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "leb128fmt",
+      "version": "0.1.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/leb128fmt-0.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "lebe",
+      "version": "0.5.3",
+      "offered": "BSD-3-Clause",
+      "license": "BSD-3-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/lebe-0.5.3/LICENSE-BSD-3-Clause"
+      ]
+    },
+    {
+      "name": "libc",
+      "version": "0.2.180",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/libc-0.2.180/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "libfuzzer-sys",
+      "version": "0.4.12",
+      "offered": "(MIT OR Apache-2.0) AND NCSA",
+      "license": "MIT AND NCSA",
+      "files": [
+        "resources/licenses/agent-browser/crates/libfuzzer-sys-0.4.12/LICENSE-MIT",
+        "resources/licenses/agent-browser/crates/libfuzzer-sys-0.4.12/llvm-LICENSE.TXT"
+      ],
+      "textFrom": {
+        "NCSA": "LLVM's LICENSE.TXT (llvmorg-19.1.7), which the libFuzzer files it bundles cite; its NCSA part is the Legacy LLVM License"
+      }
+    },
+    {
+      "name": "libredox",
+      "version": "0.1.12",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/libredox-0.1.12/LICENSE"
+      ]
+    },
+    {
+      "name": "linux-raw-sys",
+      "version": "0.11.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/linux-raw-sys-0.11.0/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/linux-raw-sys-0.11.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "litemap",
+      "version": "0.8.1",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/litemap-0.8.1/LICENSE"
+      ]
+    },
+    {
+      "name": "log",
+      "version": "0.4.29",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/log-0.4.29/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "loop9",
+      "version": "0.1.5",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/loop9-0.1.5/LICENSE"
+      ]
+    },
+    {
+      "name": "lru-slab",
+      "version": "0.1.2",
+      "offered": "MIT OR Apache-2.0 OR Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/lru-slab-0.1.2/LICENSE-ZLIB"
+      ]
+    },
+    {
+      "name": "maybe-rayon",
+      "version": "0.1.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/maybe-rayon-0.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "memchr",
+      "version": "2.7.6",
+      "offered": "Unlicense OR MIT",
+      "license": "Unlicense",
+      "files": [
+        "resources/licenses/agent-browser/crates/memchr-2.7.6/COPYING",
+        "resources/licenses/agent-browser/crates/memchr-2.7.6/UNLICENSE"
+      ]
+    },
+    {
+      "name": "miniz_oxide",
+      "version": "0.8.9",
+      "offered": "MIT OR Zlib OR Apache-2.0",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/miniz_oxide-0.8.9/LICENSE-ZLIB.md"
+      ]
+    },
+    {
+      "name": "mio",
+      "version": "1.1.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/mio-1.1.1/LICENSE"
+      ]
+    },
+    {
+      "name": "moxcms",
+      "version": "0.7.11",
+      "offered": "BSD-3-Clause OR Apache-2.0",
+      "license": "BSD-3-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/moxcms-0.7.11/LICENSE.md"
+      ]
+    },
+    {
+      "name": "new_debug_unreachable",
+      "version": "1.0.6",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/new_debug_unreachable-1.0.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "nom",
+      "version": "8.0.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/nom-8.0.0/LICENSE"
+      ]
+    },
+    {
+      "name": "noop_proc_macro",
+      "version": "0.3.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/noop_proc_macro-0.3.0/LICENSE"
+      ]
+    },
+    {
+      "name": "num-bigint",
+      "version": "0.4.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/num-bigint-0.4.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "num-conv",
+      "version": "0.2.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/num-conv-0.2.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "num-derive",
+      "version": "0.4.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/num-derive-0.4.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "num-integer",
+      "version": "0.1.46",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/num-integer-0.1.46/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "num-rational",
+      "version": "0.4.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/num-rational-0.4.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "num-traits",
+      "version": "0.2.19",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/num-traits-0.2.19/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "once_cell",
+      "version": "1.21.3",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/once_cell-1.21.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "opaque-debug",
+      "version": "0.3.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/opaque-debug-0.3.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "option-ext",
+      "version": "0.2.0",
+      "offered": "MPL-2.0",
+      "license": "MPL-2.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/option-ext-0.2.0/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "paste",
+      "version": "1.0.15",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/paste-1.0.15/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "pastey",
+      "version": "0.1.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/pastey-0.1.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/percent-encoding-2.3.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "pin-project-lite",
+      "version": "0.2.17",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/pin-project-lite-0.2.17/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "pin-utils",
+      "version": "0.1.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/pin-utils-0.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "png",
+      "version": "0.18.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/png-0.18.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "polyval",
+      "version": "0.6.2",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/polyval-0.6.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "potential_utf",
+      "version": "0.1.4",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/potential_utf-0.1.4/LICENSE"
+      ]
+    },
+    {
+      "name": "powerfmt",
+      "version": "0.2.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/powerfmt-0.2.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "ppv-lite86",
+      "version": "0.2.21",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/ppv-lite86-0.2.21/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "prettyplease",
+      "version": "0.2.37",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/prettyplease-0.2.37/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.105",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/proc-macro2-1.0.105/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "profiling",
+      "version": "1.0.17",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Philip Degarmo"
+      ]
+    },
+    {
+      "name": "profiling-procmacros",
+      "version": "1.0.17",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Philip Degarmo"
+      ]
+    },
+    {
+      "name": "pxfm",
+      "version": "0.1.28",
+      "offered": "BSD-3-Clause OR Apache-2.0",
+      "license": "BSD-3-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/pxfm-0.1.28/LICENSE.md"
+      ]
+    },
+    {
+      "name": "qoi",
+      "version": "0.4.1",
+      "offered": "MIT/Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/qoi-0.4.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "quick-error",
+      "version": "2.0.1",
+      "offered": "MIT/Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/quick-error-2.0.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "quinn",
+      "version": "0.11.9",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/quinn-0.11.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "quinn-proto",
+      "version": "0.11.13",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/quinn-proto-0.11.13/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "quinn-udp",
+      "version": "0.5.14",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/quinn-udp-0.5.14/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "quote",
+      "version": "1.0.43",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/quote-1.0.43/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "r-efi",
+      "version": "5.3.0",
+      "offered": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/r-efi-5.3.0/AUTHORS"
+      ]
+    },
+    {
+      "name": "rand",
+      "version": "0.8.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rand-0.8.5/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/rand-0.8.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rand",
+      "version": "0.9.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rand-0.9.2/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/rand-0.9.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rand_chacha",
+      "version": "0.3.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rand_chacha-0.3.1/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/rand_chacha-0.3.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rand_chacha",
+      "version": "0.9.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rand_chacha-0.9.0/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/rand_chacha-0.9.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rand_core",
+      "version": "0.6.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rand_core-0.6.4/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/rand_core-0.6.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rand_core",
+      "version": "0.9.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rand_core-0.9.5/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/rand_core-0.9.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rav1e",
+      "version": "0.8.1",
+      "offered": "BSD-2-Clause",
+      "license": "BSD-2-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/rav1e-0.8.1/LICENSE"
+      ]
+    },
+    {
+      "name": "ravif",
+      "version": "0.12.0",
+      "offered": "BSD-3-Clause",
+      "license": "BSD-3-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/ravif-0.12.0/LICENSE"
+      ]
+    },
+    {
+      "name": "rayon",
+      "version": "1.11.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rayon-1.11.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rayon-core",
+      "version": "1.13.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rayon-core-1.13.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "redox_users",
+      "version": "0.4.6",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/redox_users-0.4.6/LICENSE"
+      ]
+    },
+    {
+      "name": "reqwest",
+      "version": "0.12.28",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/reqwest-0.12.28/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rgb",
+      "version": "0.8.53",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rgb-0.8.53/LICENSE"
+      ]
+    },
+    {
+      "name": "ring",
+      "version": "0.17.14",
+      "offered": "Apache-2.0 AND ISC",
+      "license": "Apache-2.0 AND ISC",
+      "files": [
+        "resources/licenses/agent-browser/crates/ring-0.17.14/LICENSE",
+        "resources/licenses/agent-browser/crates/ring-0.17.14/LICENSE-BoringSSL",
+        "resources/licenses/agent-browser/crates/ring-0.17.14/LICENSE-other-bits",
+        "resources/licenses/agent-browser/crates/ring-0.17.14/src/polyfill/once_cell/LICENSE-APACHE",
+        "resources/licenses/agent-browser/crates/ring-0.17.14/src/polyfill/once_cell/LICENSE-MIT",
+        "resources/licenses/agent-browser/crates/ring-0.17.14/third_party/fiat/LICENSE"
+      ]
+    },
+    {
+      "name": "rust-embed",
+      "version": "8.11.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rust-embed-8.11.0/LICENSE"
+      ]
+    },
+    {
+      "name": "rust-embed-impl",
+      "version": "8.11.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rust-embed-impl-8.11.0/license"
+      ]
+    },
+    {
+      "name": "rust-embed-utils",
+      "version": "8.11.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rust-embed-utils-8.11.0/license"
+      ]
+    },
+    {
+      "name": "rustc-hash",
+      "version": "2.1.1",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rustc-hash-2.1.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rustix",
+      "version": "1.1.3",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rustix-1.1.3/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/rustix-1.1.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rustls",
+      "version": "0.23.37",
+      "offered": "Apache-2.0 OR ISC OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rustls-0.23.37/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rustls-pki-types",
+      "version": "1.14.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rustls-pki-types-1.14.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "rustls-webpki",
+      "version": "0.103.9",
+      "offered": "ISC",
+      "license": "ISC",
+      "files": [
+        "resources/licenses/agent-browser/crates/rustls-webpki-0.103.9/LICENSE"
+      ]
+    },
+    {
+      "name": "rustversion",
+      "version": "1.0.22",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/rustversion-1.0.22/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "ryu",
+      "version": "1.0.23",
+      "offered": "Apache-2.0 OR BSL-1.0",
+      "license": "BSL-1.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/ryu-1.0.23/LICENSE-BOOST"
+      ]
+    },
+    {
+      "name": "same-file",
+      "version": "1.0.6",
+      "offered": "Unlicense/MIT",
+      "license": "Unlicense",
+      "files": [
+        "resources/licenses/agent-browser/crates/same-file-1.0.6/COPYING",
+        "resources/licenses/agent-browser/crates/same-file-1.0.6/UNLICENSE"
+      ]
+    },
+    {
+      "name": "semver",
+      "version": "1.0.27",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/semver-1.0.27/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "serde",
+      "version": "1.0.228",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/serde-1.0.228/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.228",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/serde_core-1.0.228/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "serde_derive",
+      "version": "1.0.228",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/serde_derive-1.0.228/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.149",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/serde_json-1.0.149/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "serde_urlencoded",
+      "version": "0.7.1",
+      "offered": "MIT/Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/serde_urlencoded-0.7.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "sha1",
+      "version": "0.10.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/sha1-0.10.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "sha2",
+      "version": "0.10.9",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/sha2-0.10.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "shlex",
+      "version": "1.3.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/shlex-1.3.0/LICENSE-APACHE",
+        "resources/licenses/agent-browser/crates/shlex-1.3.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "signal-hook-registry",
+      "version": "1.4.8",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/signal-hook-registry-1.4.8/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "simd_helpers",
+      "version": "0.1.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Luca Barbato"
+      ]
+    },
+    {
+      "name": "simd-adler32",
+      "version": "0.3.8",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/simd-adler32-0.3.8/LICENSE.md"
+      ]
+    },
+    {
+      "name": "similar",
+      "version": "2.7.0",
+      "offered": "Apache-2.0",
+      "license": "Apache-2.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/similar-2.7.0/LICENSE"
+      ]
+    },
+    {
+      "name": "slab",
+      "version": "0.4.12",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/slab-0.4.12/LICENSE"
+      ]
+    },
+    {
+      "name": "smallvec",
+      "version": "1.15.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/smallvec-1.15.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "socket2",
+      "version": "0.6.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/socket2-0.6.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "stable_deref_trait",
+      "version": "1.2.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/stable_deref_trait-1.2.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "subtle",
+      "version": "2.6.1",
+      "offered": "BSD-3-Clause",
+      "license": "BSD-3-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/subtle-2.6.1/LICENSE"
+      ]
+    },
+    {
+      "name": "syn",
+      "version": "2.0.114",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/syn-2.0.114/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "sync_wrapper",
+      "version": "1.0.2",
+      "offered": "Apache-2.0",
+      "license": "Apache-2.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/sync_wrapper-1.0.2/LICENSE"
+      ]
+    },
+    {
+      "name": "synstructure",
+      "version": "0.13.2",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/synstructure-0.13.2/LICENSE"
+      ]
+    },
+    {
+      "name": "tempfile",
+      "version": "3.25.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tempfile-3.25.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "thiserror",
+      "version": "1.0.69",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/thiserror-1.0.69/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.18",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/thiserror-2.0.18/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "1.0.69",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/thiserror-impl-1.0.69/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "2.0.18",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/thiserror-impl-2.0.18/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "tiff",
+      "version": "0.10.3",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tiff-0.10.3/LICENSE"
+      ]
+    },
+    {
+      "name": "time",
+      "version": "0.3.47",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/time-0.3.47/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "time-core",
+      "version": "0.1.8",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/time-core-0.1.8/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "time-macros",
+      "version": "0.2.27",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/time-macros-0.2.27/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "tinystr",
+      "version": "0.8.2",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/tinystr-0.8.2/LICENSE"
+      ]
+    },
+    {
+      "name": "tinyvec",
+      "version": "1.10.0",
+      "offered": "Zlib OR Apache-2.0 OR MIT",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/tinyvec-1.10.0/LICENSE-ZLIB.md"
+      ]
+    },
+    {
+      "name": "tinyvec_macros",
+      "version": "0.1.1",
+      "offered": "MIT OR Apache-2.0 OR Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/tinyvec_macros-0.1.1/LICENSE-ZLIB.md"
+      ]
+    },
+    {
+      "name": "tokio",
+      "version": "1.49.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tokio-1.49.0/LICENSE"
+      ]
+    },
+    {
+      "name": "tokio-macros",
+      "version": "2.6.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tokio-macros-2.6.1/LICENSE"
+      ]
+    },
+    {
+      "name": "tokio-rustls",
+      "version": "0.26.4",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tokio-rustls-0.26.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "tokio-tungstenite",
+      "version": "0.24.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tokio-tungstenite-0.24.0/LICENSE"
+      ]
+    },
+    {
+      "name": "tokio-util",
+      "version": "0.7.18",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tokio-util-0.7.18/LICENSE"
+      ]
+    },
+    {
+      "name": "tower",
+      "version": "0.5.3",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tower-0.5.3/LICENSE"
+      ]
+    },
+    {
+      "name": "tower-http",
+      "version": "0.6.8",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tower-http-0.6.8/LICENSE"
+      ]
+    },
+    {
+      "name": "tower-layer",
+      "version": "0.3.3",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tower-layer-0.3.3/LICENSE"
+      ]
+    },
+    {
+      "name": "tower-service",
+      "version": "0.3.3",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tower-service-0.3.3/LICENSE"
+      ]
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.44",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tracing-0.1.44/LICENSE"
+      ]
+    },
+    {
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tracing-core-0.1.36/LICENSE",
+        "resources/licenses/agent-browser/crates/tracing-core-0.1.36/src/spin/LICENSE"
+      ]
+    },
+    {
+      "name": "try-lock",
+      "version": "0.2.5",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/try-lock-0.2.5/LICENSE"
+      ]
+    },
+    {
+      "name": "tungstenite",
+      "version": "0.24.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/tungstenite-0.24.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "typed-path",
+      "version": "0.12.3",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/typed-path-0.12.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "typenum",
+      "version": "1.19.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/typenum-1.19.0/LICENSE",
+        "resources/licenses/agent-browser/crates/typenum-1.19.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.22",
+      "offered": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "license": "MIT AND Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/unicode-ident-1.0.22/LICENSE-MIT",
+        "resources/licenses/agent-browser/crates/unicode-ident-1.0.22/LICENSE-UNICODE"
+      ]
+    },
+    {
+      "name": "unicode-xid",
+      "version": "0.2.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/unicode-xid-0.2.6/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/unicode-xid-0.2.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "universal-hash",
+      "version": "0.5.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/universal-hash-0.5.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "untrusted",
+      "version": "0.9.0",
+      "offered": "ISC",
+      "license": "ISC",
+      "files": [
+        "resources/licenses/agent-browser/crates/untrusted-0.9.0/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "url",
+      "version": "2.5.8",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/url-2.5.8/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "urlencoding",
+      "version": "2.1.3",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/urlencoding-2.1.3/LICENSE"
+      ]
+    },
+    {
+      "name": "utf-8",
+      "version": "0.7.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/utf-8-0.7.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "utf8_iter",
+      "version": "1.0.4",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/utf8_iter-1.0.4/COPYRIGHT",
+        "resources/licenses/agent-browser/crates/utf8_iter-1.0.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "uuid",
+      "version": "1.21.0",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/uuid-1.21.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "v_frame",
+      "version": "0.3.9",
+      "offered": "BSD-2-Clause",
+      "license": "BSD-2-Clause",
+      "files": [
+        "resources/licenses/agent-browser/crates/v_frame-0.3.9/LICENSE"
+      ]
+    },
+    {
+      "name": "version_check",
+      "version": "0.9.5",
+      "offered": "MIT/Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/version_check-0.9.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "walkdir",
+      "version": "2.5.0",
+      "offered": "Unlicense/MIT",
+      "license": "Unlicense",
+      "files": [
+        "resources/licenses/agent-browser/crates/walkdir-2.5.0/COPYING",
+        "resources/licenses/agent-browser/crates/walkdir-2.5.0/UNLICENSE"
+      ]
+    },
+    {
+      "name": "want",
+      "version": "0.3.1",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/want-0.3.1/LICENSE"
+      ]
+    },
+    {
+      "name": "wasi",
+      "version": "0.11.1+wasi-snapshot-preview1",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wasi-0.11.1+wasi-snapshot-preview1/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wasip2",
+      "version": "1.0.2+wasi-0.2.9",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": []
+    },
+    {
+      "name": "wasip3",
+      "version": "0.4.0+wasi-0.3.0-rc-2026-01-06",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": []
+    },
+    {
+      "name": "wasm-bindgen",
+      "version": "0.2.114",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wasm-bindgen-0.2.114/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wasm-bindgen-futures",
+      "version": "0.4.64",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wasm-bindgen-futures-0.4.64/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wasm-bindgen-macro",
+      "version": "0.2.114",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wasm-bindgen-macro-0.2.114/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wasm-bindgen-macro-support",
+      "version": "0.2.114",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wasm-bindgen-macro-support-0.2.114/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wasm-bindgen-shared",
+      "version": "0.2.114",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wasm-bindgen-shared-0.2.114/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wasm-encoder",
+      "version": "0.244.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Nick Fitzgerald"
+      ]
+    },
+    {
+      "name": "wasm-metadata",
+      "version": "0.244.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": []
+    },
+    {
+      "name": "wasm-streams",
+      "version": "0.4.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wasm-streams-0.4.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wasmparser",
+      "version": "0.244.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Yury Delendik"
+      ]
+    },
+    {
+      "name": "web-sys",
+      "version": "0.3.91",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/web-sys-0.3.91/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "web-time",
+      "version": "1.1.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/web-time-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "webpki-roots",
+      "version": "0.26.11",
+      "offered": "CDLA-Permissive-2.0",
+      "license": "CDLA-Permissive-2.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/webpki-roots-0.26.11/LICENSE"
+      ]
+    },
+    {
+      "name": "webpki-roots",
+      "version": "1.0.5",
+      "offered": "CDLA-Permissive-2.0",
+      "license": "CDLA-Permissive-2.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/webpki-roots-1.0.5/LICENSE"
+      ]
+    },
+    {
+      "name": "weezl",
+      "version": "0.1.12",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/weezl-0.1.12/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "winapi-util",
+      "version": "0.1.11",
+      "offered": "Unlicense OR MIT",
+      "license": "Unlicense",
+      "files": [
+        "resources/licenses/agent-browser/crates/winapi-util-0.1.11/COPYING",
+        "resources/licenses/agent-browser/crates/winapi-util-0.1.11/UNLICENSE"
+      ]
+    },
+    {
+      "name": "windows_aarch64_gnullvm",
+      "version": "0.48.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_aarch64_gnullvm-0.48.5/license-mit"
+      ]
+    },
+    {
+      "name": "windows_aarch64_gnullvm",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_aarch64_gnullvm-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows_aarch64_gnullvm",
+      "version": "0.53.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_aarch64_gnullvm-0.53.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows_aarch64_msvc",
+      "version": "0.48.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_aarch64_msvc-0.48.5/license-mit"
+      ]
+    },
+    {
+      "name": "windows_aarch64_msvc",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_aarch64_msvc-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows_aarch64_msvc",
+      "version": "0.53.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_aarch64_msvc-0.53.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows_i686_gnu",
+      "version": "0.48.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_i686_gnu-0.48.5/license-mit"
+      ]
+    },
+    {
+      "name": "windows_i686_gnu",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_i686_gnu-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows_i686_gnu",
+      "version": "0.53.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_i686_gnu-0.53.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows_i686_gnullvm",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_i686_gnullvm-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows_i686_gnullvm",
+      "version": "0.53.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_i686_gnullvm-0.53.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows_i686_msvc",
+      "version": "0.48.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_i686_msvc-0.48.5/license-mit"
+      ]
+    },
+    {
+      "name": "windows_i686_msvc",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_i686_msvc-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows_i686_msvc",
+      "version": "0.53.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_i686_msvc-0.53.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_gnu",
+      "version": "0.48.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_gnu-0.48.5/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_gnu",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_gnu-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_gnu",
+      "version": "0.53.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_gnu-0.53.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_gnullvm",
+      "version": "0.48.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_gnullvm-0.48.5/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_gnullvm",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_gnullvm-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_gnullvm",
+      "version": "0.53.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_gnullvm-0.53.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "version": "0.48.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_msvc-0.48.5/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_msvc-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "version": "0.53.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows_x86_64_msvc-0.53.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows-core",
+      "version": "0.62.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-core-0.62.2/license-mit"
+      ]
+    },
+    {
+      "name": "windows-implement",
+      "version": "0.60.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-implement-0.60.2/license-mit"
+      ]
+    },
+    {
+      "name": "windows-interface",
+      "version": "0.59.3",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-interface-0.59.3/license-mit"
+      ]
+    },
+    {
+      "name": "windows-link",
+      "version": "0.2.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-link-0.2.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows-result",
+      "version": "0.4.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-result-0.4.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows-strings",
+      "version": "0.5.1",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-strings-0.5.1/license-mit"
+      ]
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.48.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-sys-0.48.0/license-mit"
+      ]
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.52.0",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-sys-0.52.0/license-mit"
+      ]
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.60.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-sys-0.60.2/license-mit"
+      ]
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-sys-0.61.2/license-mit"
+      ]
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.48.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-targets-0.48.5/license-mit"
+      ]
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.52.6",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-targets-0.52.6/license-mit"
+      ]
+    },
+    {
+      "name": "windows-targets",
+      "version": "0.53.5",
+      "offered": "MIT OR Apache-2.0",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/windows-targets-0.53.5/license-mit"
+      ]
+    },
+    {
+      "name": "wit-bindgen",
+      "version": "0.51.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wit-bindgen-0.51.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wit-bindgen-core",
+      "version": "0.51.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wit-bindgen-core-0.51.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wit-bindgen-rust",
+      "version": "0.51.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wit-bindgen-rust-0.51.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wit-bindgen-rust-macro",
+      "version": "0.51.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/wit-bindgen-rust-macro-0.51.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "wit-component",
+      "version": "0.244.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Peter Huene"
+      ]
+    },
+    {
+      "name": "wit-parser",
+      "version": "0.244.0",
+      "offered": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/standard/MIT.txt"
+      ],
+      "standard": [
+        "MIT"
+      ],
+      "authors": [
+        "Alex Crichton"
+      ]
+    },
+    {
+      "name": "writeable",
+      "version": "0.6.2",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/writeable-0.6.2/LICENSE"
+      ]
+    },
+    {
+      "name": "y4m",
+      "version": "0.8.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/y4m-0.8.0/LICENSE"
+      ]
+    },
+    {
+      "name": "yoke",
+      "version": "0.8.1",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/yoke-0.8.1/LICENSE"
+      ]
+    },
+    {
+      "name": "yoke-derive",
+      "version": "0.8.1",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/yoke-derive-0.8.1/LICENSE"
+      ]
+    },
+    {
+      "name": "zerocopy",
+      "version": "0.8.40",
+      "offered": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/zerocopy-0.8.40/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "zerocopy-derive",
+      "version": "0.8.40",
+      "offered": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/zerocopy-derive-0.8.40/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "zerofrom",
+      "version": "0.1.6",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/zerofrom-0.1.6/LICENSE"
+      ]
+    },
+    {
+      "name": "zerofrom-derive",
+      "version": "0.1.6",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/zerofrom-derive-0.1.6/LICENSE"
+      ]
+    },
+    {
+      "name": "zeroize",
+      "version": "1.8.2",
+      "offered": "Apache-2.0 OR MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/zeroize-1.8.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "zerotrie",
+      "version": "0.2.3",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/zerotrie-0.2.3/LICENSE"
+      ]
+    },
+    {
+      "name": "zerovec",
+      "version": "0.11.5",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/zerovec-0.11.5/LICENSE"
+      ]
+    },
+    {
+      "name": "zerovec-derive",
+      "version": "0.11.2",
+      "offered": "Unicode-3.0",
+      "license": "Unicode-3.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/zerovec-derive-0.11.2/LICENSE"
+      ]
+    },
+    {
+      "name": "zip",
+      "version": "8.2.0",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/zip-8.2.0/LICENSE"
+      ]
+    },
+    {
+      "name": "zlib-rs",
+      "version": "0.6.3",
+      "offered": "Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/zlib-rs-0.6.3/LICENSE"
+      ]
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.12",
+      "offered": "MIT",
+      "license": "MIT",
+      "files": [
+        "resources/licenses/agent-browser/crates/zmij-1.0.12/LICENSE-MIT"
+      ]
+    },
+    {
+      "name": "zopfli",
+      "version": "0.8.3",
+      "offered": "Apache-2.0",
+      "license": "Apache-2.0",
+      "files": [
+        "resources/licenses/agent-browser/crates/zopfli-0.8.3/COPYING"
+      ]
+    },
+    {
+      "name": "zune-core",
+      "version": "0.4.12",
+      "offered": "MIT OR Apache-2.0 OR Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/standard/Zlib.txt"
+      ],
+      "standard": [
+        "Zlib"
+      ],
+      "authors": []
+    },
+    {
+      "name": "zune-core",
+      "version": "0.5.1",
+      "offered": "MIT OR Apache-2.0 OR Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/zune-core-0.5.1/LICENSE-ZLIB"
+      ]
+    },
+    {
+      "name": "zune-inflate",
+      "version": "0.2.54",
+      "offered": "MIT OR Apache-2.0 OR Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/standard/Zlib.txt"
+      ],
+      "standard": [
+        "Zlib"
+      ],
+      "authors": []
+    },
+    {
+      "name": "zune-jpeg",
+      "version": "0.4.21",
+      "offered": "MIT OR Apache-2.0 OR Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/standard/Zlib.txt"
+      ],
+      "standard": [
+        "Zlib"
+      ],
+      "authors": [
+        "caleb"
+      ]
+    },
+    {
+      "name": "zune-jpeg",
+      "version": "0.5.12",
+      "offered": "MIT OR Apache-2.0 OR Zlib",
+      "license": "Zlib",
+      "files": [
+        "resources/licenses/agent-browser/crates/zune-jpeg-0.5.12/LICENSE-ZLIB"
+      ]
+    }
+  ]
+}

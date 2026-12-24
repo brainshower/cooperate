@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}workspace",
+  "description": "{{brand.name}} workspace search tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

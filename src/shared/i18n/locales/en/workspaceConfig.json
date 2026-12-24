@@ -1,0 +1,272 @@
+{
+  "configFormat": {
+    "unsupportedVersion": "Unsupported workspace configuration version"
+  },
+  "workspaceInstructions": {
+    "workspaceFolderMissing": "Workspace has no folder",
+    "directorySymlink": "Workspace instructions directory is a symbolic link",
+    "foreignFile": "Not an instructions file for this workspace"
+  },
+  "configStore": {
+    "invalidConfigBackupFailed": "Unable to preserve the invalid workspace configuration"
+  },
+  "title": "<label>Workspace Configuration:</label> <marker/> <name>{{name}}</name>",
+  "search": "Search this workspace…",
+  "saveFailed": "Couldn't save. {{appName}} can't write to this workspace's {{projectDir}} folder.",
+  "corruptKeepingValues": "This workspace's configuration file couldn't be read, so its last good settings are in use.",
+  "corruptBackup": "The old file was kept as {{name}}.",
+  "corrupt": "This workspace's configuration file couldn't be read, so defaults are in use. The old file was kept as {{name}}.",
+  "noFolder": "<strong>This workspace has no folder yet.</strong> Choose one to describe this workspace and set up skills, files, voice log and terminal agents.",
+  "chooseFolder": "Choose folder…",
+  "disconnected": "<strong>Can't reach {{machine}}.</strong> Reconnect to change this workspace's configuration.",
+  "missingFolder": "<strong>Can't find {{path}}.</strong> Reconnect the drive or choose the folder again.",
+  "sections": {
+    "about": "About this workspace",
+    "appearance": "Appearance",
+    "skills": "Skills",
+    "files": "Files",
+    "voice": "Voice",
+    "chats": "Chats",
+    "terminal-agents": "Terminal agents",
+    "worktrees": "Worktrees"
+  },
+  "intros": {
+    "about": "Describe what this workspace is for: the project, your goals, and anything the AI should always know. The agent reads this at the start of every request, whichever AI model you use. Keep it focused: it's included with every request.",
+    "appearance": "Choose the background for every canvas in this workspace. New workspaces start with grid lines.",
+    "skills": "Skills available to agents in this workspace. Changes apply to new chats.",
+    "files": "Folders and files hidden from this workspace's file tree, search and file watching.",
+    "voice": "Choose whether to keep a voice log in this workspace.",
+    "chats": "What agents can see of the chats in this workspace. You can always search every chat yourself.",
+    "terminal-agents": "Set up status reporting and the <code>{{cliCommand}}</code> command for terminal agents. The agent itself doesn't need this; coding agents it starts do.",
+    "worktrees": "Paths to link from the main copy into new worktrees."
+  },
+  "about": {
+    "label": "Description",
+    "description": "Tell the agent what this workspace is for and how you like to work.",
+    "placeholder": "What is this workspace for?\nWhat are you working on right now?\nAnything the AI should always keep in mind?",
+    "open": "Open in editor",
+    "saved": "Saved",
+    "long": "This is long. The agent includes all of it with every request.",
+    "footer": "Only the agent reads this. Agent tools you run in terminals, like Claude Code or Codex, don't. Saved in {{projectDir}}/{{agentDir}}/AGENTS.md. You can use Markdown.",
+    "also": "Also in effect",
+    "alsoIntro": "The agent also reads these instructions, closest folder first.",
+    "override": "<strong>The agent isn't reading this description.</strong> This workspace has a file <code>{{projectDir}}/{{agentDir}}/AGENTS.override.md</code>, and the agent reads that file instead. Delete or rename it to use the description below again.",
+    "openOverride": "Open that file",
+    "keywords": "about,description,instructions,context,system prompt,AGENTS.md",
+    "editorTitle": "About this workspace · {{name}}",
+    "footerGit": "Only the agent reads this. Agent tools you run in terminals, like Claude Code or Codex, don't. Saved in {{projectDir}}/{{agentDir}}/AGENTS.md, which git ignores. You can use Markdown.",
+    "projectFolder": "This project's folder",
+    "homeFolder": "~ · your home folder, so it applies to every workspace inside it"
+  },
+  "appearance": {
+    "grid": {
+      "label": "Grid style",
+      "description": "Lines, dots or no grid on this workspace's canvases.",
+      "dots": "Dots",
+      "lines": "Grid lines",
+      "none": "None"
+    },
+    "image": {
+      "label": "Background image",
+      "description": "Choose Hillside, your own image, or no image.",
+      "none": "None",
+      "choose": "Choose image…",
+      "hillside": "Hillside",
+      "missingPath": "<strong>Can't find {{path}},</strong> so the default grid is shown."
+    },
+    "opacity": {
+      "label": "Image strength",
+      "description": "Lower values let more of the canvas color show through."
+    }
+  },
+  "files": {
+    "excluded": {
+      "label": "Hidden from the file tree",
+      "description": "These names are hidden from the file tree, search and file watching."
+    },
+    "placeholder": "Folder or file name",
+    "empty": "No exclusions. Every file and folder is shown.",
+    "restore": "Restore defaults",
+    "path": "Enter a single folder or file name, not a path.",
+    "wildcard": "Names cannot contain wildcard characters like * ? [ ] { } ( ) !.",
+    "duplicate": "\"{{name}}\" is already excluded.",
+    "dotFiles": "Show or hide dot-files in the Files tree.",
+    "restoreDescription": "Use the built-in list of excluded folder and file names."
+  },
+  "voice": {
+    "log": {
+      "label": "Keep a voice log in this workspace",
+      "description": "Records each voice turn in this workspace: the speech service and model used, what you said, the context sent, the tool calls and the timings. Useful for comparing speech services and models over time.",
+      "saved": "Saved in this workspace at <code>{{projectDir}}/voice/turns.jsonl</code>.",
+      "off": "Off: nothing new is recorded; an existing log is kept."
+    },
+    "open": "Open log",
+    "none": "No voice log yet. It appears after your first voice turn.",
+    "remote": "Voice logs aren't kept for workspaces on another machine.",
+    "git": "Git ignores it, so it isn't committed.",
+    "closes": "Workspace Configuration closes when it opens.",
+    "global": "Global voice settings are in Global Settings → Voice."
+  },
+  "chats": {
+    "agentSearch": {
+      "label": "Agents can search past chats",
+      "description": "The chat agent, and agents using the {{cliCommand}} command, can find what was discussed in earlier chats in this workspace and use it when answering. Private chats are always left out.",
+      "more": "Off: an agent's search finds no chats, and the chat agent isn't told that chats can be searched. To keep one chat from agents while this is on, choose Make private on it in the sidebar."
+    }
+  },
+  "terminalAgents": {
+    "status": {
+      "label": "Show status",
+      "description": "Lets {{appName}} show what the agent is doing on its terminal (working, done, waiting for you) and send notifications. {{appName}} adds a small file to the agent's folder in this repo, like .claude/settings.local.json.",
+      "git": "Git ignores it, so it's never committed.",
+      "modeExplained": {
+        "auto": "Only if the repo already has that agent's folder.",
+        "on": "Always, creating the folder if needed.",
+        "off": "Never. The agent still runs, but {{appName}} can't see its status."
+      },
+      "modesNote": "The agent needs this to hand coding work to this coding agent. With Off, the agent can't use it in this workspace.",
+      "keywords": "hooks status reporting injection"
+    },
+    "auto": "Auto",
+    "on": "On",
+    "off": "Off",
+    "waiting": "Not set up yet: Auto is waiting for {{agent}}'s folder in this repo. Choose On to set it up now.",
+    "disabled": "{{appName}} removes the status file it added for {{agent}} and won't add one. The agent can't hand coding work to {{agent}} in this workspace.",
+    "teach": {
+      "label": "Teach agents the <code>{{cliCommand}}</code> command",
+      "ariaLabel": "Teach agents the {{cliCommand}} command",
+      "description": "Install the <code>{{cliCommand}}</code> skill for terminal agents. Turning this off leaves existing copies in place. The agent's own skills are always installed.",
+      "gitMore": "These files can be committed with your repo, unless your <code>.gitignore</code> covers that folder. That also helps teammates who use {{appName}}.",
+      "off": "Off: {{appName}} stops adding the skill; copies already in the repo stay."
+    },
+    "reinstall": "Reinstall skill",
+    "reinstalled": "Reinstalled for {{count}} agents",
+    "after": "Changes apply to terminals opened after you change them.",
+    "permissions": "What agents may actually do is set in <target>Global Settings → Terminal agents</target>.",
+    "pi": "Agent (in a terminal)",
+    "agent": "Agent",
+    "agentStatus": "Show status for {{agent}}",
+    "skill": "Skill",
+    "reinstallDisabled": "Turn on Teach agents the {{cliCommand}} command to reinstall the skill.",
+    "reinstallDescription": "Replace the copies of the {{cliCommand}} skill installed for agents in this workspace.",
+    "reinstalling": "Reinstalling…",
+    "agents": {
+      "claude-code": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor",
+      "grok": "Grok",
+      "opencode": "OpenCode",
+      "pi": "Agent (in a terminal)"
+    },
+    "errors": {
+      "noWorkspace": "Open a workspace before reinstalling the {{cliCommand}} CLI skill.",
+      "bundleMissing": "Bundled {{cliSkill}} skill not found."
+    },
+    "waitingFolder": "Not set up yet: Auto is waiting for {{agent}}'s folder in this workspace. Choose On to set it up now.",
+    "reinstallFailed": "Couldn't reinstall the skill. Try again.",
+    "tryAgain": "Try again"
+  },
+  "worktrees": {
+    "links": {
+      "label": "Link into new worktrees",
+      "description": "New worktrees link these paths from the main copy."
+    },
+    "placeholder": "A folder or file in this repo, e.g. node_modules",
+    "empty": "No paths linked. New worktrees start with their own files.",
+    "absolute": "Use a path inside this repo, like node_modules.",
+    "escape": "Links must stay inside this repo. Remove the “..”.",
+    "reserved": "This can't be linked into a worktree.",
+    "duplicate": "\"{{name}}\" is already in the list.",
+    "after": "Links are shared: changing a linked folder inside a worktree also changes it in the main copy. Only applies to worktrees created after you change the list. Names that don't exist in the main copy are skipped.",
+    "emptyTitle": "Nothing linked.",
+    "emptyDescription": "New worktrees start with only what git tracks."
+  },
+  "skills": {
+    "global": "Manage global skills in Global Settings → AI",
+    "workspace": {
+      "fallbackName": "Workspace",
+      "noFolder": "This workspace has no folder open, so it has no skills of its own. Global skills still apply."
+    },
+    "catalog": {
+      "addTo": "Add to {{name}}",
+      "loadFailed": "Couldn't load the catalog. Try refreshing.",
+      "searchLabel": "Search catalog",
+      "searchPlaceholder": "Search…",
+      "refresh": "Refresh",
+      "done": "Done",
+      "loading": "Loading catalog…",
+      "noMatch": "No skills match “{{query}}”.",
+      "empty": "No skills in the catalog.",
+      "added": "✓ Added",
+      "previewLoading": "Loading…"
+    },
+    "errors": {
+      "unreachable": "Can't reach {{machine}}. The list below may be out of date.",
+      "checkFailed": "Couldn't check skills. The list below may be out of date.",
+      "applyFailed": "Couldn't apply this change. {{error}}"
+    },
+    "list": {
+      "title": "This workspace's skills",
+      "hint": "changes apply to new chats",
+      "rescan": "Rescan",
+      "browse": "Browse catalog…",
+      "checking": "Checking skills…",
+      "emptyWorkspace": "No skills in these folders."
+    },
+    "fromGlobal": {
+      "title": "From global",
+      "hint": "switching one off applies to this workspace only",
+      "hintRemote": "from {{machine}} · switching one off applies to this workspace only",
+      "empty": "No global skills."
+    },
+    "folders": {
+      "title": "Skill folders",
+      "hint": "searched top to bottom",
+      "intro": "{{appName}} looks for skills in these folders inside this workspace. When two folders have a skill with the same name, the higher one wins.",
+      "add": "+ Add folder…",
+      "pathPlaceholder": "/absolute/path/on/{{machine}}",
+      "builtIn": "Built-in",
+      "notFound": "Not found",
+      "remove": "Remove",
+      "removeFolder": "Remove {{folder}}",
+      "duplicate": "This folder is already in the list."
+    },
+    "row": {
+      "overriddenByWorkspace": "Overridden by workspace skill",
+      "overriddenBySameName": "Overridden by same-named skill",
+      "overridesGlobal": "Overrides global",
+      "manualOnly": "Manual only",
+      "manualOnlyTooltip": "Agents never pick this up on their own. Run it with /skill:{{name}}",
+      "notLoading": "Not loading",
+      "showLess": "Show less",
+      "showMore": "Show more",
+      "more": "More",
+      "use": "Use {{name}}",
+      "open": "Open in editor",
+      "update": "Update from source",
+      "edit": "Edit"
+    },
+    "availableTo": {
+      "appOnly": "{{appName}} only",
+      "appChatAndVoice": "{{appName}} chat and voice",
+      "builtIn": "Built into {{appName}}",
+      "runInTerminal": "Run in a {{appName}} terminal",
+      "label": "Available to",
+      "allAgents": "All agents",
+      "agentCount_one": "{{count}} agent",
+      "agentCount_other": "{{count}} agents",
+      "piDirect": "The agent reads this folder directly."
+    }
+  },
+  "reconnect": "Reconnect",
+  "navigation": {
+    "label": "Workspace Configuration",
+    "open": "Open",
+    "noMatches": "No matches",
+    "developer": "Developer",
+    "showAll": "Show all",
+    "otherGlobal": "In Global Settings",
+    "noWorkspace": "No settings match “{{query}}”. Nothing in Global Settings matches either."
+  },
+  "removeName": "Remove {{name}}"
+}

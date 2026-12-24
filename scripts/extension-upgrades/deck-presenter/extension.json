@@ -1,0 +1,107 @@
+{
+  "id": "deck-presenter",
+  "name": "Deck Presenter",
+  "whenToUse": "Present a PowerPoint (.pptx) deck with slide transitions and step-by-step builds, a resizable thumbnail strip and jump-to-slide. One show per deck.",
+  "data": {},
+  "sources": {
+    "deck": {
+      "title": "Deck",
+      "meaning": "The PowerPoint file the show presents",
+      "kind": "document",
+      "formats": [
+        "pptx"
+      ],
+      "access": "read",
+      "contract": "sources/deck.mjs"
+    }
+  },
+  "actions": {
+    "list-slides": {
+      "title": "List slides",
+      "description": "The deck's slides, in order, each with its number and title.",
+      "access": "read",
+      "uses": [
+        "deck"
+      ],
+      "inputs": {},
+      "returns": {
+        "type": "records",
+        "of": "deck",
+        "meaning": "One entry per slide: its number and title"
+      },
+      "examples": [
+        {
+          "meaning": "Every slide",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "After the deck was edited in PowerPoint",
+          "replace": {
+            "review.pptx": "review-edited.pptx"
+          },
+          "input": {},
+          "then": [
+            {
+              "result": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "A file that isn't a deck",
+          "replace": {
+            "review.pptx": "not-a-deck.pptx"
+          },
+          "input": {},
+          "expect": "contract",
+          "help": false
+        }
+      ]
+    },
+    "deck-info": {
+      "title": "Deck info",
+      "description": "The deck's title and number of slides.",
+      "access": "read",
+      "uses": [
+        "deck"
+      ],
+      "inputs": {},
+      "returns": {
+        "type": "record",
+        "of": "deck",
+        "meaning": "The title and slide count"
+      },
+      "examples": [
+        {
+          "meaning": "The deck",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                "review.pptx"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "skills": []
+}

@@ -1,0 +1,4 @@
+[
+  { "isbn": "9780000000042", "title": "Salt and Lanterns", "authors": ["Priya Okonkwo"], "year": 2021, "status": "read", "rating": 2, "tags": ["poetry"] },
+  { "isbn": "978-0-00-000005-9", "title": "The Long Tidewater", "authors": ["Jon Abbas"], "status": "to-read", "rating": 3, "tags": [] }
+]

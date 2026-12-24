@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}artifact",
+  "description": "{{brand.name}} artifact tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

@@ -1,0 +1,555 @@
+{
+  "questionLinks": {
+    "joinFirst": "Join the board before linking an ask to its card",
+    "restoreFirst": "Restore the archived board or card before linking an ask"
+  },
+  "operations": {
+    "humanOnly": "Only the human can {{action}}",
+    "participationRequired": "Actor {{actor}} is not a participant on board {{board}}; ask the owner or run '{{cliCommand}} board join'",
+    "ownerOnly": "Only the board owner or the human may {{action}}",
+    "cardHeld": "Card {{card}} is assigned to {{holder}}; only the holder, the owner or the human may {{verb}} it",
+    "unknownTemplate": "No template named {{template}}; available: {{choices}}",
+    "alreadyParticipant": "Actor is already a participant",
+    "actorMissing": "No actor is registered for this session",
+    "approveHumanOnly": "Only the human can approve board participation",
+    "grantHumanOnly": "Only the human grants inherited board participation",
+    "declineHumanOnly": "Only the human can decline board participation"
+  },
+  "service": {
+    "humanUnknown": "Human actor identity unavailable",
+    "participationTargetUnavailable": "Board participation target unavailable",
+    "archived": "Board is archived",
+    "actorUnknown": "Actor identity unavailable",
+    "groupMoveSameBoard": "Group moves must stay within one board"
+  },
+  "requests": {
+    "workspaceRequired": "A workspace id is required",
+    "invalidReadMark": "Read mark exceeds comment stream",
+    "invalidOperation": "Invalid board operation",
+    "folderRequired": "A board folder is required",
+    "openFailed": "Board did not open"
+  },
+  "agentTodoBoard": {
+    "humanTookOver": " The human has taken over its panel ({{panel}}). Keep using this board; do not create another. When you need the panel back, ask with ask_user (reason: claim-return-request, panelId: {{panelId}}).",
+    "onlyAgent": "Only an agent has a to-do board",
+    "shareFailed": "Could not share the to-do board",
+    "sharedVoiceBoard": "Your to-do board is {{name}} ({{id}}), shared by every voice conversation in this workspace. As a non-owner participant, cards you add are yours to move; the owner must pass assign to hold its own cards.",
+    "sharedWorkerBoard": "Your to-do board is {{name}} ({{id}}), shared with the agent that spawned you. Add cards for your part of the work there; cards you add are yours to move as you go.",
+    "yourBoard": "Your to-do board is {{name}} ({{id}}).",
+    "parentHasNoBoard": "The agent that spawned you has no to-do board. Do not create one; report your progress in report_outcome.",
+    "noBoard": "No to-do board yet. todo_board creates it the first time you need one.",
+    "createFailed": "Could not create the to-do board",
+    "createdVoiceBoard": "Created the shared voice to-do board {{name}} ({{id}}).",
+    "createdBoard": "Created your to-do board {{name}} ({{id}}). Use it for every multi-step task in this chat."
+  },
+  "board": {
+    "archivedColumn": "Archived",
+    "operationFailed": "Board operation failed",
+    "cardMenu": {
+      "label": "Card actions",
+      "back": "Back to card actions",
+      "assignHeader": "Assign to…",
+      "moveHeader": "Move to…",
+      "unassigned": "Unassigned",
+      "restore": "Restore",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this card permanently?",
+      "open": "Open",
+      "assign": "Assign to…",
+      "move": "Move to…",
+      "submenu": "Submenu",
+      "archive": "Archive"
+    },
+    "column": {
+      "newCard": "New card in {{column}}"
+    },
+    "insertion": {
+      "addBefore": "Add a card before {{card}} in {{column}}",
+      "addAfter": "Add a card after {{card}} in {{column}}",
+      "addTo": "Add a card to {{column}}"
+    },
+    "swimlane": {
+      "unassigned": "Unassigned"
+    },
+    "columnsSettings": {
+      "changedWhileReordering": "Columns changed while reordering; cancel and try again.",
+      "reorder": "Reorder column {{column}}",
+      "name": "Column name {{column}}",
+      "remove": "Remove column {{column}}",
+      "newName": "New column name",
+      "add": "Add column",
+      "addButton": "＋ Add column",
+      "cancel": "Cancel",
+      "saveOrder": "Save order"
+    },
+    "openDialog": {
+      "title": "Open board…"
+    },
+    "defaultColumns": {
+      "todo": "To-do",
+      "inFlight": "In-flight",
+      "done": "Done"
+    }
+  },
+  "toolCreation": {
+    "description": "Description",
+    "optional": "(optional)",
+    "descriptionPlaceholder": "What is it for?",
+    "creating": "Creating…"
+  },
+  "newBoard": {
+    "label": "New board",
+    "notCreated": "Board was not created",
+    "name": {
+      "label": "Name",
+      "ariaLabel": "New board name"
+    },
+    "description": {
+      "ariaLabel": "New board description"
+    },
+    "template": {
+      "todo": "To-do list"
+    },
+    "startingColumns": {
+      "label": "Starting columns",
+      "names": "{{todo}} → {{inFlight}} → {{done}}"
+    },
+    "create": "Create board"
+  },
+  "card": {
+    "face": {
+      "unreadComments": "Unread comments",
+      "comments": "Comments",
+      "elapsed": "Elapsed",
+      "noActivity": "no activity {{minutes}}m"
+    },
+    "detail": {
+      "label": "Card details",
+      "unknownColumn": "Unknown column",
+      "title": "Title",
+      "close": "Close card details",
+      "assignee": "Assignee",
+      "assign": "Assign…",
+      "unassigned": "Unassigned",
+      "showTiming": "Show timing",
+      "timingChip": "Timing",
+      "restore": "Restore",
+      "archive": "Archive",
+      "timing": {
+        "label": "Timing",
+        "inFlight": "In-flight <value>{{duration}}</value>",
+        "blocked": "Blocked <value>{{duration}}</value>",
+        "elapsed": "Elapsed <value>{{duration}}</value>",
+        "blocks_one": "Blocks <value>{{count}} card</value>",
+        "blocks_other": "Blocks <value>{{count}} cards</value>"
+      },
+      "interrupt": {
+        "resolved": "{{reason}} · {{state}}",
+        "waiting": "· {{reason}}",
+        "answer": "Answer",
+        "reason": {
+          "authorize": "authorize",
+          "disambiguateGoal": "disambiguate-goal",
+          "disambiguateInput": "disambiguate-input",
+          "acquire": "acquire",
+          "inform": "inform",
+          "escalate": "escalate",
+          "stalled": "stalled",
+          "humanTookOver": "human-took-over",
+          "joinRequest": "join-request",
+          "commentReply": "Reply to your comment",
+          "claimReturnRequest": "claim-return-request"
+        },
+        "state": {
+          "resolved": "resolved",
+          "answered": "answered",
+          "declined": "declined",
+          "cancelled": "cancelled",
+          "expired": "expired",
+          "replied": "replied"
+        }
+      },
+      "body": "Body",
+      "related": {
+        "label": "Related",
+        "heading_one": "RELATED ({{count}})",
+        "heading_other": "RELATED ({{count}})",
+        "blocks_one": "blocks {{count}}",
+        "blocks_other": "blocks {{count}}",
+        "waitsFor_one": "waits for {{count}}",
+        "waitsFor_other": "waits for {{count}}"
+      },
+      "comments": {
+        "label": "Comments",
+        "heading_one": "COMMENTS ({{count}})",
+        "heading_other": "COMMENTS ({{count}})"
+      }
+    },
+    "stalledNotice": "{{actor}} has had no activity on \"{{title}}\" for {{minutes}} min",
+    "interruptComment": {
+      "asked": "Asked the human: {{text}}",
+      "observed": "Observed inactivity: {{text}}",
+      "login": "Log in to {{site}}",
+      "joinBoard": "Join board {{board}}"
+    }
+  },
+  "map": {
+    "label": "Map",
+    "back": "Back",
+    "archivedToggle": "Archived",
+    "untitledNode": "Untitled",
+    "operationFailed": "Map operation failed",
+    "dismissPendingFailed": "Could not dismiss these map changes",
+    "relocateConfirm": "Move this map to {{path}}?",
+    "levels": {
+      "label": "Levels",
+      "caption": "LEVELS"
+    },
+    "newMap": {
+      "label": "New map",
+      "notCreated": "Map was not created",
+      "name": {
+        "label": "Name",
+        "ariaLabel": "New map name"
+      },
+      "description": {
+        "ariaLabel": "New map description"
+      },
+      "create": "Create map"
+    },
+    "node": {
+      "collapse": "Collapse {{title}}",
+      "expand": "Expand {{title}}",
+      "unreadComments": "Unread comments",
+      "comments": "Comments",
+      "addSibling": "Add a sibling of {{title}}"
+    },
+    "breadcrumb": {
+      "label": "Map path",
+      "childrenInView": "Children in view",
+      "childCount_one": "({{count}} child)",
+      "childCount_other": "({{count}} children)",
+      "expand": "Expand map path",
+      "full": "Full map path"
+    },
+    "insertion": {
+      "addChildTo": "Add a child to {{parent}}",
+      "addBefore": "Add L{{level}} before {{sibling}} in {{parent}}",
+      "addAfter": "Add L{{level}} after {{sibling}} in {{parent}}",
+      "addChild": "Add a child"
+    },
+    "composer": {
+      "label": "Add node",
+      "title": "New node title"
+    },
+    "empty": {
+      "message": "No nodes yet",
+      "addFirst": "Add the first node"
+    },
+    "nodeMenu": {
+      "label": "Node actions",
+      "back": "Back to node actions",
+      "moveHeader": "Move to…",
+      "open": "Open",
+      "drill": "Drill into node",
+      "addSibling": "Add a sibling below",
+      "addChild": "Add a child",
+      "move": "Move to…",
+      "submenu": "Submenu",
+      "archive": "Archive"
+    },
+    "archiveSubtree": {
+      "label": "Archive subtree",
+      "title": "Archive subtree",
+      "body_one": "Archive {{title}} and the {{count}} nodes under it?",
+      "body_other": "Archive {{title}} and the {{count}} nodes under it?",
+      "confirm": "Archive subtree",
+      "cancel": "Cancel"
+    },
+    "settings": {
+      "button": "Map settings",
+      "title": "Map settings",
+      "close": "Close map settings",
+      "general": "General",
+      "name": "Map name",
+      "description": "Description",
+      "storage": "Storage",
+      "scratch": "Scratch · not in git",
+      "relocate": "Move to project…",
+      "archive": "Archive",
+      "archived": "Archived",
+      "archiveMap": "Archive map"
+    },
+    "detail": {
+      "label": "Node details",
+      "rootParent": "Map",
+      "level": "LEVEL {{level}}",
+      "title": "Title",
+      "createdBy": "<label>Created by</label> <dot/><name/>",
+      "unknownAuthor": "Unknown author",
+      "close": "Close node details",
+      "restore": "Restore",
+      "archive": "Archive",
+      "body": "Body",
+      "children": {
+        "label": "Children",
+        "heading_one": "CHILDREN ({{count}})",
+        "heading_other": "CHILDREN ({{count}})",
+        "empty": "No children"
+      },
+      "comments": {
+        "label": "Comments",
+        "heading_one": "COMMENTS ({{count}})",
+        "heading_other": "COMMENTS ({{count}})"
+      }
+    },
+    "related": {
+      "label": "Related",
+      "heading_one": "RELATED ({{count}})",
+      "heading_other": "RELATED ({{count}})",
+      "add": "Add related",
+      "noteFor": "Note for {{title}}",
+      "notePlaceholder": "why are these related?",
+      "addNote": "+ Add a note",
+      "unlink": "Unlink {{title}}",
+      "archived_one": "{{count}} related node is archived <show>Show</show>",
+      "archived_other": "{{count}} related nodes are archived <show>Show</show>",
+      "linking": "Linking <target/>",
+      "newNote": {
+        "label": "Related note",
+        "placeholder": "why are these related?"
+      },
+      "cancel": "Cancel",
+      "create": "Create link"
+    },
+    "linkRefusal": {
+      "self": "Cannot link a node to itself",
+      "ancestor": "Cannot link an ancestor or descendant"
+    },
+    "openDialog": {
+      "title": "Open map…"
+    },
+    "createdNotice": "Created map {{name}}"
+  },
+  "shared": {
+    "comments": {
+      "label": "Comments",
+      "new": "new",
+      "delete": "Delete comment by {{name}}"
+    },
+    "commentComposer": {
+      "label": "Comment",
+      "placeholder": "Add a comment…",
+      "post": "Post"
+    },
+    "createdLine": {
+      "created": "Created {{created}}",
+      "createdEdited": "Created {{created}} · edited {{updated}}"
+    },
+    "editTitle": "Edit title",
+    "editableBody": {
+      "label": "Description",
+      "hint": "⌘⏎ save · Esc cancel",
+      "cancel": "Cancel",
+      "save": "Save",
+      "empty": "Click to add a description…",
+      "showMore": "Show more"
+    },
+    "inlineDescription": {
+      "label": "Description",
+      "placeholder": "What is this for?",
+      "edit": "Edit description",
+      "add": "Add description",
+      "close": "Close description"
+    },
+    "mermaid": {
+      "copy": "Copy source",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "hideSource": "Hide source",
+      "showSource": "Show source",
+      "error": "Unable to render Mermaid diagram. Check the source syntax and size.",
+      "label": "Mermaid diagram",
+      "rendering": "Rendering diagram…"
+    },
+    "pendingStrip": {
+      "resize": "Resize changes list",
+      "collapseOutgoing": "Collapse outgoing changes",
+      "expandOutgoing": "Expand outgoing changes",
+      "collapseIncoming": "Collapse incoming changes",
+      "expandIncoming": "Expand incoming changes",
+      "summary": {
+        "outgoing_one": "{{count}} changes since {{actor}} last looked",
+        "outgoing_other": "{{count}} changes since {{actor}} last looked",
+        "incoming_one": "{{count}} changes from {{actor}}",
+        "incoming_other": "{{count}} changes from {{actor}}"
+      },
+      "hint": {
+        "commented_one": "{{count}} replies",
+        "commented_other": "{{count}} replies",
+        "moved_one": "{{count}} moved",
+        "moved_other": "{{count}} moved",
+        "added_one": "{{count}} added",
+        "added_other": "{{count}} added",
+        "edited_one": "{{count}} edits",
+        "edited_other": "{{count}} edits",
+        "archived_one": "{{count}} archived",
+        "archived_other": "{{count}} archived",
+        "linked_one": "{{count}} linked",
+        "linked_other": "{{count}} linked"
+      },
+      "verb": {
+        "commented": "commented",
+        "moved": "moved",
+        "added": "added",
+        "edited": "edited",
+        "archived": "archived",
+        "linked": "linked"
+      },
+      "review": "Review",
+      "dismiss": "Dismiss",
+      "dismissTooltip": "Keep edits and clear this reminder",
+      "send": "Send",
+      "release": "Release",
+      "markSeen": "Mark seen",
+      "note": {
+        "label": "Release note",
+        "placeholder": "Anything to add? (optional)"
+      }
+    },
+    "releaseOwner": {
+      "label": "Choose release owner",
+      "intro": {
+        "map": "This map's previous owner is no longer running — send your changes to a replacement:",
+        "board": "This board's previous owner is no longer running — send your changes to a replacement:"
+      },
+      "role": {
+        "heading": "ROLE",
+        "label": "Owner role",
+        "choose": "Choose role"
+      },
+      "model": {
+        "heading": "MODEL",
+        "label": "Owner model",
+        "choose": "Choose model"
+      },
+      "cancel": "Cancel",
+      "send": "Send"
+    },
+    "resource": {
+      "loading": {
+        "map": "Loading map…",
+        "board": "Loading board…"
+      },
+      "unavailable": {
+        "map": "Map unavailable. It may have been removed or access may have changed.",
+        "board": "Board unavailable. It may have been removed or access may have changed."
+      },
+      "timeout": {
+        "map": "Loading map timed out. Please retry.",
+        "board": "Loading board timed out. Please retry."
+      },
+      "retry": "Retry"
+    },
+    "searchField": {
+      "label": "Search cards",
+      "placeholder": "Search titles…",
+      "results": "Search results",
+      "noMatches": "No matches",
+      "archivedMatch_one": "{{count}} archived also match <show>Show</show>",
+      "archivedMatch_other": "{{count}} archived also match <show>Show</show>"
+    }
+  },
+  "todoBoard": {
+    "name": "{{agent}} to-do",
+    "description": "To-do list for {{agent}}",
+    "voice": {
+      "name": "Voice to-do",
+      "description": "Shared to-do list for voice conversations in this workspace"
+    }
+  },
+  "handoff": {
+    "arrival_one": "{{name}}: {{count}} changes ready to review",
+    "arrival_other": "{{name}}: {{count}} changes ready to review"
+  },
+  "errors": {
+    "notFound": {
+      "board": "Board not found",
+      "card": "Card not found",
+      "map": "Map not found",
+      "node": "Node {{reference}} not found",
+      "actor": "Actor {{reference}} not found"
+    },
+    "board": {
+      "archived": "Board {{name}} is archived",
+      "alreadyArchived": "Board {{board}} is already archived",
+      "archiveBeforeDelete": "Board {{name}} must be archived before delete",
+      "moved": "Board moved while the operation was waiting; retry the operation",
+      "relocateInside": "Cannot relocate a board inside itself",
+      "noProjectFolder": "Open a project folder before creating a board",
+      "localOnly": "Boards require a local workspace folder",
+      "folderInWorkspace": "Choose a board folder inside the workspace",
+      "folderNotEmpty": "{{folder}} is not empty and is not a board; choose an empty folder or a new subfolder",
+      "closing": "Board is closing; retry the operation",
+      "alreadyRegistered": "Board {{id}} is already registered at {{folder}}",
+      "cannotOpen": "Cannot open {{file}}: {{detail}}"
+    },
+    "column": {
+      "missing": "Column {{column}} does not exist on board {{board}}",
+      "exists": "Column {{name}} already exists",
+      "orderStale": "Column order must contain every current column exactly once; reload and try again",
+      "notEmpty_one": "Column {{name}} contains {{count}} cards",
+      "notEmpty_other": "Column {{name}} contains {{count}} cards",
+      "lastOne": "A board must have at least one column"
+    },
+    "card": {
+      "alreadyArchived": "Card {{card}} is already archived",
+      "notArchived": "Card {{card}} is not archived",
+      "archiveBeforeDelete": "Card {{card}} must be archived before delete"
+    },
+    "participant": {
+      "already": "Actor {{name}} is already a participant"
+    },
+    "comment": {
+      "changed": "Comment changed; refresh the comments and retry",
+      "ambiguous": "Comment identity is ambiguous; refresh the comments and retry"
+    },
+    "ordering": {
+      "positionRange": "Position must be between 1 and {{max}}",
+      "noSpaceBefore": "Ordering key has no space before it",
+      "invalidNeighbours": "Invalid ordering neighbours",
+      "exhausted": "Ordering interval exhausted"
+    },
+    "owner": {
+      "required": "Choose a role and model for the new owner"
+    },
+    "folder": {
+      "inWorkspace": "Choose a folder in the workspace",
+      "notDirectory": "Not a directory: {{folder}}",
+      "symlink": "Board file cannot be a symlink: {{file}}",
+      "escapes": "Board path escapes its folder: {{file}}"
+    },
+    "args": {
+      "positiveInteger": "{{name}} must be a positive integer",
+      "descriptionTooLong": "description must be at most {{max}} characters"
+    },
+    "map": {
+      "archived": "Map {{name}} is archived",
+      "moved": "Map moved while the operation was waiting; retry the operation",
+      "relocateInside": "Cannot relocate a map inside itself",
+      "localOnly": "Maps require a local workspace folder",
+      "folderInWorkspace": "Choose a map folder inside the workspace",
+      "folderNotEmpty": "{{folder}} is not empty and is not a map; choose an empty folder or a new subfolder",
+      "emptyFolder": "Choose an empty map folder",
+      "closing": "Map is closing; retry the operation",
+      "alreadyRegistered": "Map {{id}} is already registered at {{folder}}",
+      "orderingExhausted": "This position is too tightly ordered. Choose a different insertion point.",
+      "failed": "The map operation could not be completed",
+      "afterNotSibling": "after must name a sibling at the destination",
+      "linkSelf": "A node cannot relate to itself",
+      "linkContainment": "Related nodes cannot be ancestors or descendants: containment already connects this pair",
+      "wouldCycle": "A node cannot move inside its own subtree",
+      "removeOwner": "Cannot remove the map owner: the owner must remain a participant"
+    }
+  }
+}

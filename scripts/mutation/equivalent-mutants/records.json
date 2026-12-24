@@ -1,0 +1,26 @@
+[
+  {
+    "file": "src/main/extensionData/recordsConnector.ts",
+    "line": 86,
+    "column": 8,
+    "source": "parsedFiles.size>PARSED_FILES",
+    "replacement": "false",
+    "reason": "The parse cache is only a speed-up: each entry is used only when the file's whole text equals the text it was parsed from, and each caller gets its own copy. Never evicting changes memory use, not any read, check or write result."
+  },
+  {
+    "file": "src/main/extensionData/recordsConnector.ts",
+    "line": 86,
+    "column": 8,
+    "source": "parsedFiles.size>PARSED_FILES",
+    "replacement": "parsedFiles.size >= PARSED_FILES",
+    "reason": "Evicting at 20,000 instead of 20,001 entries only parses one more file again later; a cached parse is used only for identical text, so no result changes."
+  },
+  {
+    "file": "src/main/extensionData/recordsConnector.ts",
+    "line": 93,
+    "column": 44,
+    "source": "dirname(at)===dir",
+    "replacement": "true",
+    "reason": "Without the folder test, cached parses of other items' records with a name not in this folder are dropped too. That only makes those files parse again; a cached parse is used only for identical text, so reads and writes give the same results."
+  }
+]

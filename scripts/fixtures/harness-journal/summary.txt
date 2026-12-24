@@ -1,0 +1,90 @@
+Journals    2   Studio Mac (server) · Travel Laptop
+                Studio Mac (server): fixtures/server · 1 run · schema 1
+                Travel Laptop: fixtures/laptop · 4 runs · schema 1
+Days        2   9 Dec – 10 Dec 2026 (UTC−6)
+Runs        5   Sessions 10 (9 agent chats, 1 worker)
+Events    320   raw errors 40   incidents 40   cancellations 1   warnings 31   flags 4   crashes 3
+Tool calls 85   errors 18   shell 12 (4 not successful)
+
+Day          events   errors   flags   sessions
+2026-12-09      196       22       2          6
+2026-12-10      124       18       2          4
+
+Most frequent errors
+  agent.tool.error     bash · exit-1                       3
+  log.error            fs-readDir-no-runtime               3
+  agent.model.error    rate-limit                          1
+  agent.process.exit   run_error                           1
+  agent.tool.error     bash · aborted                      1
+  agent.tool.error     bash · timeout                      1
+  agent.tool.error     bash · tool_error                   1
+  agent.tool.error     board_archive · host-exception      1
+
+Needs review    61 findings, ranked by severity × how often (the findings command gives details)
+  by layer      server 8 · policy 4 · connection 3 · host 3 · auth 2 · model-args 2 · interpretation 1 · protocol 1
+   1. [CRASH renderer]                   crash                              1×  Renderer gone: crashed (exit 11).
+   2. [CRASH harvest-tracker]            crash                              1×  Extension server exited (1).
+   3. [CRASH gpu]                        crash                              1×  GPU process gone: crashed.
+   4. [CRASH crashed]                    crash                              1×  The previous run 01M9F00B ended without run.end.
+   5. [CRASH exit-137]                   crash                              1×  The agent process exited unexpectedly (137).
+   6. [ERROR exit-1]                     tool-contract · server             3×  bash failed: Command exited with code 1
+   7. [ERROR fs-readDir-no-runtime]      internal                           3×  fs readDir failed: no runtime for workspace
+   8. [WARN watch-stale-runtime]         internal                          57×  watcher: stale runtime id for workspace, skipping
+   9. [ERROR no-match]                   tool-contract · model-args         1×  edit failed: no-match: the text to replace was not found in summary.md
+  10. [ERROR timeout]                    tool-contract · server             1×  bash failed: Command timed out after 120 seconds
+  11. [ERROR aborted]                    user-correction · host             1×  bash failed: Command aborted
+  12. [FLAG]                             user-report                        1×  Flag: "It said <script>alert("done")</script> & "finished" | but two files were skipped."
+  13. [ERROR missing-key]                permission · policy                1×  cooperate CLI cate.search.query failed: missing-key.
+  14. [ERROR no-such-file]               tool-contract · model-args         1×  read failed: no-such-file: notes/survey-west.md
+  15. [ERROR rate-limit]                 environment                        1×  The model provider failed: rate-limit.
+  16. [ERROR command-failed]             tool-contract · server             1×  bash failed: Command exited with code 1
+  17. [ERROR not-card-holder]            permission · policy                1×  board_move failed: not-card-holder: card-17 is held by another agent
+  18. [ERROR name-taken]                 permission · policy                1×  cooperate CLI cate.worker.start failed: name-taken.
+  19. [FLAG]                             user-report                        1×  Flag: "The worker said it sorted the backlog but card-30 is still in Autumn"
+  20. [ERROR load-timeout]               tool-contract                      1×  Artifact panel failed to load.
+  21. [ERROR artifact]                   tool-contract                      1×  Artifact render error.
+  22. [ERROR harvest-tracker]            tool-contract                      1×  Extension reported an error.
+  23. [ERROR unhandled]                  internal                           1×  Unhandled rejection in a renderer.
+  24. [ERROR owner-only]                 permission · policy                1×  board_move failed: owner-only: only the board owner can move cards to Done
+  25. [FLAG]                             user-report                        1×  Flag: "schedule export took a minute and showed nothing"
+  26. [FLAG]                             user-report                        1×  Flag: "Line 1: the export wrote the Tuesday rows twice, then the Wednesday rows lost thei…
+  27. [ERROR invalid-params]             tool-contract · protocol           1×  mailbox_send_message failed: The server rejected the arguments: Invalid params: "to" must…
+  28. [ERROR output-schema-mismatch]     tool-contract · interpretation     1×  mailbox_list_messages failed: The reply did not match the action's output schema: /messag…
+  29. [ERROR provider-denied]            tool-contract · server             1×  mailbox_send_message failed: Mailbox refused the request: PERMISSION_DENIED
+  30. [ERROR sign-in-expired]            environment · auth                 1×  calendar_create_event failed: Team Calendar needs sign-in: the refresh was refused (inval…
+  31. [ERROR server-exited]              tool-contract · server             1×  MCP server localcal exited (1).
+  32. [ERROR server-exited]              tool-contract · server             1×  localcal_add_event failed: Local Calendar stopped while running add_event (exit 1)
+  33. [ERROR connection-refused]         environment · connection           1×  notesync_push failed: Notes Sync is not reachable (ECONNREFUSED)
+  34. [ERROR timeout]                    tool-contract · server             1×  mailbox_search failed: Mailbox did not answer search within 60 s
+  35. [ERROR host-exception]             internal · host                    1×  The reverse endpoint failed: internal.
+  36. [ERROR host-exception]             internal · host                    1×  board_archive failed: internal: CoOperate failed while archiving the card (reference ref_…
+  37. [ERROR sign-in-expired]            environment · auth                 1×  MCP sign-in refresh failed for teamcal.
+  38. [ERROR connection-refused]         environment · connection           1×  Remote runtime connection failed.
+  39. [ERROR readDir]                    internal                           1×  An IPC handler threw.
+  40. [ERROR update.error]               internal                           1×  The update check failed.
+  41. [ERROR export-row-writer]          internal                           1×  schedule export: row writer failed
+  42. [WARN abort]                       user-correction                    1×  The person stopped the agent.
+  43. [PATTERN not-enough-to-diagnose]   diagnosis-gap · server             1×  `agent.tool.error` failures without enough recorded to diagnose them (first: layer server…
+  44. [WARN weather.example]             environment                        1×  The page showed a bot check.
+  45. [WARN err-name-not-resolved]       environment                        1×  A page failed to load.
+  46. [WARN maps.example]                performance                        1×  A page timed out.
+  47. [WARN artifact]                    performance                        1×  Artifact panel loaded slowly.
+  48. [WARN extension]                   tool-contract                      1×  Extension panel console error.
+  49. [PATTERN not-enough-to-diagnose]   diagnosis-gap                      1×  `ext.error` failures without enough recorded to diagnose them (first: no error record (no…
+  50. [WARN hang]                        performance                        1×  A window stopped responding for 8 s.
+  51. [WARN gap]                         internal                           1×  The journal folder was unavailable for 4 minutes; 37 events were missed.
+  52. [WARN emfile]                      environment                        1×  File watcher failed.
+  53. [WARN connection-closed]           environment · connection           1×  A screen disconnected.
+  54. [PATTERN long-turn]                performance                        2×  Turn 1 took 5 min 6 s (10 tool calls)
+  55. [PATTERN correction-after-tool]    user-correction                    1×  The person steered right after `read`
+  56. [PATTERN correction-after-tool]    user-correction                    1×  The person stopped the agent during `bash`
+  57. [PATTERN reread-after-compaction]  context                            1×  `read` of notes/survey-west.md again after a compaction (it was read before)
+  58. [PATTERN panel-reopened]           user-correction                    1×  An Artifact panel opened again 12.0 s after one closed
+  59. [PATTERN repeat-call]              process                            1×  `read` called 4 times with the same arguments (schedule/week-51.md)
+  60. [PATTERN correction-after-tool]    user-correction                    1×  The person edited a card the agent holds during `read`
+  61. [PATTERN slow-tool]                performance                        1×  `bash` took 1 min 1 s: npm run export:schedule
+
+Skipped lines   Travel Laptop runs/2026-12-09/run_01M9F00BP07ZQD351W9WRF2H10.jsonl: line 26 (cut off at the end of the file)
+Unknown events  1 (agent.plan.update ×1)
+Run 9WRF2H10    crashed
+Ended abnormally 9WRF2H10 on Travel Laptop (last seq 25)

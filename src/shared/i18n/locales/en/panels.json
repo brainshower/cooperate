@@ -1,0 +1,596 @@
+{
+  "documentHost": {
+    "unknownMethod": "unknown method {{method}}"
+  },
+  "hostPanelActions": {
+    "itemNotRevealed": "The panel was brought forward, but its item could not be revealed.",
+    "invalidShowTarget": "invalid show target",
+    "pathRequired": "path required",
+    "pptxUsePdf": "pptx/use-pdf: {{detail}}",
+    "pathOutsideWorkspace": "path outside workspace",
+    "pathIsDirectory": "path is a directory",
+    "openFailed": "open failed",
+    "unknownPanel": "unknown panel type",
+    "extensionPanelId": "extensionPanelId required",
+    "createFailed": "panel creation failed",
+    "panelIdRequired": "panelId required",
+    "titleRequired": "title required",
+    "renameArgs": "Panel id and name are required",
+    "panelMissing": "Panel not found",
+    "ownerArgs": "Panel id and owner are required"
+  },
+  "browserDriver": {
+    "noClaim": "panel-required; current claims: (none)"
+  },
+  "terminalDriver": {
+    "noClaim": "panel-required; current claims: (none)"
+  },
+  "terminalHumanInput": {
+    "identityUnavailable": "Terminal input unavailable: could not identify human input. Reopen the terminal and try again."
+  },
+  "mermaidPreview": {
+    "sourceTooLarge": "Diagram source is too large"
+  },
+  "artifactExport": {
+    "frameIncomplete": "The artifact frame is incomplete ({{details}}); rebuild the app",
+    "frameVersion": "The artifact frame page is not the one Export HTML knows; rebuild the app"
+  },
+  "artifactRelease": {
+    "noChanges": "There are no changes to send",
+    "chatUnavailable": "The chat for this artifact is not running"
+  },
+  "artifactScreenshot": {
+    "widthRange": "width must be a whole number from {{min}} to {{max}}",
+    "frameLoadFailed": "The frame failed to load: {{detail}}"
+  },
+  "artifactService": {
+    "localWorkspace": "Artifacts are available in local workspaces only",
+    "workspaceRequired": "A workspace id is required",
+    "workspaceFolderMissing": "The workspace has no folder yet",
+    "folderMissing": "The artifact's folder is missing",
+    "artifactMissing": "No artifact {{id}}"
+  },
+  "artifactStore": {
+    "invalidRegistry": "registry is not an object",
+    "ambiguousFolder": "More than one artifact uses the folder name {{folder}}; use its id ({{detail}})",
+    "nameMissing": "No artifact named {{name}}",
+    "artifactMissing": "No artifact {{id}}",
+    "idUnavailable": "Could not allocate an artifact id",
+    "labelRequired": "An artifact needs a label",
+    "labelLength": "Labels are at most {{max}} characters",
+    "invalidFolderName": "Folder names use only a-z, 0-9 and -",
+    "invalidKind": "kind is jsx or html",
+    "writeFailed": "Could not write the artifact: {{detail}}",
+    "fileMissing": "The artifact's file is missing ({{file}})",
+    "saveReadyFailed": "Could not save the ready version: {{detail}}",
+    "chooseFolder": "Choose a folder",
+    "sourceFolderMissing": "The artifact's folder is missing ({{folder}})",
+    "privateFolderRequired": "An artifact needs its own folder, not the workspace folder itself",
+    "folderInsideWorkspace": "The folder must be inside the workspace",
+    "folderInsideReserved": "The folder cannot be inside {{folder}}",
+    "alreadyInFolder": "The artifact is already in that folder",
+    "folderInsideArtifact": "The folder cannot be inside the artifact's own folder",
+    "overlappingArtifactFolder": "The folder holds, or is inside, another artifact's folder",
+    "folderIsFile": "That is a file, not a folder",
+    "folderMustBeEmpty": "The folder must be empty",
+    "folderUnreadable": "Could not read the folder: {{detail}}",
+    "moveFailed": "Could not move the artifact: {{detail}}",
+    "folderCannotBeOwned": "{{folder}} is not a folder this artifact may own",
+    "deleteFailed": "Could not delete the artifact: {{detail}}"
+  },
+  "resourceUpdate": {
+    "available": "Update available",
+    "showAvailable": "The agent has an item to show you",
+    "view": "View update",
+    "show": "Show item",
+    "failed": "Couldn't open the update. Try again."
+  },
+  "browser": {
+    "bookmarksSidebar": {
+      "title": "Bookmarks",
+      "empty": "Star a page to bookmark it here.",
+      "itemTooltip": "{{name}}\n(right-click to remove)",
+      "remove": "Remove bookmark"
+    },
+    "settingsSheet": {
+      "title": "Browser settings",
+      "close": "Close browser settings",
+      "zoom": "Zoom",
+      "pageZoom": "Page zoom",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "resetZoom": "Reset zoom",
+      "bookmarks": "Bookmarks",
+      "noBookmarks": "No bookmarks yet",
+      "links": "Browser links",
+      "passwords": "Passwords",
+      "browserSettings": "Browser settings…"
+    },
+    "tabStrip": {
+      "untitled": "New Tab"
+    },
+    "startPage": {
+      "title": "Browse",
+      "hint": "Enter a URL to open a page"
+    },
+    "passwordManager": {
+      "title": "Password manager",
+      "tabs": {
+        "passwords": "passwords",
+        "advanced": "advanced"
+      },
+      "loadFailed": "Could not load saved passwords.",
+      "importedProfile_one": "Imported {{count}} password.",
+      "importedProfile_other": "Imported {{count}} passwords.",
+      "importedFile_one": "Imported {{count}} password. Delete the plaintext export file when you no longer need it.",
+      "importedFile_other": "Imported {{count}} passwords. Delete the plaintext export file when you no longer need it.",
+      "importFailed": "Password import failed.",
+      "removedAll": "Saved passwords removed.",
+      "searchPlaceholder": "Search passwords",
+      "empty": "No saved passwords",
+      "noMatches": "No matching passwords",
+      "noUsername": "No username",
+      "remove": "Remove password for {{origin}}",
+      "import": {
+        "title": "Import passwords",
+        "description": "Passwords are encrypted with operating-system secure storage.",
+        "checking": "Checking…",
+        "unavailable": "Operating-system secure storage is unavailable",
+        "profile": "Import profile",
+        "importing": "Importing…",
+        "chooseFile": "Choose Chrome export…"
+      },
+      "deleteAll": {
+        "title": "Delete saved passwords",
+        "button": "Delete all"
+      },
+      "errors": {
+        "storageUnavailable": "Operating-system secure storage is unavailable; passwords were not imported",
+        "keychainDenied": "Chrome password access was not approved in Keychain",
+        "notCsv": "The selected password export is not a supported CSV file",
+        "emptyExport": "The selected password export is empty",
+        "notChromeExport": "The selected file is not a Chrome password export",
+        "profileImportUnavailable": "Direct Chrome profile import is unavailable; use a Chrome password export instead",
+        "profileGone": "Chrome profile is no longer importable"
+      }
+    },
+    "clickToShow": "Click to show this page",
+    "notFullyVisible": "This browser must be fully visible before you can interact with it.",
+    "loadError": {
+      "fallback": "Failed to load page",
+      "title": "Failed to load page",
+      "retry": "Try Again",
+      "retrying": "Retrying… ({{attempt}} of 2)",
+      "proxyFailed": "Failed to apply proxy settings",
+      "remoteRoute": "Couldn't load this page through {{server}}."
+    },
+    "agentCursor": {
+      "unattributed": "Unattributed",
+      "verbs": {
+        "move": "move",
+        "click": "click",
+        "dblclick": "double-click",
+        "hover": "hover",
+        "drag": "drag",
+        "scroll": "scroll",
+        "type": "type",
+        "press": "press",
+        "done": "done"
+      }
+    },
+    "jar": {
+      "agent": {
+        "label": "Agent",
+        "tooltip": "Agent jar — separate cookies, no saved logins. Click to use your signed-in session in this panel."
+      },
+      "signedIn": {
+        "label": "Signed in",
+        "tooltip": "Signed-in session — shares the logins you created by hand. Click to use the Agent jar in this panel."
+      },
+      "proxy": {
+        "label": "Proxy",
+        "tooltip": "Proxy session — a panel behind a proxy gets its own session, which overrides both cookie jars."
+      }
+    },
+    "toolbar": {
+      "settings": "Browser settings",
+      "back": "Back",
+      "forward": "Forward",
+      "reload": "Reload",
+      "removeBookmark": "Remove bookmark",
+      "addBookmark": "Bookmark this page",
+      "screenshot": "Screenshot"
+    },
+    "find": {
+      "open": "Find in page",
+      "input": "Find in page",
+      "previous": "Previous match",
+      "next": "Next match",
+      "close": "Close find"
+    },
+    "address": {
+      "placeholder": "Enter a URL",
+      "open": "Open address"
+    },
+    "writeError": {
+      "fallback": "Could not take control of this browser panel."
+    },
+    "crash": {
+      "title": "This page crashed",
+      "description": "The browser process for this panel stopped unexpectedly.",
+      "reload": "Reload Page"
+    },
+    "autofill": {
+      "title": "Saved passwords",
+      "noUsername": "Saved password"
+    },
+    "screenshot": {
+      "alt": "Screenshot"
+    },
+    "internalPages": {
+      "passwordManager": "Password manager"
+    },
+    "picture": {
+      "waiting": "Waiting for the page…",
+      "stalled": "This page stopped updating here.",
+      "cantRunTitle": "Can't open web pages on {{server}}",
+      "cantRunBody": "Browser panels run on {{server}}, and it couldn't start one. Open {{appName}} on that computer to see what's wrong.",
+      "cantRunTitleHere": "Can't open web pages on this computer",
+      "cantRunBodyHere": "Browser panels run on this computer, and {{appName}} couldn't start one. Try again, or quit and reopen {{appName}}."
+    }
+  },
+  "editor": {
+    "conflict": {
+      "deleted": "Deleted on disk. Save to restore, or lose it on close.",
+      "diffTitle": "On disk vs your unsaved changes",
+      "changed": "Changed on disk. Your unsaved edits are kept.",
+      "closeDiff": "Close diff",
+      "viewDiff": "View diff",
+      "reload": "Reload",
+      "keepMine": "Keep mine",
+      "keepBoth": "Keep both",
+      "dismiss": "Dismiss",
+      "saveToRestore": "Save to restore"
+    },
+    "updating": {
+      "label": "Loading the latest version of this file…",
+      "readOnly": "Wait until the latest version has loaded."
+    },
+    "reload": {
+      "button": "Reload from disk",
+      "confirmLabel": "Reload from disk?",
+      "confirmMessage": "Reload from disk? Your unsaved changes will be discarded.",
+      "cancel": "Cancel",
+      "confirm": "Reload",
+      "unchanged": "Already matches disk",
+      "done": "Reloaded from disk",
+      "failed": "Couldn't reload from disk: {{error}}"
+    },
+    "preview": {
+      "copyCode": "Copy code",
+      "linkMissing": "Couldn't find {{path}}",
+      "frontMatter": "Front matter",
+      "frontMatterEmpty": "Empty"
+    },
+    "header": {
+      "outline": "Outline",
+      "markdownView": "Markdown view",
+      "edit": "Edit",
+      "preview": "Preview",
+      "search": "Search"
+    },
+    "merge": {
+      "mine": "Your changes",
+      "theirs": "On disk"
+    },
+    "loadError": {
+      "title": "Couldn't open this file",
+      "missingTitle": "File not found",
+      "missing": "This file may have been moved or deleted.",
+      "binary": "This file format cannot be displayed in the editor.",
+      "tooLarge": "This file exceeds the editor's 10 MiB size limit.",
+      "openExternal": "Open in default application",
+      "remote": "Remote files cannot be opened in a local application."
+    },
+    "save": {
+      "defaultName": "Untitled.txt"
+    }
+  },
+  "canvas": {
+    "emptyOverlay": {
+      "title": "Start from a layout",
+      "closeTooltip": "Close (Esc)",
+      "close": "Close",
+      "continue": "Continue without layout",
+      "manage": "Manage…"
+    }
+  },
+  "updated": {
+    "label": "Updated"
+  },
+  "needsYou": {
+    "label": "Needs You",
+    "dismiss": "Dismiss"
+  },
+  "map": {
+    "label": "Map",
+    "choose": "Choose a map from the canvas menu."
+  },
+  "outline": {
+    "resize": "Resize Outline",
+    "title": "Outline",
+    "depth": "Outline depth",
+    "depthOption": "H1-H{{depth}}",
+    "search": "Search outline",
+    "searchPlaceholder": "Search headings",
+    "clearSearch": "Clear outline search",
+    "empty": "No active editor headings."
+  },
+  "board": {
+    "label": "Board",
+    "choose": "Choose a board from the canvas menu.",
+    "archivedToggle": "Archived",
+    "layout": {
+      "label": "Board layout",
+      "columns": "Columns",
+      "columnsShort": "Cols",
+      "swimlanes": "Swimlanes",
+      "swimlanesShort": "Lanes"
+    },
+    "search": {
+      "context": "{{column}} · {{assignee}}"
+    },
+    "settings": {
+      "title": "Board settings",
+      "close": "Close board settings",
+      "general": "General",
+      "name": "Board name",
+      "description": "Description",
+      "columns": "Columns",
+      "activityFlags": "Activity flags",
+      "stalledAfter": "Stalled after",
+      "longRunningAfter": "Long-running after",
+      "minutes": "min",
+      "storage": "Storage",
+      "scratch": "Scratch · not in git",
+      "moveToProject": "Move to project…",
+      "moveConfirm": "Move this board to {{path}}?",
+      "archive": "Archive",
+      "archived": "Archived",
+      "archiveBoard": "Archive board"
+    }
+  },
+  "document": {
+    "tryAgain": "Try Again",
+    "fallbackName": "Document",
+    "noPath": "No file path provided",
+    "loadFailed": "Failed to load file",
+    "loading": "Loading {{name}}…",
+    "unsupported": "Unsupported file format",
+    "pdf": {
+      "openFailed": "Failed to open PDF",
+      "renderFailed": "Failed to render page",
+      "pages": "PDF pages",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "pageOf": "{{page}} / {{total}}",
+      "pageUnknown": "– / –",
+      "zoom": "PDF zoom",
+      "viewer": "PDF viewer",
+      "fit": "Fit page",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "zoomPercent": "{{percent}}%",
+      "thumbnails": "Page thumbnails",
+      "showThumbnails": "Show page thumbnails",
+      "hideThumbnails": "Hide page thumbnails",
+      "thumbnailPage": "Page {{page}}",
+      "resizeThumbnails": "Resize page thumbnails",
+      "popOut": "Pop out page thumbnails",
+      "pagesWindowTitle": "{{name}} · Pages",
+      "layout": "Layout",
+      "layoutVertical": "Vertical",
+      "layoutHorizontal": "Horizontal",
+      "layoutGrid": "Grid",
+      "thumbnailSize": "Thumbnail size",
+      "fitAllPages": "Fit all pages"
+    },
+    "docx": {
+      "renderFailed": "Failed to render document",
+      "converting": "Converting…"
+    },
+    "media": {
+      "cantPlay": "This video's format can't be played in {{appName}}.",
+      "cantPlayAudio": "This audio file's format can't be played in {{appName}}.",
+      "controls": "Media controls",
+      "captureFrame": "Capture frame",
+      "showCaptions": "Show captions",
+      "hideCaptions": "Hide captions",
+      "captionsMenu": "Captions menu",
+      "captionStrip": "Captions",
+      "captionStripMenu": "Caption options",
+      "textSize": "Text size",
+      "size": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "extraLarge": "Extra large"
+      },
+      "highContrast": "High contrast",
+      "transcript": "Transcript",
+      "noTranscript": "No transcript found",
+      "chooseTranscript": "Choose transcript…",
+      "useAutomaticMatch": "Use automatic match",
+      "frameNotSaved": {
+        "lead": "Frame copied",
+        "text": "Frame copied. It couldn't be saved next to the video."
+      },
+      "transcriptUnusable": {
+        "lead": "Can't use that transcript"
+      },
+      "reason": {
+        "empty": "It's empty.",
+        "not-transcript": "It has no timestamps a transcript would have.",
+        "too-few-timestamps": "It has too few timestamps.",
+        "clock-times": "Its times are clock times, not times in the recording.",
+        "failed-coverage": "It doesn't cover the whole recording.",
+        "ambiguous": "More than one file could be the transcript.",
+        "unreadable": "It couldn't be read.",
+        "outside-workspace": "It's outside the workspace."
+      }
+    },
+    "reload": "Reload"
+  },
+  "extension": {
+    "notFound": "This extension could not be found.",
+    "errors": {
+      "startFailed": "Extension server failed to start",
+      "removed": "This extension was removed.",
+      "notServerBacked": "Extension is not server-backed",
+      "provisionFailed": "Failed to provision extension to host: {{detail}}",
+      "listenerFailed": "Failed to open {{apiEnv}} listener: {{detail}}"
+    }
+  },
+  "host": {
+    "loading": "Loading..."
+  },
+  "terminal": {
+    "clipboard": {
+      "menu": "Terminal clipboard",
+      "copy": "Copy",
+      "paste": "Paste"
+    },
+    "notice": {
+      "instantExit": "The shell exited immediately without starting a session. This usually means your shell startup files (~/.zshrc, ~/.zprofile, ~/.bashrc) are exiting, or a PTY could not be allocated. Try a different shell in Global Settings → Terminal, or check those files for an early \"exit\".",
+      "inputFailed": "[Could not send input. Please try again.]"
+    },
+    "startFailed": "Terminal failed to start",
+    "search": {
+      "button": "Search",
+      "placeholder": "Search terminal...",
+      "previous": "Previous match (Shift+Enter)",
+      "next": "Next match (Enter)",
+      "close": "Close (Escape)"
+    },
+    "createError": {
+      "title": "Failed to start terminal",
+      "reconnecting": "Reconnecting…",
+      "retry": "Retry"
+    },
+    "statusSetup": "Set up",
+    "ended": {
+      "separator": "Session ended · the connection to {{server}} dropped at {{time}}",
+      "explanation": "What was running here stopped when the connection dropped.",
+      "startNew": "Start a new session",
+      "newSession": "New session · {{time}}"
+    }
+  },
+  "search": {
+    "errors": {
+      "workspaceNotFound": "Workspace not found",
+      "searchUnavailable": "Workspace search unavailable on this runtime",
+      "statusUnavailable": "Workspace status unavailable on this runtime"
+    },
+    "failureReason": {
+      "passwordProtected": "password-protected",
+      "noTextLayer": "no-text-layer",
+      "unsupportedFormat": "unsupported-format",
+      "corrupt": "corrupt",
+      "fileTooLarge": "file-too-large"
+    }
+  },
+  "artifact": {
+    "label": "Artifact",
+    "menu": {
+      "openChat": "Open its chat",
+      "reload": "Reload",
+      "rename": "Rename…",
+      "openSource": "Open source",
+      "keep": "Keep in workspace…",
+      "move": "Move…",
+      "exportHtml": "Export HTML…",
+      "delete": "Delete…",
+      "download": "Download…"
+    },
+    "writing": "Writing",
+    "broken": {
+      "title": "This artifact didn't load",
+      "fix": "Ask the agent to fix",
+      "reload": "Reload",
+      "showError": "Show error",
+      "hideError": "Hide error",
+      "line": "Line {{line}}",
+      "fixMessage": "{{label}} didn't load: {{error}}. Please fix it.",
+      "fixMessageLine": "{{label}} didn't load: {{error}} at line {{line}}. Please fix it.",
+      "loadFailed": "The artifact's frame failed to load: {{reason}}",
+      "loadTimedOut": "The artifact's frame did not answer within {{seconds}} seconds",
+      "crashed": "The artifact's frame stopped working ({{reason}})",
+      "readyLost": "The ready version of this artifact could not be read"
+    },
+    "notFound": {
+      "title": "This artifact was deleted",
+      "line": "Ask the agent in its chat to make it again."
+    },
+    "rename": {
+      "title": "Rename artifact",
+      "field": "Artifact label",
+      "confirm": "Rename"
+    },
+    "delete": {
+      "title": "Delete “{{label}}”?",
+      "scratch": "The artifact and its file are removed. This can't be undone.",
+      "kept": "The artifact and its folder {{folder}} are removed from the workspace. If the folder is committed, you can get it back with git.",
+      "confirm": "Delete"
+    },
+    "notice": {
+      "keepLead": "Couldn't move the artifact",
+      "exportLead": "Couldn't export the artifact",
+      "deleteLead": "Couldn't delete the artifact",
+      "renameLead": "Couldn't rename the artifact",
+      "fixLead": "Couldn't send the message",
+      "openChatLead": "Couldn't open the chat",
+      "outsideWorkspace": "Choose a folder inside this workspace.",
+      "workspaceRoot": "An artifact needs a folder of its own, not the workspace folder itself.",
+      "insideCate": "Choose a folder outside {{projectDir}}.",
+      "notEmpty": "That folder isn't empty. Choose an empty folder or a new one.",
+      "notAFolder": "That's a file, not a folder. Choose an empty folder or a new one.",
+      "sameFolder": "The artifact is already in that folder.",
+      "insideItself": "Choose a folder that isn't inside the artifact's own folder.",
+      "otherArtifact": "That folder holds, or is inside, another artifact's folder. Choose a folder of its own.",
+      "notFound": "This artifact no longer exists.",
+      "invalidLabel": "An artifact needs a label.",
+      "moveFailed": "The folder couldn't be moved. The artifact is where it was.",
+      "exportFailed": "The file couldn't be written.",
+      "deleteFailed": "The folder couldn't be removed. The artifact is still here.",
+      "badArgs": "Something went wrong. Nothing was changed.",
+      "deletedFolderLeftLead": "Deleted “{{label}}”",
+      "deletedFolderLeft": "Its file was already gone, so its folder {{folder}} was left as it is.",
+      "fixFailed": "The agent's chat couldn't be reached. Try again.",
+      "chatGone": "That chat no longer exists.",
+      "sendLead": "Couldn't send your changes",
+      "sendWriteFailed": "The changes couldn't be saved in the artifact's folder.",
+      "sendNoChat": "The agent's chat couldn't be reached. Try again.",
+      "sendNothing": "There are no changes to send."
+    },
+    "changes": {
+      "summary": "Changes since the agent last looked"
+    },
+    "unsent": {
+      "title": "Send your changes to the agent?",
+      "one": "“{{label}}” has changes you haven't sent.",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "discard": "Discard",
+      "send": "Send"
+    }
+  },
+  "presentation": {
+    "remote": {
+      "lead": "Can't open {{name}}",
+      "what": "Files in a remote workspace can't open in a local app. Ask the agent to save it as a PDF."
+    },
+    "openFailed": {
+      "lead": "Couldn't open {{name}}"
+    }
+  }
+}

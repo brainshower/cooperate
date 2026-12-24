@@ -1,0 +1,95 @@
+{
+  "sources": {
+    "<source>": {
+      "title": "<What it is, in the user's words>",
+      "meaning": "<What the extension uses it for>",
+      "kind": "spreadsheet",
+      "formats": [
+        "xlsx"
+      ],
+      "access": "read-write",
+      "contract": "sources/<source>.contract.json",
+      "starts": "<new-file, only when the user starts without a file; otherwise leave out>"
+    }
+  },
+  "actions": {
+    "<verb-noun>": {
+      "title": "<Button text>",
+      "description": "<What it does, and when it fails>",
+      "access": "write",
+      "uses": [
+        "<source>",
+        "<kind>"
+      ],
+      "inputs": {
+        "<input-name>": {
+          "type": "text",
+          "required": true,
+          "meaning": "<help text>"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "<source>",
+        "meaning": "<what comes back>"
+      },
+      "errors": {
+        "<code>": "<plain message>"
+      },
+      "examples": [
+        {
+          "meaning": "<what this shows>",
+          "input": {
+            "<input-name>": "<value>"
+          },
+          "then": [
+            {
+              "added": {
+                "<field>": "<value>"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "<the error case>",
+          "input": {
+            "<input-name>": "<value>"
+          },
+          "expect": "<code>",
+          "help": false
+        }
+      ]
+    },
+    "<list-things>": {
+      "title": "<Button text>",
+      "description": "<What it returns>",
+      "access": "read",
+      "uses": [
+        "<source>"
+      ],
+      "inputs": {},
+      "returns": {
+        "type": "records",
+        "of": "<source>",
+        "meaning": "<what comes back>"
+      },
+      "examples": [
+        {
+          "meaning": "<what this shows>",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                {
+                  "id": "<id>",
+                  "<field it works out>": "<value>"
+                },
+                "<id>"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

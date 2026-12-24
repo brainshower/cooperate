@@ -1,0 +1,261 @@
+{
+  "id": "people-template",
+  "name": "People (empty template)",
+  "whenToUse": "People and where each deal stands.",
+  "data": {},
+  "sources": {
+    "people": {
+      "title": "People",
+      "meaning": "The people this extension shows and changes",
+      "kind": "spreadsheet",
+      "formats": [
+        "xlsx"
+      ],
+      "access": "read-write",
+      "contract": "sources/people.contract.json"
+    }
+  },
+  "actions": {
+    "add-person": {
+      "title": "Add person",
+      "description": "Add a person. Fails if the email is already there.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "meaning": "Full name"
+        },
+        "email": {
+          "type": "text",
+          "required": true,
+          "meaning": "Email address; identifies the person"
+        },
+        "company": {
+          "type": "text",
+          "meaning": "Where they work"
+        },
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "meaning": "Where the deal stands"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "people",
+        "meaning": "The new person"
+      },
+      "errors": {
+        "duplicate-email": "That email is already there."
+      },
+      "examples": [
+        {
+          "meaning": "The first person, in the empty template",
+          "data": "as-is",
+          "input": {
+            "name": "Kit Cole",
+            "email": "kit@contoso.example",
+            "status": "Lead"
+          },
+          "then": [
+            {
+              "added": {
+                "email": "kit@contoso.example"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Another person, after the test rows",
+          "input": {
+            "name": "Lee Park",
+            "email": "lee@adatum.example",
+            "status": "Won"
+          },
+          "then": [
+            {
+              "added": {
+                "email": "lee@adatum.example",
+                "status": "Won"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "The email is already there",
+          "input": {
+            "name": "Again",
+            "email": "sam@example.example"
+          },
+          "expect": "duplicate-email",
+          "help": false
+        }
+      ]
+    },
+    "set-status": {
+      "title": "Set status",
+      "description": "Change a person's status.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "person": {
+          "type": "record",
+          "in": "people",
+          "required": true,
+          "meaning": "The person, by email"
+        },
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "required": true,
+          "meaning": "The new status"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "people",
+        "meaning": "The person"
+      },
+      "examples": [
+        {
+          "meaning": "Change a status",
+          "input": {
+            "person": "sam@example.example",
+            "status": "Won"
+          },
+          "then": [
+            {
+              "record": "sam@example.example",
+              "fields": {
+                "status": "Won",
+                "company": "Example Co"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Nobody by that email",
+          "input": {
+            "person": "nobody@example.example",
+            "status": "Won"
+          },
+          "expect": "not-found",
+          "help": false
+        }
+      ]
+    },
+    "remove-person": {
+      "title": "Remove person",
+      "description": "Remove a person's row. Rows below move up.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "person": {
+          "type": "record",
+          "in": "people",
+          "required": true,
+          "meaning": "The person, by email"
+        }
+      },
+      "returns": {
+        "type": "nothing",
+        "meaning": "Nothing"
+      },
+      "examples": [
+        {
+          "meaning": "Remove a person",
+          "input": {
+            "person": "sam@example.example"
+          },
+          "then": [
+            {
+              "removed": "sam@example.example"
+            },
+            {
+              "record": "robin@example.example",
+              "fields": {
+                "status": "Proposal"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Nobody by that email",
+          "input": {
+            "person": "nobody@example.example"
+          },
+          "expect": "not-found",
+          "help": false
+        }
+      ]
+    },
+    "find-people": {
+      "title": "Find people",
+      "description": "People in sheet order, optionally by status.",
+      "access": "read",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "meaning": "Only this status"
+        }
+      },
+      "returns": {
+        "type": "records",
+        "of": "people",
+        "meaning": "The people"
+      },
+      "examples": [
+        {
+          "meaning": "An empty sheet has nobody",
+          "data": "as-is",
+          "input": {},
+          "then": [
+            {
+              "result": []
+            }
+          ]
+        },
+        {
+          "meaning": "Everyone in the test rows",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                "sam@example.example",
+                "robin@example.example"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "skills": []
+}

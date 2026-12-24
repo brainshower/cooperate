@@ -1,0 +1,12 @@
+{
+  "title": "Field Guide",
+  "nodes": [
+    { "key": "files", "parent": null, "title": "Trail notes", "body": "One file per trail." },
+    { "key": "parent", "parent": null, "title": "Habitats", "body": "Group sightings by setting." },
+    { "key": "ridge", "parent": "parent", "title": "Ridge", "body": "Note exposed rock and wind." },
+    { "key": "orphan", "parent": "ridge", "title": "Shelter", "body": "Record sheltered locations separately." },
+    { "key": "shade", "parent": "orphan", "title": "Shade", "body": "Record times of day to compare conditions." },
+    { "key": "preserve", "parent": "shade", "title": "Preserve observations", "body": "Keep older observations when adding new ones." },
+    { "key": "history", "parent": "preserve", "title": "Earlier visits", "body": "Compare seasonal changes." }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "conversationErrors": {
+    "modelRequired": "Voice needs a model",
+    "agentDidNotStart": "The agent did not start",
+    "recordingUnavailable": "The recording is no longer available"
+  },
+  "speechKeyStore": {
+    "secureStorageUnavailable": "OS secure storage is unavailable; cannot save the Deepgram API key"
+  },
+  "speechSession": {
+    "unavailable": "Voice session is unavailable"
+  },
+  "voiceRequests": {
+    "invalidSession": "Invalid voice session",
+    "invalidAudio": "Invalid audio chunk"
+  },
+  "terminalReadRequired": "Read the selected terminal before sending input in this voice turn.",
+  "view": {
+    "title": "Voice",
+    "agentName": "Voice"
+  },
+  "empty": {
+    "startHint": "Press <kbd>{{key}}</kbd> to start a voice conversation",
+    "noKey": "Set a key for a new voice conversation in Global Settings → Keyboard shortcuts"
+  },
+  "rowOne": {
+    "newConversation": "New conversation",
+    "overview": "In this chat"
+  },
+  "setup": {
+    "noModel": "Voice needs a model",
+    "noKey": "Voice needs a speech service: a Deepgram or Groq key, or a model server with speech models.",
+    "connections": "Set up in Connections"
+  },
+  "model": {
+    "unavailable": "The selected voice model is no longer available. Choose another model in Global Settings → Voice."
+  },
+  "actions": {
+    "micSettings": "Mic settings"
+  },
+  "conversation": {
+    "defaultTitle": "New conversation"
+  },
+  "status": {
+    "working": "Working",
+    "waitingOnSubAgents": "Waiting on sub-agents",
+    "needsInput": "Needs You",
+    "waitingOnUser": "Waiting for you",
+    "failed": "Failed",
+    "finished": "Finished",
+    "closed": "Closed"
+  },
+  "card": {
+    "clear": "Clear",
+    "failure": {
+      "modelGone": "Its model is no longer available",
+      "signIn": "The model's provider rejected the sign-in",
+      "rateLimit": "The model's provider is limiting requests right now",
+      "network": "Couldn't reach the model's provider",
+      "stopped": "The agent stopped",
+      "error": "The model returned an error"
+    }
+  },
+  "deck": {
+    "fold": "Fold the stack"
+  },
+  "recording": {
+    "label": {
+      "new": "Recording a new conversation",
+      "continue": "Recording, continuing"
+    },
+    "mode": {
+      "new": "New conversation",
+      "continue": "Continuing"
+    },
+    "send": "Send",
+    "sendWithKey": "Send<kbd/>",
+    "cancel": "Cancel<kbd/>"
+  },
+  "include": {
+    "label": "Include {{selection}}"
+  },
+  "composer": {
+    "placeholder": "Message…"
+  },
+  "thread": {
+    "transcribing": "Transcribing…",
+    "finished": "Finished",
+    "skipped": {
+      "verb": "Skipped",
+      "note": "— same as the previous call"
+    }
+  },
+  "strip": {
+    "cancelled": "Cancelled",
+    "autoStop": "Stopped after 2 min of silence",
+    "restore": "Restore",
+    "agent": {
+      "modelGone": "The voice agent didn't respond — its model is no longer available",
+      "signIn": "The voice agent didn't respond — the model's provider rejected the sign-in",
+      "signInExpired": "The voice agent didn't respond — your {{provider}} sign-in has expired",
+      "rateLimit": "The voice agent didn't respond — the model's provider is limiting requests right now",
+      "network": "The voice agent didn't respond — couldn't reach the model's provider",
+      "stopped": "The voice agent didn't respond — the agent stopped",
+      "error": "The voice agent didn't respond — the model returned an error"
+    }
+  },
+  "failure": {
+    "named": {
+      "auth": "{{service}} rejected the API key",
+      "rateLimit": "{{service}} is limiting requests right now",
+      "network": "Couldn't reach {{service}}",
+      "timeout": "{{service}} didn't send a transcript",
+      "service": "{{service}} couldn't transcribe this"
+    },
+    "unnamed": {
+      "auth": "The speech service rejected the API key",
+      "rateLimit": "The speech service is limiting requests right now",
+      "network": "Couldn't reach the speech service",
+      "timeout": "The speech service didn't send a transcript",
+      "service": "The speech service couldn't transcribe this"
+    },
+    "busy": "Another recording is in progress",
+    "afterFallback": "{{primary}}; {{fallback}}"
+  },
+  "recovery": {
+    "notice": "Used {{service}} after {{failed}} failed"
+  },
+  "key": {
+    "empty": "Enter a {{service}} API key",
+    "unavailable": "OS secure storage is unavailable or the {{service}} API key could not be saved"
+  }
+}

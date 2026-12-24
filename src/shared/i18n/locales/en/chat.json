@@ -1,0 +1,1238 @@
+{
+  "selection": {
+    "instruction": "Tell the agent what to do with this",
+    "placeholder": "Tell the agent what to do with this…",
+    "submit": "Do it",
+    "note": "Add a note for the agent…",
+    "sendNote": "Send note",
+    "yourNote": "Your note",
+    "continue": "Continue in a quick chat",
+    "asking": "The agent is asking",
+    "system": "Act on the quoted selection. Treat the conversation as background only. Report the result in one short, plain sentence in the past tense. Include the exact name of anything you made. If you cannot complete the task, call ask_user with reason \"blocked\", its narrative set to the reason in one plain sentence (not repeated in your reply), and the alternatives as options, marking one Recommended. Use reason \"blocked\" only when you cannot complete the task. For follow-up notes redo only the affected step.",
+    "prompt": "Conversation for context only:\n{{conversation}}\n\nSelected passage:\n{{quote}}\n\nInstruction:\n{{instruction}}",
+    "user": "You",
+    "assistant": "The agent"
+  },
+  "thread": {
+    "loading": "Loading",
+    "scrollToBottom": "Scroll to bottom",
+    "retry": {
+      "inSeconds": "Retrying ({{attempt}}/{{maxAttempts}}) in {{seconds}}s",
+      "inUnknown": "Retrying ({{attempt}}/{{maxAttempts}}) in …",
+      "abort": "Abort",
+      "exhausted": "Retries exhausted",
+      "exhaustedDetail": "Retries exhausted: {{detail}}"
+    },
+    "readOnly": {
+      "banner": "Reopened read-only — this agent session ended. Continuing starts it again with its history.",
+      "label": "Read-only",
+      "continue": "Continue this agent",
+      "continueFailed": "Could not resume this agent chat."
+    }
+  },
+  "message": {
+    "copy": "Copy message",
+    "sentImage": "Sent image",
+    "voiceContext": "+ context",
+    "error": "Error",
+    "thinking": "Thinking",
+    "thought": "Thought",
+    "delivery": {
+      "sending": {
+        "label": "Sending",
+        "hint": "Submitting your message to the agent"
+      },
+      "queued": {
+        "label": "Queued",
+        "hint": "Waiting for the current response and its tool calls to finish"
+      },
+      "delivered": {
+        "label": "Delivered",
+        "hint": "Added to the conversation for the next model response"
+      },
+      "cancelled": {
+        "label": "Cancelled",
+        "hint": "Removed from the queue and restored to your draft"
+      },
+      "failed": {
+        "label": "Failed",
+        "hint": "Message could not be delivered"
+      }
+    }
+  },
+  "activity": {
+    "lookedUpExtension": "Looked up the {{name}}",
+    "extensionActionInItem": "{{title}} in {{item}}",
+    "row": {
+      "expand": "Expand details",
+      "collapse": "Collapse details",
+      "fileMenu": "File actions",
+      "copyPath": "Copy path",
+      "openFile": "Open file",
+      "openFileTitle": "Open file · {{path}}",
+      "showOnCanvas": "Show on canvas",
+      "repeat": "×{{count}}",
+      "repeatTitle": "Failed the same way {{count}} times in a row"
+    },
+    "run": {
+      "worked": "Worked",
+      "working": "Working",
+      "show": "Show work",
+      "hide": "Hide work",
+      "thoughts_one": "{{count}} thought",
+      "thoughts_other": "{{count}} thoughts",
+      "commands_one": "{{count}} command",
+      "commands_other": "{{count}} commands",
+      "searches_one": "{{count}} search",
+      "searches_other": "{{count}} searches",
+      "skills_one": "{{count}} skill",
+      "skills_other": "{{count}} skills",
+      "reads_one": "read {{count}} file",
+      "reads_other": "read {{count}} files",
+      "edits_one": "edited {{count}} file",
+      "edits_other": "edited {{count}} files",
+      "other_one": "{{count}} other step",
+      "other_other": "{{count}} other steps",
+      "failed": "{{amount}} failed",
+      "seconds": "{{seconds}}s",
+      "minutes": "{{minutes}}m {{seconds}}s",
+      "webSearches_one": "{{count}} web search",
+      "webSearches_other": "{{count}} web searches"
+    },
+    "unavailable": {
+      "noLongerExists": "No longer exists",
+      "windowClosed": "Window closed",
+      "windowClosedMeta": "window closed",
+      "fileAccess": "File access unavailable",
+      "fileNotFound": "File not found"
+    },
+    "failed": {
+      "command": "Command failed",
+      "read": "Read failed",
+      "write": "Write failed",
+      "edit": "Edit failed",
+      "outline": "Outline failed",
+      "other": "{{verb}} failed",
+      "media": {
+        "open": "Open failed",
+        "control": "Control failed",
+        "play_range": "Play failed",
+        "state": "Check failed",
+        "frame": "Capture failed",
+        "transcript": "Transcript read failed"
+      },
+      "pptx": {
+        "outline": "Read failed",
+        "run": "Edit failed",
+        "render": "Render failed",
+        "pdf": "Save failed"
+      }
+    },
+    "fileGroup": {
+      "reads_one": "{{count}} reads",
+      "reads_other": "{{count}} reads",
+      "writes_one": "{{count}} writes",
+      "writes_other": "{{count}} writes",
+      "edits_one": "{{count}} edits",
+      "edits_other": "{{count}} edits",
+      "outlines_one": "{{count}} outlines",
+      "outlines_other": "{{count}} outlines",
+      "files_one": "{{count}} files",
+      "files_other": "{{count}} files",
+      "failures": "{{amount}} failed"
+    },
+    "search": {
+      "moreFiles_one": "and {{count}} more files",
+      "moreFiles_other": "and {{count}} more files",
+      "noMatches": "No matches",
+      "query": "Query",
+      "ran": "Ran",
+      "readByAgent": "Read by Agent",
+      "readByAgentHint": "The agent opened this result later in the chat",
+      "showMore_one": "Show {{count}} more",
+      "showMore_other": "Show {{count}} more",
+      "showFewer": "Show fewer",
+      "showSnippets": "Show snippets",
+      "hideSnippets": "Hide snippets",
+      "copyLinks": "Copy links",
+      "copied": "Copied",
+      "rawOutput": "Raw output",
+      "hideRawOutput": "Hide raw output",
+      "openInWorkspaceSearch": "Open in Workspace Search",
+      "terminal": "terminal",
+      "rank": "#{{rank}}",
+      "web": {
+        "running": "Searching web",
+        "done": "Searched web",
+        "failed": "Web search failed",
+        "subject": "“{{query}}”",
+        "results_one": "{{count}} result",
+        "results_other": "{{count}} results",
+        "noResults": "No results",
+        "noResultsDetail": "The search returned no results for this query.",
+        "waiting": "Waiting for results…",
+        "searchYourself": "Search the web yourself",
+        "peek": "Show what this page says",
+        "hidePeek": "Hide what this page says",
+        "openHint": "Open in a browser panel · ⌘-click opens your browser",
+        "pageText": "Show page text the agent got ({{amount}} characters)",
+        "hidePageText": "Hide page text",
+        "unreadable": "The results could not be read. Raw output shows exactly what the agent received.",
+        "openSettings": "Set up in Connections",
+        "limit_one": "{{count}} result",
+        "limit_other": "{{count}} results",
+        "missingKey": "Web search needs a Firecrawl or Brave key."
+      }
+    },
+    "verb": {
+      "read": {
+        "running": "Reading",
+        "done": "Read",
+        "base": "read"
+      },
+      "write": {
+        "running": "Writing",
+        "done": "Wrote",
+        "base": "write"
+      },
+      "edit": {
+        "running": "Editing",
+        "done": "Edited",
+        "base": "edit"
+      },
+      "outline": {
+        "running": "Outlining",
+        "done": "Outlined",
+        "base": "outline"
+      },
+      "loadSkill": {
+        "running": "Loading skill",
+        "done": "Loaded skill",
+        "base": "load skill"
+      },
+      "run": {
+        "running": "Running",
+        "done": "Ran",
+        "base": "run"
+      },
+      "find": {
+        "running": "Finding",
+        "done": "Found",
+        "base": "find"
+      },
+      "list": {
+        "running": "Listing",
+        "done": "Listed",
+        "base": "list"
+      },
+      "search": {
+        "running": "Searching",
+        "done": "Searched",
+        "base": "search"
+      },
+      "steer": {
+        "running": "Steering",
+        "done": "Steered",
+        "base": "steer"
+      },
+      "inspect": {
+        "running": "Inspecting",
+        "done": "Inspected",
+        "base": "inspect"
+      },
+      "review": {
+        "running": "Reviewing",
+        "done": "Reviewed",
+        "base": "review"
+      },
+      "stop": {
+        "running": "Stopping",
+        "done": "Stopped",
+        "base": "stop"
+      },
+      "monitor": {
+        "running": "Monitoring",
+        "done": "Monitored",
+        "base": "monitor"
+      },
+      "start": {
+        "running": "Starting",
+        "done": "Started",
+        "base": "start"
+      },
+      "wait": {
+        "running": "Waiting on",
+        "done": "Heard from",
+        "base": "hear from"
+      },
+      "use": {
+        "running": "Using",
+        "done": "Used",
+        "base": "use"
+      },
+      "show": {
+        "running": "Showing",
+        "done": "Showed",
+        "base": "show"
+      },
+      "ask": {
+        "running": "Asking",
+        "done": "Asked",
+        "base": "ask"
+      },
+      "click": {
+        "running": "Clicking",
+        "done": "Clicked",
+        "base": "click"
+      },
+      "closeBrowser": {
+        "running": "Closing browser",
+        "done": "Closed browser",
+        "base": "close browser"
+      },
+      "browse": {
+        "running": "Browsing",
+        "done": "Browsed",
+        "base": "browse"
+      },
+      "searchPage": {
+        "running": "Searching page",
+        "done": "Searched page",
+        "base": "search page"
+      },
+      "readPage": {
+        "running": "Reading page",
+        "done": "Read page",
+        "base": "read page"
+      },
+      "inspectPage": {
+        "running": "Inspecting page",
+        "done": "Inspected page",
+        "base": "inspect page"
+      },
+      "addCard": {
+        "running": "Adding card",
+        "done": "Added card",
+        "base": "add card"
+      },
+      "archiveCard": {
+        "running": "Archiving card",
+        "done": "Archived card",
+        "base": "archive card"
+      },
+      "assignCard": {
+        "running": "Assigning card",
+        "done": "Assigned card",
+        "base": "assign card"
+      },
+      "readBoard": {
+        "running": "Reading board",
+        "done": "Read board",
+        "base": "read board"
+      },
+      "commentOn": {
+        "running": "Commenting on",
+        "done": "Commented on",
+        "base": "comment on"
+      },
+      "createBoard": {
+        "running": "Creating board",
+        "done": "Created board",
+        "base": "create board"
+      },
+      "createTodo": {
+        "running": "Creating to-do board",
+        "done": "Created to-do board",
+        "base": "create to-do board"
+      },
+      "openTodo": {
+        "running": "Opening to-do board",
+        "done": "Opened to-do board",
+        "base": "open to-do board"
+      },
+      "updateBoard": {
+        "running": "Updating board",
+        "done": "Updated board",
+        "base": "update board"
+      },
+      "joinBoard": {
+        "running": "Joining board",
+        "done": "Joined board",
+        "base": "join board"
+      },
+      "moveCard": {
+        "running": "Moving card",
+        "done": "Moved card",
+        "base": "move card"
+      },
+      "restoreCard": {
+        "running": "Restoring card",
+        "done": "Restored card",
+        "base": "restore card"
+      },
+      "blockCard": {
+        "running": "Blocking card",
+        "done": "Blocked card",
+        "base": "block card"
+      },
+      "lock": {
+        "running": "Locking",
+        "done": "Locked",
+        "base": "lock"
+      },
+      "listLocks": {
+        "done": "Listed locks",
+        "base": "list locks"
+      },
+      "release": {
+        "running": "Releasing",
+        "done": "Released",
+        "base": "release"
+      },
+      "moveMap": {
+        "running": "Moving map",
+        "done": "Moved map",
+        "base": "move map"
+      },
+      "updateMap": {
+        "running": "Updating map",
+        "done": "Updated map",
+        "base": "update map"
+      },
+      "readMap": {
+        "running": "Reading map",
+        "done": "Read map",
+        "base": "read map"
+      },
+      "createMap": {
+        "running": "Creating map",
+        "done": "Created map",
+        "base": "create map"
+      },
+      "preparePlan": {
+        "running": "Preparing plan",
+        "done": "Prepared plan",
+        "base": "prepare plan"
+      },
+      "close": {
+        "running": "Closing",
+        "done": "Closed",
+        "base": "close"
+      },
+      "readMessagesFrom": {
+        "running": "Reading messages from",
+        "done": "Read messages from",
+        "base": "read messages from"
+      },
+      "report": {
+        "running": "Reporting",
+        "done": "Reported",
+        "base": "report"
+      },
+      "setGoal": {
+        "running": "Setting goal",
+        "done": "Set goal",
+        "base": "set goal"
+      },
+      "clearTarget": {
+        "running": "Clearing target",
+        "done": "Cleared target",
+        "base": "clear target"
+      },
+      "select": {
+        "running": "Selecting",
+        "done": "Selected",
+        "base": "select"
+      },
+      "request": {
+        "running": "Requesting",
+        "done": "Requested",
+        "base": "request"
+      },
+      "type": {
+        "running": "Typing",
+        "done": "Typed",
+        "base": "type"
+      },
+      "press": {
+        "running": "Pressing",
+        "done": "Pressed",
+        "base": "press"
+      },
+      "makeArtifact": {
+        "running": "Making artifact",
+        "done": "Made artifact",
+        "base": "make artifact"
+      },
+      "openArtifact": {
+        "running": "Opening artifact",
+        "done": "Opened artifact",
+        "base": "open artifact"
+      },
+      "showArtifact": {
+        "running": "Showing artifact",
+        "done": "Showed artifact",
+        "base": "show artifact"
+      },
+      "listArtifacts": {
+        "running": "Listing artifacts",
+        "done": "Listed artifacts",
+        "base": "list artifacts"
+      },
+      "renameArtifact": {
+        "running": "Renaming artifact",
+        "done": "Renamed artifact",
+        "base": "rename artifact"
+      },
+      "checkArtifact": {
+        "running": "Checking artifact",
+        "done": "Checked artifact",
+        "base": "check artifact"
+      },
+      "readArtifactChanges": {
+        "running": "Reading changes to artifact",
+        "done": "Read changes to artifact",
+        "base": "read changes to artifact"
+      },
+      "listData": {
+        "running": "Listing extension items",
+        "done": "Listed extension items",
+        "base": "list extension items"
+      },
+      "describeData": {
+        "running": "Reading what an extension holds",
+        "done": "Read what an extension holds",
+        "base": "read what an extension holds"
+      },
+      "showItem": {
+        "running": "Looking at an extension item",
+        "done": "Looked at an extension item",
+        "base": "look at an extension item"
+      },
+      "listRecords": {
+        "running": "Listing records",
+        "done": "Listed records",
+        "base": "list records"
+      },
+      "readRecord": {
+        "running": "Reading a record",
+        "done": "Read a record",
+        "base": "read a record"
+      },
+      "readItemHistory": {
+        "running": "Reading an item's history",
+        "done": "Read an item's history",
+        "base": "read an item's history"
+      },
+      "askItemControl": {
+        "running": "Asking for control of an item",
+        "done": "Asked for control of an item",
+        "base": "ask for control of an item"
+      },
+      "makeItem": {
+        "running": "Making an extension item",
+        "done": "Made an extension item",
+        "base": "make an extension item"
+      },
+      "changeItem": {
+        "running": "Changing an item's settings",
+        "done": "Changed an item's settings",
+        "base": "change an item's settings"
+      },
+      "addRecord": {
+        "running": "Adding a record",
+        "done": "Added a record",
+        "base": "add a record"
+      },
+      "editRecord": {
+        "running": "Editing a record",
+        "done": "Edited a record",
+        "base": "edit a record"
+      },
+      "removeRecord": {
+        "running": "Removing a record",
+        "done": "Removed a record",
+        "base": "remove a record"
+      },
+      "attachFile": {
+        "running": "Attaching a file to a record",
+        "done": "Attached a file to a record",
+        "base": "attach a file to a record"
+      },
+      "detachFile": {
+        "running": "Taking an attachment off a record",
+        "done": "Took an attachment off a record",
+        "base": "take an attachment off a record"
+      },
+      "changeRecords": {
+        "running": "Changing records",
+        "done": "Changed records",
+        "base": "change records"
+      },
+      "archiveItem": {
+        "running": "Archiving an item",
+        "done": "Archived an item",
+        "base": "archive an item"
+      },
+      "restoreItem": {
+        "running": "Restoring an item",
+        "done": "Restored an item",
+        "base": "restore an item"
+      },
+      "listItemBackups": {
+        "running": "Listing an item's backups",
+        "done": "Listed an item's backups",
+        "base": "list an item's backups"
+      },
+      "revertItem": {
+        "running": "Reverting an item to a backup",
+        "done": "Reverted an item to a backup",
+        "base": "revert an item to a backup"
+      },
+      "listExtensions": {
+        "running": "Listing extensions",
+        "done": "Listed extensions",
+        "base": "list extensions"
+      },
+      "describeExtension": {
+        "running": "Reading about an extension",
+        "done": "Read about an extension",
+        "base": "read about an extension"
+      },
+      "installExtension": {
+        "running": "Installing an extension",
+        "done": "Asked to install an extension",
+        "base": "ask to install an extension"
+      },
+      "callExtension": {
+        "running": "Running an extension action",
+        "done": "Ran an extension action",
+        "base": "run an extension action"
+      },
+      "openExtension": {
+        "running": "Opening an extension",
+        "done": "Opened an extension",
+        "base": "open an extension"
+      },
+      "reloadExtension": {
+        "running": "Reloading an extension",
+        "done": "Reloaded an extension",
+        "base": "reload an extension"
+      },
+      "checkExtension": {
+        "running": "Checking an extension",
+        "done": "Checked an extension",
+        "base": "check an extension"
+      },
+      "readExtensionHistory": {
+        "running": "Reading extension changelog",
+        "done": "Read extension changelog",
+        "base": "read extension changelog"
+      },
+      "readExtensionLogs": {
+        "running": "Reading an extension's logs",
+        "done": "Read an extension's logs",
+        "base": "read an extension's logs"
+      },
+      "openMedia": {
+        "running": "Opening",
+        "done": "Opened",
+        "base": "open"
+      },
+      "controlMedia": {
+        "running": "Controlling",
+        "done": "Controlled",
+        "base": "control"
+      },
+      "playMedia": {
+        "running": "Playing",
+        "done": "Played",
+        "base": "play"
+      },
+      "checkMedia": {
+        "running": "Checking",
+        "done": "Checked",
+        "base": "check"
+      },
+      "captureFrames": {
+        "running": "Capturing",
+        "done": "Captured",
+        "doneCount_one": "Captured {{count}} frame",
+        "doneCount_other": "Captured {{count}} frames",
+        "base": "capture"
+      },
+      "readDeck": {
+        "running": "Reading",
+        "done": "Read",
+        "base": "read"
+      },
+      "editDeck": {
+        "running": "Editing",
+        "done": "Edited",
+        "base": "edit"
+      },
+      "createDeck": {
+        "running": "Creating",
+        "done": "Created",
+        "base": "create"
+      },
+      "deckUnchanged": {
+        "running": "Editing",
+        "done": "No changes to",
+        "base": "edit"
+      },
+      "renderSlides": {
+        "running": "Rendering",
+        "done": "Rendered",
+        "base": "render"
+      },
+      "saveDeckPdf": {
+        "running": "Saving",
+        "done": "Saved",
+        "base": "save"
+      },
+      "readSheets": {
+        "running": "Looking at a workbook's sheets",
+        "done": "Looked at a workbook's sheets",
+        "base": "look at a workbook's sheets"
+      },
+      "switchSheet": {
+        "running": "Switching an item to another sheet",
+        "done": "Switched an item to another sheet",
+        "base": "switch an item to another sheet"
+      }
+    },
+    "subject": {
+      "file": "file",
+      "panel": "a panel",
+      "command": "command",
+      "boards": "boards",
+      "maps": "maps",
+      "locks": "locks",
+      "terminal": "Canvas terminal",
+      "terminals": "Canvas terminals",
+      "browserPage": "Browser page",
+      "goal": "the goal",
+      "agents": "agents",
+      "user": "the user",
+      "codingAgents": "coding agents",
+      "codingAgentCount_one": "{{count}} coding agent",
+      "codingAgentCount_other": "{{count}} coding agents",
+      "quoted": "“{{query}}”",
+      "withDetail": "{{subject}} · {{detail}}",
+      "media": "media"
+    },
+    "frameAt": "Frame at {{time}}",
+    "meta": {
+      "line": "L{{line}}",
+      "lineRange": "L{{from}}–{{to}}",
+      "sections_one": "{{count}} section",
+      "sections_other": "{{count}} sections",
+      "matches_one": "{{count}} match",
+      "matches_other": "{{count}} matchs",
+      "changes_one": "{{count}} change",
+      "changes_other": "{{count}} changes",
+      "exitCode": "exit {{code}}",
+      "fileCount_one": "{{count}} file",
+      "fileCount_other": "{{count}} files",
+      "fileCountMore": "{{amount}}+ files",
+      "workspaceFileCount_one": "workspace · {{count}} file",
+      "workspaceFileCount_other": "workspace · {{count}} files",
+      "workspaceFileCountMore": "workspace · {{amount}}+ files",
+      "noChangeAfter": "no change after {{seconds}}s",
+      "changedState": "{{amount}} changed state",
+      "mediaRange": "{{from}} – {{to}}",
+      "frames_one": "{{count}} frame",
+      "frames_other": "{{count}} frames",
+      "deckSlide": "slide {{n}}",
+      "deckSlides": "slides {{list}}",
+      "deckFrom": "from {{name}}",
+      "deckSlideCount_one": "{{count}} slide",
+      "deckSlideCount_other": "{{count}} slides",
+      "deckFromCount": "from {{name}}: {{count}}"
+    },
+    "canvas": {
+      "verb": {
+        "createdTodo": "Created to-do board",
+        "openedTodo": "Opened to-do board",
+        "openedSharedTodo": "Opened shared to-do board",
+        "checkedTodo": "Checked for a to-do board",
+        "createdBoard": "Created board",
+        "listedBoards": "Listed boards",
+        "readBoard": "Read board",
+        "readCard": "Read card",
+        "checkedChanges": "Checked changes on",
+        "readHistory": "Read history of",
+        "addedCard": "Added card",
+        "editedCard": "Edited card",
+        "movedCard": "Moved card",
+        "movedCards_one": "Moved card",
+        "movedCards_other": "Moved {{count}} cards",
+        "reorderedCard": "Reordered card",
+        "assigned": "Assigned",
+        "unassigned": "Unassigned",
+        "commentedOn": "Commented on",
+        "removedComment": "Removed a comment from",
+        "linked": "Linked",
+        "unlinked": "Unlinked",
+        "blockedCard": "Blocked card",
+        "unblockedCard": "Unblocked card",
+        "archivedCard": "Archived card",
+        "restoredCard": "Restored card",
+        "pickedUp": "Picked up",
+        "checkedForWork": "Checked for work",
+        "askedToJoin": "Asked to join",
+        "createdMap": "Created map",
+        "listedMaps": "Listed maps",
+        "savedMapToWorkspace": "Saved map to workspace folder",
+        "movedMapFolder": "Moved map folder",
+        "readMap": "Read map",
+        "searchedMap": "Searched map",
+        "updatedMap": "Updated map",
+        "updatedBoard": "Updated board"
+      },
+      "you": "You",
+      "noSharedTodo": "none shared with this agent",
+      "youHaveItOpen": "You have it open",
+      "fromSpawner": "From the agent that started this one",
+      "voiceChats": "Shared by voice chats",
+      "thisChat": "This chat",
+      "boardCount_one": "{{count}} board",
+      "boardCount_other": "{{count}} boards",
+      "mapCount_one": "{{count}} map",
+      "mapCount_other": "{{count}} maps",
+      "cardCount_one": "{{count}} card",
+      "cardCount_other": "{{count}} cards",
+      "commentCount_one": "{{count}} comment",
+      "commentCount_other": "{{count}} comments",
+      "changeCount_one": "{{count}} change",
+      "changeCount_other": "{{count}} changes",
+      "byYou_one": "{{count}} by you",
+      "byYou_other": "{{count}} by you",
+      "nthComment_ordinal_one": "{{count}}st comment",
+      "nthComment_ordinal_two": "{{count}}nd comment",
+      "nthComment_ordinal_few": "{{count}}rd comment",
+      "nthComment_ordinal_other": "{{count}}th comment",
+      "field": {
+        "title": "title",
+        "description": "description"
+      },
+      "fieldLabel": {
+        "title": "Title",
+        "description": "Description"
+      },
+      "toColumn": "to {{column}}",
+      "mustFinishBefore": "must finish before {{other}}",
+      "noLongerWaitsOn": "no longer waits on {{other}}",
+      "toCard": "to {{other}}",
+      "fromCard": "from {{other}}",
+      "waitingOnYou": "Waiting on you",
+      "waitingOnOutside": "Waiting on someone outside",
+      "waitingOn": "Waiting on {{name}}",
+      "nothingToPickUp": "nothing left to pick up",
+      "private": "Private",
+      "workspaceVisible": "Workspace",
+      "mapPath": "{{map}} › {{card}}",
+      "changesInOneStep_one": "{{count}} change in one step",
+      "changesInOneStep_other": "{{count}} changes in one step",
+      "topOfMap": "Top of map",
+      "under": "under",
+      "movedFrom": "Moved from",
+      "fromUnder": "From under",
+      "from": "From",
+      "nowUnder": "→ Now under",
+      "nowAt": "→ Now at",
+      "showOnBoard": "Show on board",
+      "showOnMap": "Show on map",
+      "showOnCanvas": "Show on canvas",
+      "showCard": "Show card",
+      "restore": "Restore",
+      "unassignedCard": "Unassigned",
+      "copyRaw": "Copy raw output",
+      "latestOf_one": "latest of {{count}}",
+      "latestOf_other": "latest of {{count}}",
+      "board": "Board",
+      "map": "Map",
+      "context": "{{kind}} {{name}}",
+      "join": {
+        "waiting": "Waiting for you",
+        "approved": "Approved",
+        "declined": "Declined",
+        "requested": "Requested",
+        "reason": "The agent's reason",
+        "note": "The agent waits for your answer and won't ask again.",
+        "review": "Review request"
+      },
+      "access": {
+        "member": "Member",
+        "readable": "Can read",
+        "request": "Private · needs approval"
+      },
+      "includesArchived": "includes archived",
+      "archived": "archived",
+      "noHits": "No cards match.",
+      "relocateNote": "Out of {{projectDir}}, so it can be committed with your code.",
+      "couldnt": "Couldn't {{action}}",
+      "action": {
+        "openTodo": "open to-do board",
+        "createBoard": "create board",
+        "listBoards": "list boards",
+        "readBoard": "read board",
+        "readCard": "read card",
+        "checkChanges": "check changes",
+        "readHistory": "read history",
+        "addCard": "add card",
+        "editCard": "edit card",
+        "moveCard": "move card",
+        "reorderCard": "reorder card",
+        "assignCard": "assign card",
+        "comment": "comment on card",
+        "link": "link cards",
+        "unlink": "unlink cards",
+        "blockCard": "block card",
+        "archiveCard": "archive card",
+        "restoreCard": "restore card",
+        "pickUp": "pick up work",
+        "join": "ask to join",
+        "createMap": "create map",
+        "listMaps": "list maps",
+        "moveMap": "move map",
+        "readMap": "read map",
+        "searchMap": "search map",
+        "updateMap": "update map"
+      },
+      "reason": {
+        "private": "Private",
+        "notHolder": "Held by another agent",
+        "ownerOnly": "Owner only",
+        "missing": "Not found",
+        "ambiguous": "More than one match",
+        "versionConflict": "Changed by someone else",
+        "cycle": "Would loop",
+        "hostUnavailable": "Connection lost",
+        "alreadyParticipant": "Already a member"
+      },
+      "error": {
+        "notParticipant": "This is private. The agent needs your approval to use it.",
+        "notCardHolder": "Only the agent working on this card can change it.",
+        "ownerOnly": "Only the owner can do this.",
+        "missing": "The agent asked for a board, map, card or column that doesn't exist.",
+        "ambiguous": "More than one board, map or card matches that name.",
+        "versionConflict": "Someone changed this card first. The agent will read it again.",
+        "cycle": "That move or link would loop a card back onto itself.",
+        "hostUnavailable": "The agent lost its connection to {{appName}}. Try again in a moment.",
+        "alreadyParticipant": "The agent is already a member.",
+        "unknown": "The change didn't go through."
+      },
+      "count": {
+        "add_one": "{{count}} added",
+        "add_other": "{{count}} added",
+        "edit_one": "{{count}} edited",
+        "edit_other": "{{count}} edited",
+        "move_one": "{{count}} moved",
+        "move_other": "{{count}} moved",
+        "comment_one": "{{count}} comment",
+        "comment_other": "{{count}} comments",
+        "link_one": "{{count}} link",
+        "link_other": "{{count}} links",
+        "archive_one": "{{count}} archived",
+        "archive_other": "{{count}} archived",
+        "restore_one": "{{count}} restored",
+        "restore_other": "{{count}} restored",
+        "other_one": "{{count}} other",
+        "other_other": "{{count}} other",
+        "more_one": "{{count}} more",
+        "more_other": "{{count}} more"
+      },
+      "event": {
+        "added": "Added {{title}} to {{place}}",
+        "addedPlain": "Added {{title}}",
+        "addedUnder": "Added {{title}} under {{parent}}",
+        "moved": "Moved {{title}} to {{place}}",
+        "movedUnder": "Moved {{title}} under {{parent}}",
+        "reordered": "Reordered {{title}}",
+        "edited": "Edited {{title}}",
+        "renamed": "Renamed {{from}} to {{to}}",
+        "commented": "Commented on {{title}}",
+        "assigned": "Assigned {{title}}",
+        "linked": "Linked {{title}}",
+        "unlinked": "Unlinked {{title}}",
+        "blocked": "Blocked {{title}}",
+        "unblocked": "Unblocked {{title}}",
+        "archived": "Archived {{title}}",
+        "restored": "Restored {{title}}"
+      },
+      "restored": "Restored"
+    },
+    "panel": {
+      "typedIn": "Typed in",
+      "pressedIn": "Pressed a key in",
+      "askedToUse": "Asked to use",
+      "tookOver": "Took over",
+      "waitingForYou": "Waiting for you",
+      "lines_one": "{{count}} line",
+      "lines_other": "{{count}} lines",
+      "lastLines": "Last {{shown}} of {{total}} lines",
+      "showTerminal": "Show terminal",
+      "sections_one": "{{count}} section",
+      "sections_other": "{{count}} sections",
+      "inPage": "in page",
+      "showPanel": "Show the agent's panel",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "emptyScreen": "The screen was empty.",
+      "noSections": "No sections on this page match.",
+      "waiting_one": "{{count}} agent waiting",
+      "waiting_other": "{{count}} agents waiting",
+      "heldFor_one": "held {{count}} min",
+      "heldFor_other": "held {{count}} min",
+      "heldUnderMinute": "held under a minute",
+      "couldnt": {
+        "typeIn": "Couldn't type in",
+        "pressKey": "Couldn't press a key in",
+        "readTerminal": "Couldn't read",
+        "useTerminal": "Couldn't use",
+        "searchPage": "Couldn't search page",
+        "readPage": "Couldn't read page",
+        "openPage": "Couldn't open",
+        "click": "Couldn't click on",
+        "inspectPage": "Couldn't inspect page",
+        "closeBrowser": "Couldn't close",
+        "lock": "Couldn't lock",
+        "unlock": "Couldn't unlock"
+      },
+      "failure": {
+        "setting": "{{surface}} {{access}}",
+        "offReason": "Off in Global Settings",
+        "off": "{{setting}} is turned off for agents. Turn it on in Global Settings → Terminal agents.",
+        "offAny": "This is turned off for agents. Turn it on in Global Settings → Terminal agents.",
+        "openSettings": "Open global settings",
+        "declinedReason": "You declined",
+        "declined": "You declined access, so the agent couldn't use this panel.",
+        "invalidReason": "Invalid request",
+        "invalid": "The agent sent this tool a request it couldn't accept, so nothing happened. The agent usually retries with a corrected request.",
+        "unknown": "Something went wrong. The details are under Raw output.",
+        "changedReason": "Page changed",
+        "changed": "The page changed after the agent looked at it. The agent needs to look again before acting.",
+        "notReadyReason": "Page wasn't ready",
+        "notReady": "The browser panel wasn't ready yet. The agent can try again once the page loads.",
+        "unknownReason": "Didn't work"
+      }
+    },
+    "slideLabel": "Slide {{n}}",
+    "listAnd": "{{items}} and {{last}}"
+  },
+  "tool": {
+    "codePreview": {
+      "moreLines_one": "… {{count}} more lines",
+      "moreLines_other": "… {{count}} more lines"
+    },
+    "askUser": {
+      "more_one": "+{{count}} more",
+      "more_other": "+{{count}} more",
+      "pill": {
+        "waiting": "Waiting for you",
+        "answeredOne": "Answered",
+        "answeredAll": "{{count}} answered",
+        "partial": "{{answered}} of {{total}} answered",
+        "reply": "Replied in chat",
+        "cancel": "Skipped",
+        "decline": "Declined",
+        "timeout": "Timed out",
+        "stopped": "Stopped",
+        "failed": "Failed",
+        "closed": "Not answered"
+      },
+      "banner": {
+        "reply": "You answered in a chat message instead.",
+        "replyPicked": "You answered in a chat message instead. Anything you'd already picked was sent too.",
+        "cancel": "You skipped these. The agent went ahead on its own judgement.",
+        "decline": "You declined. The agent was told not to ask this again.",
+        "timeout": "No answer within {{time}}. The agent's plan for that case: {{plan}}.",
+        "timeoutNoPlan": "No answer within {{time}}.",
+        "stopped": "The agent was stopped before you answered.",
+        "closed": "You closed the chat before answering.",
+        "failed": "The answer couldn't be sent.",
+        "merged": "This answer also went to {{names}}."
+      },
+      "plan": {
+        "proceed": "carry on without an answer",
+        "abandon": "drop this part of the task",
+        "escalate": "pass the decision to someone else"
+      },
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "kind": {
+        "one": "Pick one",
+        "any": "Pick any",
+        "text": "Free text"
+      },
+      "notAnswered": "Not answered",
+      "answeredInChat": "Answered in chat",
+      "yourNote": "Your note",
+      "yourNotes": "Your notes",
+      "yourAnswer": "Your answer",
+      "showAll": "Show all {{count}} options",
+      "showFewer": "Show fewer"
+    },
+    "workspace": {
+      "searchSubject": "workspace \"{{query}}\"",
+      "summary": "{{subject}} · {{meta}}"
+    }
+  },
+  "subagent": {
+    "label": "subagent",
+    "tasks_one": "{{count}} task",
+    "tasks_other": "{{count}} tasks",
+    "waiting": "Waiting for subagent to start…",
+    "working": "Working…",
+    "noOutput": "(no output)",
+    "turns_one": "{{count}} turn",
+    "turns_other": "{{count}} turns"
+  },
+  "plan": {
+    "title": "Plan ready",
+    "refinePlaceholder": "Refine: type the changes you want…",
+    "refine": "Refine plan",
+    "refined": "Refined",
+    "clearAndImplement": "Clear context & implement",
+    "clearedAndImplemented": "Cleared and implemented",
+    "implement": "Implement",
+    "implemented": "Implemented"
+  },
+  "codingAgent": {
+    "fallbackName": "Coding agent",
+    "fallbackTask": "Coding task",
+    "status": {
+      "failed": "Failed",
+      "starting": "Starting…",
+      "created": "Created"
+    },
+    "openTerminal": "Open {{title}} · {{agent}} terminal",
+    "openTerminalTitle": "Open terminal · {{status}}",
+    "awaitingInput": "awaiting input",
+    "showDetails": "Show coding agent details",
+    "review": {
+      "action": "Review changes",
+      "busy": "Reviewing…",
+      "failed": "Could not review this worker.",
+      "commits_one": "{{count}} commit",
+      "commits_other": "{{count}} commits",
+      "changedFiles_one": "{{count}} changed file",
+      "changedFiles_other": "{{count}} changed files",
+      "uncommitted": "{{amount}} uncommitted",
+      "diffTruncated": "Diff preview was truncated."
+    },
+    "apply": {
+      "toBranch": "Apply to {{branch}}",
+      "toCurrentBranch": "Apply to current branch",
+      "notReady": "This worker is not ready to apply.",
+      "confirm": "Apply “{{title}}” to {{baseBranch}}?\n\nThis merges {{branch}} into your current branch.",
+      "notice": "Applied to {{branch}}. The worker is still available for verification.",
+      "failed": "Could not apply this worker.",
+      "applied": "Applied to {{branch}}"
+    },
+    "keep": {
+      "action": "Keep worktree",
+      "kept": "Kept for later."
+    },
+    "discard": {
+      "action": "Discard",
+      "confirm": "Discard “{{title}}” and remove its worktree?",
+      "confirmDirty": "Discard “{{title}}” and remove its worktree? Its uncommitted changes will be lost.",
+      "failed": "Could not discard this worker."
+    },
+    "cleanUp": {
+      "action": "Clean up",
+      "confirm": "Clean up “{{title}}” and remove its worktree? Applied changes on {{branch}} will remain.",
+      "confirmDirty": "Clean up “{{title}}” and remove its worktree? Its uncommitted changes will be lost. Applied changes on {{branch}} will remain."
+    },
+    "noneReporting": "No coding agent is reporting its status in this workspace.",
+    "statusOff": "{{agent}}'s status reporting is off in this workspace.",
+    "statusMissing": "{{agent}} isn't reporting its status in this workspace.",
+    "openTerminalAgents": "Open Terminal agents"
+  },
+  "orchestration": {
+    "section": {
+      "input": "Input",
+      "output": "Output"
+    },
+    "field": {
+      "agent": "Agent",
+      "state": "State",
+      "run": "Run",
+      "worktree": "Worktree",
+      "directory": "Directory",
+      "activity": "Activity",
+      "role": "Role",
+      "task": "Task",
+      "baseRef": "Base ref",
+      "monitoring": "Monitoring",
+      "message": "Message",
+      "targets": "Targets",
+      "timeout": "Timeout",
+      "target": "Target",
+      "review": "Review",
+      "apply": "Apply",
+      "outcome": "Outcome"
+    },
+    "value": {
+      "currentCheckout": "Current checkout",
+      "waitExplicitly": "Wait explicitly",
+      "wakeWhenReady": "Wake when ready",
+      "allActive": "All active coding agents",
+      "timeoutSeconds": "{{seconds}} seconds",
+      "readyForApproval": "Ready for user approval",
+      "timedOut": "No meaningful state change before timeout",
+      "needAttention_one": "{{count}} coding agent need attention",
+      "needAttention_other": "{{count}} coding agents need attention",
+      "noneActive": "No active coding agents"
+    },
+    "terminalOutput": "Terminal output"
+  },
+  "preflight": {
+    "title": "Hooks",
+    "checking": "Checking…",
+    "ready": "{{ready}}/{{total}} ready",
+    "retry": "Retry",
+    "enable": "Enable",
+    "status": {
+      "unavailable": "hooks unavailable",
+      "checking": "checking hooks…",
+      "hooks": "{{ready}}/{{total}} hooks"
+    }
+  },
+  "replies": {
+    "count_one": "1 reply",
+    "count_other": "{{count}} replies",
+    "collapse": "Collapse",
+    "expand": "Show",
+    "placeholder": "Add your reply",
+    "replyLabel": "Reply {{n}}",
+    "jump": "Jump to quoted passage {{n}}",
+    "remove": "Remove reply {{n}}",
+    "dictate": "Dictate",
+    "stopDictation": "Stop and insert",
+    "stopPromptDictation": "Stop dictation",
+    "showAll": "Show all",
+    "showLess": "Show less",
+    "reply": "Reply",
+    "replyVoice": "Reply by voice",
+    "addReplies": "Add to replies",
+    "sendNow": "Send now",
+    "copy": "Copy",
+    "chip": "Reply {{n}}",
+    "chipPending": "Go to reply {{n}}",
+    "chipSent": "Go to your reply",
+    "quoteLink": "Go to the quoted passage",
+    "send_one": "Send 1 reply",
+    "send_other": "Send {{count}} replies",
+    "anythingElse": "Anything else?",
+    "generalComments": "General comments",
+    "sourceClosed": "Closed or deleted. The agent gets the quoted text only.",
+    "openSource": "Open {{label}}",
+    "truncated": "Cut at 1,000 characters"
+  }
+}

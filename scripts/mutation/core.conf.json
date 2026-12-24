@@ -1,0 +1,43 @@
+{
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "vitest": {
+    "related": false,
+    "configFile": "scripts/mutation/core.vitest.config.ts"
+  },
+  "mutate": [
+    "src/main/actions/runner.ts",
+    "src/main/sources/{fileSafety,safeWrite,hold}.ts",
+    "src/main/sources/engines/{choices,rules}.ts"
+  ],
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 90
+  },
+  "concurrency": 6,
+  "timeoutMS": 30000,
+  "reporters": [
+    "clear-text",
+    "progress",
+    "json"
+  ],
+  "jsonReporter": {
+    "fileName": "reports/mutation/core.json"
+  },
+  "incremental": true,
+  "incrementalFile": "reports/mutation/core.incremental.json",
+  "ignorePatterns": [
+    "reports",
+    "dist",
+    "dist-runtime",
+    ".cache",
+    "test-results",
+    "release",
+    "e2e",
+    "src/main/sources/engines/stress/*",
+    "!src/main/sources/engines/stress/corpus",
+    ".phase22-*"
+  ]
+}

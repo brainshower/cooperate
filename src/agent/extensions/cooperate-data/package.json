@@ -1,0 +1,6 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}data",
+  "description": "{{brand.name}} extension data tools",
+  "private": true,
+  "pi": { "extensions": ["./index.ts"] }
+}

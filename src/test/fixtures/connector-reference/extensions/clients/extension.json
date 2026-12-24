@@ -1,0 +1,427 @@
+{
+  "id": "clients",
+  "name": "Clients",
+  "whenToUse": "A simple client list you can also open in Excel, with a log of your calls. Add clients, log calls, and see who you haven't called lately.",
+  "data": {
+    "recordKinds": {
+      "call": {
+        "fields": {
+          "client": {
+            "type": "text",
+            "required": true
+          },
+          "date": {
+            "type": "date",
+            "required": true
+          },
+          "notes": {
+            "type": "text"
+          }
+        }
+      }
+    }
+  },
+  "sources": {
+    "clients": {
+      "title": "Client list",
+      "meaning": "Your clients, one per row, in clients.xlsx in this item's folder. CoOperate creates it, empty, when you make the item. You can open and edit it in Excel yourself.",
+      "kind": "spreadsheet",
+      "formats": [
+        "xlsx"
+      ],
+      "access": "read-write",
+      "contract": "sources/clients.contract.json",
+      "starts": "new-file"
+    }
+  },
+  "actions": {
+    "add-client": {
+      "title": "Add client",
+      "description": "Adds a client to the bottom of your client list, with today as the day they were added. Fails if a client with that name is already there, whatever its case, if there's anything just under the list, such as notes or a total, or if there's no client list yet.",
+      "access": "write",
+      "uses": [
+        "clients"
+      ],
+      "inputs": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "meaning": "The client's name. It's how you pick the client later, so it must be different from every other client's."
+        },
+        "company": {
+          "type": "text",
+          "meaning": "The company they're with, if any"
+        },
+        "email": {
+          "type": "text",
+          "meaning": "Their email address, such as name@example.com"
+        },
+        "phone": {
+          "type": "text",
+          "meaning": "Their phone number, as you'd dial it"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "clients",
+        "meaning": "The new client's row"
+      },
+      "errors": {
+        "duplicate-client": "That client is already in your client list.",
+        "no-file": "There's no client list yet.",
+        "no-room": "There's no room under the list for a new row."
+      },
+      "examples": [
+        {
+          "meaning": "Add a client with their details",
+          "input": {
+            "name": "Fay Green",
+            "company": "Green Gardens",
+            "email": "fay@example.net",
+            "phone": "01632 960006"
+          },
+          "then": [
+            {
+              "added": {
+                "name": "Fay Green",
+                "company": "Green Gardens",
+                "email": "fay@example.net",
+                "phone": "01632 960006",
+                "added": "2026-11-25"
+              },
+              "in": "clients"
+            },
+            {
+              "record": "Ada Brook",
+              "fields": {
+                "email": "ada@example.com",
+                "added": "2026-09-01"
+              },
+              "in": "clients"
+            }
+          ]
+        },
+        {
+          "meaning": "The first client in a new, empty client list",
+          "data": "as-is",
+          "input": {
+            "name": "Fay Green"
+          },
+          "then": [
+            {
+              "added": {
+                "name": "Fay Green",
+                "company": null,
+                "added": "2026-11-25"
+              },
+              "in": "clients"
+            }
+          ]
+        },
+        {
+          "meaning": "Add a client whose row is under a highlighted one",
+          "replace": {
+            "clients.xlsx": "clients-highlighted.xlsx"
+          },
+          "data": "as-is",
+          "input": {
+            "name": "Fay Green",
+            "company": "Green Gardens"
+          },
+          "then": [
+            {
+              "added": {
+                "name": "Fay Green",
+                "company": "Green Gardens",
+                "added": "2026-11-25"
+              },
+              "in": "clients"
+            },
+            {
+              "record": "Cleo Diaz",
+              "fields": {
+                "added": "2026-11-20"
+              },
+              "in": "clients"
+            }
+          ]
+        },
+        {
+          "meaning": "A client already there, typed in another case",
+          "input": {
+            "name": "ada brook"
+          },
+          "expect": "duplicate-client",
+          "help": false
+        },
+        {
+          "meaning": "An email address that isn't one",
+          "input": {
+            "name": "Fay Green",
+            "email": "fay at example"
+          },
+          "expect": "invalid-input",
+          "help": false
+        },
+        {
+          "meaning": "A name that's only spaces",
+          "input": {
+            "name": "   "
+          },
+          "expect": "invalid-input",
+          "help": false
+        },
+        {
+          "meaning": "Notes typed just under the list leave no room for a new row",
+          "replace": {
+            "clients.xlsx": "clients-notes-under.xlsx"
+          },
+          "data": "as-is",
+          "input": {
+            "name": "Fay Green"
+          },
+          "expect": "no-room",
+          "help": false
+        },
+        {
+          "meaning": "Before the client list exists",
+          "data": "no-file",
+          "input": {
+            "name": "Fay Green"
+          },
+          "expect": "no-file",
+          "help": false
+        }
+      ]
+    },
+    "log-call": {
+      "title": "Log call",
+      "description": "Logs a call with a client in the extension's call log, on today unless you give another day. Fails if the client isn't in your client list, or the day is in the future.",
+      "access": "write",
+      "uses": [
+        "clients",
+        "call"
+      ],
+      "inputs": {
+        "client": {
+          "type": "record",
+          "required": true,
+          "meaning": "The client you called, by name"
+        },
+        "date": {
+          "type": "date",
+          "default": "today",
+          "meaning": "The day of the call. Leave it out for today."
+        },
+        "notes": {
+          "type": "text",
+          "meaning": "What was said, if you want to keep a note"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "call",
+        "meaning": "The call as logged, with the client's name as it is in the list"
+      },
+      "errors": {
+        "not-found": "There's no client with that name.",
+        "future-date": "That day hasn't happened yet.",
+        "no-file": "There's no client list yet."
+      },
+      "examples": [
+        {
+          "meaning": "Log a call today, with a note",
+          "input": {
+            "client": "Ben Carter",
+            "notes": "Agreed the quote."
+          },
+          "then": [
+            {
+              "added": {
+                "client": "Ben Carter",
+                "date": "2026-11-25",
+                "notes": "Agreed the quote."
+              },
+              "in": "call"
+            },
+            {
+              "record": "call_ben001",
+              "in": "call",
+              "fields": {
+                "date": "2026-10-27"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Log an earlier call, with the name typed in another case",
+          "input": {
+            "client": "cleo diaz",
+            "date": "2026-11-21"
+          },
+          "then": [
+            {
+              "added": {
+                "client": "Cleo Diaz",
+                "date": "2026-11-21"
+              },
+              "in": "call"
+            }
+          ]
+        },
+        {
+          "meaning": "A client who isn't in the list",
+          "input": {
+            "client": "Zed Young"
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "A call tomorrow",
+          "input": {
+            "client": "Ben Carter",
+            "date": "2026-11-26"
+          },
+          "expect": "future-date",
+          "help": false
+        },
+        {
+          "meaning": "Before the client list exists",
+          "data": "no-file",
+          "input": {
+            "client": "Ben Carter"
+          },
+          "expect": "no-file",
+          "help": false
+        }
+      ]
+    },
+    "not-called-lately": {
+      "title": "Not called lately",
+      "description": "Lists the clients you haven't called in 30 days, or the number of days you give, longest first. A client you've never called counts from the day they were added; one with no Added day comes first.",
+      "access": "read",
+      "uses": [
+        "clients",
+        "call"
+      ],
+      "inputs": {
+        "days": {
+          "type": "number",
+          "min": 1,
+          "whole": true,
+          "default": 30,
+          "meaning": "How many days without a call counts as too long. Leave it out for 30."
+        }
+      },
+      "returns": {
+        "type": "records",
+        "of": "clients",
+        "meaning": "The clients, each with lastCalled (the day of their last call, or none) and daysSince (days since that call, or since they were added; none if neither is known)"
+      },
+      "errors": {
+        "no-file": "There's no client list yet."
+      },
+      "examples": [
+        {
+          "meaning": "Who hasn't been called in 30 days: a call exactly 30 days ago counts, 29 days doesn't, and a client added 5 days ago isn't due",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                {
+                  "id": "Eli Ford",
+                  "lastCalled": null,
+                  "daysSince": null
+                },
+                {
+                  "id": "Dev Patel",
+                  "lastCalled": "2026-08-15",
+                  "daysSince": 102
+                },
+                {
+                  "id": "Ada Brook",
+                  "lastCalled": "2026-10-26",
+                  "daysSince": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "Who hasn't been called in 100 days",
+          "input": {
+            "days": 100
+          },
+          "then": [
+            {
+              "result": [
+                {
+                  "id": "Eli Ford",
+                  "daysSince": null
+                },
+                {
+                  "id": "Dev Patel",
+                  "daysSince": 102
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "A client never called counts from the day they were added",
+          "input": {
+            "days": 5
+          },
+          "then": [
+            {
+              "result": [
+                {
+                  "id": "Eli Ford",
+                  "lastCalled": null,
+                  "daysSince": null
+                },
+                {
+                  "id": "Dev Patel",
+                  "daysSince": 102
+                },
+                {
+                  "id": "Ada Brook",
+                  "daysSince": 30
+                },
+                {
+                  "id": "Ben Carter",
+                  "lastCalled": "2026-10-27",
+                  "daysSince": 29
+                },
+                {
+                  "id": "Cleo Diaz",
+                  "lastCalled": null,
+                  "daysSince": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "meaning": "Nobody is due in a new, empty client list",
+          "data": "as-is",
+          "input": {},
+          "then": [
+            {
+              "result": []
+            }
+          ]
+        },
+        {
+          "meaning": "Before the client list exists",
+          "data": "no-file",
+          "input": {},
+          "expect": "no-file",
+          "help": false
+        }
+      ]
+    }
+  },
+  "skills": []
+}

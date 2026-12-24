@@ -1,0 +1,130 @@
+/* Context chip (composer, Build Spec C-10) and sent-message pill (thread,
+   C-11) with its tooltip (C-12). Every colour is a Cate token; geometry is
+   [locked] from the concept unless the spec marks it [proposed]. */
+
+/* C-10 — composer chip: the ImageChips box exactly (17px, 2/6/2/4, radius 6) */
+.ctx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 17px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 6px;
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: rgb(var(--agent-rgb) / 0.15);
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+.ctx-chip[data-attached="false"] {
+  /* The concept's dashed border adds to the 17px box: 19px tall (DGAP-008). */
+  height: 19px;
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+}
+.ctx-chip .ctx-remove {
+  display: inline-flex;
+  margin-left: 2px;
+  opacity: 0.7;
+  color: var(--text-primary);
+}
+.ctx-chip .ctx-remove:hover { opacity: 1; }
+
+/* Shared: icon, kind, label */
+.ctx-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  color: var(--ctx-panel-color, var(--text-secondary));
+}
+.ctx-icon[data-broken] { color: var(--activity-orange); }
+.ctx-kind {
+  font-size: 8.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+.ctx-kind[data-broken] { color: var(--activity-orange); }
+.ctx-chip .ctx-label {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.ctx-chip[data-attached="false"] .ctx-label { color: var(--text-secondary); }
+
+/* C-11 — sent-message pill, inline in the user bubble's text. It never runs
+   past the bubble: it shrinks to the bubble's content width and its label
+   ellipsises, as the composer chip's does (Voice DGAP-019). */
+.ctx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 7px 0 5px;
+  border-radius: 6px;
+  vertical-align: 1px;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-primary);
+  background: rgb(var(--agent-rgb) / 0.14);
+  border: 1px solid rgb(var(--agent-rgb) / 0.32);
+  box-sizing: border-box;
+  cursor: default;
+  user-select: text;
+}
+.ctx-pill[data-attached="false"] {
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+}
+.ctx-pill .ctx-icon {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.ctx-pill .ctx-kind { flex-shrink: 0; }
+.ctx-pill .ctx-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text-primary);
+}
+.ctx-pill[data-attached="false"] .ctx-label { color: var(--text-secondary); }
+
+/* C-12 — pill tooltip (portal at the document root) */
+.ctx-tooltip {
+  position: fixed;
+  z-index: 100;
+  width: 300px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 26px var(--shadow-node);
+  font-family: var(--sans);
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: normal;
+}
+.ctx-tooltip-head { margin-bottom: 4px; }
+.ctx-tooltip-head b { font-weight: 600; color: var(--text-primary); }
+.ctx-tooltip-sep { color: var(--text-muted); margin: 0 3px; }
+.ctx-tooltip-focus { font-weight: 600; color: var(--text-primary); }

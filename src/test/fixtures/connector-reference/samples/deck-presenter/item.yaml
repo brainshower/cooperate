@@ -1,0 +1,10 @@
+id: itm_3f0005
+extension: crm
+kind: book
+name: Clients
+description: The clients CRM.
+settings: {}
+formatVersion: 1
+created: 2026-11-10T09:00:00.000Z
+archivedAt: null
+controllers: []

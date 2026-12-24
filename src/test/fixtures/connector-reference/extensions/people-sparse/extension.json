@@ -1,0 +1,252 @@
+{
+  "id": "people-sparse",
+  "name": "People (sparse sheet)",
+  "whenToUse": "People and where each deal stands.",
+  "data": {},
+  "sources": {
+    "people": {
+      "title": "People",
+      "meaning": "The people this extension shows and changes",
+      "kind": "spreadsheet",
+      "formats": [
+        "xlsx"
+      ],
+      "access": "read-write",
+      "contract": "sources/people.contract.json"
+    }
+  },
+  "actions": {
+    "add-person": {
+      "title": "Add person",
+      "description": "Add a person. Fails if the email is already there.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "name": {
+          "type": "text",
+          "required": true,
+          "meaning": "Full name"
+        },
+        "email": {
+          "type": "text",
+          "required": true,
+          "meaning": "Email address; identifies the person"
+        },
+        "company": {
+          "type": "text",
+          "meaning": "Where they work"
+        },
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "meaning": "Where the deal stands"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "people",
+        "meaning": "The new person"
+      },
+      "errors": {
+        "duplicate-email": "That email is already there.",
+        "no-room": "There's no free row under the data."
+      },
+      "examples": [
+        {
+          "meaning": "Add a person once a blank row separates the data from the total",
+          "replace": {
+            "people.xlsx": "people-with-room.xlsx"
+          },
+          "input": {
+            "name": "Kit Cole",
+            "email": "kit@contoso.example",
+            "company": "Contoso",
+            "status": "Lead"
+          },
+          "then": [
+            {
+              "added": {
+                "email": "kit@contoso.example",
+                "status": "Lead"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Add a person when a total sits right under the data (no free row)",
+          "input": {
+            "name": "Kit Cole",
+            "email": "kit@contoso.example",
+            "company": "Contoso",
+            "status": "Lead"
+          },
+          "expect": "no-room",
+          "help": false
+        },
+        {
+          "meaning": "The email is already there",
+          "input": {
+            "name": "Again",
+            "email": "avery@northwind.example"
+          },
+          "expect": "duplicate-email",
+          "help": false
+        }
+      ]
+    },
+    "set-status": {
+      "title": "Set status",
+      "description": "Change a person's status.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "person": {
+          "type": "record",
+          "in": "people",
+          "required": true,
+          "meaning": "The person, by email"
+        },
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "required": true,
+          "meaning": "The new status"
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "people",
+        "meaning": "The person"
+      },
+      "examples": [
+        {
+          "meaning": "Fix the row with no stage",
+          "input": {
+            "person": "casey@fabrikam.example",
+            "status": "Proposal"
+          },
+          "then": [
+            {
+              "record": "casey@fabrikam.example",
+              "fields": {
+                "status": "Proposal",
+                "notes": "Stage not set yet"
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Change another while one row still breaks the rules",
+          "input": {
+            "person": "avery@northwind.example",
+            "status": "Won"
+          },
+          "then": [
+            {
+              "record": "avery@northwind.example",
+              "fields": {
+                "status": "Won"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "remove-person": {
+      "title": "Remove person",
+      "description": "Remove a person's row. Rows below move up.",
+      "access": "write",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "person": {
+          "type": "record",
+          "in": "people",
+          "required": true,
+          "meaning": "The person, by email"
+        }
+      },
+      "returns": {
+        "type": "nothing",
+        "meaning": "Nothing"
+      },
+      "examples": [
+        {
+          "meaning": "Remove a person",
+          "input": {
+            "person": "blake@contoso.example"
+          },
+          "then": [
+            {
+              "removed": "blake@contoso.example"
+            },
+            {
+              "record": "devon@tailspin.example",
+              "fields": {
+                "status": "Lost"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "find-people": {
+      "title": "Find people",
+      "description": "People in sheet order, optionally by status.",
+      "access": "read",
+      "uses": [
+        "people"
+      ],
+      "inputs": {
+        "status": {
+          "type": "choice",
+          "allowed": [
+            "Lead",
+            "Proposal",
+            "Won",
+            "Lost"
+          ],
+          "meaning": "Only this status"
+        }
+      },
+      "returns": {
+        "type": "records",
+        "of": "people",
+        "meaning": "The people"
+      },
+      "examples": [
+        {
+          "meaning": "Everyone, and not the total row",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                "avery@northwind.example",
+                "blake@contoso.example",
+                "casey@fabrikam.example",
+                "devon@tailspin.example",
+                "emery@litware.example"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "skills": []
+}

@@ -1,0 +1,362 @@
+[
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 124,
+    "column": 45,
+    "source": "v === undefined",
+    "replacement": "false",
+    "reason": "norm receives a present step identifier, an idForm result (always string or null), a normalized key, or a snapshot key. None of these can be undefined."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 147,
+    "column": 33,
+    "source": "contract.encoding === undefined",
+    "replacement": "false",
+    "reason": "With no encoding setting, String(undefined) is \"undefined\", which has no supported encoding alias. Both expressions return undefined."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 181,
+    "column": 44,
+    "source": "was.trim()",
+    "replacement": "was",
+    "reason": "Leading spaces are consumed by the preceding non-e/E character class. Trailing spaces are outside the matched exponent prefix."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 187,
+    "column": 15,
+    "source": "f.type === 'list'",
+    "replacement": "true",
+    "reason": "checkValue has already rejected all array values for non-list fields before writeCell is reached."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 206,
+    "column": 30,
+    "source": "records(text, d, from, headerRow)[headerRow - 1]?.cells",
+    "replacement": "records(text, d, from, headerRow)[headerRow - 1].cells",
+    "reason": "A missing header record either produces fallback score zero directly or throws on the array access and is caught with score zero."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 206,
+    "column": 106,
+    "source": "{ n = 0 }",
+    "replacement": "{}",
+    "reason": "n is initialized to zero before the try statement. The parser exception occurs before the assignment, so the catch sets it to its existing value."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 225,
+    "column": 128,
+    "source": "c.bad",
+    "replacement": "true",
+    "reason": "Inserting a missing bad-message property stores undefined. problemsOf tests this property by truthiness and omits it in either representation."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 229,
+    "column": 90,
+    "source": "e",
+    "replacement": "true",
+    "reason": "The line-ending selection consults only the keys CRLF, LF and CR. Counting the empty or undefined endings cannot affect that choice."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 238,
+    "column": 32,
+    "source": "f.enc.codec.encode(s)?.length",
+    "replacement": "f.enc.codec.encode(s).length",
+    "reason": "Every original record and ending is a substring of text decoded by its own codec, and every such string can be re-encoded by that codec."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 248,
+    "column": 25,
+    "source": "v === undefined",
+    "replacement": "false",
+    "reason": "readCell maps a missing or empty CSV cell to null. Every contract field receives a value in load, so undefined never reaches problemsOf."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 250,
+    "column": 35,
+    "source": "f.allowed?.some",
+    "replacement": "f.allowed.some",
+    "reason": "checkContract has already required an array of allowed values for every choice field before loading or validating these cells."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 251,
+    "column": 35,
+    "source": "typeof v !== 'number'",
+    "replacement": "false",
+    "reason": "readCell uses numberReader for each present number field, producing a number or NaN. Missing fields are handled by the preceding null branch."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 251,
+    "column": 80,
+    "source": "f.min !== undefined",
+    "replacement": "true",
+    "reason": "With the bound omitted, the comparison against undefined converts it to NaN and returns false, exactly as skipping the comparison does."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 251,
+    "column": 118,
+    "source": "f.max !== undefined",
+    "replacement": "true",
+    "reason": "With the bound omitted, the comparison against undefined converts it to NaN and returns false, exactly as skipping the comparison does."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 310,
+    "column": 30,
+    "source": "typeof v === 'string'",
+    "replacement": "true",
+    "reason": "Each value reaching the date branch has already been narrowed to text, a finite number or a Boolean. Converting either non-text scalar to a string cannot produce a YYYY-MM-DD prefix, so the date expression has no match."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 316,
+    "column": 72,
+    "source": "step?.row",
+    "replacement": "step.row",
+    "reason": "checkPlan has already rejected every null or undefined step before prepare consults the row property."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 334,
+    "column": 34,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "All lookups compare against lowercased keys. The uppercase initial S of Stryker’s added string prevents it from matching any such key."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 349,
+    "column": 60,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "The value of a padded cell is consulted only as the old number representation. Neither undefined nor the sentinel has an exponent. The recorded raw text stays empty and a written field replaces both properties."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 376,
+    "column": 65,
+    "source": "''",
+    "replacement": "\"Stryker was here!\"",
+    "reason": "setCells rebuilds every added record’s text from its cells before the record is stored or inspected."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 400,
+    "column": 9,
+    "source": "!encoded",
+    "replacement": "false",
+    "reason": "Before assembly all original text has round-tripped in the selected codec and each new cell was separately checked for encodability. Joining those cells, line endings and delimiter adds only characters already representable."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 400,
+    "column": 41,
+    "source": "'invalid-value'",
+    "replacement": "\"\"",
+    "reason": "Before assembly all original text has round-tripped in the selected codec and each new cell was separately checked for encodability. Joining those cells, line endings and delimiter adds only characters already representable."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 400,
+    "column": 58,
+    "source": "{ key: 'engines:csv.cantHoldPlanned', params: { file, encoding: f.enc.codec.label } }",
+    "replacement": "{}",
+    "reason": "Before assembly all original text has round-tripped in the selected codec and each new cell was separately checked for encodability. Joining those cells, line endings and delimiter adds only characters already representable."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 400,
+    "column": 65,
+    "source": "'engines:csv.cantHoldPlanned'",
+    "replacement": "\"\"",
+    "reason": "Before assembly all original text has round-tripped in the selected codec and each new cell was separately checked for encodability. Joining those cells, line endings and delimiter adds only characters already representable."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 400,
+    "column": 104,
+    "source": "{ file, encoding: f.enc.codec.label }",
+    "replacement": "{}",
+    "reason": "Before assembly all original text has round-tripped in the selected codec and each new cell was separately checked for encodability. Joining those cells, line endings and delimiter adds only characters already representable."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 438,
+    "column": 36,
+    "source": "f.rows.filter(row => entries[row.index].touched)",
+    "replacement": "f.rows",
+    "reason": "originalRows is consulted solely for indices of touched originals. Including untouched originals in the map cannot affect lookups for touched records. Newly added indices start after the last original."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 446,
+    "column": 215,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "A newly added row has an empty existing-problem list. A sentinel string has no field or problem property so never matches the issue object passed to some."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 467,
+    "column": 69,
+    "source": "parsedCopy.rows.length + 1",
+    "replacement": "parsedCopy.rows.length - 1",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 484,
+    "column": 43,
+    "source": "'csv'",
+    "replacement": "\"\"",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result. The rest of the key, the file's path and its contract, still tells it from the other engines' keys: theirs name their engine."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 486,
+    "column": 95,
+    "source": "parsed => parsed.rows.length + 1",
+    "replacement": "() => undefined",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/csv/csvConnector.ts",
+    "line": 486,
+    "column": 105,
+    "source": "parsed.rows.length + 1",
+    "replacement": "parsed.rows.length - 1",
+    "reason": "Only the parse cache's bookkeeping (parsedSources.ts): a kept value is used only for the same key and the same file fingerprint, and the weight only decides when kept values are dropped, so a read, check or write gives the same result."
+  },
+  {
+    "file": "src/main/sources/engines/csv/encoding.ts",
+    "line": 16,
+    "column": 86,
+    "source": "[]",
+    "replacement": "[\"Stryker was here\"]",
+    "reason": "The additional sentinel string cannot equal a byte. Membership is tested only with numeric values from Buffer.some."
+  },
+  {
+    "file": "src/main/sources/engines/csv/encoding.ts",
+    "line": 26,
+    "column": 36,
+    "source": "'utf8'",
+    "replacement": "\"\"",
+    "reason": "Node Buffer.from(string, encoding) and buffer.toString(encoding) both default to UTF-8 for an empty encoding argument."
+  },
+  {
+    "file": "src/main/sources/engines/csv/encoding.ts",
+    "line": 26,
+    "column": 84,
+    "source": "'utf8'",
+    "replacement": "\"\"",
+    "reason": "Node Buffer.from(string, encoding) and buffer.toString(encoding) both default to UTF-8 for an empty encoding argument."
+  },
+  {
+    "file": "src/main/sources/engines/csv/encoding.ts",
+    "line": 66,
+    "column": 19,
+    "source": "i < text.length",
+    "replacement": "i <= text.length",
+    "reason": "The one extra round sees no character: no test of it passes, so it returns nothing."
+  },
+  {
+    "file": "src/main/sources/engines/csv/encoding.ts",
+    "line": 68,
+    "column": 9,
+    "source": "c < '\\u0080'",
+    "replacement": "c <= '\\u0080'",
+    "reason": "Text read as Windows-1252 never holds U+0080: byte 0x80 is the euro sign."
+  },
+  {
+    "file": "src/main/sources/engines/csv/encoding.ts",
+    "line": 95,
+    "column": 21,
+    "source": "i < bytes.length",
+    "replacement": "i <= bytes.length",
+    "reason": "The extra probe reads bytes[bytes.length], which is undefined. It is never counted as a zero byte."
+  },
+  {
+    "file": "src/main/sources/engines/csv/encoding.ts",
+    "line": 104,
+    "column": 52,
+    "source": "back?.equals",
+    "replacement": "back.equals",
+    "reason": "All decoded UTF-8, UTF-16 and Windows-1252 strings are representable by their own codec. Null is possible here only for text supplied independently for encoding."
+  },
+  {
+    "file": "src/main/sources/engines/csv/records.ts",
+    "line": 23,
+    "column": 61,
+    "source": "false",
+    "replacement": "true",
+    "reason": "After a quoted field starts, atStart is ignored until its closing quote. Adjacent quotes are consumed as an escaped quote before the closing branch. The delimiter resets atStart and an ordinary character clears it."
+  },
+  {
+    "file": "src/main/sources/engines/csv/records.ts",
+    "line": 34,
+    "column": 63,
+    "source": "records(line, d, 0, 1)[0]?.cells",
+    "replacement": "records(line, d, 0, 1)[0].cells",
+    "reason": "For an empty input, dereferencing the missing record enters the catch branch. Its score zero and the original score one both fall at or below the minimum score of one."
+  },
+  {
+    "file": "src/main/sources/engines/csv/records.ts",
+    "line": 34,
+    "column": 116,
+    "source": "{ return 0 }",
+    "replacement": "{}",
+    "reason": "A malformed quoted header scores zero or undefined. Neither exceeds the initial best score of one or any later positive score."
+  },
+  {
+    "file": "src/main/sources/engines/csv/values.ts",
+    "line": 18,
+    "column": 19,
+    "source": "decimal === ','",
+    "replacement": "true",
+    "reason": "The numeric grammar has already removed thousands separators. With a decimal point, no comma remains for replace to change."
+  },
+  {
+    "file": "src/main/sources/engines/csv/values.ts",
+    "line": 23,
+    "column": 34,
+    "source": "/^(-?)(\\d)(?:\\.(\\d+))?e([+-]\\d+)$/",
+    "replacement": "/(-?)(\\d)(?:\\.(\\d+))?e([+-]\\d+)$/",
+    "reason": "String(number) produces a canonical decimal or exponential spelling with no surrounding text. An exponent match necessarily covers the entire spelling."
+  },
+  {
+    "file": "src/main/sources/engines/csv/values.ts",
+    "line": 23,
+    "column": 34,
+    "source": "/^(-?)(\\d)(?:\\.(\\d+))?e([+-]\\d+)$/",
+    "replacement": "/^(-?)(\\d)(?:\\.(\\d+))?e([+-]\\d+)/",
+    "reason": "String(number) produces a canonical decimal or exponential spelling with no surrounding text. An exponent match necessarily covers the entire spelling."
+  },
+  {
+    "file": "src/main/sources/engines/csv/values.ts",
+    "line": 26,
+    "column": 7,
+    "source": "exp < 0",
+    "replacement": "exp <= 0",
+    "reason": "String(number) never emits e+0 or e-0. Zero exponent is printed in ordinary decimal notation."
+  },
+  {
+    "file": "src/main/sources/engines/csv/values.ts",
+    "line": 41,
+    "column": 49,
+    "source": "/YYYY|DD|D|MM|M|[^YDM]+|./g",
+    "replacement": "/YYYY|DD|D|MM|M|[^YDM]|./g",
+    "reason": "Splitting the literal separators into individual characters yields the same concatenated escaped pattern on read and the same literal separator on write. YYYY, DD, D, MM and M take precedence at each position."
+  }
+]

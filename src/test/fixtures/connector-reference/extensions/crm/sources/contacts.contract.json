@@ -1,0 +1,15 @@
+{
+  "format": "xlsx",
+  "sheet": "Contacts",
+  "headerRow": 1,
+  "identifier": "email",
+  "fields": {
+    "name":          { "column": "Name",           "type": "text",   "required": true },
+    "email":         { "column": "Email",          "type": "text",   "required": true, "format": "email", "link": "mailto" },
+    "company":       { "column": "Company",        "type": "text" },
+    "status":        { "column": "Status",         "type": "choice", "required": true, "allowed": ["Lead", "Proposal", "Won", "Lost"] },
+    "lastContacted": { "column": "Last contacted", "type": "date" },
+    "dealValue":     { "column": "Deal value",     "type": "number", "min": 0 },
+    "tags":          { "column": "Tags",           "type": "list",   "separator": ", " }
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artifact</title>
+<style>
+  /* Before Tailwind runs: no flash of a different colour, the frame fills the viewer. */
+  html, body { margin: 0; height: 100%; background: var(--background, transparent); color: var(--foreground, inherit); }
+  body { overflow: auto; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #artifact-root { min-height: 100%; }
+</style>
+<script src="./tailwind.js"></script>
+<style type="text/tailwindcss">
+  @custom-variant dark (&:is(.dark *));
+
+  @theme inline {
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+  }
+
+  /* Shared with the extension kit. Use layout zoom on popup content only.
+     Radix measures the resulting wrapper in guest coordinates, so its anchor,
+     collision detection and submenu offsets continue to use the same units. */
+  :is([data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
+      [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"],
+      [data-slot="menubar-content"], [data-slot="menubar-sub-content"],
+      [data-slot="select-content"]) {
+    --guest-scale: var(--cooperate-canvas-zoom, 1);
+    zoom: calc(1 / var(--guest-scale));
+    min-width: min(8rem, calc((100vw - 8px) * var(--guest-scale)));
+    max-width: calc((100vw - 8px) * var(--guest-scale));
+    max-height: calc((100vh - 8px) * var(--guest-scale));
+    overflow: auto;
+  }
+
+  /* When neither side fits, Radix flips but still anchors to the pointer.
+     Shift just the excess back into the guest, in unzoomed wrapper pixels. */
+  [data-radix-popper-content-wrapper]:has(> [role="menu"][data-side="left"]) {
+    translate: max(0px, calc(100% - var(--radix-popper-available-width))) 0;
+  }
+  [data-radix-popper-content-wrapper]:has(> [role="menu"][data-side="right"]) {
+    translate: min(0px, calc(var(--radix-popper-available-width) - 100%)) 0;
+  }
+  :is([data-slot="select-content"], [data-slot="dropdown-menu-content"], [data-slot="menubar-content"]):is([data-side="top"], [data-side="bottom"]) {
+    translate: none;
+    max-height: calc(var(--radix-popper-available-height, 100vh) * var(--guest-scale));
+  }
+  [data-slot="select-content"] [data-radix-select-viewport] {
+    min-width: 0;
+    height: auto;
+  }
+
+  @layer base {
+    * { @apply border-border outline-ring/50; }
+    body { @apply bg-background text-foreground; }
+  }
+</style>
+<script type="module" src="./frame.js"></script>
+</head>
+<body>
+<div id="artifact-root"></div>
+</body>
+</html>

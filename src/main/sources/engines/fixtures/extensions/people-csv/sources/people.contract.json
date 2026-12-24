@@ -1,0 +1,33 @@
+{
+  "format": "csv",
+  "headerRow": 1,
+  "identifier": "email",
+  "fields": {
+    "name": {
+      "column": "name",
+      "type": "text",
+      "required": true
+    },
+    "email": {
+      "column": "email",
+      "type": "text",
+      "required": true,
+      "format": "email"
+    },
+    "company": {
+      "column": "company",
+      "type": "text"
+    },
+    "status": {
+      "column": "status",
+      "type": "choice",
+      "required": true,
+      "allowed": [
+        "Lead",
+        "Proposal",
+        "Won",
+        "Lost"
+      ]
+    }
+  }
+}

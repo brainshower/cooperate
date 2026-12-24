@@ -1,0 +1,3 @@
+# Encodings, BOMs and line endings are part of the corpus.
+*.csv -text
+*.tsv -text

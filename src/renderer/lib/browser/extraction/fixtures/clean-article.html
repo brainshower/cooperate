@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Observability That Earns Its Keep — Ledger Notes</title>
+  <meta name="description" content="Most teams buy observability and then pay twice: once for the vendor and once for the noise." />
+  <link rel="canonical" href="https://ledgernotes.example.com/blog/observability-that-earns-its-keep" />
+  <style>
+    .ad-slot { min-height: 250px; background: #eee; }
+    .site-nav a { color: #06c; }
+  </style>
+  <script>
+    window.dataLayer = window.dataLayer || []
+    window.dataLayer.push({ event: 'pageview', template: 'post' })
+  </script>
+</head>
+<body class="post-template">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="brand"><a href="/">Ledger Notes</a></div>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/archive">Archive</a></li>
+        <li><a href="/podcast">Podcast</a></li>
+        <li><a href="/sponsorship">Sponsor us</a></li>
+        <li><a href="/login">Sign in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="ad-slot ad-leaderboard">
+    <span class="ad-label">Advertisement</span>
+    <a href="https://ads.example.net/click?id=91827">Ship faster with Quantumdeploy — free for 30 days</a>
+  </div>
+
+  <main id="main">
+    <article id="article-body" class="post">
+      <h1>Observability That Earns Its Keep</h1>
+      <p class="byline">By <span class="author">Rosa Kellerman</span> · <time datetime="2026-03-04">4 March 2026</time> · 11 min read</p>
+
+      <p class="lead">Most teams buy observability twice. They pay the vendor, and then they pay again in the
+      hours engineers spend scrolling dashboards that never once told them what was broken.</p>
+
+      <figure>
+        <img src="/img/p99-by-service.png" alt="A dashboard showing p99 latency broken down by service" width="960" height="420" />
+        <figcaption>The dashboard everybody builds first, and nobody opens during an incident.</figcaption>
+      </figure>
+
+      <section class="chapter" id="chapter-cost">
+        <h2>The cost is not the invoice</h2>
+        <p>The invoice is legible. What is not legible is the <em>attention tax</em>: every alert that fires
+        without a matching decision trains the team to ignore the next one. Within a quarter you have a
+        system that pages reliably and gets ignored reliably, which is worse than no paging at all.</p>
+        <p>We measured this on one team over six weeks. Of 214 pages, 189 required no action. That ratio
+        is not a tuning problem. It is a <strong>design</strong> problem, and you cannot buy your way out of it.</p>
+        <blockquote>
+          <p>An alert that does not change what someone does in the next fifteen minutes is a log line
+          with delusions of grandeur.</p>
+        </blockquote>
+      </section>
+
+      <section class="chapter" id="chapter-slo">
+        <h2>Start from the promise, not the metric</h2>
+        <p>Pick the promise you actually made to the people using the thing. Then instrument that, and
+        nothing else, until it hurts. Our <a href="../glossary#slo">glossary entry on service level
+        objectives</a> covers the arithmetic; the harder part is political.</p>
+
+        <h3>What this looks like in practice</h3>
+        <p>Three questions, asked in this order:</p>
+        <ol>
+          <li>What does a user notice when this breaks?</li>
+          <li>How would we know it broke without being told?</li>
+          <li>Who decides, and what do they do about it?</li>
+        </ol>
+        <p>If question three has no answer, delete the alert. See also our earlier piece on
+        <a href="/blog/tracing-basics">tracing basics</a>, and the
+        <a href="https://sre.example.org/workbook/alerting">alerting chapter of the SRE workbook</a>.</p>
+      </section>
+
+      <section class="chapter" id="chapter-instrument">
+        <h2>Instrument narrowly, retain aggressively</h2>
+        <p>The default posture in most shops is the reverse: instrument everything, retain for thirty days,
+        and hope. Invert it. A narrow set of signals kept for eighteen months will answer questions a wide
+        set kept for a month cannot even be asked.</p>
+        <p>The signals worth that treatment are short:</p>
+        <ul>
+          <li>Request latency at the edge, by route, at p50 / p95 / p99</li>
+          <li>Error rate by route and by dependency</li>
+          <li>Queue depth and consumer lag for anything asynchronous</li>
+          <li>Saturation on the one resource you know you will run out of first</li>
+        </ul>
+        <p>Everything else is a debugging aid, and debugging aids belong in <code>DEBUG</code>-level logs
+        behind a flag, not in a time series you pay to keep forever.</p>
+        <p>Set <code>OTEL_TRACES_SAMPLER=parentbased_traceidratio</code> and move on with your life.</p>
+      </section>
+
+      <section class="chapter" id="chapter-close">
+        <h2>What earning its keep means</h2>
+        <p>An observability stack earns its keep when a person who was asleep ten minutes ago can find the
+        broken thing before the coffee is ready. That is the whole bar. It is not a dashboard count, it is
+        not a vendor tier, and it is emphatically not the number of metrics you emit per second.</p>
+      </section>
+
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1" height="1" class="pixel" />
+    </article>
+  </main>
+
+  <aside class="sidebar" aria-label="Secondary">
+    <section class="widget widget-related">
+      <h2>Related posts</h2>
+      <ul>
+        <li><a href="/blog/on-call-rotations-that-do-not-burn-people">On-call rotations that do not burn people</a></li>
+        <li><a href="/blog/the-runbook-nobody-reads">The runbook nobody reads</a></li>
+      </ul>
+    </section>
+    <section class="widget widget-newsletter">
+      <h2>Get Ledger Notes weekly</h2>
+      <p>One essay a week. No sponsored garbage.</p>
+      <form action="/subscribe" method="post">
+        <label for="nl-email">Email</label>
+        <input id="nl-email" type="email" name="email" />
+        <button type="submit">Subscribe</button>
+      </form>
+    </section>
+    <div class="ad-slot ad-rail">
+      <span class="ad-label">Advertisement</span>
+      <a href="https://ads.example.net/click?id=44112">Hire vetted contractors in 48 hours</a>
+    </div>
+  </aside>
+
+  <section id="comments" class="comments">
+    <h2>42 Comments</h2>
+    <ol class="comment-list">
+      <li class="comment">
+        <span class="comment-author">devops_dan</span>
+        <p>Disagree on retention. Thirty days is plenty if your incidents are short.</p>
+      </li>
+      <li class="comment">
+        <span class="comment-author">quietmaintainer</span>
+        <p>The 214 / 189 number matches what we saw almost exactly.</p>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="site-footer">
+    <p>© 2026 Ledger Notes Ltd. All rights reserved.</p>
+    <nav aria-label="Footer">
+      <a href="/privacy">Privacy policy</a>
+      <a href="/terms">Terms of service</a>
+      <a href="/rss">RSS</a>
+    </nav>
+  </footer>
+
+  <script src="/js/analytics.bundle.js" async></script>
+</body>
+</html>

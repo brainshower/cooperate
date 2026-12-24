@@ -1,0 +1,497 @@
+{
+  "id": "budget",
+  "name": "Budget",
+  "whenToUse": "Keeps a monthly budget workbook up to date: record spending against a category, change what's planned, add a category, and see what's left in each category and overall.",
+  "data": {
+    "recordKinds": {}
+  },
+  "sources": {
+    "budget": {
+      "title": "Budget sheet",
+      "meaning": "The Budget sheet of the user's budget workbook: one row per category, with what's planned, what's been spent so far, and notes, plus the monthly income from the Settings sheet. What's left is worked out from Planned and Spent.",
+      "kind": "spreadsheet",
+      "formats": [
+        "xlsx"
+      ],
+      "access": "read-write",
+      "contract": "sources/budget.contract.json"
+    }
+  },
+  "actions": {
+    "record-spending": {
+      "title": "Record spending",
+      "description": "Adds an amount to what's been spent in a category, and says what's left in it. Fails if there's no such category.",
+      "access": "write",
+      "uses": [
+        "budget"
+      ],
+      "inputs": {
+        "category": {
+          "type": "record",
+          "in": "budget",
+          "required": true,
+          "meaning": "The category the money was spent on, such as Groceries. Any case."
+        },
+        "amount": {
+          "type": "number",
+          "min": 0.01,
+          "required": true,
+          "meaning": "How much was spent, added to the category's Spent."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "budget",
+        "meaning": "The category after the change, with planned, spent, left (planned minus spent, negative when over) and over (yes when spent is more than planned)."
+      },
+      "errors": {
+        "not-found": "There's no category with that name in the budget."
+      },
+      "examples": [
+        {
+          "meaning": "Spending 20.00 on groceries adds it to what's spent",
+          "input": {
+            "category": "Groceries",
+            "amount": 20
+          },
+          "then": [
+            {
+              "record": "Groceries",
+              "fields": {
+                "spent": 332.4,
+                "planned": 450
+              }
+            },
+            {
+              "record": "Rent",
+              "fields": {
+                "spent": 1200
+              }
+            },
+            {
+              "value": {
+                "id": "Groceries",
+                "planned": 450,
+                "spent": 332.4,
+                "left": 117.6,
+                "over": false
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "The category can be typed in any case",
+          "input": {
+            "category": "eating out",
+            "amount": 12.35
+          },
+          "then": [
+            {
+              "record": "Eating out",
+              "fields": {
+                "spent": 183.55,
+                "notes": "Over: birthday dinner"
+              }
+            },
+            {
+              "value": {
+                "left": -33.55,
+                "over": true
+              }
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "Spending on a highlighted row keeps its look",
+          "input": {
+            "category": "Transport",
+            "amount": 3.5
+          },
+          "replace": {
+            "budget.xlsx": "budget-room-highlighted.xlsx"
+          },
+          "then": [
+            {
+              "record": "Transport",
+              "fields": {
+                "spent": 100,
+                "notes": "Monthly pass"
+              }
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "A category that isn't in the budget",
+          "input": {
+            "category": "Holidays",
+            "amount": 50
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "Nothing spent is not a spending",
+          "input": {
+            "category": "Groceries",
+            "amount": 0
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "change-planned": {
+      "title": "Change planned amount",
+      "description": "Sets what's planned for a category, replacing the old amount. What's been spent stays as it is. Fails if there's no such category.",
+      "access": "write",
+      "uses": [
+        "budget"
+      ],
+      "inputs": {
+        "category": {
+          "type": "record",
+          "in": "budget",
+          "required": true,
+          "meaning": "The category to change, such as Transport. Any case."
+        },
+        "planned": {
+          "type": "number",
+          "min": 0,
+          "required": true,
+          "meaning": "The new planned amount for the month."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "budget",
+        "meaning": "The category after the change, with planned, spent, left and over."
+      },
+      "errors": {
+        "not-found": "There's no category with that name in the budget."
+      },
+      "examples": [
+        {
+          "meaning": "Planning 150.00 for transport",
+          "input": {
+            "category": "Transport",
+            "planned": 150
+          },
+          "then": [
+            {
+              "record": "Transport",
+              "fields": {
+                "planned": 150,
+                "spent": 96.5
+              }
+            },
+            {
+              "record": "Utilities",
+              "fields": {
+                "planned": 180
+              }
+            },
+            {
+              "value": {
+                "left": 53.5,
+                "over": false
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Planning nothing for a category is allowed",
+          "input": {
+            "category": "Savings",
+            "planned": 0
+          },
+          "then": [
+            {
+              "record": "Savings",
+              "fields": {
+                "planned": 0,
+                "spent": 300
+              }
+            },
+            {
+              "value": {
+                "left": -300,
+                "over": true
+              }
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "A category that isn't in the budget",
+          "input": {
+            "category": "Holidays",
+            "planned": 100
+          },
+          "expect": "not-found",
+          "help": false
+        },
+        {
+          "meaning": "A planned amount below zero",
+          "input": {
+            "category": "Transport",
+            "planned": -5
+          },
+          "expect": "invalid-input",
+          "help": false
+        }
+      ]
+    },
+    "add-category": {
+      "title": "Add category",
+      "description": "Adds a category to the budget, with what's planned for it and, if any, what's been spent already. Fails if the category is already there, or if there's no free row under the list (something such as a total sits right under it).",
+      "access": "write",
+      "uses": [
+        "budget"
+      ],
+      "inputs": {
+        "category": {
+          "type": "text",
+          "required": true,
+          "meaning": "The new category's name, such as Gifts. It must not already be in the budget, in any case."
+        },
+        "planned": {
+          "type": "number",
+          "min": 0,
+          "required": true,
+          "meaning": "What's planned for the category this month."
+        },
+        "spent": {
+          "type": "number",
+          "min": 0,
+          "default": 0,
+          "meaning": "What's been spent in it already. Leave it out for nothing yet."
+        },
+        "notes": {
+          "type": "text",
+          "meaning": "A note for the Notes column, if any."
+        }
+      },
+      "returns": {
+        "type": "record",
+        "of": "budget",
+        "meaning": "The new category, with planned, spent, left and over."
+      },
+      "errors": {
+        "duplicate-category": "That category is already in the budget.",
+        "no-room": "There's no free row under the list: a total or notes sit right under it. Move them beside or above the list, or onto another sheet."
+      },
+      "examples": [
+        {
+          "meaning": "Adding a Gifts category with 200.00 planned",
+          "input": {
+            "category": "Gifts",
+            "planned": 200
+          },
+          "replace": {
+            "budget.xlsx": "budget-room.xlsx"
+          },
+          "then": [
+            {
+              "added": {
+                "category": "Gifts",
+                "planned": 200,
+                "spent": 0
+              }
+            },
+            {
+              "record": "Savings",
+              "fields": {
+                "planned": 300
+              }
+            },
+            {
+              "value": {
+                "left": 200,
+                "over": false
+              }
+            }
+          ]
+        },
+        {
+          "meaning": "Adding a category with spending and a note, on a file with a highlighted row",
+          "input": {
+            "category": "Gifts",
+            "planned": 200,
+            "spent": 45.99,
+            "notes": "Secret Santa"
+          },
+          "replace": {
+            "budget.xlsx": "budget-room-highlighted.xlsx"
+          },
+          "then": [
+            {
+              "added": {
+                "category": "Gifts",
+                "planned": 200,
+                "spent": 45.99,
+                "notes": "Secret Santa"
+              }
+            },
+            {
+              "record": "Transport",
+              "fields": {
+                "spent": 96.5
+              }
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "A new category gets the list's Left and % used formulas, and still counts in what's left",
+          "input": {
+            "category": "Gifts",
+            "planned": 80,
+            "spent": 95.5
+          },
+          "replace": {
+            "budget.xlsx": "budget-room.xlsx"
+          },
+          "then": [
+            {
+              "added": {
+                "category": "Gifts",
+                "planned": 80,
+                "spent": 95.5
+              }
+            },
+            {
+              "record": "Savings",
+              "fields": {
+                "planned": 300,
+                "spent": 300
+              }
+            },
+            {
+              "value": {
+                "left": -15.5,
+                "over": true
+              }
+            }
+          ],
+          "help": false
+        },
+        {
+          "meaning": "The totals sit right under the list in the file as it is",
+          "input": {
+            "category": "Gifts",
+            "planned": 200
+          },
+          "data": "as-is",
+          "expect": "no-room",
+          "help": false
+        },
+        {
+          "meaning": "A category that's already there, typed in another case",
+          "input": {
+            "category": "savings",
+            "planned": 100
+          },
+          "replace": {
+            "budget.xlsx": "budget-room.xlsx"
+          },
+          "expect": "duplicate-category",
+          "help": false
+        }
+      ]
+    },
+    "show-left": {
+      "title": "What's left",
+      "description": "Lists every category with what's planned, spent and left, most over budget first.",
+      "access": "read",
+      "uses": [
+        "budget"
+      ],
+      "inputs": {},
+      "returns": {
+        "type": "records",
+        "of": "budget",
+        "meaning": "Every category, most over budget first, then least left. Beside each: planned, spent, left (planned minus spent, negative when over) and over (yes when spent is more than planned)."
+      },
+      "examples": [
+        {
+          "meaning": "Eating out is over, so it comes first; Utilities has the most left",
+          "input": {},
+          "then": [
+            {
+              "result": [
+                {
+                  "id": "Eating out",
+                  "left": -21.2,
+                  "over": true
+                },
+                {
+                  "id": "Rent",
+                  "left": 0,
+                  "over": false
+                },
+                {
+                  "id": "Savings",
+                  "left": 0,
+                  "over": false
+                },
+                {
+                  "id": "Transport",
+                  "left": 23.5,
+                  "over": false
+                },
+                {
+                  "id": "Groceries",
+                  "left": 137.6,
+                  "over": false
+                },
+                {
+                  "id": "Utilities",
+                  "left": 180,
+                  "planned": 180,
+                  "spent": 0,
+                  "over": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "show-overall": {
+      "title": "Left overall",
+      "description": "Totals the whole budget: what's planned, spent and left across every category, what's left of the monthly income, and which categories are over.",
+      "access": "read",
+      "uses": [
+        "budget"
+      ],
+      "inputs": {},
+      "returns": {
+        "type": "object",
+        "meaning": "planned, spent and left across all categories (left is planned minus spent, negative when over); income, the monthly income from the Settings sheet, and leftOfIncome, income minus everything spent; and over, the categories that are over budget."
+      },
+      "examples": [
+        {
+          "meaning": "December: 2,400.00 planned, 2,080.10 spent, 319.90 left; 1,019.90 left of the 3,100.00 income",
+          "input": {},
+          "then": [
+            {
+              "value": {
+                "planned": 2400,
+                "spent": 2080.1,
+                "left": 319.9,
+                "income": 3100,
+                "leftOfIncome": 1019.9,
+                "over": [
+                  "Eating out"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "skills": []
+}

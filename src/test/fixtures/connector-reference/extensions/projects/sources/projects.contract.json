@@ -1,0 +1,37 @@
+{
+  "format": "xlsx",
+  "sheet": "Board",
+  "table": "Projects",
+  "identifier": "code",
+  "fields": {
+    "code": {
+      "column": "Code",
+      "type": "text",
+      "required": true
+    },
+    "name": {
+      "column": "Project",
+      "type": "text",
+      "required": true
+    },
+    "owner": {
+      "column": "Owner",
+      "type": "text"
+    },
+    "status": {
+      "column": "Status",
+      "type": "choice",
+      "required": true,
+      "allowed": [
+        "Planned",
+        "Active",
+        "Done"
+      ]
+    },
+    "due": {
+      "column": "Due",
+      "type": "date",
+      "required": true
+    }
+  }
+}

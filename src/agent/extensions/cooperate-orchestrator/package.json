@@ -1,0 +1,8 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}orchestrator",
+  "description": "Prompt mode that teaches the agent to orchestrate visible coding agents through the {{brand.pinned.cliCommand}} CLI.",
+  "private": true,
+  "pi": {
+    "extensions": ["./index.ts"]
+  }
+}

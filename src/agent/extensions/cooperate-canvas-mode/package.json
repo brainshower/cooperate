@@ -1,0 +1,8 @@
+{
+  "name": "{{brand.pinned.addonPrefix}}canvas-mode",
+  "description": "Canvas prompt mode for {{brand.name}}'s direct agent. Toggle with /canvas to use the bundled {{brand.pinned.cliCommand}} CLI skill.",
+  "private": true,
+  "pi": {
+    "extensions": ["./index.ts"]
+  }
+}

@@ -1,0 +1,45 @@
+[data-reading-area] {
+  font-size: 1rem;
+  background: var(--surface-0);
+}
+[data-reading-area] [data-pi-transcript] { position: relative; padding: 1.75em 0 1em; }
+[data-reading-area] [data-reading-column] {
+  margin-inline: auto;
+  max-width: var(--reading-column);
+}
+/* The next user row supplies the turn spacing, regardless of how the answer ends. */
+[data-reading-area] [data-pi-transcript] [data-message-role="user"] { margin-top: 3em; }
+[data-reading-area] [data-pi-transcript] [data-testid="answer-sources"] { margin-bottom: 0; }
+[data-reading-area] [data-question-composer] {
+  width: var(--reading-box);
+  margin-inline: auto;
+  padding: .5em 0 1.25em;
+}
+[data-reading-area] .agent-markdown {
+  font-size: 1rem;
+  line-height: 1.7;
+  letter-spacing: .005em;
+  color: var(--text-secondary);
+}
+[data-reading-area] .agent-markdown p { margin: 0 0 .875em; line-height: inherit; }
+[data-reading-area] .agent-markdown ul { padding-left: 1.375em; }
+[data-reading-area] .agent-markdown li { margin-block: .375em; line-height: inherit; }
+[data-reading-area] [data-testid="user-message-text"] {
+  font-size: .9375rem;
+  line-height: 1.55;
+  background: var(--surface-2);
+}
+[data-reading-area] .agent-markdown :is(pre, div:has(> table), div:has(> svg)) {
+  width: fit-content;
+  min-width: 100%;
+  max-width: var(--reading-wide);
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+[data-reading-area] :is([data-message-role="assistant"], [data-message-role="user"], .agent-markdown p) { position: relative; }
+[data-work-mark]:hover > span:first-child { background: var(--link) !important; }
+::highlight(chat-match) { background-color: var(--find-match); color: var(--text-primary); }
+::highlight(chat-current) { background-color: var(--find-current); color: var(--find-current-text); }
+[data-find-overlay] { display: contents; }
+[data-find-ring] { pointer-events: none; position: absolute; outline: 1px solid var(--find-current-ring); }

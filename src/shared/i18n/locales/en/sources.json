@@ -1,0 +1,351 @@
+{
+  "searchWorkItems": {
+    "wrongType": "wrong item type"
+  },
+  "runtimeSearch": {
+    "pathOutsideContent": "Path is outside searchable workspace content",
+    "symlinkPath": "Symlink paths are not searchable",
+    "symlinkManagementFolder": "Workspace management directory cannot be a symlink",
+    "unsafeManagementFolder": "Unsafe workspace management directory",
+    "symlinkSearchDatabase": "Workspace search database cannot be a symlink",
+    "binaryFile": "File is binary",
+    "sectionUnknown": "Unknown section: {{section}}",
+    "chatWithoutOutline": "A chat has no outline",
+    "transcriptMissing": "no transcript",
+    "chatUnavailable": "Chat not available",
+    "limitRange": "limit must be an integer between 1 and 1000",
+    "invalidCursor": "Invalid cursor",
+    "invalidRegex": "Invalid regex: {{detail}}",
+    "queryRequired": "Query must not be empty",
+    "invalidMode": "Invalid search mode"
+  },
+  "records": {
+    "kindsWrong": "The record kinds aren't declared right: {{reason}}.",
+    "notRecordFile": "not a record file",
+    "noId": "it has no id",
+    "noKind": "it has no kind",
+    "cantOpen": "it can't be opened",
+    "notRecordFileBecause": "not a record file: {{reason}}",
+    "sameId": "it has the same id ({{id}}) as {{files}}",
+    "createdChangedBeforeUndo": "The created record changed before undo.",
+    "unknownKind": "unknown kind {{kind}}",
+    "notAField": "not a field of this kind",
+    "planNotList": "The plan for own records must be a list of steps.",
+    "cantHold": "{{id}}: {{field}} holds a value its record file can't keep as it is.",
+    "halfCharacter": "{{id}}: {{field}} holds half of a character, which a file can't hold.",
+    "unknownStep": "Unknown step {{op}}.",
+    "noSuchKind": "There's no record kind {{kind}}.",
+    "badId": "\"{{id}}\" can't be a record id: use letters, digits, - and _.",
+    "deviceName": "\"{{id}}\" can't be a record id: Windows keeps that name for a device.",
+    "idTooLong": "A record id can be at most {{max}} characters; this one has {{length}}.",
+    "alreadyThere": "There's already a record {{id}}.",
+    "keptByApp": "{{field}} is kept by {{appName}} and can't be set.",
+    "nameRecord": "Name the record to change.",
+    "sameIdTwice": "Two record files have the id {{id}}, so it doesn't say which record to change. Fix the files first.",
+    "noRecord": "There's no record {{id}}.",
+    "wrongKind": "{{id}} is a {{kind}}, not a {{expected}}.",
+    "breakRules": "The change would break the records' rules.",
+    "changedWhileWriting": "The records changed while they were being written. Read them again and retry.",
+    "changedBeforeRemoval": "The record changed before removal.",
+    "writeFailedNothingChanged": "The records couldn't be written ({{reason}}). Nothing was changed.",
+    "writeFailedSomeChanged": "The records couldn't be written ({{reason}}). Some records may have changed: check them.",
+    "changedAfterWrite": "The records changed after they were written, so they weren't put back.",
+    "kinds": {
+      "notASet": "they must be a set of kinds",
+      "badName": "\"{{name}}\" can't be a kind's name: use letters, digits, - and _",
+      "noFields": "{{name}} has no fields",
+      "keptByApp": "{{name}}.{{field}} is kept by {{appName}}",
+      "needsType": "{{name}}.{{field}} needs a type: one of {{types}}",
+      "choiceWithoutList": "{{name}}.{{field}} is a choice with no list of allowed values",
+      "boundNotNumber": "{{name}}.{{field}}'s {{bound}} must be a number"
+    },
+    "field": {
+      "required": "required",
+      "notOneOf": "not one of {{allowed}}",
+      "outOfRange": "out of range",
+      "notDate": "not a date",
+      "notText": "not text",
+      "notYesNo": "not yes or no",
+      "notList": "not a list",
+      "notReference": "not a valid reference"
+    }
+  },
+  "files": {
+    "missing": "{{file}} isn't there.",
+    "unreadable": "{{file}} can't be opened. Allow {{appName}} to read it, then try again.",
+    "linked": "{{file}} has another name linked to it on this disk, so {{appName}} can't change it safely.",
+    "openElsewhere": "{{file}} is open in another app. Close it there, then try again.",
+    "readOnly": "{{file}} is read-only. Allow changes to it, then try again."
+  },
+  "recovery": {
+    "unfinished": "A change to its records was never finished, and couldn't be put back."
+  },
+  "undo": {
+    "expired": "That change is no longer available to undo.",
+    "reconnect": "Reconnect the original data source to undo this change.",
+    "untested": "Run connector tests before writing to this source.",
+    "readOnly": "This data source is connected read-only.",
+    "folderGone": "The original folder is no longer connected.",
+    "fileMismatch": "The file no longer matches the connected data source.",
+    "recordChangedBeforeSnapshot": "The record changed before its working snapshot.",
+    "changedBetweenSteps": "The file changed between steps of this action.",
+    "laterEdit": "A source changed after this write. Undo would overwrite a later edit.",
+    "snapshotMismatch": "The working snapshot no longer matches the original file.",
+    "sourceMoved": "The source moved while waiting to undo.",
+    "restoredDiffers": "The restored file differs from its working snapshot.",
+    "serverChangesRemain": "Local changes were undone. Changes made on the server remain.",
+    "notPutBack": "Some sources could not be put back after undo failed."
+  },
+  "formats": {
+    "needsFormat": "This source needs its declared file format.",
+    "numbers": "{{appName}} can't read Numbers files. In Numbers, choose File ▸ Export To ▸ Excel…, then choose the exported file.",
+    "accepts": "{{title}} accepts {{formats}} files.",
+    "chooseFolder": "Choose a folder of Markdown files.",
+    "noParser": "The installed document parser is missing.",
+    "notWorkbook": "{{file}} can't be read as an Excel workbook",
+    "notDeclared": "{{file}} couldn't be read as the declared source.",
+    "documentReadOnly": "Document sources are read-only.",
+    "chooseNewFormat": "Choose an XLSX or CSV file to create.",
+    "headersEncoding": "The headers cannot be written in the selected encoding.",
+    "newFileRows": "The new file has rows in it.",
+    "exists": "{{file}} is already there. Choose another name."
+  },
+  "metadata": {
+    "parts": {
+      "owner": "owner",
+      "group": "group",
+      "permissions": "permissions",
+      "xattrs": "tags and other extended attributes",
+      "flags": "file flags (such as hidden)",
+      "creationDate": "creation date",
+      "exactCreationDate": "exact creation date"
+    },
+    "changed": {
+      "exactCreationDate": "{{file}} couldn't be changed because this file system cannot preserve its exact creation date.",
+      "notKept": "{{file}} couldn't be changed because {{appName}} couldn't keep its {{parts, list}}.",
+      "flush": "{{file}} couldn't be changed because its copy couldn't be saved to the disk.",
+      "unknown": "{{file}} couldn't be changed because {{appName}} couldn't keep its permissions, tags or creation date."
+    },
+    "putBack": {
+      "exactCreationDate": "{{file}} couldn't be put back because this file system cannot preserve its exact creation date.",
+      "notKept": "{{file}} couldn't be put back because {{appName}} couldn't keep its {{parts, list}}.",
+      "flush": "{{file}} couldn't be put back because its copy couldn't be saved to the disk.",
+      "unknown": "{{file}} couldn't be put back because {{appName}} couldn't keep its permissions, tags or creation date."
+    }
+  },
+  "answers": {
+    "provideFiles": "Provide source IDs and the paths chosen in the file questions.",
+    "provideServer": "Provide the server selection from the setup question.",
+    "askServer": "Ask the user to choose the server and data for {{title}}.",
+    "unknownSource": "Unknown source or invalid path for {{id}}",
+    "askFile": "Ask the user to choose {{title}} in a file question."
+  },
+  "customProof": {
+    "byteCheckMissed": "The byte-for-byte check missed {{mistake}} planted in the connector's round trip.",
+    "checkMissed": "The write check missed {{mistake}} planted in the connector's output. Make the connector's reader read every record and field as the file has them.",
+    "probeFailed": "The connector's test change to {{record}}, which keeps its values as they are, failed the write check: {{reason}}",
+    "notPlanted": "The connector couldn't be tested with {{mistake}}: {{reason}}",
+    "sameOutput": "its writer ignored the change it was given",
+    "needsRecords": "Testing the connector needs at least two records that differ. Add made-up rows in sources/{{id}}.test-rows.json.",
+    "mistakes": {
+      "extraByte": "an extra byte",
+      "truncated": "truncated output",
+      "changedValue": "a changed value in a record it wasn't asked to change",
+      "droppedRecord": "a dropped record",
+      "reorderedField": "a reordered field"
+    },
+    "needsFileSource": "A custom file writer requires a file source.",
+    "includeFile": "Include a representative file for {{id}} in test-files/."
+  },
+  "suggestion": {
+    "renamed": "the same file, renamed",
+    "sameContents": "the same contents",
+    "columnsMatch": "its columns match",
+    "contractMatches": "its contract matches"
+  },
+  "folder": {
+    "linkEntry": "This entry is a link or a special file.",
+    "becameLink": "The file changed into a link.",
+    "unreadable": "The file could not be read: {{reason}}",
+    "readOnly": "The Markdown folder is read-only."
+  },
+  "folderUndo": {
+    "notRegular": "{{file}} is no longer a regular file.",
+    "changedAfterWrite": "{{file}} changed after this write.",
+    "createdByOther": "{{file}} was created by another writer."
+  },
+  "hold": {
+    "busy": "{{file}} is busy. Try again in a moment."
+  },
+  "registry": {
+    "locate": "Locate the data source before using it."
+  },
+  "positions": {
+    "changedWhileChecking": "The source changed while its problem rows were being checked.",
+    "onlyReported": "Only positions reported by a source check may be changed. Refresh the source first.",
+    "changedSinceReported": "The source changed since its problem rows were reported. Refresh it before repairing a position.",
+    "notReported": "The source check did not report this position."
+  },
+  "safeWrite": {
+    "badEnding": "A source copy can't end in {{ending}}.",
+    "newNotDurable": "The new file {{file}} could not be made durable.",
+    "changedSinceRead": "{{file}} changed since it was read.",
+    "notDurableNorRestored": "The change to {{file}} could not be made durable or safely restored.",
+    "notDurableRestored": "The change to {{file}} could not be made durable. The previous contents were restored.",
+    "copyChanged": "The copy changed after it was checked.",
+    "writerStopped": "The write stopped before it finished.",
+    "quitting": "{{appName}} is quitting, so this change wasn't made."
+  },
+  "sideFiles": {
+    "unsafe": "Side data must stay in the workspace with this item.",
+    "decisionsOutside": "Field decisions must be in the installed extension.",
+    "unknownLayout": "The side file has an unknown layout.",
+    "badRow": "The side file has a missing or repeated identifier, or an invalid row.",
+    "needsIdentifier": "An item-side update requires a stable source identifier.",
+    "invalidField": "Invalid side field or value: {{field}}",
+    "spreadsheetChanged": "The spreadsheet changed after the side fields were read.",
+    "orphanRow": "The side file has a row whose identifier is missing from the source.",
+    "undeclaredSource": "The action did not declare {{id}} as a source.",
+    "fieldsNeedIdentifier": "Side fields require a stable source identifier.",
+    "needsOneRow": "A side-field update needs exactly one source row with this identifier."
+  },
+  "placeholder": {
+    "downloadingFrom": "{{file}} is still downloading from {{service}}…",
+    "downloading": "{{file}} is still downloading…",
+    "notDownloaded": "{{file}} couldn't be downloaded. Try again, or open it once in its app.",
+    "services": {
+      "icloud": "iCloud Drive",
+      "googleDrive": "Google Drive",
+      "oneDrive": "OneDrive",
+      "dropbox": "Dropbox"
+    }
+  },
+  "health": {
+    "chooseFile": "Choose the source file before connecting it."
+  },
+  "actions": {
+    "putBack": "Everything already written was put back.",
+    "couldNotRestore": "Could not restore {{sources}}.",
+    "diskFull": "The disk has no space for this change. Free some space and try again.",
+    "sourceGone": "The data source {{source}} is no longer connected.",
+    "connectedReadOnly": "{{source}} is connected read-only. Change it in Data sources…",
+    "noAction": "{{extension}} has no action {{name}}",
+    "noValueList": "{{input}}: no list of values at {{from}}",
+    "inputsNotObject": "Inputs must be an object.",
+    "unknownSource": "{{input}}: unknown source {{source}}",
+    "notInSource": "There's no {{value}} in {{source}}.",
+    "changedWhileReading": "A source changed while the action was reading it.",
+    "changedItself": "{{name}} changed {{sources}} itself instead of returning a plan. Nothing it planned was written.",
+    "planNotObject": "{{name}} returned a plan that isn't an object of sources",
+    "planNotList": "{{name}}: the plan for {{source}} isn't a list of steps",
+    "stepNoOp": "{{name}}: a step for {{source}} has no op add, set or remove",
+    "readPlannedWrites": "{{name}} is a read action but planned writes",
+    "undeclaredWrite": "{{name}} wrote to {{source}}, which it doesn't declare in uses",
+    "unconnectedWrite": "{{name}} wrote to {{source}}, which isn't connected",
+    "unplannedChange": "{{source}}: changed {{unplanned}} not in the plan; planned {{missing}} not changed",
+    "sourceReadOnly": "{{source}} is read-only.",
+    "skippedSnapshot": "{{source}}: the connector skipped the working snapshot",
+    "writtenDiffers": "{{source}}: what was written differs from what was checked ({{records}})",
+    "neverChecked": "{{source}}: the write was never checked",
+    "breaksContract": "{{source}} breaks its contract after the write",
+    "dryRunUnchecked": "{{source}}: the dry-run copy was never checked",
+    "cantPutBack": "{{source}} can't be put back"
+  },
+  "batch": {
+    "needsLine": "A batch needs at least one line of JSON.",
+    "noSuchAction": "There is no such action: {{name}}",
+    "inputNotObject": "The input must be a JSON object.",
+    "changedWhileChecking": "A source changed while the batch was being checked.",
+    "undeclaredSource": "A batch changed an undeclared source.",
+    "sourceEdited": "A batch source was edited.",
+    "writtenDiffers": "The written batch differs from its checked copy.",
+    "lineFailed": "Line {{line}}: {{message}}"
+  },
+  "server": {
+    "notUndoable": "Changes made on the server cannot be undone here.",
+    "restored": "Restored {{sources}}.",
+    "notConfirmed": "Could not confirm restoration of {{sources}}.",
+    "historyFailed": "Could not update the local change history: {{reason}}",
+    "changesRemain": "Changes made on the server remain.",
+    "notConnected": "{{title}} is not connected.",
+    "notUndoableChange": "This change was made on the server and cannot be undone here.",
+    "notUsed": "This action does not use a server source named {{source}}.",
+    "toolNotDeclared": "{{title}} does not declare {{tool}}.",
+    "argumentsNotObject": "The arguments for {{tool}} must be an object.",
+    "unreachable": "{{title}} cannot be reached.",
+    "invalidSource": "Invalid server source",
+    "planNotList": "The server plan must be a list.",
+    "readOnly": "This server source is read-only.",
+    "writeNotDeclared": "The server write tool or arguments were not declared."
+  },
+  "item": {
+    "readOnly": "This item is read-only.",
+    "notCreated": "{{file}} hasn't been created yet.",
+    "cantFind": "{{extension}} can't find {{file}}. Locate it in {{extension}}.",
+    "connectedReadOnly": "{{title}} is connected read-only. Change it in Data sources…",
+    "untested": "{{title}} hasn't passed its connector tests. Run its examples before writing.",
+    "contractOutside": "The contract is outside the installed extension.",
+    "noAction": "{{extension}} has no action {{name}}.",
+    "otherRecordKind": "A plan for {{kind}} cannot change a different record kind."
+  },
+  "sandbox": {
+    "ruleReadOnly": "Rule data is read-only.",
+    "ruleWrote": "A rule tried to change read-only source data.",
+    "actionBareImport": "Actions may only import installed extension modules.",
+    "actionOutside": "The action module must be inside the installed extension.",
+    "actionTimedOut": "The extension action timed out.",
+    "actionStopped": "The extension action stopped.",
+    "actionOutOfMemory": "The extension action {{action}} was stopped because it used too much memory.",
+    "rulesOutOfMemory": "The extension's rules for {{source}} were stopped because they used too much memory.",
+    "badToolRequest": "The tool request was malformed.",
+    "actionReturnedNothing": "The extension action returned nothing.",
+    "didNotStart": "The sandbox did not start.",
+    "stoppedWhileStarting": "The sandbox stopped while starting.",
+    "noImports": "Imports are not allowed here.",
+    "badEncoding": "Unsupported or invalid byte encoding.",
+    "invalidUrl": "Invalid URL",
+    "upgradeUnreadable": "the upgrade module could not be read: {{reason}}",
+    "syntaxError": "syntax error",
+    "upgradeReturnedNothing": "the upgrade returned nothing",
+    "upgradeFailed": "the upgrade failed"
+  },
+  "examples": {
+    "expectedStep": "Expected {{step}}",
+    "fileOutside": "The example file must be inside the installed extension.",
+    "chooseFile": "Choose a file for {{title}}",
+    "readChangedSample": "Reading a source changed the sample.",
+    "rowMissing": "A row was missing from both the read result and the list of problems.",
+    "readTestFailed": "{{title}} — read test: {{reason}}",
+    "replacementName": "The replacement must name a file in test-files/.",
+    "fixtureKind": "The example fixture must be the same kind of file or folder as its source.",
+    "expectedGot": "Expected {{expected}}, got {{got}}",
+    "failedActionChanged": "The failed action changed the copy.",
+    "exampleFailed": "{{action}} — {{meaning}}: {{reason}}",
+    "privateFolder": "The example copies need a private temporary folder."
+  },
+  "writeWorker": {
+    "noSession": "The write had already ended in the background.",
+    "noMethod": "The source can't do that.",
+    "noCopy": "The prepared copy had already been used or thrown away.",
+    "nothingToPutBack": "There was nothing to put back.",
+    "noAnswer": "The write stopped answering before it finished.",
+    "nothingToAnswer": "The write asked a question nothing was waiting to answer."
+  },
+  "sheets": {
+    "notWorkbook": "{{file}} isn't an Excel workbook (.xlsx), so it has no sheets to compare.",
+    "headerRow": "The header row is a whole number, 1 or more.",
+    "notChosen": "{{file}} isn't a file the user chose. Ask for it with a file question first.",
+    "unknownSource": "{{name}} has no source {{source}}.",
+    "notConnected": "{{title}} isn't connected to a file yet.",
+    "notOnSheet": "{{title}} isn't a list on a named sheet of an Excel workbook, so another sheet can't stand in for it.",
+    "missing": "{{file}} can't be found where it was.",
+    "panel": "An extension's panel can't look at or choose a workbook's sheets; the user does, in the panel's notices.",
+    "unavailable": "A workbook's sheets can't be looked at here.",
+    "fileOrSource": "Give a file, or an item and its source, not both.",
+    "whichWorkbook": "Give an item and its source (--source), or a workbook the user chose (--file).",
+    "headerWhole": "header is the row the column headings are on: a whole number, 1 or more.",
+    "givePath": "the workbook's path",
+    "giveSource": "the source's id",
+    "giveSheet": "the sheet to switch to"
+  }
+}

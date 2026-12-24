@@ -1,0 +1,42 @@
+.dictation-host { position:fixed; left:50%; transform:translateX(-50%); z-index:60; max-width:92%; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:10px; }
+.dictation-host > * { pointer-events:auto; }
+.dictation-pill { --dictation-mode:var(--voice-dictate); display:inline-flex; font-size:12.5px; align-items:center; height:32px; max-width:100%; padding:8px 14px 8px 11px; gap:9px; border-radius:999px; background:color-mix(in srgb,var(--surface-2) 97%,transparent); border:1px solid color-mix(in srgb,var(--dictation-mode) 55%,transparent); box-shadow:0 0 0 3px color-mix(in srgb,var(--dictation-mode) 12%,transparent),0 12px 34px rgba(0,0,0,.6); white-space:nowrap; }
+.dictation-label { color:var(--dictation-mode); text-transform:uppercase; font-size:9.5px; font-weight:750; letter-spacing:.7px; }
+.dictation-dot { flex-shrink:0; width:10px; height:10px; border-radius:50%; background:var(--voice-recording); box-shadow:0 0 0 4px color-mix(in srgb,var(--voice-recording) 22%,transparent); }
+.dictation-level { display:flex; align-items:center; gap:2px; width:73px; height:14px; }
+.dictation-level > span { width:3px; flex-shrink:0; border-radius:2px; background:var(--text-primary); opacity:.8; }
+/* Build Spec C-10: words as you speak with no cursor — one line, the latest words, cut at the start; the pill stays ≤ 620px and 32px high. */
+.dictation-pill.has-words { max-width:min(100%,620px); }
+.dictation-words { min-width:0; max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:left; font-size:12.5px; color:var(--text-secondary); }
+.dictation-words > bdi { unicode-bidi:isolate; }
+.dictation-timer { font-size:11px; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color:var(--text-secondary); }
+.dictation-pill button { display:flex; align-items:center; gap:5px; padding:3px 8px; border-radius:6px; border:1px solid var(--border-strong); background:color-mix(in srgb,black 25%,transparent); font-size:10.5px; color:var(--text-primary); }
+/* DGAP-012 (ruling B): light themes raise the Cancel on surface-0; hover darkens it. */
+:root[data-theme="light"] .dictation-pill button { background:color-mix(in srgb,var(--surface-0) 70%,transparent); }
+:root[data-theme="light"] .dictation-pill button:hover { background:var(--surface-hover-strong); }
+.dictation-pill kbd { padding:0 5px; margin-left:4px; border-radius:6px; background:var(--surface-3);
+  border:1px solid var(--border-subtle); border-bottom-width:2px; font-family:inherit; font-size:9.5px;
+  font-weight:400; color:var(--text-secondary); }
+.dictation-pill.is-empty { border-color:var(--border-strong); box-shadow:0 12px 34px rgba(0,0,0,.6); color:var(--text-primary); font-size:12.5px; }
+.dictation-pill.is-empty svg { color:var(--text-muted); }
+.dictation-pill.is-processing { height:auto; min-height:32px; white-space:normal; pointer-events:none; color:var(--text-primary); }
+:root[data-theme="light"] .dictation-pill.is-processing { box-shadow:0 0 0 3px color-mix(in srgb,var(--dictation-mode) 12%,transparent),0 6px 16px rgba(0,0,0,.18); }
+.dictation-pill.is-processing svg { color:var(--dictation-mode); }
+.dictation-popup { width:420px; max-width:100%; border-radius:12px; border:1px solid var(--border-strong); background:var(--surface-3); box-shadow:0 18px 44px rgba(0,0,0,.6); overflow:hidden; color:var(--text-primary); }
+.dictation-popup-title { display:flex; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--border-subtle); font-size:12px; font-weight:600; }
+.dictation-popup-title > svg { color:var(--voice-dictate); }
+.dictation-popup-title button { margin-left:auto; color:var(--text-muted); }
+.dictation-popup-body { padding:11px 13px; white-space:pre-wrap; overflow:auto; max-height:240px; font-size:13px; line-height:1.55; background:var(--surface-2); overflow-wrap:anywhere; }
+.dictation-popup-failure { border-top:1px solid var(--border-subtle); }
+.dictation-popup-body svg { display:inline; margin-right:6px; color:var(--status-failed); }
+.dictation-popup-footer { display:flex; gap:8px; padding:8px 12px; font-size:11px; color:var(--text-muted); }
+.dictation-popup-footer button { display:flex; align-items:center; gap:5px; padding:5px 10px; border-radius:6px; border:1px solid transparent; }
+.dictation-popup-footer .dictation-primary { border-color:rgb(var(--agent-rgb) / .45); background:rgb(var(--agent-rgb) / .2); color:var(--text-primary); }
+.dictation-copy { margin-left:auto; }
+.dictation-popup button:focus-visible,.dictation-pill button:focus-visible { outline:2px solid var(--voice-dictate); outline-offset:2px; }
+.dictation-popup button:disabled { opacity:.45; }
+.cate-dictation-inserted { background:color-mix(in srgb,var(--voice-dictate) 14%,transparent); border-radius:3px; }
+.cate-dictation-field { box-shadow:0 0 0 2px color-mix(in srgb,var(--voice-dictate) 55%,transparent) !important; }
+/* DGAP-017: a box that hosts the ring (the agent chat box) keeps its own shadow under the ring. */
+[data-dictation-ring-host].cate-dictation-field { box-shadow:0 0 0 2px color-mix(in srgb,var(--voice-dictate) 55%,transparent),0 6px 20px -8px var(--shadow-node) !important; }
+::highlight(cate-dictation) { background:color-mix(in srgb,var(--voice-dictate) 14%,transparent); }

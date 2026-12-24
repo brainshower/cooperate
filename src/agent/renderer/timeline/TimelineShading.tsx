@@ -1,0 +1,59 @@
+import { createContext, useLayoutEffect, useRef, type ReactNode } from 'react'
+import type { ChatTimelineFile } from '../../../shared/timeline'
+
+export const timelineColor = (index: number) => 'var(--timeline-' + (index % 6 + 1) + ')'
+
+export function tint(index: number, active: boolean, part = false) {
+  const color = timelineColor(index)
+  const mix = (amount:number) => 'color-mix(in srgb, ' + color + ' ' + amount + '%, transparent)'
+  return {
+    backgroundColor: part ? mix(active ? 10 : 4) : active ? mix(16) : undefined,
+    // Preserve the keyboard ring alongside the timeline stripe.
+    boxShadow: (part ? '' : 'var(--tw-ring-shadow, 0 0 transparent), ') + 'inset 3px 0 0 ' + (active ? color : mix(75)),
+  }
+}
+
+interface Selection {
+  data?: ChatTimelineFile
+  active: number
+  onActive: (index: number) => void
+}
+
+export const TimelineContext = createContext<Selection>({ active: -1, onActive: () => {} })
+
+export function TimelineShading({ data, active, onActive, children, turns }: Selection & { children: ReactNode[]; turns: number[] }) {
+  const first = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const transcript = first.current?.closest<HTMLElement>('[data-pi-transcript]')
+    if (!transcript) return
+    const follow = () => {
+      const top = transcript.getBoundingClientRect().top
+      const parts = [...transcript.querySelectorAll<HTMLElement>('[data-timeline-part]')]
+      const current = parts.findLast(part => part.getBoundingClientRect().top <= top + 1) ?? parts[0]
+      if (current) onActive(Number(current.dataset.timelinePart))
+    }
+    transcript.addEventListener('scroll', follow)
+    return () => transcript.removeEventListener('scroll', follow)
+  }, [onActive, data, turns.length])
+  if (!data?.entries.length) return <>{children}</>
+  const groups: ReactNode[] = []
+  let current = -1
+  let rows: ReactNode[] = []
+  for (const [i, row] of children.entries()) {
+    const turn = turns[i]
+    const part = turn > data.sentThrough ? -1 : data.entries.findLastIndex(entry => entry.start <= turn)
+    if (part < 0) {
+      current = -1
+      groups.push(row)
+      continue
+    }
+    if (current !== part) {
+      rows = []
+      current = part
+      groups.push(<div key={data.entries[part].id + '-' + i} data-timeline-part={part} ref={part === 0 ? first : undefined}
+        className="space-y-3" style={{ ...tint(part, active === part, true), margin:'0 -20px 10px', padding:'16px 20px 6px', borderRadius:12 }}>{rows}</div>)
+    }
+    rows.push(row)
+  }
+  return <>{groups}</>
+}
