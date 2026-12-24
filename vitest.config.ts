@@ -64,6 +64,11 @@ export default defineConfig({
     // in beforeEach. (expect.requireAssertions follows once the tests that assert nothing
     // at run time are fixed: the unit test review plan, §4.4.)
     restoreMocks: true,
+    // A hosted CI runner is several times slower than a developer's computer, and a
+    // test that times out partway leaves its module mocks to the next one. CI gets
+    // more time; here the defaults (5 s and 10 s) still flag a slow test early.
+    testTimeout: process.env.CI ? 20_000 : 5_000,
+    hookTimeout: process.env.CI ? 30_000 : 10_000,
     unstubGlobals: true,
     unstubEnvs: true,
     setupFiles: ['src/test/localStorageShim.ts', 'src/test/i18nSetup.ts', 'src/renderer/drag/__tests__/setup.ts'],
