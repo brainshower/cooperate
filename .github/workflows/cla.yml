@@ -1,0 +1,42 @@
+name: CLA
+
+# Asks each contributor to sign the Individual Contributor License Agreement
+# (docs/cla/individual.md) on their first pull request, as CONTRIBUTING.md
+# describes. A contributor signs once, by commenting the sentence the check
+# asks for; signatures are kept in signatures/cla.json on the cla-signatures
+# branch, which must stay unprotected so the check can write to it.
+#
+# pull_request_target runs this file as it is on main, never a pull request's
+# copy, and nothing here checks out or runs pull request code.
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, closed, synchronize]
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  cla:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check signatures
+        if: >-
+          github.event_name == 'pull_request_target' ||
+          (github.event.issue.pull_request &&
+           (github.event.comment.body == 'recheck' ||
+            github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'))
+        # v2.6.1
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          path-to-document: https://github.com/planoramadesign/cooperate/blob/main/docs/cla/individual.md
+          path-to-signatures: signatures/cla.json
+          branch: cla-signatures
+          allowlist: brainshower,*[bot]
