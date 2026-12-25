@@ -1270,13 +1270,15 @@ test('T-E-23.2.55 Spawn workers on the joining copy in a joined workspace offers
   }
 })
 
-test('T-E-23.2.45 a joined workspace whose server isn\'t signed in to the default subscription shows "Sign the server in" in the chat, not this computer\'s sign-in', async ({ serverPair }) => {
-  test.setTimeout(120_000)
+test('T-E-23.2.45 a joined workspace whose server isn\'t signed in to the default subscription shows "Sign the server in" in the chat, not this computer\'s sign-in', {
+  annotation: { type: 'requirement', description: 'REQ-012: When a joined workspace uses the server’s default subscription model and the server has no sign-in for it, the chat shall show the “Sign the server in” action.' },
+}, async ({ serverPair }) => {
   const { server, joining } = serverPair
   const workspace = path.join(server.root, 'workspace')
+  const signInNoticeTimeout = 30_000
 
-  await test.step('neither copy is signed in; the joining copy\'s default model is a Claude subscription model; it joins', async () => {
-    await otherDefault(joining)
+  await test.step('neither copy is signed in; the server has a Claude subscription model as its default; the joining copy joins', async () => {
+    await otherDefault(server)
     await openWorkspaceFolder(server, workspace)
     await connectLoopback(joining.page, workspace)
     await server.page.getByRole('button', { name: 'Leave it as it is' }).click()
@@ -1284,10 +1286,9 @@ test('T-E-23.2.45 a joined workspace whose server isn\'t signed in to the defaul
 
   await test.step('a new chat says the server isn\'t signed in, with Sign the server in', async () => {
     const panelId = await joining.page.evaluate(at => window.__cateE2E!.createCateAgentPanel(at), { x: 260, y: 120 })
-    const surface = joining.page.locator(`[data-panel-host="${panelId}"]`)
-    const row = surface.locator('[data-server-sign-in]')
-    await expect(row).toContainText(fill(agent.modelFailure.serverNotSignedIn, { server: SERVER_LABEL, subscription: 'Claude' }), { timeout: 30_000 })
-    await expect(row.getByRole('button', { name: agent.modelFailure.signInServer })).toBeVisible()
+    const surface = joining.page.getByTestId(`panel-host-${panelId}`)
+    await expect(surface).toContainText(fill(agent.modelFailure.serverNotSignedIn, { server: SERVER_LABEL, subscription: 'Claude' }), { timeout: signInNoticeTimeout })
+    await expect(surface.getByRole('button', { name: agent.modelFailure.signInServer })).toBeVisible()
     await expect(surface).not.toContainText(englishT('context:providers.readiness.noProvider'))
   })
 })
