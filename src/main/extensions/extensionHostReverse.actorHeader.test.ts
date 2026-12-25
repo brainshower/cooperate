@@ -67,7 +67,7 @@ vi.mock('../journal/captureRuntime', () => ({
   recordJournalEvent: journal.record,
   saveJournalFlag: journal.flag,
 }))
-vi.mock('../../cateAgent/main/codingManager', () => ({ codingManager: {
+vi.mock('../../agent/main/codingManager', () => ({ codingManager: {
   disposeWorkersForHost, journalBashContext: journal.bash, callerForPanel: journal.callerForPanel,
 } }))
 const approveJournalRun = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => 'allow-once'))
