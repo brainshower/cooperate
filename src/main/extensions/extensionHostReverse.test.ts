@@ -126,7 +126,6 @@ import { cateAgentEndpointKey, HUMAN_PROCESS_SESSION_KEY } from '../../shared/ac
 import { encodePromptedText, type ContextEnvelope } from '../../shared/contextCapture'
 import { VoiceSelectionDelivery } from '../voice/voiceSelection'
 import { BRAND } from '../../shared/brand'
-import { swappedBrandModule, SWAPPED_PINNED } from '../../test/brandSwap'
 import { panelWriteHistory, recordHumanPanelWrite } from '../panelWriteHistory'
 import { actorWouldSeePanel } from '../panelVisibility'
 import { unwrap, ApiError } from '../../cli/workspaceCli'
@@ -283,6 +282,11 @@ beforeEach(() => {
     return { error: 'unsupported', method }
   })
 })
+
+// The restart test imports the module again (vi.resetModules), rebuilding this file's whole
+// mocked graph: a few hundred ms here, past 20 s on a busy CI runner. (The brand-swap test
+// is in extensionHostReverse.actorHeader.test.ts, loaded once with the swapped registry.)
+const REIMPORT_TIMEOUT_MS = 60_000
 
 describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
   it('claims a freshly listed editor after the owning renderer reports it', async () => {
@@ -967,44 +971,6 @@ describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
       await service.close()
       authority.dispose()
       fs.rmSync(directory, { recursive: true, force: true })
-    }
-  })
-
-  it('T-U-20.1.28 the actor is read from the configured header; the old header name gives no actor', async () => {
-    vi.resetModules()
-    vi.doMock('../../shared/brand', () => swappedBrandModule())
-    try {
-      const { createCateApiReverse: create } = await import('./extensionHostReverse')
-      actors.sessionForCredential.mockReturnValue('cli-session')
-      actors.actorForSession.mockReturnValue({ id: 'agent:codex:cli-session', displayName: 'Codex', kind: 'agent' })
-      const call = async (actorHeader: string) => {
-        dispatchCateInvoke.mockClear()
-        actors.sessionForCredential.mockClear()
-        const host = makeRuntime()
-        const endpoint = create({
-          extensionId: 'terminal', workspaceId: 'ws-1', token: TOKEN, runtime: host.runtime,
-          caller: 'first-party', grantedScopes: ['coding-agent'],
-        })
-        await request(endpoint, host.output, {
-          actorToken: 'terminal-secret', actorHeader,
-          json: { method: 'cate.actor.whoami', args: {}, clientId: 'cli-session' },
-        })
-        endpoint.dispose()
-        return dispatchCateInvoke.mock.calls[0]?.[0] as { actorId?: string; actorSessionKey?: string } | undefined
-      }
-
-      const configured = await call(SWAPPED_PINNED.actorHeader)
-      expect(actors.sessionForCredential).toHaveBeenCalledWith('terminal-secret')
-      expect(configured).toMatchObject({ actorId: 'agent:codex:cli-session', actorSessionKey: 'cli-session' })
-
-      const old = await call('X-CoOperate-Actor-Token')
-      expect(actors.sessionForCredential).not.toHaveBeenCalled()
-      expect(old).toBeDefined()
-      expect(old?.actorId).toBeUndefined()
-      expect(old?.actorSessionKey).toBeUndefined()
-    } finally {
-      vi.doUnmock('../../shared/brand')
-      vi.resetModules()
     }
   })
 
@@ -2260,7 +2226,7 @@ describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
     first.endpoint.dispose(); release.endpoint.dispose(); denied.endpoint.dispose()
   })
 
-  it('T-U-2.2.05 human claims release on Cate process restart', async () => {
+  it('T-U-2.2.05 human claims release on Cate process restart', { timeout: REIMPORT_TIMEOUT_MS }, async () => {
     windowPanels.push({ panelId: 'browser-1', type: 'browser', workspaceId: 'ws-1', browserJar: 'research' })
     actors.sessionForCredential.mockImplementation((credential) => credential)
     actors.actorForSession.mockImplementation((sessionKey) => {

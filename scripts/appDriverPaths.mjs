@@ -127,7 +127,8 @@ export function parseOtherComputer(stdout) {
  *  (REQ-020 AC3, AC4): the same layout app-driver.mjs makes when it runs there,
  *  each with its own runtime install. */
 export function otherComputerCopy(role, computer, { brand = BRAND } = {}) {
-  return driverCopy(role, { brand, platform: computer.platform, homedir: computer.homedir, xdgConfigHome: computer.xdgConfigHome, onAnother: true })
+  // '' when it has none: undefined would fall back to this computer's XDG_CONFIG_HOME.
+  return driverCopy(role, { brand, platform: computer.platform, homedir: computer.homedir, xdgConfigHome: computer.xdgConfigHome ?? '', onAnother: true })
 }
 
 /** The environment a copy is started with, from `base` (process.env).

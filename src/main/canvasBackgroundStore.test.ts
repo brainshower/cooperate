@@ -79,13 +79,12 @@ describe('wallpapers for a joined screen', () => {
     expect(first).toStrictEqual({ path: null })
     const last = await receiveBackgroundPart({ hash, ext: '.png', offset: BACKGROUND_PART_BYTES, total: bytes.length, data: bytes.subarray(BACKGROUND_PART_BYTES) })
     expect(last.path).toBe(path.join(bgDir, `${hash}.png`))
-    expect(fs.readFileSync(last.path!)).toStrictEqual(bytes)
+    // Buffer.equals: a deep toStrictEqual walks the 4 MiB byte by byte (seconds; past 30 s on a busy CI runner).
+    expect(fs.readFileSync(last.path!).equals(bytes)).toBe(true)
     expect(fs.readdirSync(bgDir)).toStrictEqual([`${hash}.png`])
     // The same image again is kept already: the first part answers.
     await expect(receiveBackgroundPart({ hash, ext: '.png', offset: 0, total: bytes.length, data: bytes.subarray(0, 4) })).resolves.toStrictEqual({ path: last.path })
-    // A 4 MiB part written and checked takes about 5 s on this Mac's external disk: past vitest's
-    // default 5 s under the gate's four workers (npm run test:always-on).
-  }, 30_000)
+  })
 
   it('refuses a part out of order, contents that don\'t match, or a name that isn\'t an image', async () => {
     const bytes = Buffer.from('IMAGE-BYTES')

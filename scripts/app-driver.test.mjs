@@ -150,7 +150,9 @@ describe('app driver copies: environment', () => {
 // build (npm run build first), in a temporary app data folder and on ports of
 // its own, so it never meets the real Driver copies or anyone's profile.
 // A fresh clone has no build yet: there it is skipped with a note, while CI, which
-// always builds first, still fails without one.
+// always builds first, still fails without one. The test that launches the copy runs
+// on a developer's computer only: a CI runner has no display (Linux) and is too slow
+// to have the copy serving within its 60 s (macOS), and the driver is a local tool.
 const BUILT = existsSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'dist', 'main', 'index.js'))
 if (!BUILT && !process.env.CI) console.warn('T-I-23.3.21 skipped: it launches the built app; run npm run build first.')
 describe.skipIf(!BUILT && !process.env.CI)('app driver --on through a stand-in ssh', () => {
@@ -213,7 +215,7 @@ describe.skipIf(!BUILT && !process.env.CI)('app driver --on through a stand-in s
     expect(existsSync(serveState())).toBe(false)
   })
 
-  it('T-I-23.3.21 start --serve, status, shot and stop work there, and the copy is in test mode with its own profile', { timeout: 240_000 }, () => {
+  it.skipIf(process.env.CI)('T-I-23.3.21 start --serve, status, shot and stop work there, and the copy is in test mode with its own profile', { timeout: 240_000 }, () => {
     const on = ['--serve', '--on', 'tester@box.invalid', '--checkout', REPO]
     const started = driver('start', ...on)
     expect(started.stderr).toBe('')
