@@ -283,10 +283,12 @@ beforeEach(() => {
   })
 })
 
-// The restart test imports the module again (vi.resetModules), rebuilding this file's whole
-// mocked graph: a few hundred ms here, past 20 s on a busy CI runner. (The brand-swap test
-// is in extensionHostReverse.actorHeader.test.ts, loaded once with the swapped registry.)
-const REIMPORT_TIMEOUT_MS = 60_000
+// The restart test imports the module again (vi.resetModules), so nothing survives but what
+// the app keeps outside the process. That reload takes well under a second, but once on a
+// hosted macOS runner it never finished (cause not found), so on CI a stuck reload is cut off
+// at 20 s and tried once more. (The brand-swap test is in
+// extensionHostReverse.actorHeader.test.ts, loaded once with the swapped registry.)
+const RESTART_TEST = { timeout: 20_000, retry: process.env.CI ? 1 : 0 }
 
 describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
   it('claims a freshly listed editor after the owning renderer reports it', async () => {
@@ -2226,7 +2228,8 @@ describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
     first.endpoint.dispose(); release.endpoint.dispose(); denied.endpoint.dispose()
   })
 
-  it('T-U-2.2.05 human claims release on Cate process restart', { timeout: REIMPORT_TIMEOUT_MS }, async () => {
+  // Requirement (draft): REQ-014: When CoOperate's process restarts, a person's panel claims shall be released, so an agent can then claim the panel.
+  it('T-U-2.2.05 human claims release on Cate process restart', RESTART_TEST, async () => {
     windowPanels.push({ panelId: 'browser-1', type: 'browser', workspaceId: 'ws-1', browserJar: 'research' })
     actors.sessionForCredential.mockImplementation((credential) => credential)
     actors.actorForSession.mockImplementation((sessionKey) => {
