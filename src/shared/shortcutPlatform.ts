@@ -31,7 +31,7 @@ export const FORWARDED_ACTIONS = [...CONTEXT_ACTIONS, ...VOICE_ACTIONS] as const
 export type ForwardedAction = (typeof FORWARDED_ACTIONS)[number]
 /** Canvas chords a browser guest hands back to the host. FORWARDED_ACTIONS
  *  also drives the hidden menu accelerators for context and voice actions. */
-export const CANVAS_KEY_ACTIONS = ['showRelated', 'releaseToCanvas', 'focusNext', 'focusPrevious', 'nextTab', 'previousTab', 'zoomToPointer', 'fitToContents'] as const
+export const CANVAS_KEY_ACTIONS = ['showRelated', 'releaseToCanvas', 'focusNext', 'focusPrevious', 'nextTab', 'previousTab', 'zoomToPointer', 'fitToContents', 'closePanel'] as const
 export type CanvasKeyAction = (typeof CANVAS_KEY_ACTIONS)[number]
 /** The quick chat key a page hands back to its window (Agent UI Redesign REQ-037 AC6).
  *  Not in FORWARDED_ACTIONS: the window's own key handler catches it everywhere
