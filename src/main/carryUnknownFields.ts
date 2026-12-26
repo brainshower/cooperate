@@ -356,7 +356,7 @@ const DOCK_WINDOWS: ListShape = {
 }
 
 export const SESSION_SHAPE = struct<ProjectSessionFile>(
-  { version: true, workspaceId: true, panels: true, dockWindows: true, worktrees: true, connection: true },
+  { version: true, workspaceId: true, closedCanvasIds: true, panels: true, dockWindows: true, worktrees: true, connection: true },
   { panels: mapOf(SESSION_PANEL), dockWindows: DOCK_WINDOWS, worktrees: listById(WORKTREE), connection: CONNECTION },
 )
 

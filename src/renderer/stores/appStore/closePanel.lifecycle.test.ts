@@ -293,7 +293,7 @@ describe('closePanel — canvas with children', () => {
     const confirmCloseCanvas = vi.fn(async () => 'move' as const)
     Object.assign(window.electronAPI, { confirmCloseCanvas })
 
-    await closePanelWithConfirm(wsId, sourceCanvas)
+    await closePanelWithConfirm(wsId, sourceCanvas, { deleteCanvas: true })
 
     expect(confirmCloseCanvas).toHaveBeenCalledWith({ panelCount: 1, isLast: false })
     expect(panelsOf(wsId)[sourceCanvas]).toBeUndefined()

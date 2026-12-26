@@ -11,6 +11,7 @@
 // canvas panels — so a panel resolves identically regardless of entry point.
 // =============================================================================
 
+import { reopenCanvasTab } from './canvasTabs'
 import { getWorkspaceDockStore } from './dockRegistry'
 import {
   ensureCanvasOpsForPanel,
@@ -67,6 +68,7 @@ export function revealDockTab(
 }
 
 function revealOnce(workspaceId: string, panelId: string, chatId?: string): boolean {
+  reopenCanvasTab(workspaceId, panelId)
   const location = resolvePanelLocation(workspaceId, panelId)
   if (!location) return false
   if (chatId && !selectAgentChat(workspaceId, panelId, chatId)) return false
@@ -79,6 +81,7 @@ function revealOnce(workspaceId: string, panelId: string, chatId?: string): bool
     // active — so bring the canvas panel's own tab to the front first, then
     // focus the node inside it. (Clicking the canvas row worked already because
     // it took the dock branch above; a child one level down skipped this step.)
+    reopenCanvasTab(workspaceId, location.canvasPanelId)
     const canvasLoc = resolvePanelLocation(workspaceId, location.canvasPanelId)
     if (canvasLoc?.kind === 'dock') {
       revealDockTab(workspaceId, location.canvasPanelId, canvasLoc.zone, canvasLoc.stackId)

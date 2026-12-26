@@ -298,7 +298,7 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       // These accumulate when session restore or dock resets leave stale
       // canvas entries behind — the sidebar would then show phantom canvases.
       const orphanedCanvasIds = Object.values(ws.panels)
-        .filter((p) => p.type === 'canvas' && !allDockPanelIds.has(p.id))
+        .filter((p) => p.type === 'canvas' && !allDockPanelIds.has(p.id) && !ws.closedCanvasIds?.includes(p.id))
         .map((p) => p.id)
 
       if (orphanedCanvasIds.length > 0) {
@@ -331,7 +331,7 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       const center = dockStore.getState().zones.center
       const centerPanelIds = new Set<string>()
       if (center.layout) walk(center.layout, centerPanelIds)
-      if (centerPanelIds.size === 0 && mode !== 'live') {
+      if (centerPanelIds.size === 0 && mode !== 'live' && !ws.closedCanvasIds?.some(id => ws.panels[id]?.type === 'canvas')) {
         get().createCanvas(workspaceId)
       }
     },

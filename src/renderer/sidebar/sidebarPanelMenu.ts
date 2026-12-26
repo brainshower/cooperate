@@ -30,14 +30,19 @@ export function sidebarPanelMenuItems(target: SidebarPanelMenuTarget, color = ''
   if (target.location === 'detached') return [
     { id: 'show', label: t('workspace:panelMenu.showInWindow') }, { type: 'separator' }, ...reload, { id: 'close', label: t('workspace:panelMenu.close') },
   ]
+  const workspace = useAppStore.getState().workspaces.find(w => w.id === target.workspaceId)
+  const canvas = workspace?.panels[target.panelId]?.type === 'canvas'
+  const closed = canvas && workspace?.closedCanvasIds?.includes(target.panelId)
   const actorId = terminalActorForPanel(target.workspaceId, target.panelId)
   return [
     { id: 'show', label: t('workspace:panelMenu.show') }, { type: 'separator' },
     ...reload,
     { id: 'rename', label: t('workspace:panelMenu.rename') },
     ...(actorId ? [{ label: t('workspace:sidebar.nav.switcher.changeColor'), submenu: workspaceColorItems({ color }) }] : []),
-    { id: 'move-window', label: t('workspace:panelMenu.moveToNewWindow') },
-    { type: 'separator' }, { id: 'close', label: t('workspace:panelMenu.close') },
+    ...(!closed ? [{ id: 'move-window', label: t('workspace:panelMenu.moveToNewWindow') }] : []),
+    { type: 'separator' },
+    ...(!closed ? [{ id: 'close', label: t('workspace:panelMenu.close') }] : []),
+    ...(canvas ? [{ id: 'delete-canvas', label: t('workspace:panelMenu.deleteCanvas') }] : []),
   ]
 }
 
@@ -67,6 +72,7 @@ export async function openSidebarPanelMenu(event: MouseEvent, target: SidebarPan
     if (action === 'show') await revealPanel(target.workspaceId, target.panelId, { retry: true })
     if (action === 'reload') await reloadPanel(target.workspaceId, target.panelId)
     if (action === 'move-window') await movePanelToNewWindow(target.workspaceId, target.panelId)
+    if (action === 'delete-canvas') await closePanelWithConfirm(target.workspaceId, target.panelId, { deleteCanvas: true })
     if (action === 'close') await closePanelWithConfirm(target.workspaceId, target.panelId)
   }
 }

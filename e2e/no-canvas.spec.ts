@@ -20,7 +20,7 @@ async function openWorkspace(page: Page, workspace: string) {
   expect(await opened).toBe(true)
 }
 
-const canvases = (page: Page) => page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas'))
+const canvases = (page: Page) => page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas').filter(id => window.__cateE2E!.panelLocation(id)?.kind === 'dock'))
 const editorFor = (page: Page, file: string) => page.evaluate(p => window.__cateE2E!.panelForFile(p), file)
 const tab = (page: Page, panelId: string) => page.locator(`[data-dock-panel-id="${panelId}"]`)
 async function closeTab(page: Page, panelId: string) {
@@ -134,6 +134,9 @@ test.describe('no canvas', () => {
       expect(await canvases(page)).toHaveLength(0)
     })
     await expectShellDrawn(page)
+    await page.evaluate(() => window.__cateE2E!.showNavSection('windows'))
+    await page.getByTestId('window-row-' + canvas).click()
+    await expect(page.locator(`[data-canvas-panel-id="${canvas}"]`)).toBeVisible()
     expect(errors).toEqual([])
   })
 

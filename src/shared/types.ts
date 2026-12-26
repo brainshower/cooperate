@@ -1098,6 +1098,9 @@ export interface CanvasSnapshot {
 // -----------------------------------------------------------------------------
 
 export interface WorkspaceState {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
+  closedCanvasDock?: DockStateSnapshot
   /** Live main window, including a workspace waiting for its first selection. */
   holderWindowId?: number
   id: string
@@ -1824,6 +1827,8 @@ export interface SearchDoneEvent {
  *  no special "primary nodes" list — the primary canvas is whichever canvas panel
  *  the dock layout puts in the center zone. */
 export interface SessionSnapshot {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
   workspaceId?: string
   workspaceName: string
   /** Saved `nameIsDefault` marker of the workspace. */
@@ -1998,6 +2003,8 @@ export interface ProjectPanelRef {
 // -----------------------------------------------------------------------------
 
 export interface ProjectSessionFile {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
   version: 1
   /** Stable machine-local workspace id, reused across restores so the
    *  main-process workspace list isn't duplicated on renderer reload. */

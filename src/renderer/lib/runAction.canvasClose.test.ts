@@ -1,7 +1,7 @@
 // Close Window — routing through live canvas and dock stores
 // NO-TRACE: Regression for closing a background selection or the wrong pane.
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest'
 import type { PanelState } from '../../shared/types'
 import { getOrCreateNodeDockStore, unregisterNodeDockStore } from '../panels/nodeDockRegistry'
 import { useAppStore } from '../stores/appStore'
@@ -11,6 +11,11 @@ import { getActivePanelId, setActivePanel } from './activePanel'
 import log from './logger'
 import { runAction } from './runAction'
 import { getOrCreateWorkspaceDockStore, releaseWorkspaceDockStore } from './workspace/dockRegistry'
+
+import { closePanelWithConfirm } from './closePanelWithConfirm'
+import { setupWindowPanelSync } from './workspace/windowPanelSync'
+import { revealPanel } from './workspace/panelReveal'
+import { buildSessionFile, buildWorkspaceFile, projectFilesToSnapshot } from './workspace/sessionSerialize'
 
 function panel(id: string, type: PanelState['type']): PanelState {
   return { id, type, title: id, isDirty: false, owner: null, creatorActorId: 'human:process' }
@@ -176,4 +181,71 @@ describe('Close Window', () => {
 
     expect(panelIds(ws)).toStrictEqual(['back', 'front', 'keep'])
   })
+})
+
+test('hides the last canvas without closing its agent and reveals the same agent on demand', async () => {
+  const ws = workspace([panel('board', 'canvas'), panel('agent', 'cateAgent')], ['board'])
+  const canvas = getOrCreateCanvasStoreForPanel('board')
+  const node = canvas.getState().addNode('agent', 'cateAgent')
+  const dock = getOrCreateWorkspaceDockStore(ws)
+  await closePanelWithConfirm(ws, 'board')
+  useAppStore.getState().ensureCenterCanvas(ws)
+  expect(dock.getState().zones.center.layout).toBeNull()
+  expect(panelIds(ws)).toStrictEqual(['board', 'agent'])
+  await expect(revealPanel(ws, 'agent')).resolves.toBe(true)
+  expect(dock.getState().zones.center.layout).toMatchObject({ panelIds: ['board'] })
+  expect(canvas.getState().nodeForPanel('agent')).toBe(node)
+})
+
+test('keeps tab visibility local to the session', () => {
+  workspace([panel('board', 'canvas')], ['board'])
+  const snapshot = { workspaceName: 'canvas', rootPath: '/project', closedCanvasIds: ['board'], panels: { board: panel('board', 'canvas') } }
+  const shared = buildWorkspaceFile(snapshot, '/project')
+  const local = buildSessionFile(snapshot)
+  expect(shared).not.toHaveProperty('closedCanvasIds')
+  expect(projectFilesToSnapshot(shared, local, '/project').closedCanvasIds).toStrictEqual(['board'])
+  expect(projectFilesToSnapshot(shared, null, '/project').closedCanvasIds).toBeUndefined()
+})
+
+test('closes the canvas tab from the keyboard when no window is selected', async () => {
+  const ws = workspace([panel('front', 'canvas')], ['front'])
+  getOrCreateCanvasStoreForPanel('front')
+  setActivePanel('front')
+  await runAction('closePanel')
+  expect(getOrCreateWorkspaceDockStore(ws).getState().zones.center.layout).toBeNull()
+  expect(panelIds(ws)).toStrictEqual(['front'])
+})
+
+test('deleting a closed canvas cannot bring its tab back when another reopens', async () => {
+  const ws = workspace([panel('a', 'canvas'), panel('b', 'canvas')], ['a', 'b'])
+  await closePanelWithConfirm(ws, 'a')
+  await closePanelWithConfirm(ws, 'b')
+  Object.assign(window.electronAPI, { confirmCloseCanvas: vi.fn<typeof window.electronAPI.confirmCloseCanvas>().mockResolvedValue('close') })
+  await closePanelWithConfirm(ws, 'a', { deleteCanvas: true })
+  await revealPanel(ws, 'b')
+  expect(getOrCreateWorkspaceDockStore(ws).getState().zones.center.layout).toMatchObject({ panelIds: ['b'] })
+})
+
+test('keeps the foreground tab selected when an earlier canvas closes', async () => {
+  const ws = workspace(['a', 'b', 'c'].map(id => panel(id, 'canvas')), ['a', 'b', 'c'])
+  await revealPanel(ws, 'b')
+  await closePanelWithConfirm(ws, 'a')
+  expect(getOrCreateWorkspaceDockStore(ws).getState().zones.center.layout).toMatchObject({
+    panelIds: ['b', 'c'], activeIndex: 0,
+  })
+})
+
+test('the window report retains a hidden canvas and its agent under the same parent', async () => {
+  const ws = workspace([panel('visible', 'canvas'), panel('board', 'canvas'), panel('agent', 'cateAgent')], ['visible', 'board'])
+  getOrCreateCanvasStoreForPanel('board').getState().addNode('agent', 'cateAgent')
+  await closePanelWithConfirm(ws, 'board')
+  const report = vi.fn<typeof window.electronAPI.reportWindowPanels>().mockResolvedValue(undefined)
+  Object.assign(window.electronAPI, { reportWindowPanels: report })
+  const stop = setupWindowPanelSync()
+  try {
+    expect(report.mock.calls[0][0]).toEqual(expect.arrayContaining([
+      expect.objectContaining({ panelId: 'board' }),
+      expect.objectContaining({ panelId: 'agent', parentCanvasId: 'board' }),
+    ]))
+  } finally { stop() }
 })

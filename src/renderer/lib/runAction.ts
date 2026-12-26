@@ -119,6 +119,7 @@ function closeTarget(workspaceId: string): { panelId: string; canvasId?: string 
   if (!canvasId) return null
   const canvas = getCanvasOpsById(canvasId)?.storeApi.getState()
   // Release to Canvas keeps one selection even though it drops keyboard focus.
+  if (panel.type === 'canvas' && location?.type === 'dock' && !canvas?.selection.length) return { panelId: activeId }
   if (!canvas || canvas.selection.length !== 1) return null
   const nodeId = canvas.selection[0]
   const layout = getNodeDockLayout(canvasId, nodeId)
