@@ -6,17 +6,26 @@ import {useT} from '../../../renderer/i18n'
 import {AskUserToolView} from '../AskUserToolView'
 import {closeAborts} from './closedAsk'
 import {AskLeadIn,AskReason,blockedReason} from './AskReason'
-import {AnswerLinks} from '../AnswerLinks'
-import {madeItems} from '../answerItems'
-import {buildCanvasIndex} from '../canvasActivity'
+import {AnswerLinks,useAnswerData} from '../AnswerLinks'
+import {dropPaths,madeItems} from '../answerItems'
+import {inlineCard,QuickDetails,QuickToolCard} from './QuickCards'
+import {AgentReadsContext} from '../SearchParts'
+import {CanvasIndexContext} from '../ChatCanvasCard'
+import {opensIntoReadyCard} from '../ExtensionItemLinkCard'
 import type {CodingMessage} from '../codingStore'
 import {stepText, stepWording} from '../stepWording'
 
-export function QuickChatReport({quote,messages,rootPath,working}:{
-  quote:string;messages:CodingMessage[];rootPath:string;working:boolean
+export function QuickChatReport({chatId,quote,messages,rootPath,working}:{
+  chatId?:string;quote:string;messages:CodingMessage[];rootPath:string;working:boolean
 }) {
   const t=useT()
-  const index=buildCanvasIndex(messages)
+  const {canvasIndex:index,reads,records}=useAnswerData(messages,rootPath,chatId,working)
+  const items=madeItems(messages,rootPath,index)
+  const calls=new Map(messages.flatMap(m=>m.type==='tool'?[[m.toolCallId,m] as const]:[]))
+  const sources=records.filter(({activity})=>{
+    const call=calls.get(activity.toolCallId)
+    return call && (!call.entryId || call.entryId===activity.entryId)
+  })
   const aborts=closeAborts(messages)
   const rows:ReactNode[]=[]
   const steps=new Map<string,number>()
@@ -51,6 +60,13 @@ export function QuickChatReport({quote,messages,rootPath,working}:{
       if (!live) rows.push(<AskLeadIn key={message.id+':reason'} args={message.args}/>,<div key={message.id} {...target(message)}><AskUserToolView msg={message} defaultOpen/></div>)
       continue
     }
+    if(opensIntoReadyCard(message)) continue
+    if(inlineCard(message)){
+      rows.push(<div key={message.id} {...target(message)} className="mb-2 empty:hidden">
+        <QuickToolCard msg={message} running={working} last={false}/>
+      </div>)
+      continue
+    }
     const step=stepWording(message,index,live)
     const key=message.name+' '+(step.target?.id??step.subject)
     const position=(revising ? steps.get(key) : undefined)??rows.length
@@ -62,12 +78,16 @@ export function QuickChatReport({quote,messages,rootPath,working}:{
       <span>{stepText(step)}</span>
     </div>
   }
-  return <div data-testid="quick-chat-report" className="select-text break-words text-[15px] leading-[1.6] text-secondary [&_[data-made-card]]:max-w-none [&_[data-answer-links]]:!mt-4">
+  const details=messages.filter(m=>m.type==='tool' && m.name!=='ask_user' && !inlineCard(m) && !opensIntoReadyCard(m))
+  return <AgentReadsContext.Provider value={reads}><CanvasIndexContext.Provider value={index}>
+    <div data-testid="quick-chat-report" className="select-text break-words text-[15px] leading-[1.6] text-secondary">
     <blockquote {...target(messages[0]?.type==='user' ? messages[0] : undefined)} className="mb-4 border-l-2 border-[var(--surface-5)] py-0.5 pl-3 text-[14px] leading-[1.55] text-muted whitespace-pre-wrap">{quote}</blockquote>
     {rows}
-    {!working && result && <p {...target(answer)} className="mt-2.5 text-primary">{result}</p>}
-    {!working && <AnswerLinks messages={messages} items={madeItems(messages,rootPath,index)} records={[]}/>}
-  </div>
+    {details.length>0 && <QuickDetails>{details.map(m=>m.type==='tool' &&
+      <QuickToolCard key={m.id} msg={m} running={working} last={false}/>)}</QuickDetails>}
+    {!working && result && <p {...target(answer)} className="mt-2.5 text-primary">{dropPaths(result,items,rootPath)}</p>}
+    {!working && <AnswerLinks messages={messages} items={items} records={sources}/>}
+  </div></CanvasIndexContext.Provider></AgentReadsContext.Provider>
 }
 
 export function ReportFooter({send,continueButton,onClose}:{send:(note:string)=>Promise<boolean>;continueButton:ReactNode;onClose:()=>void}) {

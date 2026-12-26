@@ -81,7 +81,7 @@ export function QuickChatBody(props:Props) {
   // Only the agent's tool call says whether the waiting question is a couldn't-do-it one.
   const reason=blockedReason(waitingAsk(messages)?.args)
   const report=source && <ActivityNavigationProvider workspaceId={workspaceId} rootPath={rootPath} sourcePanelId={chat.attachedToPanelId}>
-    <QuickChatReport quote={source.quote} messages={messages.slice(0,index)} rootPath={rootPath} working={!!(inReport && panel?.running && !pending)}/>
+    <QuickChatReport chatId={chatId} quote={source.quote} messages={messages.slice(0,index)} rootPath={rootPath} working={!!(inReport && panel?.running && !pending)}/>
   </ActivityNavigationProvider>
   async function proceed(){
     if (!chat?.attachedToPanelId) return
@@ -118,12 +118,12 @@ export function QuickChatBody(props:Props) {
       }}/>}
     </>
   }
-  if (!session) return <QuickChatConversation {...props} readOnly={readOnly} preview={!chat.archivedAt} fromIndex={index} beforeMessages={report}/>
+  if (!session) return <QuickChatConversation {...props} sourcePanelId={chat.attachedToPanelId} readOnly={readOnly} preview={!chat.archivedAt} fromIndex={index} beforeMessages={report}/>
   const {record}=session
   const questions=questionsFor(record)
   if (record.source!=='ask_user' || ['acquire','join-request','claim-return-request'].includes(record.reason)
     || questions.some(q=>q.file || q.serverSource || q.modelPicker || q.multi)) {
-    return <QuickChatConversation {...props} beforeMessages={report} fromIndex={index} answerSlot={sharedForm}/>
+    return <QuickChatConversation {...props} sourcePanelId={chat.attachedToPanelId} beforeMessages={report} fromIndex={index} answerSlot={sharedForm}/>
   }
   const draft=session.draft??initialAnswer(record)
   const unanswered=questions.findIndex((q,i)=>!isAnswered(q,draft.selected[i],draft.texts[i]))
@@ -141,7 +141,7 @@ export function QuickChatBody(props:Props) {
       }
     }
   }
-  return <QuickChatConversation {...props} readOnly={readOnly} beforeMessages={report} fromIndex={index} answer={text=>void respond(text)} answerId={`${record.id}:${current}`}
+  return <QuickChatConversation {...props} sourcePanelId={chat.attachedToPanelId} readOnly={readOnly} beforeMessages={report} fromIndex={index} answer={text=>void respond(text)} answerId={`${record.id}:${current}`}
     afterMessages={question && <div className="mb-3 text-primary">
       {reason ? <AskReason text={reason}/> :
         record.narrative && <p className="mb-3.5 text-[15px] leading-[1.6] text-secondary">{record.narrative}</p>}
