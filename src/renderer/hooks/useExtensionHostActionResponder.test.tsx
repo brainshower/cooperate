@@ -170,6 +170,7 @@ async function fire(method: string, args: unknown, extra?: Partial<{
 const BACKGROUND_PLACEMENT = { target: 'canvas', canvasPanelId: 'canvas-1', focus: false }
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   vi.clearAllMocks()
   fsStat.mockResolvedValue({ isDirectory: false, isFile: true })
   h.placementForBackgroundPanel.mockReturnValue(BACKGROUND_PLACEMENT)
@@ -183,9 +184,16 @@ beforeEach(() => {
   act(() => { root.render(<Harness />) })
 })
 
-afterEach(() => {
+afterEach(async () => {
   act(() => { root.unmount() })
   container.remove()
+  try {
+    // Finish panel pulses and layout writes before jsdom tears down the window.
+    await vi.runOnlyPendingTimersAsync()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 describe('useCateHostActionResponder', () => {
