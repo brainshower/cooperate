@@ -336,3 +336,42 @@ test('records internal artifact source access for its duration without exposing 
   expect(history.get('a').resources[0].live).toBeUndefined()
   await recorder.dispose()
 })
+
+// Requirement (draft): When an agent uses several files, the agent history shall list them in the order it
+// used them, newest first, however long each file's artifact lookup takes.
+// NO-TRACE: Regression for a slow artifact lookup listing an earlier file as the newest.
+test('lists files in the order the agent used them when an earlier artifact lookup is slower', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  const history = createAgentHistory()
+  let finishSlowLookup!: () => void
+  const slowLookup = new Promise<void>(resolve => { finishSlowLookup = resolve })
+  const recorder = createAgentFileRecorder(history, () => [], async (_actor, file) => {
+    if (file === '/work/first.md') await slowLookup
+    return undefined
+  })
+  const use = (name: string, tool: string) => recorder.start('a', name, tool, { path: name }, '/work', { id: 'local' } as never, { path: `/work/${name}`, existed: true })
+  try {
+    const starts = [use('first.md', 'edit'), use('second.md', 'read')]
+    // Give the second lookup every chance to finish before the first.
+    await new Promise<void>(resolve => { setImmediate(resolve) })
+    vi.setSystemTime(Date.now() + 1000)
+    finishSlowLookup()
+    await Promise.all(starts)
+    expect(history.get('a').files.map(file => file.path)).toStrictEqual(['/work/second.md', '/work/first.md'])
+  } finally { await recorder.dispose(); vi.useRealTimers() }
+})
+
+// Requirement (draft): When one artifact lookup fails, the agent history shall still record the files used after it.
+// NO-TRACE: Failure case of the ordered artifact lookups.
+test('records later files after an earlier artifact lookup fails', async () => {
+  const history = createAgentHistory()
+  const recorder = createAgentFileRecorder(history, () => [], async (_actor, file) => {
+    if (file === '/work/first.md') throw new Error('lookup failed')
+    return undefined
+  })
+  const use = (name: string) => recorder.start('a', name, 'read', { path: name }, '/work', { id: 'local' } as never, { path: `/work/${name}`, existed: true })
+  const [first, second] = await Promise.allSettled([use('first.md'), use('second.md')])
+  expect([first.status, second.status]).toStrictEqual(['rejected', 'fulfilled'])
+  expect(history.get('a').files.map(file => file.path)).toStrictEqual(['/work/second.md'])
+  await recorder.dispose()
+})

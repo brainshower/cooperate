@@ -105,8 +105,12 @@ test('T-I-24.1.13 writes a crash and an agent process exit to the file at once, 
     build: 'test', version: 'synthetic', commit: 'synthetic', electron: 'synthetic', node: '22', os: 'synthetic',
     pi: 'synthetic', computer: 'fixture', role: 'computer',
   }, onFailure: () => {} })
+  // The writer's timed flush never comes, so only a write made at once reaches the disk.
+  const realInterval = globalThis.setInterval
+  vi.spyOn(globalThis, 'setInterval').mockImplementation(((run: () => void) => realInterval(run, 2 ** 30)) as typeof setInterval)
   try {
     await writer.configure({ ...DEFAULT_OPTIMIZATION_CAPTURE, enabled: true, folder: journal })
+    vi.mocked(globalThis.setInterval).mockRestore()
     const onDisk = async () => {
       const events = []
       for await (const { file } of journalRunFiles(journal)) for await (const event of journalRunLines(file)) if (event) events.push(event)
@@ -120,11 +124,11 @@ test('T-I-24.1.13 writes a crash and an agent process exit to the file at once, 
     agent.observe({ type: 'tool_execution_start', toolName: 'bash', toolCallId: 'open-call', args: { command: 'sleep 9' } })
     agent.exited(null, 'connectionClosed')
     writer.record({ kind: 'app.crash', data: { process: 'GPU', reason: 'oom', exitCode: 7, activePanels: [], activeAgents: [] } })
-    // No flush: both are on disk well before the writer's timed flush.
+    // No flush: both are written at once.
     await vi.waitFor(async () => {
       const kinds = (await onDisk()).map(event => event.kind)
       expect(kinds).toStrictEqual(expect.arrayContaining(['agent.process.exit', 'app.crash']))
-    }, { timeout: 400, interval: 20 })
+    }, { timeout: 10_000, interval: 20 })
     const exit = (await onDisk()).find(event => event.kind === 'agent.process.exit')!
     expect(exit).toMatchObject({ level: 'warn', data: { exitCode: null, reason: 'connection-closed', errorLevel: 'process_exit', lastToolCall: 'open-call', openToolCalls: ['open-call'] } })
   } finally {

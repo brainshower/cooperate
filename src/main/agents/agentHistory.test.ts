@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { createAgentHistory } from './agentHistory'
 import { isOverviewInternalFile } from './agentFileExclusions'
 
@@ -130,4 +130,16 @@ test('persists unique skills per actor, newest first, and ignores older replay',
   const restored = createAgentHistory(id => disk.get(id)!).get('lead')
   expect(restored.skills?.map(skill => skill.name)).toStrictEqual(['Research', 'Write'])
   expect(restored.skills?.[0].lastAt).toBe('2026-10-08T12:00:00.000Z')
+})
+
+// Requirement (draft): When an agent uses several files within one millisecond, the agent history shall list the
+// last one used first.
+// NO-TRACE: Regression for equal timestamps listing the oldest file first.
+test('lists the last file used first when several share a timestamp', () => {
+  vi.useFakeTimers()
+  try {
+    const history = createAgentHistory()
+    for (const file of ['/one.md', '/two.md', '/three.md', '/one.md']) history.file('a', file, 'read', true, { tool: 'read' })
+    expect(history.get('a').files.map(file => file.path)).toStrictEqual(['/one.md', '/three.md', '/two.md'])
+  } finally { vi.useRealTimers() }
 })

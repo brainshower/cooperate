@@ -126,12 +126,14 @@ describe('REQ-005 slow and failing attempts last long enough to see', () => {
 
   it('a slow look holds every loopback runtime for count attempts, then stops', async () => {
     setLoopbackSlow({ ms: 200, count: 1 })
-    let started = Date.now()
+    const timer = vi.spyOn(globalThis, 'setTimeout')
+    const started = Date.now()
     await loopback('srv_any').findServerProgram()
     expect(Date.now() - started).toBeGreaterThanOrEqual(190)
-    started = Date.now()
+    expect(timer).toHaveBeenCalledWith(expect.any(Function), 200)
+    timer.mockClear()
     await loopback('srv_any').findServerProgram()
-    expect(Date.now() - started).toBeLessThan(190)
+    expect(timer).not.toHaveBeenCalledWith(expect.any(Function), 200)
   })
 })
 
