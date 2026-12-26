@@ -248,7 +248,7 @@ test('T-U-27A.1.07 forwards the complete guest catalog', () => {
   expect([...GUEST_FORWARDED_ACTIONS].sort()).toStrictEqual([
     'contextReadout', 'contextCopy', 'contextFlag', 'voiceNew', 'voiceContinue', 'dictate',
     'showRelated', 'releaseToCanvas', 'focusNext', 'focusPrevious', 'nextTab', 'previousTab',
-    'zoomToPointer', 'fitToContents', 'quickChat', 'switchWorkspaceWindow', 'toggleTool',
+    'zoomToPointer', 'fitToContents', 'quickChat', 'switchWorkspaceWindow', 'toggleTool', 'closePanel',
   ].sort())
 })
 

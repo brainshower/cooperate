@@ -41,8 +41,10 @@ import type { CanvasStore } from '../stores/canvasStore'
 import { focusedNodeId as focusedNodeIdOf } from '../stores/canvas/selectionModel'
 import { provideAppStoreForHistory } from '../stores/canvas/historySlice'
 import { inheritedWorktreeFromSelection } from './inheritWorktree'
+import log from './logger'
+import { findStackContainingPanel } from '../stores/dockTreeUtils'
 import { closePanelWithConfirm } from './closePanelWithConfirm'
-import { getActivePanelId } from './activePanel'
+import { getActivePanelId, setActivePanel } from './activePanel'
 import { zoomBrowser } from './browserZoom'
 import { getWorkspaceDockStore } from './workspace/dockRegistry'
 import { activeDockPanelId } from '../../shared/collectPanelIds'
@@ -94,6 +96,37 @@ function placementBesideActivePanel(workspaceId: string): PanelPlacement | undef
   if (location?.kind === 'canvas') return { target: 'canvas', canvasPanelId: location.canvasPanelId, placementGroupId: activeId }
   if (active?.target !== 'dock') return active
   return placementBesideTab(workspaceId, activeId) ?? active
+}
+
+// Clicking into a window makes its leaf active. Resolve its owner before
+// consulting selection, which a background canvas can retain independently.
+function canvasForWindowAction(workspaceId: string, activeId: string | null): string | null {
+  if (!activeId) return null
+  if (resolvePanelById(activeId)?.type === 'canvas') return activeId
+  const location = resolvePanelLocation(workspaceId, activeId)
+  return location?.kind === 'canvas' ? location.canvasPanelId : null
+}
+
+function closeTarget(workspaceId: string): { panelId: string; canvasId?: string } | null {
+  const activeId = getActivePanelId()
+  if (!activeId) return null
+  const panel = resolvePanelById(activeId)
+  if (!panel) return null
+  const location = getWorkspaceDockStore(workspaceId)?.getState().getPanelLocation(activeId)
+  if (panel.type !== 'canvas' && location?.type === 'dock') return { panelId: activeId }
+
+  const canvasId = canvasForWindowAction(workspaceId, activeId)
+  if (!canvasId) return null
+  const canvas = getCanvasOpsById(canvasId)?.storeApi.getState()
+  // Release to Canvas keeps one selection even though it drops keyboard focus.
+  if (!canvas || canvas.selection.length !== 1) return null
+  const nodeId = canvas.selection[0]
+  const layout = getNodeDockLayout(canvasId, nodeId)
+  // A split has several visible tabs. Only trust a remembered pane if it
+  // belongs to this selection and is still visible in its stack.
+  const stack = findStackContainingPanel(layout, activeId)
+  const panelId = activeDockPanelId(stack ?? layout)
+  return panelId ? { panelId, canvasId } : null
 }
 
 /** A dock tab owns its own keys. On the canvas a single selection also
@@ -302,23 +335,18 @@ export async function runAction(
       break
     }
     case 'closePanel': {
-      // On a tab (no canvas, or a tab beside one): close that tab. A canvas tab
-      // itself, or a window on a canvas, keeps the canvas path below.
-      const activeId = getActivePanelId()
-      const activeWs = appStore().workspaces.find((ws) => ws.id === selectedWorkspaceId)
-      const activeLocation = activeId ? getWorkspaceDockStore(selectedWorkspaceId)?.getState().getPanelLocation(activeId) : undefined
-      if (activeId && activeLocation?.type === 'dock' && activeWs?.panels[activeId] && activeWs.panels[activeId].type !== 'canvas') {
-        await closePanelWithConfirm(selectedWorkspaceId, activeId)
-        break
-      }
-      const canvas = canvasStore()
-      // Release to Canvas drops input focus but keeps the selected window.
-      const selected = canvas?.selection
-      const focusedNodeId = canvas ? focusedNodeIdOf(canvas) ?? (selected?.length === 1 ? selected[0] : null) : null
-      if (focusedNodeId) {
-        const node = canvas?.nodes[focusedNodeId]
-        const panelId = activeDockPanelId(node?.dockLayout)
-        if (panelId) await closePanelWithConfirm(selectedWorkspaceId, panelId)
+      const target = closeTarget(selectedWorkspaceId)
+      if (!target) break
+      const { panelId, canvasId } = target
+      try {
+        const closed = await closePanelWithConfirm(selectedWorkspaceId, panelId)
+        // Closing clears the active leaf. Keep the next shortcut on this canvas
+        // unless another panel took focus while confirmation was pending.
+        if (closed && canvasId && !getActivePanelId() && appStore().selectedWorkspaceId === selectedWorkspaceId
+          && getCanvasOpsById(canvasId)) setActivePanel(canvasId)
+      } catch (error) {
+        log.error('Failed to close panel', panelId, error)
+        throw error
       }
       break
     }
@@ -414,9 +442,11 @@ export async function runAction(
     }
     case 'releaseToCanvas': {
       // Phase 13 REQ-010: only when a window is active; otherwise nothing changes.
-      const canvas = canvasStore()
+      const canvasId = canvasForWindowAction(selectedWorkspaceId, getActivePanelId())
+      if (!canvasId) break
+      const canvas = getCanvasOpsById(canvasId)?.storeApi.getState()
       if (!canvas || !focusedNodeIdOf(canvas)) break
-      releaseKeyboardToCanvas(canvas)
+      releaseKeyboardToCanvas(canvas, canvasId)
       break
     }
     case 'zoomToSelection': {
