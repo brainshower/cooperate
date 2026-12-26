@@ -56,7 +56,7 @@ vi.mock('../windowRegistry', () => ({
   listWindows: () => quitState.mainWindow ? [quitState.mainWindow, ...otherWindows] : [],
 }))
 vi.mock('../windowPanels', () => ({ getWindowPanels: () => [] }))
-vi.mock('../dockWindowFlush', () => ({ flushDockWindowsBeforeQuit: () => Promise.resolve() }))
+vi.mock('../dockWindowFlush', () => ({ flushDockWindowsBeforeQuit: ({ windowIds }: { windowIds: number[] }) => Promise.resolve(new Set(windowIds)) }))
 vi.mock('../ipc/terminal', () => ({ flushAllLoggers: () => {}, killAllTerminals: () => {} }))
 vi.mock('../ipc/shell', () => ({ getRunningTerminals: () => [] }))
 vi.mock('../settingsFile', () => ({ getSetting: () => false, flushPendingWritesSync: () => {} }))

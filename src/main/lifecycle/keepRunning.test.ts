@@ -29,7 +29,7 @@ vi.mock('electron', () => {
   return { ...e, default: e }
 })
 vi.mock('../logger', () => ({ default: { info: () => {}, warn: () => {}, error: () => {} } }))
-vi.mock('../dockWindowFlush', () => ({ flushDockWindowsBeforeQuit: () => Promise.resolve() }))
+vi.mock('../dockWindowFlush', () => ({ flushDockWindowsBeforeQuit: ({ windowIds }: { windowIds: number[] }) => Promise.resolve(new Set(windowIds)) }))
 vi.mock('../windowRegistry', () => ({
   getActiveMainWindow: () => {
     const main = env.windows.find(win => win.type === 'main')

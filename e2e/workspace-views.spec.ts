@@ -235,3 +235,34 @@ test('T-E-23.4.312 restoring without the chooser also keeps workspaces separate'
   await expect.poll(() => mainPages(app).length).toBe(2)
   await expect.poll(async () => (await Promise.all(mainPages(app).map(windowWorkspaces))).map(view => view.shown).sort()).toStrictEqual(roots)
 })
+
+test('T-E-23.4.313 a missing save acknowledgement leaves the workspace open for retry', {
+  annotation: { type: 'requirement', description: 'REQ-009: When the session save times out, the app shall preserve the workspace and explain the failure.' },
+}, async () => {
+  const page = await start()
+  const before = await windowWorkspaces(page)
+  const warnings = await app.evaluateHandle(({ ipcMain, dialog }) => {
+    const messages: string[] = []
+    const original = dialog.showMessageBox
+    dialog.showMessageBox = (async (_win: unknown, options: { message: string }) => {
+      messages.push(options.message)
+      dialog.showMessageBox = original
+      return { response: 0, checkboxChecked: false }
+    }) as typeof original
+    // Withhold just the first renderer acknowledgement in this isolated copy.
+    const emit = ipcMain.emit
+    ipcMain.emit = function (name, ...args) {
+      if (name === 'session:flushSaveDone') {
+        ipcMain.emit = emit
+        return true
+      }
+      return Reflect.apply(emit, ipcMain, [name, ...args])
+    }
+    return messages
+  })
+  await menu(page, 'close-workspace')
+  await expect.poll(() => warnings.jsonValue()).toStrictEqual(['Could not save the workspace. It is still open. Try closing it again.'])
+  expect(await windowWorkspaces(page)).toStrictEqual(before)
+  await menu(page, 'close-workspace')
+  await expect(chooser(page).card).toBeVisible()
+})

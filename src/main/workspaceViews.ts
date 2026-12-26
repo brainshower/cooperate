@@ -10,7 +10,7 @@ import { getActiveMainWindow, onWindowClosed, onMainWindowFocused, onMainWorkspa
 import { onScreen } from './workspaceChooserIpc'
 import { bringWindowForward } from './windows/bringForward'
 import { createWindow } from './windows/windowFactory'
-import { setViewSnapshot, setViewCloseHandler } from './windowPlans'
+import { setViewSnapshot, setViewCloseHandler, retireView, retiringView, forgetView } from './windowPlans'
 import { holdLayoutLive } from './workspaceModel/appLayoutModel'
 import { flushWindowSessions } from './lifecycle/flushWindowSessions'
 import { sessionEnding } from './lifecycle/sessionEnding'
@@ -79,24 +79,39 @@ async function close(id: number, all: boolean): Promise<string[]> {
       if (!await ask(target, key, last && !keep && target === id ? 'check' : 'view')) return []
     }
     const docks = listWindows().filter(w => getWindowType(w.id) === 'dock' && getWindowWorkspaceId(w.id) === key)
-    await flushWindowSessions(targets, last ? docks.map(w => w.id) : [], true)
-    if (!await ask(id, key, 'save')) return []
+    const flushed = await flushWindowSessions(targets, last ? docks.map(w => w.id) : [])
+    if (!flushed || !await ask(id, key, 'save')) {
+      if (!win.isDestroyed() && !isQuitCommitted() && !closingToKeepRunning()) {
+        await dialog.showMessageBox(win, { type: 'warning', message: t('main:menu.file.closeSaveFailed') })
+      }
+      return []
+    }
     if (isQuitCommitted() || closingToKeepRunning() || mainWorkspaceOf(id) !== key) return []
     if (!last) {
+      retireView(id)
       releaseWorkspaceView(id)
       tellViews(key)
       win.close()
       return [key]
     }
-    if (!listWindows().some(w => getWindowType(w.id) === 'main' && !views.includes(w.id))) sessionEnding('last-window')
+    const anotherWindow = () => listWindows().some(w =>
+      getWindowType(w.id) === 'main' && !views.includes(w.id) && !retiringView(w.id))
+    if (!anotherWindow()) sessionEnding('last-window')
     if (!await ask(id, key, keep ? 'leave' : 'remove')) return []
     for (const target of views) {
       releaseWorkspaceView(target)
-      if (target !== id) getWindow(target)?.close()
+      if (target !== id) {
+        retireView(target)
+        getWindow(target)?.close()
+      }
     }
     if (keep) for (const dock of docks) dock.close()
-    if (listWindows().some(w => w.id !== id && getWindowType(w.id) === 'main' && !views.includes(w.id))) win.close()
-    else await ask(id, key, 'picker')
+    // Decide and reserve synchronously. Concurrent closes must see this
+    // window's decision even before Electron finishes unloading it.
+    if (anotherWindow()) {
+      retireView(id)
+      win.close()
+    } else await ask(id, key, 'picker')
     return [key]
   } finally {
     updateMenu()
@@ -113,6 +128,7 @@ export function registerWorkspaceViews(): void {
   onMainWindowFocused(updateMenu)
   onMainWorkspaceClaimed(updateMenu)
   onWindowClosed(id => {
+    forgetView(id)
     const workspace = mainWorkspaceOf(id)
     queueMicrotask(() => {
       updateMenu()

@@ -29,7 +29,7 @@ import { isQuitCommitted } from '../lifecycle/quitConfirm'
 import { closingToKeepRunning } from '../lifecycle/keepRunning'
 import { launchChooserShowing, noteClosedAtChooser } from '../lifecycle/launchChooser'
 import { flushWindowSessions } from '../lifecycle/flushWindowSessions'
-import { requestViewClose } from '../windowPlans'
+import { requestViewClose, retiringView } from '../windowPlans'
 import { guardAttachedChatShutdown } from '../../agent/main/attachedChats'
 import { codingManager } from '../../agent/main/codingManager'
 import { holdCloseForUnsentChanges } from '../artifacts/artifactUnsentChanges'
@@ -226,7 +226,7 @@ export function createWindow(params?: CateWindowParams): BrowserWindow {
       if (!isQuitCommitted()) {
         const closingWindows = [windowId, ...dockWindows.map(other => other.id)]
         if (!guardAttachedChatShutdown(codingManager, event, win, { windowIds: closingWindows })) return
-        if (!closingLaunchChooser && !closingToKeepRunning() && closeSave !== 'done') {
+        if (!closingLaunchChooser && !closingToKeepRunning() && !retiringView(windowId) && closeSave !== 'done') {
           event.preventDefault()
           if (!closeSave) {
             closeSave = 'pending'
