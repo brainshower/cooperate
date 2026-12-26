@@ -87,3 +87,18 @@ describe('the chooser\'s and a window\'s own workspaces', () => {
     expect(session?.workspaces.map(ws => ws.workspaceId)).toStrictEqual(['ws-now'])
   })
 })
+
+// Requirement: REQ-002: When copied sessions share an ID, the app shall restore both roots independently.
+it('T-I-940 rebinds copied sessions and their searches to distinct workspace IDs', async () => {
+  const roots = ['/work/original', '/work/copy']
+  api.workspaceReopenInfo.mockResolvedValueOnce({ roots, servers: [] })
+  const saved = {
+    workspace: { version: 1, name: 'Plan', panels: { s: { type: 'search', search: { workspaceId: 'old', query: 'q' } } } },
+    session: { version: 1, panels: {}, workspaceId: 'copied' },
+  }
+  api.projectStateLoad.mockResolvedValueOnce(saved as never).mockResolvedValueOnce(saved as never)
+  const session = await loadSession()
+  expect(session?.workspaces.map(ws => ws.rootPath)).toStrictEqual(roots)
+  expect(new Set(session?.workspaces.map(ws => ws.workspaceId)).size).toBe(2)
+  expect(session?.workspaces.map(ws => ws.panels?.s.search?.workspaceId)).toStrictEqual(session?.workspaces.map(ws => ws.workspaceId))
+})

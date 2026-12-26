@@ -1,3 +1,4 @@
+import { inspectReferences } from './workspaceReferences'
 import { WORKSPACE_UPGRADED } from '../shared/ipc-channels'
 import { sendToWindow } from './windowRegistry'
 import { dialog } from 'electron'
@@ -35,10 +36,18 @@ export async function upgradeOnOpen(locator: string, scopeId: string, windowId?:
     checkFormat(await readOptional(files, path + '/' + PROJECT_DIR + '/format.json'))
     return 'deferred' as const
   }
-  const changed = await prepareWorkspaceFormat(files, path, version)
+  const changed = await prepareWorkspaceFormat({
+    ...files, canonical: file => runtime.validatePathStrict(file, undefined, scopeId),
+  }, path, version)
   if (changed) {
     log.info('Workspace upgraded to format %s: %s', changed.version, locator)
-    if (windowId !== undefined) sendToWindow(windowId, WORKSPACE_UPGRADED, changed)
+  }
+  if (windowId !== undefined) {
+    const issues = await inspectReferences(runtime, path, scopeId).catch(error => {
+      log.warn('Could not check workspace references', error)
+      return [PROJECT_DIR]
+    })
+    if (changed || issues.length) sendToWindow(windowId, WORKSPACE_UPGRADED, { ...changed, issues })
   }
   void offerIgnoreUpgrade(files, path, async () => {
     if (!await runtime.vcs.worktreeStatus(path, { scopeId })) return undefined

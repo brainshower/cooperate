@@ -20,7 +20,7 @@ vi.mock(import('./runtime/runtimeManager'), () => ({
   runtimes: {
     has: () => true,
     journalConnection: () => ({ joinedServer: joined ? 'server' : undefined }),
-    resolve: () => ({ file: {
+    resolve: () => ({ validatePathStrict: (file: string) => fs.realpath(file).catch(() => file), file: {
       ...chatFiles,
       mkdir: (dir: string) => fs.mkdir(dir, { recursive: true }),
       remove: (file: string) => fs.unlink(file),
@@ -61,4 +61,33 @@ test('T-I-928 keeps a joined screen from changing server data', async () => {
   joined = trusted = true
   await upgradeOnOpen(formatLocator({ runtimeId: 'screen', path: root.replace(/\\/g, '/') }), 'test')
   await expect(fs.readdir(path.join(root, PROJECT_DIR))).resolves.toStrictEqual(['workspace.json'])
+})
+
+// Requirement: REQ-003: The owner shall identify inaccessible, conflicting and nonportable targets after a move.
+test('T-I-938 warns about individual references even on a current workspace', async () => {
+  const { sendToWindow } = await import('./windowRegistry')
+  trusted = true
+  await upgradeOnOpen(root, 'test')
+  const panels = Object.fromEntries(['missing', 'CON.txt', 'café', 'CAFE\u0301', 'escape', 'good'].map(filePath => [filePath, { type: 'editor', filePath }]))
+  await fs.writeFile(path.join(root, 'good'), 'ok')
+  await fs.symlink(path.dirname(root), path.join(root, 'escape'), 'junction')
+  const layout = JSON.stringify({ version: 1, name: 'X', color: '', panels })
+  await chatFiles.writeFile(path.join(root, PROJECT_DIR, 'workspace.json'), layout)
+  await upgradeOnOpen(root, 'test', 42)
+  expect(sendToWindow).toHaveBeenCalledWith(42, expect.any(String), expect.objectContaining({
+    issues: expect.arrayContaining([expect.stringContaining('missing'), expect.stringContaining('CON.txt'), expect.stringContaining('café'), expect.stringContaining('CAFE\u0301'), expect.stringContaining('escape')]),
+  }))
+  await expect(read('workspace.json')).resolves.toBe(layout)
+})
+
+// Requirement: REQ-001: When a host allows creation at a missing path, the app shall still check for existing targets.
+test('T-I-953 reports missing resources on hosts that accept new paths', async () => {
+  const { sendToWindow } = await import('./windowRegistry')
+  trusted = true
+  await legacy()
+  await chatFiles.writeFile(path.join(root, PROJECT_DIR, 'workspace.json'), JSON.stringify({
+    version: 1, name: 'X', color: '', panels: { t: { type: 'terminal', workingDirectory: 'unavailable' } },
+  }))
+  await upgradeOnOpen(root, 'test', 43)
+  expect(sendToWindow).toHaveBeenCalledWith(43, expect.any(String), expect.objectContaining({ issues: ['unavailable'] }))
 })

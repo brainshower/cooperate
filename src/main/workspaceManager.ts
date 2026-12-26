@@ -261,7 +261,7 @@ function replayAllowedRoots(runtimeId: string, runtime: ReturnType<typeof runtim
     if (!locator.path || locator.runtimeId !== runtimeId) continue
     runtime.addAllowedRoot(locator.path, workspace.id).then(async () => {
       if (workspaces.get(workspace.id)?.rootPath !== workspace.rootPath) return
-      if (await upgradeOnOpen(workspace.rootPath, workspace.id) === 'deferred') return
+      if (!await prepareRegisteredWorkspace(workspace)) return
       await attachWorkspaceConfig(workspace.id, workspace.rootPath)
       await seedCateCliSkill(workspace.rootPath, { scopeId: workspace.id })
     }).catch(() => {
@@ -308,13 +308,18 @@ async function loadWorkspaceBoards(info: WorkspaceInfo): Promise<void> {
   await loadWorkspaceData(info)
 }
 
+// Trust approval and reconnect both resume an already registered owner.
+async function prepareRegisteredWorkspace(info: WorkspaceInfo, windowId?: number) {
+  if (isLocalLocator(info.rootPath) && !acquireProjectLock(info.rootPath)) return false
+  return await upgradeOnOpen(info.rootPath, info.id, windowId) !== 'deferred'
+}
+
 // Trust may first be granted by a joining screen, after the server has
 // registered the folder. Resume the same startup sequence on its owner.
 export async function resumeWorkspaceAfterTrust(root: string): Promise<void> {
   const info = workspaceUsingRoot(root)
   if (!info) return
-  if (isLocalLocator(root) && projectLockHeldElsewhere(root)) return
-  if (await upgradeOnOpen(root, info.id, mainWorkspaceOwner(info.id)) === 'deferred') return
+  if (!await prepareRegisteredWorkspace(info, mainWorkspaceOwner(info.id))) return
   if (workspaces.get(info.id)?.rootPath !== root) return
   await loadWorkspaceBoards(info)
   void seedCateCliSkill(root, { scopeId: info.id })
@@ -423,7 +428,7 @@ async function createWorkspace(
       await forwardAllowedRoot(info.rootPath, 'add', info.id)
       if (remote || claimProjectLock(info.rootPath, info.name)) {
         deferred = await upgradeOnOpen(info.rootPath, info.id, windowId) === 'deferred'
-      }
+      } else deferred = true
     } catch (err) {
       if (!remote) {
         releaseProjectLock(info.rootPath)
@@ -530,7 +535,7 @@ async function updateWorkspace(id: string, changes: Partial<Omit<WorkspaceInfo, 
       await forwardAllowedRoot(updated.rootPath, 'add', id)
       if (!nextLocal || claimProjectLock(updated.rootPath, updated.name)) {
         deferred = await upgradeOnOpen(updated.rootPath, id, windowId) === 'deferred'
-      }
+      } else deferred = true
     } catch (err) {
       if (nextLocal) {
         releaseProjectLock(updated.rootPath)

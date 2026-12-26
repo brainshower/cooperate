@@ -73,7 +73,35 @@ export class SourceRegistry {
 
   /** Each call gets its own copy, so changing it changes nothing until it is saved. */
   list(): RegisteredSource[] {
-    return structuredClone(this.current())
+    const entries = structuredClone(this.current())
+    return entries.filter(entry => {
+      if (storeReference(this.workspaceRoot, entry.path) === entry.path) return true
+      // The registry can be unchanged while a directory has been replaced.
+      try {
+        const actual = realpathSync(entry.path)
+        if (storeReference(realpathSync(this.workspaceRoot), actual) === actual) return false
+        const info = statSync(actual, { bigint: true })
+        entry.fileId = { device: String(info.dev), inode: String(info.ino) }
+        delete entry.bookmark
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') return false
+        // A missing leaf can still have a live parent pointing outside.
+        const base = realpathSync(this.workspaceRoot)
+        let parent = dirname(entry.path)
+        while (parent !== this.workspaceRoot) {
+          try {
+            const actual = realpathSync(parent)
+            if (storeReference(base, actual) === actual) return false
+            break
+          } catch (ancestorError) {
+            if ((ancestorError as NodeJS.ErrnoException).code !== 'ENOENT' || dirname(parent) === parent) return false
+            parent = dirname(parent)
+          }
+        }
+        entry.fileId = { device: '', inode: '' }
+      }
+      return true
+    })
   }
 
   private current(): RegisteredSource[] {
@@ -98,12 +126,7 @@ export class SourceRegistry {
         if (isAbsolute(entry.relativePath) || /^[a-z]:|^\\/i.test(entry.relativePath)) return false
         entry.path = resolveReference(this.workspaceRoot, entry.relativePath)
         if (typeof entry.path !== 'string') return false
-        try {
-          const canonical = realpathSync(entry.path)
-          if (storeReference(realpathSync(this.workspaceRoot), canonical) === canonical) return false
-        } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-        }
+        entry.fileId = { device: '', inode: '' }
         delete entry.relativePath
         delete entry.bookmark
       }
@@ -123,7 +146,8 @@ export class SourceRegistry {
   private save(entries: RegisteredSource[]) {
     const text = JSON.stringify(entries.map(entry => {
       const relativePath = storeReference(this.workspaceRoot, entry.path)
-      return relativePath === entry.path ? entry : { ...entry, path: undefined, bookmark: undefined, relativePath }
+      return relativePath === entry.path ? { ...entry, bookmark: undefined }
+        : { ...entry, path: undefined, fileId: undefined, bookmark: undefined, relativePath }
     }), null, 2) + '\n'
     const kept = loaded.get(this.file)
     if (kept && kept.text === text && kept.signature === signature(this.file)) return
@@ -141,7 +165,7 @@ export class SourceRegistry {
   // one item transfers its reference without disturbing other items on the old file.
   connect(path: string, owner: SourceOwner): RegisteredSource {
     const observed = observeSourcePath(path)
-    const entries = this.list()
+    const entries = structuredClone(this.current())
     let entry = entries.find(row => row.path === observed.path)
       ?? entries.find(row => row.fileId.device === observed.fileId.device && row.fileId.inode === observed.fileId.inode)
     if (!entry) {
@@ -160,7 +184,7 @@ export class SourceRegistry {
   }
 
   observe(id: string, observed: Pick<ReturnType<typeof readOnce>, 'path' | 'fp' | 'fileId'>, ownWrite = false) {
-    const entries = this.list()
+    const entries = structuredClone(this.current())
     const entry = entries.find(row => row.id === id && row.path === observed.path)
     if (!entry) throw new SourceError('source-missing', { key: 'sources:registry.locate' })
     if (ownWrite) entry.lastWriter = 'app'
@@ -175,7 +199,7 @@ export class SourceRegistry {
   }
 
   markExamples(itemId: string, version: number | undefined, bindings?: Record<string, { entryId: string }>) {
-    const entries = this.list()
+    const entries = structuredClone(this.current())
     for (const entry of entries) for (const owner of entry.owners) {
       if (owner.itemId !== itemId) continue
       if (bindings && bindings[owner.sourceId]?.entryId !== entry.id) continue
@@ -185,7 +209,7 @@ export class SourceRegistry {
   }
 
   restoreOwner(owner: SourceOwner, previous?: RegisteredSource) {
-    const entries = this.list()
+    const entries = structuredClone(this.current())
     for (const row of entries) row.owners = row.owners.filter(o => !sameOwner(owner, o))
     const original = previous?.owners.find(o => sameOwner(owner, o))
     if (previous && original) {
@@ -197,14 +221,14 @@ export class SourceRegistry {
   }
 
   disconnect(owner: SourceOwner): void {
-    const entries = this.list()
+    const entries = structuredClone(this.current())
     for (const row of entries) row.owners = row.owners.filter(previous => !sameOwner(owner, previous))
     this.save(entries.filter(row => row.owners.length > 0))
   }
 
   /** Every source of one item, in one write. */
   disconnectItem(itemId: string): void {
-    const entries = this.list()
+    const entries = structuredClone(this.current())
     for (const row of entries) row.owners = row.owners.filter(previous => previous.itemId !== itemId)
     this.save(entries.filter(row => row.owners.length > 0))
   }

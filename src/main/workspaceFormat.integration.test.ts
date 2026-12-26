@@ -218,3 +218,143 @@ test('T-I-930 does not merge two different sessions with identical suffixes', as
   await expect(prepareWorkspaceFormat(files, root, 'one')).resolves.toMatchObject({ unresolved: 2 })
   expect(JSON.parse(await read('chats.json')).chats).toStrictEqual(chats)
 })
+
+// Requirement: REQ-011: When a managed installation identifies a moved root, the app shall restore dependent fields without chats.
+test('T-I-931 moves a skill-backed legacy layout with no chat history', async () => {
+  const bundle = PROJECT_AGENT_DIR + '/skills/plan/SKILL.md'
+  await chatFiles.writeFile(path.join(root, bundle), '# Plan')
+  await write('skills.json', { skills: [{ path: '/previous/' + bundle }] })
+  const search = { query: '/previous/q', results: { hits: [{ path: '/previous/a' }], stats: { failures: [{ path: '/previous/b' }] } } }
+  await write('workspace.json', { version: 1, name: 'X', color: '', panels: { t: { type: 'terminal' }, f: { type: 'editor', filePath: '/previous/a', search } }, mediaTranscripts: { '/previous/song': '/previous/subs' }, opaque: '/previous/x' })
+  await write('session.json', { panels: { t: { workingDirectory: '/previous/sub' } } })
+  await fs.mkdir(path.join(dir, 'sources'))
+  await write('sources/registry.json', [{ path: '/previous/input.csv', bookmark: 'old' }])
+  await prepareWorkspaceFormat(files, root, 'two')
+  expect.soft(JSON.parse(await read('workspace.json'))).toMatchObject({
+    panels: { t: { workingDirectory: 'sub' }, f: { filePath: 'a', search: { query: '/previous/q', results: { hits: [{ path: 'a' }], stats: { failures: [{ path: 'b' }] } } } } },
+    mediaTranscripts: { song: 'subs' }, opaque: '/previous/x',
+  })
+  expect(JSON.parse(await read('sources/registry.json'))).toStrictEqual([{ relativePath: 'input.csv' }])
+})
+
+// Requirement: REQ-011: When installations imply different roots, the app shall flag unresolved operational paths.
+test('T-I-932 keeps ambiguous layout references for repair', async () => {
+  const skills = []
+  for (const name of ['a', 'b']) {
+    const bundle = PROJECT_AGENT_DIR + '/skills/' + name + '/SKILL.md'
+    await chatFiles.writeFile(path.join(root, bundle), '# Plan')
+    skills.push({ path: '/' + name + '/' + bundle })
+  }
+  await write('skills.json', { skills })
+  await write('workspace.json', { version: 1, name: 'X', color: '', panels: { f: { type: 'editor', filePath: '/a/notes' } } })
+  await expect(prepareWorkspaceFormat(files, root, 'two')).resolves.toMatchObject({ unresolved: 1 })
+  expect(JSON.parse(await read('workspace.json')).panels.f.filePath).toBe('/a/notes')
+})
+
+// Requirement: REQ-009: If current metadata is structurally invalid, the app shall stop before writing.
+test('T-I-935 refuses a current marker with malformed creation records', async () => {
+  const marker = { formatVersion: 2, createdWith: [], createdAt: 'invalid', migrations: [] }
+  await write('format.json', marker)
+  await expect(prepareWorkspaceFormat(files, root, 'two')).rejects.toThrow(/upgrade/)
+  await expect(read('format.json')).resolves.toBe(JSON.stringify(marker))
+})
+
+// Requirement: REQ-010: Before replacing a file, the app shall verify the backup at its final destination.
+test('T-I-936 stops if the final recovery copy was corrupted', async () => {
+  const original = { skills: [{ path: path.join(root, 'my-skill') }] }
+  await write('skills.json', original)
+  const rename = async (from: string, to: string) => {
+    await fs.rename(from, to)
+    if (to === path.join(dir, 'recovery/v1/skills.json')) await fs.writeFile(to, 'broken')
+  }
+  await expect(prepareWorkspaceFormat({ ...files, rename }, root, 'two')).rejects.toThrow(/upgrade/)
+  await expect(read('skills.json')).resolves.toBe(JSON.stringify(original))
+  await expect(read('format.json')).rejects.toMatchObject({ code: 'ENOENT' })
+})
+
+// Requirement: REQ-012: Git shall admit persistent resources while excluding local stores in included trees.
+test('T-I-937 separates nested private state from portable resources', async () => {
+  const git = simpleGit(root)
+  await git.init()
+  await fs.writeFile(path.join(dir, '.gitignore'), portableIgnore)
+  const names = (list: string[]) => list.map(name => PROJECT_DIR + '/' + name)
+  const hidden = names(['extensions/a/node_modules/b/x', 'extensions/a/.cache/cache', 'agent/profile/auth.json', 'agent/profile/.env.local', 'sources/native-bookmarks.json', 'extensions/a/.DS_Store'])
+  const durable = names(['extensions/a/storage.json', 'agent/memory/x.md', 'annotations/a.json', 'bookmarks/index.json', 'knowledge/index.md', 'automations/a.json', 'attachments/photo.jpg'])
+  await expect(git.checkIgnore([...hidden, ...durable])).resolves.toStrictEqual(hidden)
+})
+
+// Requirement: REQ-012: Portable sources shall exclude native grants and local file identities.
+test('T-I-943 removes local grants and device IDs but keeps the exact original for recovery', async () => {
+  await fs.mkdir(path.join(dir, 'sources'))
+  const original = [{ id: 'internal', path: path.join(root, 'data.csv'), bookmark: 'local', fileId: { device: 'old', inode: '123' } },
+    { id: 'external', path: '/external/other.csv', bookmark: 'outside' }]
+  await write('sources/registry.json', original)
+  await prepareWorkspaceFormat(files, root, 'two')
+  expect(JSON.parse(await read('sources/registry.json'))).toStrictEqual([{ id: 'internal', relativePath: 'data.csv' }, { id: 'external', path: '/external/other.csv' }])
+  await expect(read('recovery/v1/sources/registry.json')).resolves.toBe(JSON.stringify(original))
+})
+
+// Requirement: REQ-010: After a refused write, competing opens shall commit only one migration.
+test('T-I-944 serializes concurrent retries after storage refuses staging', async () => {
+  const original = { skills: [{ path: path.join(root, 'my-skill') }] }
+  await write('skills.json', original)
+  const denied = { ...files, writeFile: async () => { throw new Error('EROFS') } }
+  await expect(prepareWorkspaceFormat(denied, root, 'two')).rejects.toThrow('EROFS')
+  await expect(read('skills.json')).resolves.toBe(JSON.stringify(original))
+  const results = await Promise.all(['a', 'b'].map(version => prepareWorkspaceFormat(files, root, version)))
+  expect(results.filter(Boolean)).toHaveLength(1)
+  expect(JSON.parse(await read('format.json')).migrations).toHaveLength(1)
+})
+
+// Requirement: REQ-011: A symlink to an external bundle shall not identify the original workspace root.
+test('T-I-945 ignores untrusted skill evidence outside the workspace', async () => {
+  const outside = makeTestTemp('external-skill-')
+  try {
+    const bundle = PROJECT_AGENT_DIR + '/skills/x/SKILL.md'
+    await fs.mkdir(path.join(root, PROJECT_AGENT_DIR, 'skills'), { recursive: true })
+    await fs.writeFile(path.join(outside, 'SKILL.md'), '# outside')
+    await fs.symlink(outside, path.dirname(path.join(root, bundle)), 'junction')
+    await write('skills.json', { skills: [{ path: '/other/' + bundle }] })
+    await write('workspace.json', { version: 1, name: 'X', color: '', panels: { f: { type: 'editor', filePath: '/other/a' } } })
+    await prepareWorkspaceFormat({ ...files, canonical: (file: string) => fs.realpath(file) }, root, 'two')
+    expect(JSON.parse(await read('workspace.json')).panels.f.filePath).toBe('/other/a')
+  } finally { await fs.rm(outside, { recursive: true, force: true }) }
+})
+
+// Requirement: REQ-004: A legacy detached editor and appearance shall follow the same folder.
+test('T-I-946 converts detached panels and wallpaper during migration', async () => {
+  await write('session.json', { panels: {}, dockWindows: [{ panels: { e: { filePath: path.join(root, 'file'), cwd: path.join(root, 'folder') } } }] })
+  await write('workspace-config.json', { appearance: { backgroundImage: path.join(root, 'wall.jpg') } })
+  await prepareWorkspaceFormat(files, root, 'two')
+  expect.soft(JSON.parse(await read('session.json')).dockWindows[0].panels.e).toMatchObject({ filePath: 'file', cwd: 'folder' })
+  expect(JSON.parse(await read('workspace-config.json')).appearance.backgroundImage).toBe('wall.jpg')
+})
+
+// Requirement: REQ-010: If the journal does not survive staging, the original files shall remain untouched.
+test('T-I-951 verifies the committed pending journal before replacing originals', async () => {
+  const original = { skills: [{ path: path.join(root, 'my-skill') }] }
+  await write('skills.json', original)
+  const rename = async (from: string, to: string) => {
+    await fs.rename(from, to)
+    if (to.endsWith('pending.json')) await fs.writeFile(to, '{}')
+  }
+  await expect(prepareWorkspaceFormat({ ...files, rename }, root, 'two')).rejects.toThrow(/upgrade/)
+  await expect(read('skills.json')).resolves.toBe(JSON.stringify(original))
+  await expect(read('recovery/v1/skills.json')).resolves.toBe(JSON.stringify(original))
+})
+
+// Requirement: REQ-011: When a working directory has no evidence tying it to an old root, upgrade shall report the ambiguity.
+test('T-I-952 flags a legacy working directory without root evidence', async () => {
+  const session = { panels: { t: { workingDirectory: '/unknown/docs' } } }
+  await fs.mkdir(path.join(root, 'docs'))
+  await write('session.json', session)
+  await expect(prepareWorkspaceFormat(files, root, 'two')).resolves.toMatchObject({ unresolved: 1 })
+  expect(JSON.parse(await read('session.json'))).toStrictEqual(session)
+})
+
+// Requirement: REQ-009: If a marker is malformed, the owner shall explain the problem and prevent writes.
+test('T-I-954 reports a damaged format marker before writing', async () => {
+  await fs.writeFile(path.join(dir, 'format.json'), '{')
+  await expect(prepareWorkspaceFormat(files, root, 'two')).rejects.toThrow(/upgrade/)
+  await expect(read('format.json')).resolves.toBe('{')
+})

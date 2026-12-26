@@ -20,3 +20,14 @@ test('T-U-902 preserves siblings and rejects escaping relative references', () =
   expect(resolveReference('/new', '../outside')).toBeUndefined()
   expect(resolveReference('/new', 'dir\\..\\..\\outside')).toBeUndefined()
 })
+
+// Requirement: REQ-003: The app shall respect drive and UNC boundaries and reject malformed runtime locators.
+test('T-U-903 normalizes drive letters without folding filenames or decoding literal data', () => {
+  expect.soft(storeReference('C:/Plans', 'c:/Plans/A%20.md')).toBe('A%20.md')
+  expect.soft(storeReference('C:/Plans', 'C:/plans/a')).toBe('C:/plans/a')
+  expect.soft(resolveReference('\\\\host\\share\\folder', 'a/b')).toBe('\\\\host\\share\\folder\\a\\b')
+  const remote = formatLocator({ runtimeId: 'remote', path: '/folder' })
+  expect.soft(resolveReference(remote, remote + '/%2E%2E/n')).toBeUndefined()
+  expect.soft(resolveReference(remote, remote + '/%zz')).toBeUndefined()
+  expect.soft(resolveReference(remote, '%zz')).toBe(remote + '/%25zz')
+})

@@ -1462,7 +1462,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   /** Subscribe to workspace.json external-edit state. Fires whenever a project's
    *  on-disk workspace file diverges from what Cate last wrote (edited
    *  externally) or comes back in sync after a reload. */
-  onWorkspaceUpgraded(callback: (payload: { version: number; unresolved: number; recovery?: string }) => void): () => void {
+  onWorkspaceUpgraded(callback: (payload: { version?: number; unresolved?: number; recovery?: string; issues: string[] }) => void): () => void {
     return createIpcListener(WORKSPACE_UPGRADED, callback)
   },
   onWorkspaceExternalEdit(callback: (payload: { rootPath: string }) => void): () => void {

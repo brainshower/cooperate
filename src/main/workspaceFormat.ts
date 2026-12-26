@@ -6,7 +6,7 @@ import { formatLocator, isRuntimeLocator, parseLocator } from '../shared/runtime
 import { storeReference } from '../shared/workspaceReference'
 import { englishT } from '../shared/i18n'
 import { CATE_GITIGNORE_CONTENT } from './projectStateGitignore'
-import type { ProjectWorkspaceFile } from '../shared/types'
+import type { ProjectPanelRef, ProjectWorkspaceFile } from '../shared/types'
 import { isPlainObject } from './jsonUtils'
 import { KeyedLock } from './keyedLock'
 
@@ -21,6 +21,11 @@ export const portableIgnore = `# Workspace content. Local state and unclassified
 !/chats.json
 !/chats/
 !/timelines/
+!/attachments/
+!/annotations/
+!/bookmarks/
+!/automations/
+!/knowledge/
 !/skills.json
 !/skills-generated.json
 !/boards/
@@ -39,6 +44,9 @@ export const portableIgnore = `# Workspace content. Local state and unclassified
 !/${AGENT_DIR}/memory/
 !/${AGENT_DIR}/profile/
 node_modules/
+.cache/
+.DS_Store
+/sources/native-bookmarks.json
 auth.json
 credentials.json
 .env
@@ -86,6 +94,7 @@ export function newFormat(appVersion: string) {
 }
 
 export interface FormatFiles {
+  canonical?(file: string): Promise<string>
   readFile(file: string): Promise<string>
   writeFile(file: string, text: string): Promise<unknown>
   rename(from: string, to: string): Promise<unknown>
@@ -93,7 +102,7 @@ export interface FormatFiles {
   remove(file: string): Promise<unknown>
 }
 
-export async function readOptional(files: Pick<FormatFiles, 'readFile'>, file: string) {
+export async function readOptional(files: Pick<FormatFiles, 'readFile' | 'canonical'>, file: string) {
   try { return await files.readFile(file) }
   catch (error) {
     const { code, message } = error as NodeJS.ErrnoException
@@ -104,9 +113,17 @@ export async function readOptional(files: Pick<FormatFiles, 'readFile'>, file: s
 
 export function checkFormat(raw: string | null) {
   if (raw === null) return null
-  const data = JSON.parse(raw)
+  let data
+  try { data = JSON.parse(raw) }
+  catch { throw new Error(englishT('main:workspaceFormat.invalid')) }
   if (data?.formatVersion !== 1 && data?.formatVersion !== current) {
     throw new Error(englishT('main:workspaceFormat.unsupported', { version: String(data?.formatVersion) }))
+  }
+  if ((data.createdWith != null && typeof data.createdWith !== 'string') ||
+      (data.createdAt != null && (typeof data.createdAt !== 'string' || !Number.isFinite(Date.parse(data.createdAt)))) ||
+      (data.lastMigratedWith !== undefined && typeof data.lastMigratedWith !== 'string') ||
+      (data.formatVersion === current && !Array.isArray(data.migrations))) {
+    throw new Error(englishT('main:workspaceFormat.invalid'))
   }
   const steps = data.migrations ?? []
   if (!Array.isArray(steps) || steps.some((step, index) =>
@@ -119,7 +136,7 @@ export function checkFormat(raw: string | null) {
 }
 
 const locks = new KeyedLock()
-const targets = ['chats.json', 'skills.json', 'session.json', 'workspace.json',
+const targets = ['chats.json', 'skills.json', 'session.json', 'workspace.json', 'workspace-config.json',
   'sources/registry.json', 'boards/registry.json', 'maps/registry.json', 'artifacts/registry.json'] as const
 type Target = typeof targets[number]
 const json = (data: unknown) => JSON.stringify(data, null, 2) + '\n'
@@ -138,7 +155,7 @@ export async function replaceText(files: FormatFiles, file: string, text: string
 
 // Only interpret managed fields. A transcript under this workspace's agent
 // directory is evidence of the former root, unlike a path in message text.
-async function upgrade(root: string, originals: Map<Target, string>, files?: FormatFiles) {
+async function upgrade(root: string, originals: Map<Target, string>, files?: Pick<FormatFiles, 'readFile' | 'canonical'>) {
   const parsed = new Map([...originals].map(([name, raw]) => [name, JSON.parse(raw)] as const))
   if (parsed.has('workspace.json') && !isValidWorkspace(parsed.get('workspace.json'))) {
     throw new Error(englishT('main:workspaceFormat.invalid'))
@@ -157,26 +174,10 @@ async function upgrade(root: string, originals: Map<Target, string>, files?: For
       previous.add(formatLocator({ ...location, path: file.slice(0, index) }))
     }
   }
-  const relative = (value: string) => {
-    const saved = storeReference(root, value)
-    if (saved !== value || previous.size !== 1) return saved
-    return storeReference([...previous][0], value)
-  }
-  for (const chat of chats) {
-    if (typeof chat.sessionFile === 'string') {
-      chat.sessionFile = relative(chat.sessionFile)
-      if (previous.size > 1 && parseLocator(chat.sessionFile).path.replace(/\\/g, '/').includes(sessions)) unresolved++
-    }
-    if (chat.quickSubject?.kind === 'file' && typeof chat.quickSubject.id === 'string') {
-      const id = relative(chat.quickSubject.id)
-      if (id !== chat.quickSubject.id) chat.quickSubject.id = './' + id
-    }
-  }
   for (const skill of skills) {
     if (typeof skill.path !== 'string') continue
     const old: string = skill.path
-    skill.path = relative(old)
-    if (skill.path !== old || !files || isRuntimeLocator(old) || previous.size > 1) continue
+    if (!files || isRuntimeLocator(old) || storeReference(root, old) !== old) continue
     const base = agentForSkillTarget(skill.targetId)?.skills?.baseSegments.join('/') ?? PROJECT_AGENT_DIR + '/skills'
     const normalized = old.replace(/\\/g, '/')
     const index = normalized.lastIndexOf('/' + base + '/')
@@ -184,15 +185,46 @@ async function upgrade(root: string, originals: Map<Target, string>, files?: For
     const candidate = normalized.slice(index + 1)
     if (candidate.split('/').some(part => !part || part === '.' || part === '..' || part.includes(':'))) continue
     const host = root.startsWith('/') ? path.posix : path.win32
-    if (await readOptional(files, host.join(root, candidate)) !== null) skill.path = candidate
+    const target = host.join(root, candidate)
+    if (files.canonical) {
+      const base = await files.canonical(root)
+      const actual = await files.canonical(target).catch(() => null)
+      if (!actual || storeReference(base, actual) === actual) continue
+    }
+    if (await readOptional(files, target) !== null) {
+      previous.add(normalized.slice(0, index))
+      skill.path = candidate
+    }
+  }
+  const relative = (value: string) => {
+    const saved = storeReference(root, value)
+    if (saved !== value) return saved
+    if (previous.size === 1) return storeReference([...previous][0], value)
+    if ([...previous].some(base => storeReference(base, value) !== value)) unresolved++
+    return value
+  }
+  for (const chat of chats) {
+    if (typeof chat.sessionFile === 'string') {
+      chat.sessionFile = relative(chat.sessionFile)
+    }
+    for (const link of [chat.quickSubject, chat.quickOutcome?.made]) {
+      if (link?.kind !== 'file' || typeof link.id !== 'string') continue
+      const id = relative(link.id)
+      if (id !== link.id) link.id = './' + id
+    }
+  }
+  for (const skill of skills) {
+    if (typeof skill.path === 'string') skill.path = relative(skill.path)
   }
   for (const source of parsed.get('sources/registry.json') ?? []) {
+    delete source.bookmark
+    if (source.relativePath) delete source.fileId
     if (typeof source.path !== 'string') continue
     const local = relative(source.path)
     if (local === source.path) continue
     source.relativePath = local
     delete source.path
-    delete source.bookmark
+    delete source.fileId
   }
   for (const name of ['boards/registry.json', 'maps/registry.json', 'artifacts/registry.json'] as const) {
     for (const item of Object.values<{ path?: string }>(parsed.get(name) ?? {})) {
@@ -200,15 +232,36 @@ async function upgrade(root: string, originals: Map<Target, string>, files?: For
     }
   }
   const session = parsed.get('session.json')
+  const appearance = parsed.get('workspace-config.json')?.appearance
+  if (typeof appearance?.backgroundImage === 'string') appearance.backgroundImage = relative(appearance.backgroundImage)
+  for (const dock of session?.dockWindows ?? []) {
+    for (const panel of Object.values<{ filePath?: string; cwd?: string }>(dock.panels ?? {})) {
+      if (panel.filePath) panel.filePath = relative(panel.filePath)
+      if (panel.cwd) panel.cwd = relative(panel.cwd)
+    }
+    for (const [id, cwd] of Object.entries<string>(dock.terminalCwds ?? {})) dock.terminalCwds[id] = relative(cwd)
+  }
   const layout = parsed.get('workspace.json')
   for (const [id, panel] of Object.entries<{ workingDirectory?: string }>(session?.panels ?? {})) {
     if (typeof panel.workingDirectory !== 'string') continue
     const dir = relative(panel.workingDirectory)
+    if (!previous.size && dir === panel.workingDirectory && path.win32.isAbsolute(dir)) unresolved++
     if (dir !== panel.workingDirectory && layout?.panels?.[id]?.type === 'terminal') layout.panels[id].workingDirectory = dir
     panel.workingDirectory = dir
   }
-  for (const panel of Object.values<{ filePath?: string }>(layout?.panels ?? {})) {
+  for (const panel of Object.values<ProjectPanelRef>(layout?.panels ?? {})) {
     if (typeof panel.filePath === 'string') panel.filePath = relative(panel.filePath)
+    if (typeof panel.workingDirectory === 'string') panel.workingDirectory = relative(panel.workingDirectory)
+    const results = panel.search?.results
+    for (const item of [...(results?.hits ?? []), ...(results?.stats?.failures ?? [])]) {
+      if (typeof item.path === 'string') item.path = relative(item.path)
+    }
+  }
+  if (isPlainObject(layout?.mediaTranscripts)) {
+    const entries = Object.entries(layout.mediaTranscripts).map(([media, transcript]) =>
+      [relative(media), typeof transcript === 'string' ? relative(transcript) : transcript] as const)
+    if (new Set(entries.map(([media]) => media)).size !== entries.length) throw new Error(englishT('main:workspaceFormat.invalid'))
+    layout.mediaTranscripts = Object.fromEntries(entries)
   }
   for (const tree of session?.worktrees ?? []) if (typeof tree.path === 'string') tree.path = relative(tree.path)
   const changes = new Map<Target, string>()
@@ -220,10 +273,11 @@ async function upgrade(root: string, originals: Map<Target, string>, files?: For
 
 // Startup builds a snapshot before workspace registration. Apply the same
 // conversion in memory, leaving disk writes to the trusted owning runtime.
-export async function previewLegacyLayout(root: string, workspace: ProjectWorkspaceFile, session: import('../shared/types').ProjectSessionFile, chats: string | null) {
+export async function previewLegacyLayout(root: string, workspace: ProjectWorkspaceFile, session: import('../shared/types').ProjectSessionFile, chats: string | null, skills: string | null, files: Pick<FormatFiles, 'readFile' | 'canonical'>) {
   const inputs = new Map<Target, string>([['workspace.json', json(workspace)], ['session.json', json(session)]])
   if (chats) inputs.set('chats.json', chats)
-  const { changes } = await upgrade(root, inputs)
+  if (skills) inputs.set('skills.json', skills)
+  const { changes } = await upgrade(root, inputs, files)
   const layout = changes.get('workspace.json')
   const state = changes.get('session.json')
   return { workspace: layout ? JSON.parse(layout) as ProjectWorkspaceFile : workspace, session: state ? JSON.parse(state) as typeof session : session }
@@ -273,21 +327,27 @@ export function prepareWorkspaceFormat(files: FormatFiles, root: string, appVers
       return false
     }
     const { changes, unresolved } = await upgrade(root, originals, files)
+    const backupText = async (name: string, original: string) => {
+      const backup = join(recovery, name)
+      await files.mkdir((root.startsWith('/') ? path.posix : path.win32).dirname(backup))
+      await replaceText(files, backup, original)
+      if (await files.readFile(backup) !== original) throw new Error(englishT('main:workspaceFormat.invalid'))
+    }
     if (originalFormat !== null) {
       await files.mkdir(recovery)
-      await replaceText(files, join(recovery, 'format.json'), originalFormat)
+      await backupText('format.json', originalFormat)
     }
     if (changes.size) {
       await files.mkdir(recovery)
       const rows = []
       for (const [name, data] of changes) {
         const original = originals.get(name)!
-        const backup = join(recovery, name)
-        await files.mkdir((root.startsWith('/') ? path.posix : path.win32).dirname(backup))
-        await replaceText(files, backup, original)
+        await backupText(name, original)
         rows.push({ name, before: digest(original), after: digest(data) })
       }
-      await replaceText(files, pending, json(rows))
+      const journal = json(rows)
+      await replaceText(files, pending, journal)
+      if (await files.readFile(pending) !== journal) throw new Error(englishT('main:workspaceFormat.invalid'))
     }
     try {
       for (const [name, data] of changes) {

@@ -1,6 +1,9 @@
 {
   "workspaceFormat": {
-    "unresolved": "Workspace upgraded to format {{version}}. Chat references to check: {{unresolved}}",
+    "invalidTranscript": "Check the saved transcript path for chat {{id}} before reopening.",
+    "check": "Check workspace files",
+    "references": "Missing, inaccessible or incompatible paths include {{paths}}. Restore missing files or update their links.",
+    "unresolved": "Workspace upgraded to format {{version}}. Workspace references to check: {{unresolved}}",
     "upgraded": "Workspace upgraded to format {{version}}",
     "backup": "Backup in {{recovery}}",
     "conflict": "A workspace file changed during the upgrade. Check the recovery copies in {{recovery}} before retrying.",

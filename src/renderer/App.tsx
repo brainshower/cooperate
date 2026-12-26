@@ -210,10 +210,13 @@ function MainApp() {
   // made on another screen show here as they happen, with no reload prompt.
   useEffect(() => installLiveLayout(), [])
 
-  useEffect(() => window.electronAPI.onWorkspaceUpgraded?.(({ version, recovery, unresolved }) => {
-    const lead = unresolved ? t('main:workspaceFormat.unresolved', { version, unresolved }) : t('main:workspaceFormat.upgraded', { version })
-    const what = recovery ? t('main:workspaceFormat.backup', { recovery }) : undefined
-    showTransientNotice({ state: unresolved ? 'warning' : 'success', lead, what, text: what ? [lead, what].join(' · ') : lead, holdMs: 6000 })
+  useEffect(() => window.electronAPI.onWorkspaceUpgraded?.(({ version, recovery, unresolved, issues }) => {
+    const lead = !version ? t('main:workspaceFormat.check') : unresolved ? t('main:workspaceFormat.unresolved', { version, unresolved }) : t('main:workspaceFormat.upgraded', { version })
+    const what = [
+      issues?.length ? t('main:workspaceFormat.references', { paths: issues.join(', ') }) : undefined,
+      recovery ? t('main:workspaceFormat.backup', { recovery }) : undefined,
+    ].filter(Boolean).join(' · ') || undefined
+    showTransientNotice({ state: unresolved || issues?.length ? 'warning' : 'success', lead, what, text: what ? [lead, what].join(' · ') : lead, holdMs: 6000 })
   }), [])
 
   // When the active workspace's workspace.json is detected to have changed on

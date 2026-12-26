@@ -84,3 +84,15 @@ test.describe('Nested repository', () => {
     expect(readFileSync(path.join(folder, '..', '.gitignore'), 'utf8')).toBe('local-only\n')
   })
 })
+
+test('T-E-904 a partial transfer names missing resources and keeps the workspace usable', {
+  annotation: { type: 'requirement', description: 'REQ-001: When a managed file is missing, the chooser shall identify it without blocking the layout.' },
+}, async ({ local: { page, folder } }) => {
+  writeFileSync(path.join(folder, marker), JSON.stringify({ version: 1, name: 'Research', color: '', panels: { t: { type: 'terminal', workingDirectory: 'absent-folder' } } }))
+  await page.getByTestId('workspace-chooser-existing').click()
+  await page.getByTestId('chooser-choose').click()
+  await expect(page.getByTestId('chooser-folder')).toHaveText(folder)
+  await page.getByTestId('chooser-create').click()
+  await expect(page.getByTestId('workspace-header-toggle')).toContainText('Research')
+  await expect(page.getByTestId('transient-notice')).toContainText('absent-folder')
+})

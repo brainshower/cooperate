@@ -1,3 +1,6 @@
+import { containedStateFolder } from './serve/serverFolders'
+import { englishT } from '../shared/i18n'
+import { restoreDirectories } from './workspaceReferences'
 import { isValidWorkspace, checkFormat, readOptional, previewLegacyLayout } from './workspaceFormat'
 import { storeReference, resolveReference } from '../shared/workspaceReference'
 import { BRAND } from '../shared/brand'
@@ -257,7 +260,18 @@ function sessionPaths(root: string, session: ProjectSessionFile, mode: 'save' | 
     const path = convert(root, tree.path)
     return path ? [{ ...tree, path }] : []
   })
-  return { ...session, panels, ...(worktrees ? { worktrees } : {}) }
+  const dockWindows = session.dockWindows?.map(dock => {
+    const copy = structuredClone(dock)
+    for (const panel of Object.values(copy.panels ?? {})) {
+      if (panel.filePath) panel.filePath = convert(root, panel.filePath)
+      if (panel.cwd) panel.cwd = convert(root, panel.cwd)
+    }
+    if (copy.terminalCwds) for (const [id, cwd] of Object.entries(copy.terminalCwds)) {
+      copy.terminalCwds[id] = convert(root, cwd) ?? (mode === 'save' ? '.' : root)
+    }
+    return copy
+  })
+  return { ...session, panels, ...(worktrees ? { worktrees } : {}), ...(dockWindows ? { dockWindows } : {}) }
 }
 
 function isValidSession(data: unknown): data is ProjectSessionFile {
@@ -303,7 +317,7 @@ export async function saveProjectStateLocal(
   session: ProjectSessionFile,
   opts: { layoutHeld?: boolean } = {},
 ): Promise<void> {
-  await enqueueSave(rootPath, async () => {
+  await enqueueLocalSave(rootPath, async () => {
     // Autosaves must never recreate a workspace that was moved or removed.
     if (!(await fs.stat(rootPath).catch(() => null))?.isDirectory()) return
     await ensureCateGitignore(cateDir(rootPath))
@@ -347,7 +361,8 @@ export async function loadProjectState(rootPath: string): Promise<{
   workspace: ProjectWorkspaceFile
   session: ProjectSessionFile | null
 } | null> {
-  const local = { readFile: (file: string) => fs.readFile(file, 'utf8') }
+  if (!await containedStateFolder(rootPath)) throw new Error(englishT('main:workspaceFormat.invalid'))
+  const local = { readFile: (file: string) => fs.readFile(file, 'utf8'), canonical: (file: string) => fs.realpath(file) }
   const format = checkFormat(await readOptional(local, path.join(cateDir(rootPath), 'format.json')))
   let ws = await readWorkspaceWithFallback(workspacePath(rootPath))
   if (!ws || !isValidWorkspace(ws)) return null
@@ -359,12 +374,17 @@ export async function loadProjectState(rootPath: string): Promise<{
     .then((raw) => rememberWorkspaceContent(rootPath, raw))
     .catch(() => {})
   let sess = await tryReadWithFallback<ProjectSessionFile>(sessionPath(rootPath), isValidSession)
-  if (sess && (!format || format.formatVersion === 1)) {
+  if (!format || format.formatVersion === 1) {
     const chats = await readOptional(local, path.join(cateDir(rootPath), 'chats.json'))
-    const preview = await previewLegacyLayout(rootPath, ws, sess, chats)
+    const skills = await readOptional(local, path.join(cateDir(rootPath), 'skills.json'))
+    const preview = await previewLegacyLayout(rootPath, ws, sess ?? { version: 1, panels: {} }, chats, skills, local)
     ws = preview.workspace
-    sess = preview.session
+    if (sess) sess = preview.session
   }
+  await restoreDirectories(rootPath, ws, sess, async target => {
+    const [base, actual] = await Promise.all([fs.realpath(rootPath), fs.realpath(target)])
+    return storeReference(base, actual) !== actual && (await fs.stat(actual)).isDirectory()
+  })
   // Sweep any orphaned tmp files a crashed write may have left behind.
   await Promise.all([
     cleanOrphanedTmpFiles(workspacePath(rootPath)),
@@ -387,6 +407,9 @@ export function saveProjectStateSync(): void {
       const readOnDisk = (file: string): string | null => {
         try { return fsSync.readFileSync(file, 'utf-8') } catch { return null }
       }
+      const dir = cateDir(rootPath)
+      const marker = checkFormat(readOnDisk(path.join(dir, 'format.json')))
+      if ((!marker || marker.formatVersion === 1) && fsSync.existsSync(path.join(dir, 'recovery/v1/pending.json'))) continue
       session = JSON.stringify(carryUnknownSessionFields(sessionPaths(rootPath, JSON.parse(session) as ProjectSessionFile, 'save'), parseExisting(readOnDisk(sessionPath(rootPath)))), null, 2)
       atomicWriteWithBakSync(sessionPath(rootPath), session)
       if (workspaceEditedExternallySync(rootPath)) {
@@ -419,7 +442,7 @@ export async function updateWorkspaceFromModel(
   change: (current: ProjectWorkspaceFile | null) => ProjectWorkspaceFile | null,
 ): Promise<ProjectWorkspaceFile | null> {
   let result: ProjectWorkspaceFile | null = null
-  await enqueueSave(rootPath, async () => {
+  await enqueueLocalSave(rootPath, async () => {
     if (!(await fs.stat(rootPath).catch(() => null))?.isDirectory()) return
     const current = await readWorkspaceWithFallback(workspacePath(rootPath))
     const next = change(current && isValidWorkspace(current) ? current : null)
@@ -449,7 +472,7 @@ export async function updateSessionFromModel(
   rootPath: string,
   change: (current: ProjectSessionFile) => ProjectSessionFile | null,
 ): Promise<void> {
-  await enqueueSave(rootPath, async () => {
+  await enqueueLocalSave(rootPath, async () => {
     if (!(await fs.stat(rootPath).catch(() => null))?.isDirectory()) return
     const current = await tryReadWithFallback<ProjectSessionFile>(sessionPath(rootPath), isValidSession)
     const next = change(current ? sessionPaths(rootPath, current, 'load') : { version: 1, panels: {} })
@@ -470,8 +493,19 @@ export async function updateSessionFromModel(
 // lifecycle managers.
 const saveQueues = new KeyedLock()
 
-function enqueueSave(rootPath: string, task: () => Promise<void>): Promise<void> {
-  return saveQueues.run(rootPath, task)
+async function checkWritableFormat(files: { readFile(file: string): Promise<string> }, dir: string) {
+  const marker = checkFormat(await readOptional(files, dir + '/format.json'))
+  if ((!marker || marker.formatVersion === 1) && await readOptional(files, dir + '/recovery/v1/pending.json') !== null) {
+    throw new Error(englishT('main:workspaceFormat.conflict', { recovery: dir + '/recovery/v1' }))
+  }
+}
+
+function enqueueLocalSave(rootPath: string, task: () => Promise<void>): Promise<void> {
+  return saveQueues.run(rootPath, async () => {
+    if (!await containedStateFolder(rootPath)) throw new Error(englishT('main:workspaceFormat.invalid'))
+    await checkWritableFormat({ readFile: file => fs.readFile(file, 'utf8') }, cateDir(rootPath))
+    await task()
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -542,7 +576,8 @@ async function loadProjectStateRemote(rootPath: string): Promise<{
   workspace: ProjectWorkspaceFile
   session: ProjectSessionFile | null
 } | null> {
-  const { runtime, workspaceFile, sessionFile } = remoteCateTargets(rootPath)
+  const { runtime, workspaceFile, sessionFile, cateDir: dir } = remoteCateTargets(rootPath)
+  checkFormat(await readOptional(runtime.file, path.posix.join(dir, 'format.json')))
   const wsRaw = await runtime.file.readFile(workspaceFile).catch(() => null)
   if (!wsRaw) return null
   let ws: unknown
@@ -563,6 +598,7 @@ async function loadProjectStateRemote(rootPath: string): Promise<{
       /* malformed session.json — fall back to no session */
     }
   }
+  await restoreDirectories(rootPath, ws, sess, async target => (await runtime.file.stat(target)).isDirectory)
   return { workspace: ws, session: sess && sessionPaths(rootPath, sess, 'load') }
 }
 
@@ -583,11 +619,13 @@ export function registerProjectStateHandlers(): void {
           setScreenState(rootPath, screenStateOf(workspace, session))
           return
         }
-        return enqueueSave(rootPath, () =>
-          saveProjectStateRemote(rootPath, workspace, session).catch((err) =>
+        return saveQueues.run(rootPath, async () => {
+          const { runtime, cateDir: dir } = remoteCateTargets(rootPath)
+          await checkWritableFormat(runtime.file, dir)
+          await saveProjectStateRemote(rootPath, workspace, session).catch((err) =>
             log.warn('Remote project state save failed for %s: %O', rootPath, err),
-          ),
-        )
+          )
+        })
       }
       const wsJson = JSON.stringify(workspace, null, 2)
       const sessJson = JSON.stringify(session, null, 2)
