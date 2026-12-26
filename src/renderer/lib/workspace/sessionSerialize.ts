@@ -88,7 +88,7 @@ export function buildWorkspaceFile(
   if (snapshot.panels) {
     panels = {}
     for (const [id, p] of Object.entries(snapshot.panels)) {
-      const cwd = p.type === 'terminal' && snapshot.terminalCwds?.[id]
+      const cwd = p.type === 'terminal' && !p.worktreeId && snapshot.terminalCwds?.[id]
       const relative = cwd && storeReference(rootPath, cwd)
       panels[id] = {
         ...(relative && relative !== cwd ? { workingDirectory: relative } : {}),
