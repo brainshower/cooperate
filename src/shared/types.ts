@@ -2062,7 +2062,7 @@ export interface QuickChatSubject {
 
 export interface ChatView {
   details: 'hidden' | 'shown'
-  width: 'narrow' | 'medium' | 'wide'
+  width: 'narrow' | 'medium' | 'wide' | 'full'
 }
 
 export interface Chat {
@@ -2470,7 +2470,7 @@ export interface AppSettings {
    *  into one line. Off: runs stay open. */
   agentCollapseFinishedWork: boolean
   agentDetailsDefault: ChatView['details']
-  agentTextWidth: ChatView['width']
+  agentTextWidth: Exclude<ChatView['width'], 'full'>
   agentTimeline: boolean
   agentTimelineModel: CateAgentModelRef | null
 

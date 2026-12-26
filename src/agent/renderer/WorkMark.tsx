@@ -154,7 +154,7 @@ export function WorkMark({stretch,index}:{stretch:Stretch;index:CanvasIndex}) {
     <span ref={marker} hidden />
     {paragraph && createPortal(<button type="button" ref={trigger} aria-expanded={!!mode} aria-label={t('agent:work.mark',{heading})}
       data-work-mark data-testid="work-mark" className="absolute grid place-items-center transition-opacity duration-[120ms]"
-      style={{opacity:over||focused||mode?1:0,width:20,height:26,left:'calc(-10px - clamp(12px, var(--reading-side, 52px) - 8px, 32px))',top:2}}
+      style={{opacity:over||focused||mode?1:0,width:20,height:26,top:2}}
       onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
       onMouseEnter={event=>{
         cancel()
