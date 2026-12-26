@@ -69,6 +69,7 @@ describe('the chooser at launch', () => {
     expect(launchChooserShowing(8)).toBe(false)
   })
 
+  // Requirement: REQ-021: When history is empty, the chooser shall offer New workspace, Open existing workspace and Add a server without creating a workspace.
   it('T-I-23.4.17 first launch shows with no workspace made (AC3, INV-09), and tells main the window shows the launch chooser', async () => {
     const before = useAppStore.getState().workspaces.length
     await act(async () => {
@@ -79,7 +80,11 @@ describe('the chooser at launch', () => {
     const page = document.querySelector('[data-chooser-step="first-launch"]')
     expect(page).not.toBeNull()
     expect(page!.textContent).toContain('Open a workspace')
-    expect([...page!.querySelectorAll('button')].map(button => button.textContent)).toStrictEqual(['New workspace…', 'Open existing workspace…', 'Add a server…'])
+    expect([...page!.querySelectorAll('button')].map(button => button.textContent)).toStrictEqual([
+      'New workspace…',
+      'Open existing workspace…',
+      'Add a server…',
+    ])
     expect(useAppStore.getState().workspaces).toHaveLength(before)
     expect(launchShowing).toHaveBeenCalledWith(true)
     // Esc at launch does nothing.
