@@ -1,4 +1,4 @@
-import { createContext, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { createContext, isValidElement, useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { ChatTimelineFile } from '../../../shared/timeline'
 
 export const timelineColor = (index: number) => 'var(--timeline-' + (index % 6 + 1) + ')'
@@ -38,7 +38,7 @@ export function TimelineShading({ data, active, onActive, children, turns }: Sel
   if (!data?.entries.length) return <>{children}</>
   const groups: ReactNode[] = []
   let current = -1
-  let rows: ReactNode[] = []
+  let replies: ReactNode[] | undefined
   for (const [i, row] of children.entries()) {
     const turn = turns[i]
     const part = turn > data.sentThrough ? -1 : data.entries.findLastIndex(entry => entry.start <= turn)
@@ -47,13 +47,30 @@ export function TimelineShading({ data, active, onActive, children, turns }: Sel
       groups.push(row)
       continue
     }
-    if (current !== part) {
-      rows = []
-      current = part
-      groups.push(<div key={data.entries[part].id + '-' + i} data-timeline-part={part} ref={part === 0 ? first : undefined}
-        className="space-y-3" style={{ ...tint(part, active === part, true), margin:'0 -20px 10px', padding:'16px 20px 6px', borderRadius:12 }}>{rows}</div>)
+    // A prompt and its reply share a colour and one scroll target, but only
+    // the reply spans the reading column. Keep adjacent reply rows together.
+    const prompt = isValidElement<{ 'data-message-role'?: string }>(row) && row.props['data-message-role'] === 'user'
+    const start = current !== part
+    if (!start && !prompt && replies) {
+      replies.push(row)
+      continue
     }
-    rows.push(row)
+    current = part
+    replies = prompt ? undefined : [row]
+    groups.push(
+      <div key={data.entries[part].id + '-' + i}
+        data-timeline-part={start ? part : undefined}
+        ref={start && part === 0 ? first : undefined}
+        data-testid={prompt ? 'timeline-prompt' : undefined}
+        className={prompt ? 'timeline-prompt' : 'space-y-3'}
+        style={{
+          ...tint(part, active === part, true),
+          borderRadius: 12,
+          ...(prompt ? { margin: '0 0 10px auto' } : { margin: '0 -20px 10px', padding: '16px 20px 6px' }),
+        }}>
+        {replies ?? row}
+      </div>
+    )
   }
   return <>{groups}</>
 }
