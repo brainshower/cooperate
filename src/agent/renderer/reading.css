@@ -38,6 +38,10 @@
   transform: translateX(-50%);
 }
 [data-reading-area] :is([data-message-role="assistant"], [data-message-role="user"], .agent-markdown p) { position: relative; }
+/* Without a gutter, reserve space only where a work mark appears. */
+[data-reading-area="full"] :is(p, [data-message-role="assistant"]):has(> span > [data-work-mark]) { padding-left: 20px; }
+[data-work-mark] { left: calc(-10px - clamp(12px, var(--reading-side, 52px) - 8px, 32px)); }
+[data-reading-area="full"] [data-work-mark] { left: 0; }
 [data-work-mark]:hover > span:first-child { background: var(--link) !important; }
 ::highlight(chat-match) { background-color: var(--find-match); color: var(--text-primary); }
 ::highlight(chat-current) { background-color: var(--find-current); color: var(--find-current-text); }

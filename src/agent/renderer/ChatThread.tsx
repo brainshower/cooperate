@@ -733,7 +733,7 @@ export function ChatThread({ details, jumpChatId, messages, running, historyAnch
       data-pi-transcript
       className={`flex-1 overflow-y-auto px-4 py-4 min-h-0${contentClassName ? ` ${contentClassName}` : ''}`} data-testid="pi-transcript"
     >
-      <div ref={contentRef} data-reading-column className="space-y-3">
+      <div ref={contentRef} data-reading-column data-testid="agent-reading-column" className="space-y-3">
       <ReadingAnchor details={details} content={contentRef}>
       <TimelineShading {...timeline} turns={rowTurns}>{rows}</TimelineShading>
       </ReadingAnchor>

@@ -115,7 +115,7 @@ export function PiAgentFrame({ marked, chatId, rootPath, workspaceId, actorId, p
         {data && <TimelinePane data={data} messages={messages} overlay={over} active={active} model={model ?? ''}
           onSelect={select} onClose={()=>show(false)}/>}
         {/* Overlaid, a click on the chat closes the slide-out (REQ-031 AC6). */}
-        <div ref={area} data-reading-area={reading ? '' : undefined}
+        <div ref={area} data-testid="agent-reading-area" data-reading-area={reading?.view.width}
           style={layout && available ? {
             '--reading-column': layout.column + 'px',
             '--reading-box': layout.composer + 'px',
