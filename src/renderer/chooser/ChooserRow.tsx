@@ -95,7 +95,7 @@ export const ChooserRow = forwardRef<HTMLDivElement, {
       ))}
       </span>
       {row.open ? (
-        <span className="ml-auto flex-none text-[12.5px] leading-[20px] text-muted">{t('workspace:chooser.openMark')} · {row.openHere ? t('common:windowSwitcher.here') : t('common:windowSwitcher.elsewhere')}</span>
+        <span className="ml-auto flex-none text-[12.5px] leading-[20px] text-muted">{t('workspace:chooser.openMark')}{row.viewCount ? ` (${row.viewCount})` : ''} · {row.openHere ? t('common:windowSwitcher.here') : t('common:windowSwitcher.elsewhere')}</span>
       ) : (
         <button
           ref={moreRef}

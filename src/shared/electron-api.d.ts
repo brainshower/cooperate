@@ -1451,7 +1451,7 @@ export interface ElectronAPI {
   /** How this window starts: `start` is set for a window made with none open
    *  (Remote Works Like Local REQ-020, REQ-021): `chooser` at a real launch, `folder`
    *  for a test copy that starts without it. */
-  workspaceWindowSession(): Promise<{ restoreAll: boolean; owned: WorkspaceInfo[]; start?: 'chooser' | 'folder'; plan?: WindowPlan }>
+  workspaceWindowSession(): Promise<{ restoreAll: boolean; owned: WorkspaceInfo[]; start?: 'chooser' | 'folder'; plan?: WindowPlan; view?: SessionSnapshot }>
   /** A test copy's start folder, made and trusted (REQ-020 AC1); null outside one. */
   workspaceStartFolder(): Promise<string | null>
   /** This main window's workspaces, in order, and the one shown (the sessions, REQ-025). */
@@ -1586,6 +1586,10 @@ export interface ElectronAPI {
   workspaceUpdate(id: string, changes: Partial<Omit<WorkspaceInfo, 'id'>>): Promise<WorkspaceMutationResult>
 
   /** Remove a workspace from the main process. Returns true if removed. */
+  workspaceView(request: import('./workspaceChooser').ViewRequest): Promise<string[]>
+  onViewEvent(callback: (event: import('./workspaceChooser').ViewEvent) => void): () => void
+  onViewClose(callback: (request: import('./workspaceChooser').ViewClose) => void): () => void
+  answerViewClose(token: number, accepted: boolean): void
   workspaceRemove(id: string): Promise<boolean>
 
   /** Subscribe to workspace list changes broadcast from main process. */

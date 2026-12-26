@@ -39,15 +39,16 @@ afterEach(() => {
 })
 
 // Requirement: REQ-013: When the user chooses configuration from a name, the menu shall target that workspace.
-test('T-I-001 configuration from another workspace row keeps the current workspace selected', async () => {
+test('T-I-001 only the current workspace is shown and configurable', async () => {
   useAppStore.setState({ workspaces: [product, studio], selectedWorkspaceId: product.id })
   const user = userEvent.setup()
   render(<Header />)
 
-  await user.pointer({ target: screen.getByRole('button', { name: studio.name }), keys: '[MouseRight]' })
+  await user.pointer({ target: screen.getByRole('button', { name: product.name }), keys: '[MouseRight]' })
   await user.click(screen.getByRole('menuitem', { name: /^Workspace Configuration/ }))
 
-  expect(useUIStore.getState().settingsTarget).toStrictEqual({ screen: 'workspace', workspaceId: studio.id })
+  expect(useUIStore.getState().settingsTarget).toStrictEqual({ screen: 'workspace', workspaceId: product.id })
+  expect(screen.queryByText(studio.name)).toBeNull()
   expect(useAppStore.getState().selectedWorkspaceId).toBe(product.id)
 })
 
@@ -56,7 +57,7 @@ test('T-I-002 canceling rename from a collapsed name restores focus', async () =
   useAppStore.setState({ workspaces: [product], selectedWorkspaceId: product.id })
   const user = userEvent.setup()
   render(<Header />)
-  const name = screen.getByRole('button', { name: /Product · Workspaces in this window/ })
+  const name = screen.getByRole('button', { name: product.name })
 
   await user.pointer({ target: name, keys: '[MouseRight]' })
   await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
@@ -64,7 +65,7 @@ test('T-I-002 canceling rename from a collapsed name restores focus', async () =
   await user.clear(editor)
   await user.type(editor, 'Abandoned name{Escape}')
 
-  await waitFor(() => expect(screen.getByRole('button', { name: /Product · Workspaces in this window/ })).toHaveFocus())
+  await waitFor(() => expect(screen.getByRole('button', { name: product.name })).toHaveFocus())
   expect(useAppStore.getState().workspaces[0].name).toBe(product.name)
 })
 
@@ -87,7 +88,7 @@ test('T-I-004 hiding the sidebar dismisses the open workspace menu', async () =>
   useAppStore.setState({ workspaces: [product], selectedWorkspaceId: product.id })
   const user = userEvent.setup()
   const { rerender } = render(<Header />)
-  await user.pointer({ target: screen.getByRole('button', { name: /Product · Workspaces in this window/ }), keys: '[MouseRight]' })
+  await user.pointer({ target: screen.getByRole('button', { name: product.name }), keys: '[MouseRight]' })
   expect(screen.getByRole('menu', { name: product.name })).toBeVisible()
 
   rerender(<Header hidden />)
@@ -101,7 +102,7 @@ test('T-U-028 an empty workspace header has no workspace context menu', async ()
   const user = userEvent.setup()
   render(<Header />)
 
-  await user.pointer({ target: screen.getByRole('button', { name: /Workspaces in this window/ }), keys: '[MouseRight]' })
+  await user.pointer({ target: screen.getByTestId('workspace-open'), keys: '[MouseRight]' })
 
   expect(screen.queryByRole('menuitem', { name: /^Workspace Configuration/ })).not.toBeInTheDocument()
 })

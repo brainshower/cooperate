@@ -1,22 +1,4 @@
-// =============================================================================
-// createWindow close gate — closing the LAST main window IS quitting the app, so
-// it must route into the quit sequence (app.quit()) instead of tearing itself
-// down, and it must do so while the window is still alive.
-//
-// The bugs this pins: the old path destroyed the main window (reaping every
-// detached dock window with it) and only then hit window-all-closed →
-// app.quit() → 'before-quit'. By then the confirmation had no window to attach
-// to — cancelling left a running app with zero windows, which looks exactly like
-// a quit, and the next 'activate' built a fresh window, which looks like a
-// restart — and the session flush found no renderer, silently skipping the
-// terminal CWD/scrollback save.
-//
-// Driven through the REAL createWindow + REAL windowRegistry with only the
-// Electron shell and window-scoped collaborators faked — same harness shape as
-// windowFactory.flushOnClose.test.ts, plus a 'close' event object carrying
-// preventDefault (Electron passes one; that file's fake didn't need it).
-// =============================================================================
-
+// NO-TRACE: Closing a window preserves the app. Explicit Quit retains the shutdown gates.
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 const hooks = vi.hoisted(() => {
@@ -177,12 +159,12 @@ describe('createWindow main-window close → quit sequence routing', () => {
   // The core of both fixes: the window must still be alive when the quit
   // sequence runs, so 'before-quit' has something to prompt on and a live
   // renderer to flush the session from.
-  it('closing the last main window defers to app.quit() and keeps the window alive', () => {
+  it('closing the last main window avoids app.quit() and keeps the window alive', () => {
     const main = createWindow({ type: 'main' }) as unknown as FakeWin
 
     main.close()
 
-    expect(appState.quitCalls).toBe(1)
+    expect(appState.quitCalls).toBe(0)
     expect(main.destroyed).toBe(false)
   })
 
@@ -215,14 +197,14 @@ describe('createWindow main-window close → quit sequence routing', () => {
   it('does not re-enter app.quit() when the committed close cascades', () => {
     const main = createWindow({ type: 'main' }) as unknown as FakeWin
     main.close()
-    expect(appState.quitCalls).toBe(1)
+    expect(appState.quitCalls).toBe(0)
 
     // The quit sequence commits and Electron closes the window for real.
     markQuitCommitted()
     main.close()
 
     expect(main.destroyed).toBe(true)
-    expect(appState.quitCalls).toBe(1) // still 1 — no loop
+    expect(appState.quitCalls).toBe(0)
   })
 
   it('closing a non-last main window saves its session first, then closes without quitting the app', async () => {
@@ -237,7 +219,7 @@ describe('createWindow main-window close → quit sequence routing', () => {
     expect(appState.quitCalls).toBe(0)
   })
 
-  it('routes only once the last main window of several is closed', async () => {
+  it('never quits on ordinary window close', async () => {
     const first = createWindow({ type: 'main' }) as unknown as FakeWin
     const second = createWindow({ type: 'main' }) as unknown as FakeWin
 
@@ -245,8 +227,8 @@ describe('createWindow main-window close → quit sequence routing', () => {
     await answerSessionSave(first)
     expect(appState.quitCalls).toBe(0)
 
-    second.close() // now the last one — routes into the quit sequence
-    expect(appState.quitCalls).toBe(1)
+    second.close() // last view returns to the picker
+    expect(appState.quitCalls).toBe(0)
     expect(second.destroyed).toBe(false)
   })
 

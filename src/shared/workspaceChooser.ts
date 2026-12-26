@@ -32,6 +32,7 @@ export interface HistoryEntry {
 
 /** A window of a saved session (REQ-025): its workspaces by root, in order. */
 export interface SessionWindow {
+  front?: string
   workspaces: string[]
   /** The root of the workspace it was showing. */
   selected?: string
@@ -79,6 +80,7 @@ export interface ChooserData {
  *  address when no server here matches), and, when one does, that server's record and
  *  the workspace's folder on it, so the chooser lists it once, as the server's. */
 export interface OpenWorkspace {
+  viewCount?: number
   rootPath: string
   thisWindow: boolean
   server?: string
@@ -92,7 +94,7 @@ export type OpenEntry =
   | { kind: 'server'; serverId: string; folder: string; name: string; canvas?: string }
 
 /** Where the choice opens (REQ-026): at launch the session's own windows. */
-export type OpenTarget = 'launch' | 'this-window' | 'new-window'
+export type OpenTarget = 'launch' | 'new-window'
 
 /** What a window opens (main → the window's renderer). */
 export interface PlannedWorkspace {
@@ -105,6 +107,8 @@ export interface PlannedWorkspace {
 }
 
 export interface WindowPlan {
+  siblings?: SessionWindow[]
+  front?: string
   workspaces: PlannedWorkspace[]
   /** Index into `workspaces` of the one to show. */
   selected: number
@@ -186,4 +190,22 @@ export function windowStart(state: { restoreAll: boolean; hasPlan: boolean; laun
   if (!state.restoreAll || state.hasPlan) return undefined
   if (state.launch === 'folder') return 'folder'
   return state.workspacesHeld === 0 ? 'chooser' : undefined
+}
+
+export type ViewEvent =
+  | { kind: 'siblings'; panels: string[]; shared: boolean }
+  | { kind: 'editor'; panel: string; content?: string; saved?: boolean }
+
+export type ViewRequest =
+  | Extract<ViewEvent, { kind: 'editor' }>
+  | { kind: 'focus'; panel: string }
+  | { kind: 'visible'; panels: string[] }
+  | { kind: 'siblings' | 'close' }
+  | { kind: 'restoreFolderless'; workspaceId: string }
+  | { kind: 'new'; bounds?: SessionWindow['bounds']; snapshot: import('./types').SessionSnapshot }
+
+export interface ViewClose {
+  token: number
+  workspaceId: string
+  step: 'save' | 'check' | 'view' | 'remove' | 'leave' | 'picker'
 }

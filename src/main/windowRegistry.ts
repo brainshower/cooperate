@@ -31,11 +31,34 @@ const dockWindowState = new Map<number, DockWindowSyncState>()
  *  main. Set once at creation (registerWindow) and NEVER refreshed from
  *  renderer sync payloads (DockWindowSyncState cannot carry a workspaceId). */
 const windowWorkspaceId = new Map<number, string>()
-const mainWorkspaceOwners = new Map<string, number>()
+// Main windows have at most one workspace. Multiple explicit views can share it.
+const mainMembership = new Map<number, string>()
+const visibleTabs = new Map<number, string[]>()
+
+export function workspaceViews(id: string): number[] {
+  return [...mainMembership].filter(([, workspace]) => workspace === id).map(([win]) => win)
+}
+
+export function mainWorkspaceOf(windowId: number): string | undefined {
+  return mainMembership.get(windowId)
+}
+
+export function reportVisibleTabs(windowId: number, ids: string[]): void {
+  visibleTabs.set(windowId, ids)
+}
+
+export function visibleInView(windowId: number): string[] {
+  return visibleTabs.get(windowId) ?? []
+}
+
+export function releaseWorkspaceView(windowId: number): void {
+  mainMembership.delete(windowId)
+  visibleTabs.delete(windowId)
+}
 const initialSessionWindows = new Set<number>()
 
 export function mainWorkspaceOwner(workspaceId: string): number | undefined {
-  return mainWorkspaceOwners.get(workspaceId)
+  return workspaceViews(workspaceId).at(-1)
 }
 
 const workspaceClaimedHandlers = new Set<(workspaceId: string, windowId: number) => void>()
@@ -48,11 +71,13 @@ export function onMainWorkspaceClaimed(handler: (workspaceId: string, windowId: 
 }
 
 /** A claim succeeds for the current owner or the first window to claim it. */
-export function claimMainWorkspace(workspaceId: string, windowId: number): boolean {
+export function claimMainWorkspace(workspaceId: string, windowId: number, sibling = false): boolean {
+  const existing = mainWorkspaceOf(windowId)
+  if (existing) return existing === workspaceId
   const owner = mainWorkspaceOwner(workspaceId)
-  if (owner !== undefined && owner !== windowId) return false
+  if (owner !== undefined && !sibling) return false
   if (getWindowType(windowId) !== 'main' || !getWindow(windowId)) return false
-  mainWorkspaceOwners.set(workspaceId, windowId)
+  mainMembership.set(windowId, workspaceId)
   if (owner === undefined) {
     traceWorkspaceWindow('ownership-claimed', { windowId, workspaceId })
     for (const handler of workspaceClaimedHandlers) {
@@ -72,12 +97,12 @@ export function holdMainWorkspace(workspaceId: string, windowId: number): void {
 }
 
 export function mainWorkspaceHolder(workspaceId: string): number | undefined {
-  return mainWorkspaceOwners.get(workspaceId) ?? mainWorkspaceHolders.get(workspaceId)
+  return workspaceViews(workspaceId).at(-1) ?? mainWorkspaceHolders.get(workspaceId)
 }
 
 export function releaseMainWorkspace(workspaceId: string): void {
   const windowId = mainWorkspaceOwner(workspaceId)
-  mainWorkspaceOwners.delete(workspaceId)
+  for (const id of workspaceViews(workspaceId)) releaseWorkspaceView(id)
   mainWorkspaceHolders.delete(workspaceId)
   if (windowId !== undefined) traceWorkspaceWindow('ownership-released', { windowId, workspaceId })
 }
@@ -168,6 +193,11 @@ export function registerWindow(win: BrowserWindow, type: CateWindowType = 'main'
   win.on('focus', () => {
     lastFocusedWindowId = win.id
     if (windowTypes.get(win.id) !== 'main') return
+    const workspace = mainWorkspaceOf(win.id)
+    if (workspace) {
+      mainMembership.delete(win.id)
+      mainMembership.set(win.id, workspace)
+    }
     lastFocusedMainWindowId = win.id
     for (const handler of mainWindowFocusedHandlers) {
       try { handler(win.id) } catch { /* a subscriber throwing must not block focus tracking */ }
@@ -186,9 +216,7 @@ export function registerWindow(win: BrowserWindow, type: CateWindowType = 'main'
     dockWindowState.delete(win.id)
     windowWorkspaceId.delete(win.id)
     initialSessionWindows.delete(win.id)
-    for (const [workspaceId, owner] of mainWorkspaceOwners) {
-      if (owner === win.id) releaseMainWorkspace(workspaceId)
-    }
+    releaseWorkspaceView(win.id)
     for (const [workspaceId, holder] of mainWorkspaceHolders) {
       if (holder === win.id) mainWorkspaceHolders.delete(workspaceId)
     }

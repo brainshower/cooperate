@@ -59,7 +59,7 @@ const { mainWorkspaceOwner, registerWindow } = await import('./windowRegistry')
 const { seedCateCliSkill } = await import('../skills/main/seedWorkspaceCliSkill')
 const { resolveTrustedWorkspaceRoot } = await import('./workspaceRoots')
 
-test('forwards first activation of a deferred workspace to its original window', async () => {
+test('keeps the active workspace in its own window and forwards its sibling to the other window', async () => {
   registerWorkspaceHandlers()
   const create = handlers.get(WORKSPACE_CREATE)!
   const activate = handlers.get(WORKSPACE_ACTIVATE)!
@@ -69,7 +69,7 @@ test('forwards first activation of a deferred workspace to its original window',
   registerWindow(second as unknown as BrowserWindow, 'main')
   try {
     await expect(create({ window: first }, { id: 'workspace-active' })).resolves.toMatchObject({ ok: true })
-    await expect(create({ window: first }, {
+    await expect(create({ window: second }, {
       id: 'workspace-saved',
       rootPath: 'cooperate-runtime://srv_other/home/dev/saved',
       deferActivation: true,
@@ -79,12 +79,12 @@ test('forwards first activation of a deferred workspace to its original window',
     await expect(Promise.all([
       activate({ window: second }, 'workspace-saved'),
       activate({ window: first }, 'workspace-saved'),
-    ])).resolves.toStrictEqual(['forwarded', 'restore'])
+    ])).resolves.toStrictEqual(['restore', 'forwarded'])
     expect(mainWorkspaceOwner('workspace-active')).toBe(first.id)
-    expect(mainWorkspaceOwner('workspace-saved')).toBe(first.id)
-    expect(first.webContents.send).toHaveBeenCalledWith(WORKSPACE_SELECT, 'workspace-saved')
+    expect(mainWorkspaceOwner('workspace-saved')).toBe(second.id)
+    expect(second.webContents.send).toHaveBeenCalledWith(WORKSPACE_SELECT, 'workspace-saved')
     // The owner comes forward (REQ-026 AC5); a test copy records it instead of focusing it.
-    expect((globalThis as { __cateE2E?: { broughtForward?: number[] } }).__cateE2E?.broughtForward).toStrictEqual([first.id])
+    expect((globalThis as { __cateE2E?: { broughtForward?: number[] } }).__cateE2E?.broughtForward).toStrictEqual([second.id])
   } finally {
     delete (globalThis as { __cateE2E?: unknown }).__cateE2E
     first.emit('closed')

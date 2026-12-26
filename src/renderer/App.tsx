@@ -42,6 +42,7 @@ import { WelcomeDialog } from './dialogs/WelcomeDialog'
 import { OnboardingTour } from './onboarding/OnboardingTour'
 import PerfHud from './ui/PerfHud'
 import { trackLoad } from './lib/loading/loadQueue'
+import { frontTabs, installViewClose } from './lib/workspace/workspaceViews'
 import { loadSession, restoreMultiWorkspaceSession, restoreDetachedWindows, setupAutoSave } from './lib/workspace/session'
 import { openStartFolder } from './lib/workspace/launchStart'
 import { openPlanInEmptyWindow } from './lib/workspace/openWorkspaces'
@@ -170,6 +171,22 @@ function MainApp() {
   const activeDockStore = selectedWorkspaceId
     ? getOrCreateWorkspaceDockStore(selectedWorkspaceId)
     : bootDockStoreRef.current
+  const [activeTab, setActiveTab] = useState<string>()
+  useEffect(installViewClose, [])
+  useEffect(() => {
+    if (!selectedWorkspaceId || !window.electronAPI.workspaceView) return
+    let last: string | undefined
+    const report = () => {
+      const panels = frontTabs(activeDockStore.getState().zones.center.layout)
+      const key = JSON.stringify(panels)
+      if (key === last) return
+      last = key
+      setActiveTab(panels[0])
+      void window.electronAPI.workspaceView({ kind: 'visible', panels })
+    }
+    report()
+    return activeDockStore.subscribe(report)
+  }, [activeDockStore, selectedWorkspaceId])
   const activeCanvasStore = getWorkspaceCanvasStore(selectedWorkspaceId)
   const navigatorPoppedOut = useNavigatorStore((s) => s.status.poppedOut)
 
@@ -194,6 +211,7 @@ function MainApp() {
   // Sync the OS window title to the active workspace name. On macOS this is
   // what each native tab in the title bar displays, so the user can tell
   // workspaces apart at a glance.
+  const tab = activeTab ? currentWorkspace?.panels[activeTab]?.title : undefined
   const workspaceName = currentWorkspace?.name
   const workspaceNameIsDefault = currentWorkspace?.nameIsDefault
   const workspaceFolder = currentWorkspace?.rootPath
@@ -202,8 +220,8 @@ function MainApp() {
     // Treat the default workspace placeholder as no real name, so the title
     // is just the app name until the user actually renames the workspace.
     const title = name ? t('common:windowTitle.workspace', { name }) : BRAND.name
-    window.electronAPI?.windowSetTitle(title, { workspaceId: selectedWorkspaceId, name, folder: workspaceFolder }).catch(() => { /* noop */ })
-  }, [selectedWorkspaceId, workspaceName, workspaceNameIsDefault, workspaceFolder, t])
+    window.electronAPI?.windowSetTitle(title, { workspaceId: selectedWorkspaceId, name, tab, folder: workspaceFolder }).catch(() => { /* noop */ })
+  }, [selectedWorkspaceId, workspaceName, workspaceNameIsDefault, workspaceFolder, tab, t])
 
   // A workspace whose layout a model holds (Always-On Server REQ-019): changes
   // made on another screen show here as they happen, with no reload prompt.
@@ -297,6 +315,25 @@ function MainApp() {
         session = session
           ? { ...session, workspaces: [...session.workspaces, ...folderless.filter(kept => !session!.workspaces.some(ws => ws.workspaceId === kept.workspaceId))] }
           : { version: 2, selectedWorkspaceIndex: 0, workspaces: folderless }
+      }
+      if (windowSession?.view) {
+        session = { version: 2, workspaces: [windowSession.view], selectedWorkspaceIndex: 0 }
+      }
+      // Direct restore (including a server that kept running) bypasses the picker.
+      // Give each remaining root its own normal open and detached-window restore.
+      if (session && session.workspaces.length > 1) {
+        const selected = session.workspaces[session.selectedWorkspaceIndex ?? 0] ?? session.workspaces[0]
+        const others = session.workspaces.filter(ws => ws !== selected)
+        const entries = others.flatMap(ws => ws.rootPath ? [{ kind: 'history' as const, rootPath: ws.rootPath }] : [])
+        if (entries.length) {
+          const { openChosen } = await import('./chooser/ChooserSurface')
+          await openChosen({ entries, target: 'new-window' })
+        }
+        for (const ws of others) {
+          if (!ws.rootPath && ws.workspaceId) await window.electronAPI.workspaceView({ kind: 'restoreFolderless', workspaceId: ws.workspaceId })
+        }
+        session = { ...session, workspaces: [selected], selectedWorkspaceIndex: 0,
+          dockWindows: session.dockWindows?.filter(dock => dock.workspaceId === selected.workspaceId) }
       }
       if (plan) {
         restoredSession = await openPlanInEmptyWindow(plan).catch((err) => { log.warn('[chooser] could not open the window\'s workspaces: %O', err); return null })
@@ -417,6 +454,10 @@ function MainApp() {
         // Trust gate — this path creates the workspace directly rather than
         // going through setWorkspaceRootPath, so it asks for itself.
         if (!(await ensureProjectTrusted(filePath))) return
+        if (app.selectedWorkspaceId) {
+          await window.electronAPI.workspacesOpen({ entries: [{ kind: 'history', rootPath: filePath }], target: 'new-window' })
+          return
+        }
         const wsId = app.addWorkspace(folderName, filePath)
         await awaitWorkspaceSync()
         const registered = useAppStore.getState().getWorkspace(wsId)

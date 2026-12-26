@@ -1,4 +1,5 @@
 export interface WindowWorkspaceLabel {
+  tab?: string
   workspaceId?: string
   name?: string
   folder?: string

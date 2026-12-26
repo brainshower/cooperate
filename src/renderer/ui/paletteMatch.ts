@@ -6,7 +6,7 @@ export const paletteFamilies = {
   arrange: ['tidyUp','fitSection','compact','distribute','autoLayout','smartOrganize'],
   interface: ['interfaceBigger','interfaceSmaller','interfaceReset'],
   windows: ['focusNext','focusPrevious','nextTab','previousTab','releaseToCanvas','closePanel','deleteNode'],
-  workspaces: ['newWorkspace','openWorkspace','nextWorkspace','previousWorkspace','switchWorkspaceWindow','closeWindow'],
+  workspaces: ['newWorkspace','openWorkspace','closeWorkspace','newWorkspaceWindow','nextCanvas','previousCanvas','switchWorkspaceWindow','closeWindow'],
   new: ['newAgent','newBrowser','newEditor','newTerminal','newCanvas','newBoard','newMap'],
   sidebar: ['toggleSidebar','toggleMinimap','toggleFileExplorer','nav-section-changes','nav-section-windows','nav-section-artifacts'],
   ai: ['quickChat','voiceNew','voiceContinue','dictate','showRelated','contextCopy','contextReadout','contextFlag'],

@@ -244,7 +244,7 @@ test('T-U-27C.4.03 fills the windows and workspace families', () => {
   search('tab')
   expect([...commands(),...related()]).toStrictEqual(expect.arrayContaining(['nextTab','previousTab','focusNext','focusPrevious']))
   search('workspace')
-  expect([...commands(),...related()]).toStrictEqual(expect.arrayContaining(['newWorkspace','openWorkspace','nextWorkspace','previousWorkspace','switchWorkspaceWindow','closeWindow']))
+  expect([...commands(),...related()]).toStrictEqual(expect.arrayContaining(['newWorkspace','openWorkspace','nextCanvas','previousCanvas','switchWorkspaceWindow','closeWindow']))
 })
 
 // Requirement: REQ-018 AC1, AC5. Related shall omit duplicates and unavailable commands.

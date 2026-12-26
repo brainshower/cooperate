@@ -72,7 +72,7 @@ export const groups: { id: TextId; rows: Row[] }[] = [
     { id: 'releaseToCanvas', commands: ['releaseToCanvas'], still: true },
     { id: 'closePanel', commands: ['closePanel'] },
     { id: 'deleteNode', commands: ['deleteNode'] },
-    { id: 'nextWorkspace', commands: ['nextWorkspace', 'previousWorkspace'] },
+    { id: 'nextCanvas', commands: ['nextCanvas', 'previousCanvas'] },
     { id: 'switchWorkspaceWindow', commands: ['switchWorkspaceWindow'] },
     { id: 'closeWindow', mac: ['⇧⌘W'], other: ['Ctrl+Shift+W'], action: 'closeWindow' },
   ] },

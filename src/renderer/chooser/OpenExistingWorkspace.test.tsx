@@ -44,8 +44,9 @@ test('T-I-23.4.90 cancelling a second selection preserves the local workspace an
   const { api, user } = setup()
   api.openFolderDialog.mockResolvedValueOnce('/projects/site').mockResolvedValueOnce(null)
   render(<ChooserSurface mode="mid-session" />)
-  await user.click(await screen.findByRole('radio', { name: 'New window' }))
-  await user.click(button('Open existing workspace…'))
+  const existing = await screen.findByRole('button', { name: 'Open existing workspace…' })
+  expect(screen.queryByRole('radio', { name: 'New window' })).toBeNull()
+  await user.click(existing)
   expect(button('Open workspace')).toBeDisabled()
   await user.click(button('Choose…'))
   await user.click(button('Choose…'))
@@ -175,6 +176,6 @@ test('T-I-23.4.99 the server open request preserves a custom name', async () => 
   await user.click(button('Open workspace'))
 
   expect(api.workspacesOpen).toHaveBeenCalledExactlyOnceWith({
-    entries: [{ kind: 'server', serverId: 'srv', folder: '/work/site', name: 'Field notes' }], target: 'this-window',
+    entries: [{ kind: 'server', serverId: 'srv', folder: '/work/site', name: 'Field notes' }], target: 'new-window',
   })
 })

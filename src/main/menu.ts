@@ -221,6 +221,16 @@ function followFlagKey(): void {
   app.on?.('browser-window-focus', refresh)
 }
 
+let workspaceAvailable = false
+export function setWorkspaceMenuEnabled(enabled: boolean): void {
+  workspaceAvailable = enabled
+  const menu = Menu.getApplicationMenu()
+  for (const id of ['close-workspace', 'new-workspace-window']) {
+    const item = menu?.getMenuItemById(id)
+    if (item) item.enabled = enabled
+  }
+}
+
 export function buildApplicationMenu(): void {
   followFlagKey()
   // Hidden sections are app-wide (sidebar.json); the View menu shows them ticked.
@@ -281,6 +291,7 @@ export function buildApplicationMenu(): void {
         // New workspace step and its list, in the focused window.
         { id: 'new-workspace', ...actionMeta('newWorkspace'), label: t('main:menu.file.newWorkspace'), click: dispatchOrOpen('newWorkspace') },
         { id: 'open-workspace', ...actionMeta('openWorkspace'), label: t('main:menu.file.openWorkspace'), click: dispatchOrOpen('openWorkspace') },
+        { id: 'close-workspace', enabled: workspaceAvailable, ...actionMeta('closeWorkspace'), click: dispatch('closeWorkspace') },
         { type: 'separator' },
         { ...actionMeta('newEditor'), click: dispatch('newEditor') },
         { ...actionMeta('newTerminal'), click: dispatch('newTerminal') },
@@ -387,8 +398,8 @@ export function buildApplicationMenu(): void {
         { ...actionMeta('previousTab'), click: dispatch('previousTab') },
         { ...actionMeta('releaseToCanvas'), click: dispatch('releaseToCanvas') },
         { type: 'separator' },
-        { ...actionMeta('previousWorkspace'), click: dispatch('previousWorkspace') },
-        { ...actionMeta('nextWorkspace'), click: dispatch('nextWorkspace') },
+        { ...actionMeta('previousCanvas'), click: dispatch('previousCanvas') },
+        { ...actionMeta('nextCanvas'), click: dispatch('nextCanvas') },
       ],
     },
     // Layouts menu — save / manage / load named canvas layouts. The list is
@@ -427,6 +438,7 @@ export function buildApplicationMenu(): void {
       id: 'window',
       label: t('main:menu.window.title'),
       submenu: [
+        { id: 'new-workspace-window', enabled: workspaceAvailable, ...actionMeta('newWorkspaceWindow'), click: dispatch('newWorkspaceWindow') },
         { ...actionMeta('switchWorkspaceWindow'), label: t('main:menu.window.switchWorkspaceWindow'), click: openWindowSwitcherFromMenu },
         { type: 'separator' },
         { role: 'minimize' },

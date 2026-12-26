@@ -336,7 +336,7 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       }
     },
 
-    removeWorkspace(id, _userClose = false, leaveWork = false) {
+    removeWorkspace(id, userClose = false, leaveWork = false, removedInMain = false) {
       if (!ownsMainWorkspace(id)) return
       releaseStartWorkspace(id)
       // A workspace joined to a server app (its identity recorded at the join) is
@@ -373,6 +373,7 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
         const next = state.selectedWorkspaceId === id
           ? remaining.find(w => ownsMainWorkspace(w.id))?.id
           : state.selectedWorkspaceId
+        if (!next && userClose) return { workspaces: remaining, selectedWorkspaceId: '' }
         if (!next) {
           const fresh = createDefaultWorkspace()
           ownMainWorkspace(fresh.id)
@@ -399,7 +400,7 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       }
 
       // Sync to main process
-      syncRemoveFromMain(id)
+      if (!removedInMain) syncRemoveFromMain(id)
     },
 
     async switchWorkspaceByOffset(offset) {

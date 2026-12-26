@@ -563,6 +563,10 @@ export const AUTH_DELETE = 'auth:delete'
 // Workspace management (main process is source of truth)
 export const WORKSPACE_CREATE = 'workspace:create'
 export const WORKSPACE_UPDATE = 'workspace:update'
+export const WORKSPACE_VIEW_EVENT = 'workspace:view-event'
+export const WORKSPACE_VIEW = 'workspace:view'
+export const WORKSPACE_VIEW_CLOSE = 'workspace:view-close'
+export const WORKSPACE_VIEW_ANSWER = 'workspace:view-answer'
 export const WORKSPACE_REMOVE = 'workspace:remove'
 export const WORKSPACE_CHANGED = 'workspace:changed' // main -> renderer (broadcast)
 export const WORKSPACE_WINDOW_SESSION = 'workspace:windowSession'

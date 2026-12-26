@@ -14,8 +14,7 @@ import type { MultiWorkspaceSession, SessionSnapshot, DockLayoutNode, PanelState
 import type { PlannedWorkspace, WindowPlan } from '../../../shared/workspaceChooser'
 import { loadSession } from './sessionLoad'
 import { restoreDetachedWindows, restoreMultiWorkspaceSession } from './sessionStartup'
-import { deferredDockWindows, deferredSnapshots, onRestoresSettled } from './deferredRestore'
-import { releaseStartWorkspace } from './startWorkspace'
+import { onRestoresSettled } from './deferredRestore'
 import { resolvePanelLocation } from './canvasAccess'
 import { revealDockTab } from './panelReveal'
 
@@ -128,34 +127,16 @@ export async function openPlanInEmptyWindow(plan: WindowPlan): Promise<MultiWork
   if (!session.workspaces.length) return null
   await restoreMultiWorkspaceSession(session, { deferUnselected: true })
   showChosenCanvases(plan)
+  const id = useAppStore.getState().selectedWorkspaceId
+  if (id && (plan.front || plan.siblings)) {
+    const { selectTab, newWorkspaceWindow } = await import('./workspaceViews')
+    if (plan.front) selectTab(id, plan.front)
+    for (const saved of plan.siblings ?? []) await newWorkspaceWindow(id, saved)
+  }
   return session
 }
 
-/** Add to this window (REQ-026 AC3): the plan's workspaces join the ones here,
- *  and the first of them shows. */
-export async function addPlanToWindow(plan: WindowPlan): Promise<void> {
-  const session = await sessionForPlan(plan)
-  const app = useAppStore.getState()
-  // Added beside it, the start folder stays as a workspace of this window.
-  if (app.selectedWorkspaceId) releaseStartWorkspace(app.selectedWorkspaceId)
-  let first: string | undefined
-  for (const snapshot of session.workspaces) {
-    const id = app.addWorkspace(snapshot.workspaceName, snapshot.rootPath ?? undefined, snapshot.workspaceId, snapshot.connection, snapshot.workspaceNameIsDefault)
-    deferredSnapshots.set(id, snapshot)
-    const docks = session.dockWindows?.filter(dock => dock.workspaceId === snapshot.workspaceId)
-    if (docks?.length) deferredDockWindows.set(id, docks.map(dock => ({ ...dock, workspaceId: id })))
-    first ??= id
-  }
-  if (first) await useAppStore.getState().selectWorkspace(first)
-  showChosenCanvases(plan)
-}
-
-/** Open a plan here: into an empty window, or added to the ones here. */
-export async function openPlan(plan: WindowPlan, mode: 'empty' | 'add'): Promise<void> {
-  if (mode === 'add') {
-    await addPlanToWindow(plan)
-    return
-  }
+export async function openPlan(plan: WindowPlan): Promise<void> {
   const session = await openPlanInEmptyWindow(plan)
   if (session) await restoreDetachedWindows(session).catch(error => log.warn('[chooser] detached windows not restored: %O', error))
 }

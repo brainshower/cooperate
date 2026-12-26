@@ -10,8 +10,8 @@ import log from '../logger'
 let sequence = 0
 
 /** Dock state must reach main before the owning renderer asks for it to save. */
-export async function flushWindowSessions(mainIds: number[], dockIds: number[]): Promise<void> {
-  await flushDockWindowsBeforeQuit({
+export async function flushWindowSessions(mainIds: number[], dockIds: number[], strict = false): Promise<void> {
+  const synced = await flushDockWindowsBeforeQuit({
     windowIds: dockIds,
     requestSync: id => sendToWindow(id, DOCK_WINDOW_FLUSH_SYNC),
     subscribeAck: handler => {
@@ -23,18 +23,21 @@ export async function flushWindowSessions(mainIds: number[], dockIds: number[]):
       return () => ipcMain.removeListener(DOCK_WINDOW_FLUSH_SYNC_DONE, listener)
     },
     timeoutMs: 600,
-  }).catch(() => {})
+  }).catch(() => new Set<number>())
+  if (strict && synced.size !== dockIds.length) throw new Error('Detached window sync failed')
   const waiting = new Set(mainIds.filter(id => {
     const win = getWindow(id)
     return win && !win.webContents.isLoadingMainFrame()
   }))
+  if (strict && waiting.size !== mainIds.length) throw new Error('Workspace still loading')
   if (!waiting.size) return
   const requestId = ++sequence
-  await new Promise<void>(resolve => {
+  await new Promise<void>((resolve, reject) => {
     const done = () => {
       clearTimeout(timer)
       ipcMain.removeListener(SESSION_FLUSH_SAVE_DONE, onAck)
-      resolve()
+      if (strict && waiting.size) reject(new Error('Session save timed out'))
+      else resolve()
     }
     const onAck = (event: IpcMainEvent, receivedId: unknown) => {
       if (receivedId !== requestId) return

@@ -24,6 +24,7 @@ export interface ChooserRowModel {
    *  window's): not tickable; choosing it goes to that window (REQ-026 AC5). */
   open: boolean
   /** Open in this window (mid-session): choosing it shows it here. */
+  viewCount?: number
   openHere?: boolean
   /** What opening it sends (its canvas added at the time). */
   entry: OpenEntry
@@ -78,6 +79,7 @@ export function chooserGroups(data: ChooserData, mode: ChooserMode): ChooserGrou
       canvases,
       ...(canvas ? { canvas } : {}),
       open,
+      ...(open ? { viewCount: data.open.find(item => item.rootPath === rootPath)?.viewCount } : {}),
       ...(open && data.open.some(item => item.rootPath === rootPath && item.thisWindow) ? { openHere: true } : {}),
       entry: { kind: 'history', rootPath },
       remove: { kind: 'history', rootPath },

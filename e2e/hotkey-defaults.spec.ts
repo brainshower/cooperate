@@ -1,6 +1,6 @@
 // Keyboard shortcuts — changed defaults and saved overrides — Phase 27A (REQ-001, REQ-002, REQ-003, REQ-004, REQ-008, REQ-009)
 // Test Plan: hotkey-review §4.1
-// Each hidden copy opens two trusted temporary workspaces in one window.
+// Each hidden copy opens one trusted workspace.
 import { guestEval, sendGuestKeys, type GuestKeyEvent } from './fixtures/context'
 import { focusGuest, launchSwitcherFixture } from './fixtures/switcher-app'
 import { settleCamera } from './fixtures/camera'
@@ -35,13 +35,6 @@ const test = base.extend<{ guest: Awaited<ReturnType<typeof launchSwitcherFixtur
     }
     const copy = await launchCopy(profile, roots[0])
     try {
-      await copy.page.evaluate(async root => {
-        const api = window.__cateE2E!
-        const first = api.selectedWorkspaceId()
-        api.addWorkspace('Design', root)
-        await api.selectWorkspace(first)
-      }, roots[1])
-      await copy.page.getByTestId('workspace-header-toggle').click()
       await provide(copy)
     } finally {
       await closeApp(copy.app)
@@ -50,7 +43,7 @@ const test = base.extend<{ guest: Awaited<ReturnType<typeof launchSwitcherFixtur
   },
 })
 
-const nextWorkspace = process.platform === 'darwin' ? 'Meta+Alt+ArrowRight' : 'Control+Alt+PageDown'
+const nextCanvas = process.platform === 'linux' ? 'Control+Alt+PageDown' : 'ControlOrMeta+Alt+ArrowRight'
 const activity = process.platform === 'darwin' ? 'Control+Meta+r' : 'Control+Alt+r'
 const canvasPlusKeys = process.platform === 'darwin' ? ['Meta+Equal', 'Meta+Shift+Equal'] : ['Control+Equal']
 const interfacePlusKeys = process.platform === 'darwin'
@@ -60,10 +53,10 @@ const workspaceSwitcherKey: GuestKeyEvent = process.platform === 'darwin'
   ? { type: 'keyDown', key: '`', modifiers: ['meta', 'control'] }
   : { type: 'keyDown', key: 'W', modifiers: ['control', 'alt'] }
 
-test('T-E-27A.1.01 the defaults create a canvas, switch workspaces, fit a section and show activity while Shift+Cmd+X leaves Files open', {
+test('T-E-27A.1.01 the defaults create a canvas, cycle canvases, fit a section and show activity while Shift+Cmd+X leaves Files open', {
   annotation: [
     { type: 'requirement', description: 'REQ-001: When the user presses Shift+Cmd+N, the app shall open a new canvas.' },
-    { type: 'requirement', description: 'REQ-001: When the user presses Option+Cmd+Right, the window shall switch to the next workspace.' },
+    { type: 'requirement', description: 'REQ-001: When the user presses Option+Cmd+Right, the window shall switch to the next canvas.' },
     { type: 'requirement', description: 'REQ-001: When the user presses Shift+Cmd+G, the selected section shall fit its contents.' },
     { type: 'requirement', description: 'REQ-001: When the user presses Shift+Cmd+X, the Files section shall stay open.' },
     { type: 'requirement', description: 'REQ-001: When the user presses Control+Cmd+R, the canvas shall show agent activity.' },
@@ -80,9 +73,11 @@ test('T-E-27A.1.01 the defaults create a canvas, switch workspaces, fit a sectio
     await expect(page.getByTestId('dock-tab-title').filter({ hasText: 'Canvas' })).toHaveCount(2)
   })
 
-  await test.step('Move to Design in the same window', async () => {
-    await page.keyboard.press(nextWorkspace)
-    await expect(workspace).toContainText('Design')
+  await test.step('Cycle to the first canvas', async () => {
+    const first = await page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas')[0])
+    await page.keyboard.press(nextCanvas)
+    await expect.poll(() => page.evaluate(() => window.__cateE2E!.activeCanvasPanelId())).toBe(first)
+    await expect(workspace).toContainText('Research')
   })
 
   await test.step('Fit a section after its only window gets smaller', async () => {
@@ -123,10 +118,10 @@ test('T-E-27A.1.01 the defaults create a canvas, switch workspaces, fit a sectio
 test.describe('Saved shortcuts', () => {
   test.use({ overrides: true })
 
-  test('T-E-27A.4.01 Shift+Cmd+N opens a terminal without adding a canvas and the saved key switches workspaces', {
+  test('T-E-27A.4.01 Shift+Cmd+N opens a terminal without adding a canvas and the retired workspace key is inactive', {
     annotation: [
       { type: 'requirement', description: 'REQ-004: When a saved New Terminal shortcut owns Shift+Cmd+N, the app shall open only a terminal on that key.' },
-      { type: 'requirement', description: 'REQ-004: When the user presses a saved untagged Next Workspace shortcut, the window shall switch to the next workspace.' },
+      { type: 'requirement', description: 'REQ-004: When the user presses a saved untagged Next Workspace shortcut, the workspace shall stay selected.' },
     ],
   }, async ({ copy: { page } }) => {
     const workspace = page.getByTestId('workspace-header-toggle')
@@ -143,7 +138,7 @@ test.describe('Saved shortcuts', () => {
 
     await test.step('Use the untagged Next Workspace key', async () => {
       await page.keyboard.press('ControlOrMeta+Shift+Alt+j')
-      await expect(workspace).toContainText('Design')
+      await expect(workspace).toContainText('Research')
     })
   })
 })

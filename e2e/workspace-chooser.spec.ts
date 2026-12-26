@@ -2,7 +2,7 @@
 // Test Plan: remote-works-like-local §4.4.1, §4.5.1–§4.5.7, §4.5.12–§4.5.14
 // The held switcher chord reaches Electron's before-input-event on a hidden window through
 // workspace-switcher-input.ts because CDP key presses bypass that hook. The picker, sidebar,
-// chooser, and Next/Previous Workspace shortcuts are exercised in the running app.
+// chooser, and Next/Previous Canvas shortcuts are exercised in the running app.
 // Each test has its own copy profile (fixtures/workspace-chooser.ts): its history, saved
 // sessions and trusted folders are written before the launch, as CoOperate keeps them, and
 // its folders are real folders in a temporary work folder. A copy starts at the chooser with
@@ -57,8 +57,8 @@ async function restartAtChooser(app: ElectronApplication): Promise<{ app: Electr
 
 /** The command key in a menu accelerator (Electron's spelling): Cmd on macOS, Ctrl elsewhere. */
 const commandKey = process.platform === 'darwin' ? 'Cmd' : 'Ctrl'
-const nextWorkspaceKey = process.platform === 'linux' ? 'Control+Alt+PageDown' : 'ControlOrMeta+Alt+ArrowRight'
-const previousWorkspaceKey = process.platform === 'linux' ? 'Control+Alt+PageUp' : 'ControlOrMeta+Alt+ArrowLeft'
+const nextCanvasKey = process.platform === 'linux' ? 'Control+Alt+PageDown' : 'ControlOrMeta+Alt+ArrowRight'
+const previousCanvasKey = process.platform === 'linux' ? 'Control+Alt+PageUp' : 'ControlOrMeta+Alt+ArrowLeft'
 
 /** Click the application menu's File › `label` item as a person does, for the focused window;
  *  answers the item's label and accelerator. */
@@ -74,6 +74,15 @@ const selectedRoot = (page: Page) => page.evaluate(() => {
   const harness = window.__cateE2E!
   return harness.workspaceList().find(workspace => workspace.id === harness.selectedWorkspaceId())?.rootPath ?? null
 })
+
+async function separateWindows(app: ElectronApplication, roots: string[]) {
+  await expect.poll(async () => Promise.all(mainPages(app).map(windowWorkspaces))).toEqual(
+    expect.arrayContaining(roots.map(shown => ({ roots: [shown], shown }))),
+  )
+  const pages = mainPages(app)
+  expect(pages).toHaveLength(roots.length)
+  return new Map(await Promise.all(pages.map(async page => [(await windowWorkspaces(page)).shown, page] as const)))
+}
 
 test('T-E-23.4.07 a test copy starts in a temporary folder with a canvas; with the chooser option it starts at the chooser', async () => {
   // Act: a copy with no option.
@@ -101,7 +110,7 @@ test('T-E-23.4.08 a copy with a saved session starts at the chooser, the session
     sessions: [savedSession(1, { roots: [site, portal], shown: site })],
     trusted: [site, portal],
   })
-  const { page } = await launch('chooser')
+  const { app, page } = await launch('chooser')
   const list = chooser(page)
 
   // Assert: the chooser before any workspace, the session ticked, the button focused.
@@ -115,9 +124,8 @@ test('T-E-23.4.08 a copy with a saved session starts at the chooser, the session
   // Act: Return at once.
   await page.keyboard.press('Enter')
 
-  // Assert: both open in this window, the one it showed showing.
   await expect(list.card).toHaveCount(0)
-  await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [site, portal], shown: site })
+  expect((await separateWindows(app, [site, portal])).get(site)).toBe(page)
   await expect(page.locator('[data-canvas-panel-id]').first()).toBeVisible()
 })
 
@@ -168,7 +176,7 @@ test('T-E-23.4.10 picking two of four from the previous session opens only those
     sessions: [savedSession(1, roots)],
     trusted: roots,
   })
-  const { page } = await launch('chooser')
+  const { app, page } = await launch('chooser')
   const list = chooser(page)
   await expect(list.openButton).toHaveText('Open 4 workspaces')
 
@@ -179,8 +187,7 @@ test('T-E-23.4.10 picking two of four from the previous session opens only those
   await list.openButton.click()
 
   // Assert: only the two ticked are open.
-  await expect.poll(async () => (await windowWorkspaces(page)).roots).toEqual([roots[0], roots[2]])
-  await expect.poll(() => page.evaluate(() => window.__cateE2E!.workspaceList().map(workspace => workspace.name).sort())).toEqual(['alpha', 'charlie'])
+  await separateWindows(app, [roots[0], roots[2]])
 })
 
 test('T-E-23.4.11 a workspace with two canvases opens on the canvas picked in the chooser', {
@@ -223,21 +230,19 @@ test('T-E-23.4.11 a workspace with two canvases opens on the canvas picked in th
 })
 
 test('T-E-23.4.12 a closed workspace stays under Earlier; Remove from list takes it out and leaves the folder', async () => {
-  // Arrange: a copy in one folder; a second folder, already in the history, added to its window and then closed.
+  // Arrange: a copy in one folder; a second folder opened separately and then closed.
   const site = profile.folder('website-redesign')
   const notes = profile.folder('notes')
   seedProfile(profile.userDataDir, { history: [historyEntry(notes, 5)], trusted: [site, notes] })
-  const { page } = await launch(site)
+  const { app, page } = await launch(site)
   await page.evaluate(() => window.__cateE2E!.openWorkspaceChooser())
   await chooser(page).row('notes').click()
   await chooser(page).openButton.click()
-  await expect.poll(async () => (await windowWorkspaces(page)).roots).toEqual([site, notes])
-  await page.evaluate(async folder => {
-    const harness = window.__cateE2E!
-    const id = harness.workspaceList().find(workspace => workspace.rootPath === folder)!.id
-    await harness.removeWorkspace(id)
-  }, notes)
-  await expect.poll(async () => (await windowWorkspaces(page)).roots).toEqual([site])
+  const other = (await separateWindows(app, [site, notes])).get(notes)!
+  await focusHiddenWindow(app, other)
+  await clickFileMenuItem(app, 'Close Workspace')
+  await expect.poll(() => other.isClosed()).toBe(true)
+  await separateWindows(app, [site])
 
   // Act: open the chooser.
   await page.evaluate(() => window.__cateE2E!.openWorkspaceChooser())
@@ -260,7 +265,7 @@ test('T-E-23.4.12 a closed workspace stays under Earlier; Remove from list takes
   expect(history).not.toContain(notes)
 })
 
-test('T-E-23.4.13 the previous session reopens into the same windows, each with its workspaces and selection, and its detached window', async () => {
+test('T-E-23.4.13 old groups split into individual windows and the detached editor returns once', async () => {
   // Arrange: a saved session of two windows with two workspaces each, the first window showing its first.
   const [a, b, c, d] = ['alpha', 'bravo', 'charlie', 'delta'].map(name => profile.folder(name))
   seedProfile(profile.userDataDir, {
@@ -270,27 +275,12 @@ test('T-E-23.4.13 the previous session reopens into the same windows, each with 
   })
   const first = await launch('chooser')
 
-  const second = await test.step('Reopen the session: two windows', async () => {
-    const opened = first.app.waitForEvent('window')
-    await first.page.keyboard.press('Enter')
-    const page = await opened
-    await expect.poll(() => windowWorkspaces(first.page)).toEqual({ roots: [a, b], shown: a })
-    await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [c, d], shown: d })
-    return page
-  })
+  await first.page.keyboard.press('Enter')
+  const bravo = (await separateWindows(first.app, [a, b, c, d])).get(b)!
+  const editor = await bravo.evaluate(() => window.__cateE2E!.createDockEditor())
+  await bravo.evaluate(id => window.__cateE2E!.detachPanel(id), editor)
+  await expect.poll(() => first.app.windows().length).toBe(5)
 
-  await test.step('Show bravo in the first window and detach a panel of it, then quit', async () => {
-    // Only a session saved at quit can know bravo is showing: the seeded one shows alpha.
-    await first.page.evaluate(root => {
-      const harness = window.__cateE2E!
-      return harness.selectWorkspace(harness.workspaceList().find(workspace => workspace.rootPath === root)!.id)
-    }, b)
-    await expect.poll(() => windowWorkspaces(first.page)).toEqual({ roots: [a, b], shown: b })
-    const editor = await first.page.evaluate(() => window.__cateE2E!.createDockEditor())
-    await first.page.evaluate(id => window.__cateE2E!.detachPanel(id), editor)
-    await expect.poll(() => first.app.windows().length).toBe(3)
-    expect(second.isClosed()).toBe(false)
-  })
 
   // Act: quit, relaunch at the chooser and press Return.
   const { app, page } = await restartAtChooser(first.app)
@@ -299,15 +289,11 @@ test('T-E-23.4.13 the previous session reopens into the same windows, each with 
   await page.keyboard.press('Enter')
   await opened
 
-  // Assert: the same two windows with their workspaces and selections, and the detached window.
-  await expect.poll(() => mainPages(app).length).toBe(2)
-  const [one, two] = mainPages(app)
-  await expect.poll(() => windowWorkspaces(one)).toEqual({ roots: [a, b], shown: b })
-  await expect.poll(() => windowWorkspaces(two)).toEqual({ roots: [c, d], shown: d })
-  await expect.poll(() => app.windows().length).toBe(3)
+  await separateWindows(app, [a, b, c, d])
+  await expect.poll(() => app.windows().length).toBe(5)
 })
 
-test('T-E-23.4.14 only one window\'s workspaces ticked opens only that window; the heading\'s menu picks an earlier session', async () => {
+test('T-E-23.4.14 the heading picks earlier sessions and only ticked workspaces open', async () => {
   // Arrange: three saved sessions, the newest with two windows.
   const [a, b, c, d, e] = ['alpha', 'bravo', 'charlie', 'delta', 'echo'].map(name => profile.folder(name))
   seedProfile(profile.userDataDir, {
@@ -343,12 +329,10 @@ test('T-E-23.4.14 only one window\'s workspaces ticked opens only that window; t
   // Act: open.
   await list.openButton.click()
 
-  // Assert: the first window's two open here, and no second window opens.
-  await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [a, b], shown: b })
-  expect(mainPages(app)).toHaveLength(1)
+  await separateWindows(app, [a, b])
 })
 
-test('T-E-23.4.15 mid-session with ⌘O: Add to this window, New window, and an "Open now" row goes to its workspace, its window brought forward', async () => {
+test('T-E-23.4.15 Open creates separate windows and Open now focuses an existing window', async () => {
   // Arrange: a copy in one folder, five more in its history.
   const home = profile.folder('home')
   const [b, c, d, e, f] = ['bravo', 'charlie', 'delta', 'echo', 'foxtrot'].map(name => profile.folder(name))
@@ -360,26 +344,21 @@ test('T-E-23.4.15 mid-session with ⌘O: Add to this window, New window, and an 
   const list = chooser(page)
   const broughtForward = () => app.evaluate(() => (globalThis as { __cateE2E?: { broughtForward?: number[] } }).__cateE2E?.broughtForward ?? [])
 
-  await test.step('⌘O, tick two and add them to this window', async () => {
+  await test.step('Open two workspaces without choosing a destination', async () => {
     await page.keyboard.press('ControlOrMeta+o')
-    await expect(page.locator('[data-chooser-window-choice] [role="radio"]')).toHaveText(['Add to this window', 'New window'])
+    await expect(page.locator('[data-chooser-window-choice]')).toHaveCount(0)
     await list.row('bravo').click()
     await list.row('charlie').click()
     await list.openButton.click()
-    await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [home, b, c], shown: b })
+    await separateWindows(app, [home, b, c])
   })
 
   const second = await test.step('⌘O, tick two more and open them in a new window', async () => {
     await page.keyboard.press('ControlOrMeta+o')
     await list.row('delta').click()
     await list.row('echo').click()
-    await page.locator('[data-chooser-window-choice]').getByRole('radio', { name: 'New window' }).click()
-    const opened = app.waitForEvent('window')
     await list.openButton.click()
-    const newPage = await opened
-    await expect.poll(() => windowWorkspaces(newPage)).toEqual({ roots: [d, e], shown: d })
-    expect((await windowWorkspaces(page)).roots).toEqual([home, b, c])
-    return newPage
+    return (await separateWindows(app, [home, b, c, d, e])).get(e)!
   })
 
   const secondId = await (await app.browserWindow(second)).evaluate(win => win.id)
@@ -394,9 +373,9 @@ test('T-E-23.4.15 mid-session with ⌘O: Add to this window, New window, and an 
     // The chooser closes; the new window shows echo and is brought forward (a test copy
     // records it instead of focusing it); the first window takes nothing, foxtrot included.
     await expect(list.card).toHaveCount(0)
-    await expect.poll(() => windowWorkspaces(second)).toEqual({ roots: [d, e], shown: e })
+    await expect.poll(() => windowWorkspaces(second)).toEqual({ roots: [e], shown: e })
     expect(await broughtForward()).toEqual([secondId])
-    expect(await windowWorkspaces(page)).toEqual({ roots: [home, b, c], shown: b })
+    expect(await windowWorkspaces(page)).toEqual({ roots: [home], shown: home })
     expect((await page.evaluate(() => window.electronAPI.chooserData())).open.map(item => item.rootPath)).not.toContain(f)
   })
 
@@ -404,9 +383,9 @@ test('T-E-23.4.15 mid-session with ⌘O: Add to this window, New window, and an 
     await page.keyboard.press('ControlOrMeta+o')
     await list.row('home').click()
     await expect(list.card).toHaveCount(0)
-    await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [home, b, c], shown: home })
+    await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [home], shown: home })
     expect(await broughtForward()).toEqual([secondId])
-    expect(await windowWorkspaces(second)).toEqual({ roots: [d, e], shown: e })
+    expect(await windowWorkspaces(second)).toEqual({ roots: [e], shown: e })
   })
 })
 
@@ -428,11 +407,10 @@ test('T-E-23.4.34 the held switcher lists both the previous workspace and an ear
     await list.row('Website').click()
     await expect(list.openButton).toHaveText('Open 2 workspaces')
     await list.openButton.click()
-    await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [product, website], shown: product })
-    expect(mainPages(app)).toHaveLength(1)
+    expect((await separateWindows(app, [product, website])).get(product)).toBe(page)
   })
 
-  await test.step('Hold the workspace shortcut before Website has ever been shown', async () => {
+  await test.step('Hold the workspace shortcut to highlight Website', async () => {
     await sendHostKeys(copy, host, [chordKey()])
     const picker = page.getByTestId('workspace-window-switcher')
     await expect(picker.getByRole('option')).toHaveCount(2)
@@ -440,16 +418,12 @@ test('T-E-23.4.34 the held switcher lists both the previous workspace and an ear
     await expect(picker.getByRole('option', { name: /Website/, selected: true })).toBeVisible()
   })
 
-  await test.step('Release to display Website in the same window', async () => {
-    await sendHostKeys(copy, host, modifierReleases())
-    await expect(page.locator('[data-nav-workspace-id][aria-current]')).toHaveAttribute('title', 'Website')
-    await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [product, website], shown: website })
-    expect(mainPages(app)).toHaveLength(1)
-  })
+  await sendHostKeys(copy, host, modifierReleases())
+  await expect(page.getByTestId('workspace-window-switcher')).toHaveCount(0)
+  await separateWindows(app, [product, website])
 })
 
-test('T-E-23.4.35 the picker groups all four workspaces and selects an unseen one in the other window without moving it', async () => {
-  // Arrange two restored windows with one background workspace each.
+test('T-E-23.4.35 the switcher lists all four windows and selects Research without moving it', async () => {
   const [a, b, c, d] = ['Product', 'Website', 'Research', 'Personal'].map(name => profile.folder(name))
   seedProfile(profile.userDataDir, {
     history: [a, b, c, d].map((root, index) => historyEntry(root, index + 1)),
@@ -458,69 +432,33 @@ test('T-E-23.4.35 the picker groups all four workspaces and selects an unseen on
   const copy = await launch('chooser')
   const { app, page } = copy
 
-  const other = await test.step('Restore the two windows', async () => {
-    const opened = app.waitForEvent('window', candidate => candidate.url().includes('type=main'))
-    await chooser(page).openButton.click()
-    const second = await opened
-    await expect.poll(() => windowWorkspaces(second)).toEqual({ roots: [c, d], shown: d })
-    await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [a, b], shown: b })
-    return second
-  })
-
-  await test.step('Switch from Website to Research in the other group', async () => {
-    await sendHostKeys(copy, await page.evaluate(() => window.__cateE2E!.windowId()), [chordKey()])
-    const picker = page.getByTestId('workspace-window-switcher')
-    await expect(picker.getByRole('option')).toHaveCount(4)
-    await expect(picker.getByRole('option', { name: /This window/ })).toHaveText([/Product/, /Website/])
-    await expect(picker.getByRole('option', { name: /Window 2/ })).toHaveText([/Research/, /Personal/])
-    await picker.getByRole('option', { name: /Window 2.*Research/ }).click()
-    await expect(other.locator('[data-nav-workspace-id][aria-current]')).toHaveAttribute('title', 'Research')
-    await expect(page.locator('[data-nav-workspace-id][aria-current]')).toHaveAttribute('title', 'Website')
-    await expect.poll(() => windowWorkspaces(other)).toEqual({ roots: [c, d], shown: c })
-    expect(await windowWorkspaces(page)).toEqual({ roots: [a, b], shown: b })
-    expect(mainPages(app)).toHaveLength(2)
-  })
+  await chooser(page).openButton.click()
+  const windows = await separateWindows(app, [a, b, c, d])
+  await sendHostKeys(copy, await page.evaluate(() => window.__cateE2E!.windowId()), [chordKey()])
+  const picker = page.getByTestId('workspace-window-switcher')
+  await expect(picker.getByRole('option')).toHaveCount(4)
+  await picker.getByRole('option', { name: /Research/ }).click()
+  await expect(picker).toHaveCount(0)
+  expect((await separateWindows(app, [a, b, c, d])).get(c)).toBe(windows.get(c))
 })
 
-test('T-E-23.4.36 the sidebar lists only this window and stays collapsed as Next and Previous wrap past another window', {
-  annotation: [
-    { type: 'requirement', description: 'REQ-026: When the user cycles workspaces with Next or Previous, the window shall cycle only among its own workspaces.' },
-    { type: 'requirement', description: 'REQ-026: While the workspace list is collapsed, the app shall keep it collapsed during workspace cycling.' },
-  ],
-}, async () => {
-  // Arrange an extra workspace in a different window before cycling at the local boundary.
+test('T-E-23.4.36 the sidebar shows one workspace and canvas shortcuts stay within it', async () => {
   const [a, b, c] = ['Product', 'Website', 'Research'].map(name => profile.folder(name))
   seedProfile(profile.userDataDir, {
     history: [a, b, c].map((root, index) => historyEntry(root, index + 1)),
     sessions: [savedSession(1, [a, b], [c])], trusted: [a, b, c],
   })
   const { app, page } = await launch('chooser')
-  const opened = app.waitForEvent('window', candidate => candidate.url().includes('type=main'))
   await chooser(page).openButton.click()
-  const other = await opened
-  await expect.poll(() => windowWorkspaces(other)).toEqual({ roots: [c], shown: c })
-  const toggle = page.locator('[data-nav-workspaces-toggle]')
-
-  await test.step('Collapse the two local rows with Website selected', async () => {
-    await expect(page.locator('[data-nav-workspace-id]')).toHaveText([/Product/, /Website/])
-    await expect(page.locator('[data-nav-workspace-id][aria-current]')).toHaveAttribute('title', 'Website')
-    await toggle.click()
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    await expect(toggle).toContainText(/Website.*2/)
-  })
-
-  await test.step('Cycle in both directions while collapsed, then expand and click Product', async () => {
-    await page.keyboard.press(nextWorkspaceKey)
-    await expect(toggle).toContainText(/Product.*2/)
-    await page.keyboard.press(previousWorkspaceKey)
-    await expect(toggle).toContainText(/Website.*2/)
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    await toggle.click()
-    await page.getByRole('button', { name: 'Product', exact: true }).click()
-    await expect(page.locator('[data-nav-workspace-id][aria-current]')).toHaveAttribute('title', 'Product')
-    await expect(other.locator('[data-nav-workspaces-toggle]')).toContainText('Research')
-  })
+  const windows = await separateWindows(app, [a, b, c])
+  const site = windows.get(b)!
+  await expect(site.locator('[data-nav-workspace-id]')).toHaveText([/Website/])
+  for (const key of [nextCanvasKey, previousCanvasKey]) {
+    await site.keyboard.press(key)
+    expect(await selectedRoot(site)).toBe(b)
+  }
 })
+
 
 /** Main's folder dialog answers `folder`, as if the person chose it. */
 async function stubFolderDialog(app: ElectronApplication, folder: string): Promise<void> {
@@ -553,9 +491,9 @@ test('T-E-23.4.16 ⌘N, a folder chosen, Create workspace: the workspace opens t
   // Act: Create workspace.
   await step.locator('[data-chooser-create]').click()
 
-  // Assert: the step closes, the workspace opens in this window and shows, and it is made in the folder.
+  // Assert: the step closes, the workspace opens in a new window, and it is made in the folder.
   await expect(step).toHaveCount(0)
-  await expect.poll(() => windowWorkspaces(page)).toEqual({ roots: [home, site], shown: site })
+  await separateWindows(app, [home, site])
   expect(existsSync(path.join(site, '.cooperate', 'workspace.json'))).toBe(true)
 })
 

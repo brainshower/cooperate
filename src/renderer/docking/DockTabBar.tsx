@@ -16,7 +16,8 @@ import React from 'react'
 import { useContext, useId } from 'react'
 import { WindowTypeContext } from '../stores/WindowTypeContext'
 import { browserPanelUrl, type PanelState, type PanelType, type DockTabStack as DockTabStackType } from '../../shared/types'
-import { Lock, X } from '@phosphor-icons/react'
+import { useSiblingViews } from '../lib/workspace/siblingViews'
+import { Lock, X, CopySimple } from '@phosphor-icons/react'
 import { useDragStore, useTabSourceVisibility } from '../drag'
 import { PANEL_REGISTRY, getPanelDef } from '../panels/registry'
 import { documentIconFor } from '../panels/panelIcons'
@@ -126,6 +127,7 @@ export interface DockTabBarProps {
 }
 
 export function DockTabBar(props: DockTabBarProps) {
+  const siblingTabs = useSiblingViews(state => state.panels)
   const missingArtifacts = useMissingArtifactPanels(state => state.ids)
   const t = useT()
   const renameErrorId = useId()
@@ -230,7 +232,19 @@ export function DockTabBar(props: DockTabBarProps) {
                 </span>
               </>
             ) : (
-              <span className="block truncate" data-testid="dock-tab-title">{title}</span>
+              <>
+                {siblingTabs.includes(panelId) && (
+                  <Tooltip label={t('common:actions.showOtherView')}>
+                    <button type="button" data-testid="show-sibling-view" className="float-right ml-1 text-secondary hover:text-primary"
+                      aria-label={t('common:actions.showOtherView')}
+                      onMouseDown={event => event.stopPropagation()}
+                      onClick={event => { event.stopPropagation(); void window.electronAPI.workspaceView({ kind: 'focus', panel: panelId }) }}>
+                      <CopySimple size={14} />
+                    </button>
+                  </Tooltip>
+                )}
+                <span className="block truncate" data-testid="dock-tab-title">{title}</span>
+              </>
             )}
           </span>
         )

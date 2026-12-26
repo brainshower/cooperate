@@ -29,7 +29,7 @@ import {
 import type { WorkspaceInfo, WorkspaceMutationError, WorkspaceMutationResult } from '../shared/types'
 import {
   broadcastToAll, windowFromEvent, closeWindowsForWorkspace, claimMainWorkspace,
-  releaseMainWorkspace, mainWorkspaceOwner, takeInitialSession, getWindow, getWindowType,
+  releaseMainWorkspace, mainWorkspaceOwner, mainWorkspaceOf, takeInitialSession, getWindow, getWindowType,
   sendToWindow, holdMainWorkspace, mainWorkspaceHolder,
 } from './windowRegistry'
 import { bringWindowForward } from './windows/bringForward'
@@ -50,7 +50,7 @@ import { setProjectTrusted } from './workspaceStateStore'
 import { traceWorkspaceWindow } from './workspaceWindowTrace'
 import { makeWorkspaceFolder } from './serve/serverFolders'
 import { launchStart, START_FOLDER_NAME, type LaunchStart } from './launchOptions'
-import { takeWindowPlan } from './windowPlans'
+import { takeWindowPlan, takeViewSnapshot } from './windowPlans'
 import { windowStart } from '../shared/workspaceChooser'
 import { appTempFolder } from '../shared/appTempFolder'
 
@@ -197,7 +197,7 @@ export function workspaceUsingRoot(rootPath: string, exceptId?: string): Workspa
 /** Only the window owning the registered root publishes its canvas state. */
 export function mainWindowOwnsRoot(windowId: number, rootPath: string): boolean {
   const workspace = workspaceUsingRoot(rootPath)
-  return workspace !== undefined && mainWorkspaceOwner(workspace.id) === windowId
+  return workspace !== undefined && mainWorkspaceOf(windowId) === workspace.id
 }
 
 function rootInUse(rootPath: string, exceptId?: string): boolean {
@@ -681,6 +681,8 @@ export function registerWorkspaceHandlers(): void {
     const win = windowFromEvent(event)
     if (!win || getWindowType(win.id) !== 'main') return { restoreAll: false, owned: [] }
     const restoreAll = takeInitialSession(win.id)
+    const view = takeViewSnapshot(win.id)
+    if (view) return { restoreAll: false, owned: [], view }
     traceWorkspaceWindow('renderer-initialized', { windowId: win.id, restoreAll })
     const plan = takeWindowPlan(win.id)
     // How a window made with none open starts (REQ-020, REQ-021): at the chooser, or
@@ -689,7 +691,7 @@ export function registerWorkspaceHandlers(): void {
     const start = windowStart({ restoreAll, hasPlan: !!plan, launch: thisLaunchStart().kind, workspacesHeld: listWorkspaces().length })
     return {
       restoreAll: restoreAll && !plan,
-      owned: listWorkspaces().filter(ws => mainWorkspaceOwner(ws.id) === win.id),
+      owned: listWorkspaces().filter(ws => mainWorkspaceOf(win.id) === ws.id),
       ...(start ? { start } : {}),
       // What the "open workspaces" request made this window for (REQ-025, REQ-026).
       ...(plan ? { plan } : {}),
@@ -710,6 +712,7 @@ export function registerWorkspaceHandlers(): void {
     }
     if (!win || getWindowType(win.id) !== 'main' || !workspace) return finish('missing')
     const holder = mainWorkspaceHolder(id)
+    if (mainWorkspaceOf(win.id) === id) return finish('local')
     if ((holder === undefined || holder === win.id) && claimMainWorkspace(id, win.id)) {
       if (holder === undefined) broadcastWorkspaceChange(win.id)
       return finish(ownerId === undefined && workspace.rootPath ? 'restore' : 'local')
@@ -744,7 +747,7 @@ export function registerWorkspaceHandlers(): void {
       const result = await serializeMutation(() => {
         const existing = workspaces.get(id)
         const owner = win && mainWorkspaceOwner(id)
-        if (changes.rootPath !== undefined && existing && win && getWindowType(win.id) === 'main' && owner !== undefined && owner !== win.id) {
+        if (changes.rootPath !== undefined && existing && win && getWindowType(win.id) === 'main' && owner !== undefined && mainWorkspaceOf(win.id) !== id) {
           return Promise.resolve({ ok: false, error: duplicateWorkspace(existing) } as const)
         }
         return updateWorkspace(id, changes).then(updated => {
@@ -767,7 +770,7 @@ export function registerWorkspaceHandlers(): void {
     const win = windowFromEvent(event)
     const windowId = win?.id
     const owner = win && mainWorkspaceOwner(id)
-    if (win && owner !== undefined && getWindowType(win.id) === 'main' && owner !== win.id) return false
+    if (win && owner !== undefined && getWindowType(win.id) === 'main' && mainWorkspaceOf(win.id) !== id) return false
     if (await attachedChatLifecycle?.close(id) === false) return false
     // Closing a workspace tab also closes its detached (dock) windows — they
     // belong to the workspace and have no home once it's gone.

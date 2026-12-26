@@ -134,38 +134,23 @@ describe('layout', () => {
     expect($('[data-sidebar-flyout]')).toBeNull()
   })
 
-  it('shows activity on a background workspace independently of selection', () => {
+  it('shows activity for the current workspace only', () => {
     seed()
     render()
-    const row = $('[data-nav-workspace-id="other"]')!
-    act(() => useAgentOverviewStore.setState({ workspaces: { other: [overview('agent', 'working')] } }))
+    const row = $('[data-nav-workspace-id="ws"]')!
+    act(() => useAgentOverviewStore.setState({ workspaces: { ws: [overview('agent', 'working')] } }))
     expect(row.querySelector('[aria-label="Agent working"]')).not.toBeNull()
-    expect(row.hasAttribute('aria-current')).toBe(false)
-    act(() => useAgentOverviewStore.setState({ workspaces: { other: [overview('agent', 'idle')] } }))
+    act(() => useAgentOverviewStore.setState({ workspaces: { ws: [overview('agent', 'idle')] } }))
     expect(row.querySelector('[aria-label="Agent working"]')).toBeNull()
   })
 
-  it('shows only this window’s workspaces and remembers collapse after a switch', () => {
+  // Requirement: REQ-005 The sidebar shall show only the workspace in this window.
+  it('T-I-23.4.302 shared metadata does not create a second workspace row or count', () => {
     seed()
-    const api = window.electronAPI
-    const original = api.contextWindowId
-    api.contextWindowId = () => 7
-    try {
-      const [first, second] = useAppStore.getState().workspaces
-      useAppStore.setState({ workspaces: [{ ...first, holderWindowId: 7 }, { ...second, holderWindowId: 7 },
-        { ...second, id: 'elsewhere', holderWindowId: 8 }] })
-      render()
-      expect($$('[data-nav-workspace-id]').map(el => el.dataset.navWorkspaceId)).toStrictEqual(['ws', 'other'])
-      act(() => $('[data-nav-workspaces-toggle]')!.click())
-      act(() => useAppStore.setState({ selectedWorkspaceId: 'other' }))
-      expect($('[data-nav-workspaces]')).toBeNull()
-      expect($('[data-nav-workspaces-toggle]')!.textContent).toContain('other')
-      expect($('[data-nav-workspaces-toggle]')!.textContent).toContain('2')
-      expect(sessionStorage.getItem('nav.workspaces.expanded')).toBe('false')
-    } finally {
-      api.contextWindowId = original
-      sessionStorage.removeItem('nav.workspaces.expanded')
-    }
+    render()
+    expect($$('[data-nav-workspace-id]').map(el => el.dataset.navWorkspaceId)).toStrictEqual(['ws'])
+    expect($('[data-nav-workspaces]')).toBeNull()
+    expect($('[data-nav-workspaces-toggle]')!.getAttribute('aria-label')).toBe('ws')
   })
 
   it('takes its saved width, and none while hidden', () => {
