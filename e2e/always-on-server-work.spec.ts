@@ -93,7 +93,12 @@ const linesIn = (file: string) => {
 
 const phaseOf = (page: Page, workspaceId: string) => page.evaluate(id => window.__cateE2E!.runtimePhase(id), workspaceId)
 
-test('T-E-23.2.10 Quit and Keep Server Running closes the windows while the app, its back end and a running command carry on, and the joining copy works on; Open brings the workspace back', async ({ serverPair }) => {
+test('T-E-23.2.10 Quit and Keep Server Running closes the windows while the app, its back end and a running command carry on, and the joining copy works on; Open brings the workspace back', {
+  annotation: [
+    { type: 'requirement', description: 'REQ-009: The app menu shall end with Quit and Keep Server Running followed by Quit when sharing is on.' },
+    { type: 'requirement', description: 'REQ-009: The keep-running option shall close the windows while work continues for connected computers and remains available on reopen.' },
+  ],
+}, async ({ serverPair }) => {
   test.setTimeout(180_000)
   const { server, joining } = serverPair
   const workspace = path.join(server.root, 'workspace')
@@ -123,6 +128,11 @@ test('T-E-23.2.10 Quit and Keep Server Running closes the windows while the app,
 
   await test.step('Quit and Keep Server Running closes the windows at once: the offer, answered, isn\'t shown again', async () => {
     expect(await windowCount(server)).toBe(1)
+    const lastItems = await server.app.evaluate(({ Menu }) => {
+      const items = Menu.getApplicationMenu()?.getMenuItemById('app')?.submenu?.items
+      return items?.filter(item => item.visible).slice(-2).map(item => item.id || item.role)
+    })
+    expect(lastItems).toStrictEqual(['quit-keep-running', 'quit'])
     await chooseQuitAndKeepRunning(server)
     expect(await server.app.evaluate(() => (globalThis as { __cateE2E?: { sleepOffer?: { showing(): number; changes(): number } } }).__cateE2E!.sleepOffer!.showing())).toBe(0)
     // Nothing changed the computer's sleep setting (the stub counts changes).
