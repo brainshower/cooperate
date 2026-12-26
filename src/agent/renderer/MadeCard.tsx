@@ -27,7 +27,7 @@ export function MadeCard({ kind, name, sub, missing, writing, icon, open, artifa
   const state = missing ? 'not-found' : writing ? 'writing' : 'ready'
   const muted = missing ? 'text-[var(--text-muted)]' : ''
   const lightLabel = kind === 'map' || kind === 'board' || kind === 'document'
-  return <button type="button" data-made-card={kind}
+  return <button type="button" data-made-card={kind} data-testid="made-card"
     data-artifact-card={artifactId} data-artifact-card-state={artifactId ? state : undefined}
     data-item-card={itemId} data-item-card-state={itemId ? state : undefined}
     style={{ '--hue': hues[kind], borderColor: 'color-mix(in srgb,var(--hue) 45%,transparent)',
