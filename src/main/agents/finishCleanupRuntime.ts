@@ -21,11 +21,31 @@ export async function finishDepsFor(scope: InvokeScope, actor: Actor): Promise<F
     async board(boardId) {
       const board = (await boards.getWorkspaceBoards(workspaceId)).list().find(candidate => candidate.read().board.id === boardId)
       if (!board) return undefined
-      const { board: config, cards } = board.read()
-      const terminal = new Set(config.columns.filter(column => column.terminal).map(column => column.id))
+      const { unfinishedBoard } = await import('../boards/boardOps')
+      const state = board.read()
+      const config = state.board
       return {
         own: config.owner === actor.id || config.created_by === actor.id || actorStore.getActor(actor.id)?.todoBoardId === boardId,
-        unfinished: cards.some(card => !terminal.has(card.status)),
+        ...(config.temporary === false ? { retained: true } : {}),
+        unfinished: unfinishedBoard(state) || (config.temporary === true && boards.temporaryBoardBusy(workspaceId, board, actor.id)),
+      }
+    },
+    async finishBoards(delivered, protectedBoards) {
+      const store = boards.loadedWorkspaceBoards(workspaceId)
+      if (!store || !scope.actorSessionKey) return
+      const { finishTemporaryBoard } = await import('../boards/boardOps')
+      for (const board of store.list()) {
+        const config = board.read().board
+        if (!config.temporary || config.archived_at) continue
+        const deliver = delivered.has(config.id)
+        if (!deliver && (protectedBoards.has(config.id) || config.created_by !== actor.id)) continue
+        try {
+          await finishTemporaryBoard({ actor, sessionKey: scope.actorSessionKey }, store, config.id, () =>
+            boards.temporaryBoardBusy(workspaceId, board, actor.id) || panels().some(panel => panel.boardId === config.id && panel.creatorActorId !== actor.id), deliver)
+        } catch (error) {
+          const { default: log } = await import('../logger')
+          log.warn('[boards] could not finish temporary board %s: %O', config.id, error)
+        }
       }
     },
     // The ordinary close, as the agent: its checks keep the agent's own chat and host, a panel the

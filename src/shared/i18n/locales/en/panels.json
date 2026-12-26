@@ -329,6 +329,9 @@
   "board": {
     "label": "Board",
     "choose": "Choose a board from the canvas menu.",
+    "temporary": "Temporary",
+    "keep": "Keep board",
+    "temporaryHint": "This board will be archived when the agent finishes successfully and all cards are done. Editing the board keeps it.",
     "archivedToggle": "Archived",
     "layout": {
       "label": "Board layout",

@@ -398,6 +398,7 @@
     "reason": {
       "deliverable": "deliverable",
       "holdsDeliverable": "holds a deliverable",
+      "keptBoard": "board kept",
       "unfinishedCards": "unfinished cards",
       "notOwnBoard": "not your board"
     }
