@@ -213,7 +213,8 @@ function request(
   duplex.push(Buffer.from(raw, 'utf8'))
 
   return new Promise<HttpReply>((resolve, reject) => {
-    const deadline = setTimeout(() => reject(new Error('endpoint did not reply')), 2000)
+    // Only names a hang: the first request loads modules, which takes seconds on a busy CI runner.
+    const deadline = setTimeout(() => reject(new Error('endpoint did not reply')), 15_000)
     const poll = setInterval(() => {
       const text = output().subarray(previousBytes).toString('utf8')
       const sep = text.indexOf('\r\n\r\n')
