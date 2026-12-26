@@ -246,7 +246,7 @@ async function readWorkspaceWithFallback(filePath: string): Promise<ProjectWorks
 // Convert on the disk boundary so neither consumer needs the renderer.
 function sessionPaths(root: string, session: ProjectSessionFile, mode: 'save' | 'load'): ProjectSessionFile {
   const convert = mode === 'save' ? storeReference : resolveReference
-  const panels = Object.fromEntries(Object.entries(session.panels).map(([id, panel]) => {
+  const panels = Object.fromEntries(Object.entries(session.panels ?? {}).map(([id, panel]) => {
     const copy = { ...panel }
     if (panel.workingDirectory) copy.workingDirectory = convert(root, panel.workingDirectory)
     if (panel.agentSession?.cwd) {

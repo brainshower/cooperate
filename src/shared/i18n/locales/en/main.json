@@ -7,7 +7,7 @@
     "upgraded": "Workspace upgraded to format {{version}}",
     "backup": "Backup in {{recovery}}",
     "conflict": "A workspace file changed during the upgrade. Check the recovery copies in {{recovery}} before retrying.",
-    "unsupported": "This workspace uses unsupported format {{version}}. Update CoOperate before opening it.",
+    "unsupported": "This workspace uses unsupported format {{version}}. Update {{appName}} before opening it.",
     "invalid": "The workspace upgrade could not be verified. Check the folder and retry.",
     "git": "Include persistent workspace content in Git?",
     "detail": "The new rules allow Git to track chats, skills, boards, recordings and other workspace content in {{root}}. Review files before committing. Parent rules still apply. Nothing will be staged.",

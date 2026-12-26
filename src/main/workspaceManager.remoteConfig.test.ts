@@ -45,7 +45,9 @@ vi.mock('./windowRegistry', () => ({
 }))
 vi.mock('./ipc/pathValidation', () => ({ addAllowedRoot: vi.fn(), removeAllowedRoot: vi.fn() }))
 vi.mock('./workspaceRoots', () => ({ resolveTrustedWorkspaceRoot: vi.fn() }))
-vi.mock('./projectLock', () => ({ acquireProjectLock: vi.fn(), releaseProjectLock: vi.fn() }))
+// Upgrading the saved format has its own tests.
+vi.mock('./workspaceUpgrade', () => ({ upgradeOnOpen: vi.fn(async () => undefined) }))
+vi.mock('./projectLock', () => ({ acquireProjectLock: vi.fn(() => true), releaseProjectLock: vi.fn() }))
 vi.mock('./workspaceAbout', () => ({
   refreshWorkspaceAbout: vi.fn(async () => {}),
   releaseWorkspaceAbout: vi.fn(),

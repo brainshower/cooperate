@@ -153,17 +153,27 @@ export async function replaceText(files: FormatFiles, file: string, text: string
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- rows of saved files this function only reads known fields from
+const rowsOf = (value: unknown): any[] => Array.isArray(value) ? value.filter(isPlainObject) : []
+
 // Only interpret managed fields. A transcript under this workspace's agent
 // directory is evidence of the former root, unlike a path in message text.
 async function upgrade(root: string, originals: Map<Target, string>, files?: Pick<FormatFiles, 'readFile' | 'canonical'>) {
-  const parsed = new Map([...originals].map(([name, raw]) => [name, JSON.parse(raw)] as const))
+  // The feature that owns a damaged file recovers it on load. It must not keep the rest from opening.
+  const parsed = new Map([...originals].flatMap(([name, raw]) => {
+    try { return [[name, JSON.parse(raw)] as const] }
+    catch (error) {
+      if (name === 'workspace.json') throw error
+      return []
+    }
+  }))
   if (parsed.has('workspace.json') && !isValidWorkspace(parsed.get('workspace.json'))) {
     throw new Error(englishT('main:workspaceFormat.invalid'))
   }
   const previous = new Set<string>()
   const sessions = '/' + PROJECT_AGENT_DIR + '/sessions/'
-  const chats = parsed.get('chats.json')?.chats ?? []
-  const skills = parsed.get('skills.json')?.skills ?? []
+  const chats = rowsOf(parsed.get('chats.json')?.chats)
+  const skills = rowsOf(parsed.get('skills.json')?.skills)
   let unresolved = 0
   for (const chat of chats) {
     if (typeof chat.sessionFile !== 'string') continue
@@ -216,7 +226,7 @@ async function upgrade(root: string, originals: Map<Target, string>, files?: Pic
   for (const skill of skills) {
     if (typeof skill.path === 'string') skill.path = relative(skill.path)
   }
-  for (const source of parsed.get('sources/registry.json') ?? []) {
+  for (const source of rowsOf(parsed.get('sources/registry.json'))) {
     delete source.bookmark
     if (source.relativePath) delete source.fileId
     if (typeof source.path !== 'string') continue
@@ -227,7 +237,7 @@ async function upgrade(root: string, originals: Map<Target, string>, files?: Pic
     delete source.fileId
   }
   for (const name of ['boards/registry.json', 'maps/registry.json', 'artifacts/registry.json'] as const) {
-    for (const item of Object.values<{ path?: string }>(parsed.get(name) ?? {})) {
+    for (const item of rowsOf(Object.values(parsed.get(name) ?? {}))) {
       if (typeof item.path === 'string') item.path = relative(item.path).replace(/\\/g, '/')
     }
   }

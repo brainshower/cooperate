@@ -358,3 +358,26 @@ test('T-I-954 reports a damaged format marker before writing', async () => {
   await expect(prepareWorkspaceFormat(files, root, 'two')).rejects.toThrow(/upgrade/)
   await expect(read('format.json')).resolves.toBe('{')
 })
+
+// Requirement: REQ-007: When one saved file is damaged, the app shall still upgrade and open the rest of the workspace,
+// leaving the damaged file as it was for the feature that owns it to recover.
+test.each(['chats.json', 'skills.json', 'session.json', 'workspace-config.json', 'sources/registry.json', 'boards/registry.json',
+  'maps/registry.json', 'artifacts/registry.json'])('upgrades the rest of the workspace when %s is damaged', async damaged => {
+  const healthy = damaged === 'skills.json' ? 'chats.json' : 'skills.json'
+  const inside = PROJECT_AGENT_DIR + '/sessions/a/b.jsonl'
+  await write(healthy, healthy === 'chats.json' ? { chats: [{ sessionFile: root + '/' + inside }] } : { skills: [{ path: root + '/.claude/skills/x/SKILL.md' }] })
+  await fs.mkdir(path.dirname(path.join(dir, damaged)), { recursive: true })
+  await fs.writeFile(path.join(dir, damaged), '{"cut off')
+  await expect(prepareWorkspaceFormat(files, root, 'one')).resolves.toMatchObject({ version: 2 })
+  await expect(read(damaged)).resolves.toBe('{"cut off')
+  await expect(read(healthy)).resolves.not.toContain(root)
+})
+
+// Requirement: REQ-007: Rows of an unexpected shape shall not keep the workspace from opening or be dropped.
+test('upgrades around rows it does not recognize and keeps them', async () => {
+  await write('chats.json', { chats: [null, 'odd', { sessionFile: root + '/' + PROJECT_AGENT_DIR + '/sessions/a/b.jsonl' }] })
+  await write('skills.json', { skills: {} })
+  await prepareWorkspaceFormat(files, root, 'one')
+  expect(JSON.parse(await read('chats.json')).chats).toStrictEqual([null, 'odd', { sessionFile: PROJECT_AGENT_DIR + '/sessions/a/b.jsonl' }])
+  expect(JSON.parse(await read('skills.json'))).toStrictEqual({ skills: {} })
+})
