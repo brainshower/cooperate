@@ -1,3 +1,5 @@
+// Shared panels — sizing, placement, identity and lifecycle policies.
+// NO-TRACE: Shared panel contracts including the requested default canvas chat dimensions.
 import { describe, it, expect, test } from 'vitest'
 import { t } from './i18n'
 import { panelLabel } from './i18n/labels'
@@ -13,6 +15,7 @@ import {
   resolvePanelSize,
   type SharedPanelDefinition,
 } from './panels'
+import { recommendPlacements } from '../renderer/canvas/placement'
 import { clampPanelSize } from '../renderer/canvas/layoutEngine'
 
 test('resolves exact IDs, public names, worker names, displayed titles, and unique ID prefixes without choosing an ambiguous label', () => {
@@ -34,7 +37,14 @@ test('resolves exact IDs, public names, worker names, displayed titles, and uniq
 describe(resolvePanelSize, () => {
   it('returns the fixed per-type default', () => {
     expect(resolvePanelSize('terminal')).toStrictEqual({ width: 640, height: 400 })
+    expect(resolvePanelSize('cateAgent')).toStrictEqual({ width: 760, height: 720 })
     expect(resolvePanelSize('editor')).toStrictEqual({ width: 600, height: 500 })
+  })
+
+  it('offers the full chat size first on an empty canvas', () => {
+    const viewport = { offset: { x: 0, y: 0 }, zoom: 1, containerSize: { width: 1000, height: 800 } }
+    const [first] = recommendPlacements({}, null, 'cateAgent', viewport, null)
+    expect(first.size).toStrictEqual({ width: 760, height: 720 })
   })
 
   it('ignores any leftover settings values', () => {
