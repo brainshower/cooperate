@@ -6,6 +6,7 @@ import { answerSurface, chatFor, presentationPanels, visibleAnswerRect } from '.
 import { applySharedDraft, cancelAnswerFocus, presentAnswer, reconcileAnswers, useAnswerSessions, type AnswerSession } from '../interrupts/answerSessions'
 import { useInterruptStore } from '../interrupts/interruptStore'
 import { revealInterruptResource, showChat } from '../interrupts/NeedsInputSection'
+import { isTextSurfaceFocused } from '../shared/PanelKeys'
 import { revealPanel } from '../lib/workspace/panelReveal'
 import { useAppStore } from '../stores/appStore'
 import { canvasCameraMoveEpoch, getAllCanvasStores, peekCanvasStoreForPanel, isCanvasCameraAnimating } from '../stores/canvasStore'
@@ -132,8 +133,7 @@ function QuestionSlideout({ sessions }: { sessions: AnswerSession[] }) {
     if (!session.focusPending || !session.cameraUnchanged() || !document.hasFocus()) { focusSpent.current = session.focusRequest; return }
     if (!geometry || focusSpent.current === session.focusRequest || !visibleAnswerRect(answerSurface(record).element)) return
     focusSpent.current = session.focusRequest
-    const active = document.activeElement
-    if (!(active instanceof HTMLElement) || active === document.body || !active.matches('input,textarea,[contenteditable=true]')) (ref.current?.querySelector<HTMLElement>('textarea,input') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true })
+    if (!isTextSurfaceFocused()) (ref.current?.querySelector<HTMLElement>('textarea,input') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true })
   }, [geometry, sessions, record])
   const animationTarget = geometry?.target
   useLayoutEffect(() => {

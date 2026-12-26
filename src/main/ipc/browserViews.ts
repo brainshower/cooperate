@@ -44,7 +44,7 @@ import {
   installBrowserGuestContents,
 } from '../webSecurity'
 import { isAgentBrowserAutomationActive, watchDownloadsForSession } from './browserControl'
-import { forgetBrowserFocus, recoverBrowserAutomationFocus, rememberBrowserFocus } from '../browser/automationFocus'
+import { forgetBrowserFocus, recoverBrowserAutomationFocus, rememberBrowserFocus, trackBrowserFocus } from '../browser/automationFocus'
 import { recordOwnedHumanPanelWriteByPanel } from './panelWriteHistory'
 import { englishText, type MessageRef } from '../../shared/i18n'
 import { MessageError } from '../../shared/i18n/messageError'
@@ -192,6 +192,7 @@ let createSeq = 0
 function watchOwner(owner: BrowserWindow): void {
   if (watchedOwners.has(owner)) return
   watchedOwners.add(owner)
+  trackBrowserFocus(owner)
   owner.on('blur', () => forgetBrowserFocus(owner))
   owner.webContents.on('focus', () => rememberBrowserFocus(owner, owner.webContents))
   owner.once('closed', () => {
