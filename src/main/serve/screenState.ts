@@ -14,6 +14,7 @@
 import type { CanvasSnapshot, Point, ProjectSessionFile, ProjectSessionPanel, ProjectWorkspaceFile } from '../../shared/types'
 
 export interface ScreenState {
+  closedCanvasIds?: string[]
   /** Each canvas's view on this screen, by canvas panel id. */
   views: Record<string, { zoomLevel: number; viewportOffset: Point }>
   /** Each panel's own zoom on this screen, by panel id. */
@@ -33,7 +34,7 @@ export function screenStateOf(workspace: ProjectWorkspaceFile | null | undefined
   for (const [id, panel] of Object.entries(session?.panels ?? {})) {
     if (typeof panel?.zoom === 'number' && Number.isFinite(panel.zoom)) panelZooms[id] = panel.zoom
   }
-  return { views, panelZooms, ...(session?.dockWindows?.length ? { dockWindows: session.dockWindows } : {}) }
+  return { views, panelZooms, ...(session?.closedCanvasIds?.length ? { closedCanvasIds: session.closedCanvasIds } : {}), ...(session?.dockWindows?.length ? { dockWindows: session.dockWindows } : {}) }
 }
 
 /**
@@ -58,9 +59,9 @@ export function withScreenState(
     panels[id] = facts
   }
   for (const [id, zoom] of Object.entries(screen?.panelZooms ?? {})) panels[id] = { ...(panels[id] ?? { panelId: id }), zoom }
-  const { dockWindows: _theServerWindowsDocks, ...rest } = serverSession ?? { version: 1 as const, panels: {} }
+  const { closedCanvasIds: _hostTabs, dockWindows: _theServerWindowsDocks, ...rest } = serverSession ?? { version: 1 as const, panels: {} }
   return {
     workspace: canvases ? { ...loaded.workspace, canvases } : loaded.workspace,
-    session: { ...rest, panels, ...(screen?.dockWindows?.length ? { dockWindows: screen.dockWindows } : {}) },
+    session: { ...rest, panels, ...(screen?.closedCanvasIds?.length ? { closedCanvasIds: screen.closedCanvasIds } : {}), ...(screen?.dockWindows?.length ? { dockWindows: screen.dockWindows } : {}) },
   }
 }

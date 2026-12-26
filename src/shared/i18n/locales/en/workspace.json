@@ -333,6 +333,8 @@
     "renameLabel": "Window name"
   },
   "panelMenu": {
+    "deleteCanvas": "Delete Canvas…",
+    "closed": "Closed",
     "reload": "Reload",
     "rename": "Rename",
     "showInWindow": "Show in Window",

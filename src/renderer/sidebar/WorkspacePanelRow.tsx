@@ -43,6 +43,7 @@ export interface TerminalPanelRowProps {
   agentLogo?: string | null
   hasPorts: boolean
   onClick: (e: React.MouseEvent) => void
+  closed?: boolean
   /** Middle-click closes the row (mirrors the dock tab behavior). */
   onClose?: () => void
   rename?: PanelRenameProps
@@ -96,7 +97,7 @@ export function windowRowKeys(event: React.KeyboardEvent<HTMLElement>): void {
   moveRowFocus(event)
 }
 
-export const TerminalPanelRow: React.FC<TerminalPanelRowProps> = ({ panel, indent, canvasName, agentState, agentLogo: agentLogoProp, hasPorts, onClick, onClose, rename, titleHint, onContextMenu }) => {
+export const TerminalPanelRow: React.FC<TerminalPanelRowProps> = ({ panel, closed, indent, canvasName, agentState, agentLogo: agentLogoProp, hasPorts, onClick, onClose, rename, titleHint, onContextMenu }) => {
   const t = useT()
   const selected = useActivePanelStore(s => s.activePanelId === panel.id)
   // A video or audio file shows its own glyph, as its tab does (Video Support C-1).
@@ -156,6 +157,7 @@ export const TerminalPanelRow: React.FC<TerminalPanelRowProps> = ({ panel, inden
           {label}
         </span>
       )}
+      {closed && <span className="text-[11px] text-muted">{t('workspace:panelMenu.closed')}</span>}
       {canvasName && <span data-window-canvas className="min-w-0 max-w-[40%] truncate text-[11px] text-muted" title={canvasName}>{canvasName}</span>}
       {!isAwaiting && <UpdatedIndicator workspaceId={workspaceId} panelId={panel.id} />}
       {isAwaiting ? <WindowNeedsInputIndicator panelId={panel.id} workspaceId={workspaceId} hover={hover} /> : agentState && !['notRunning', 'finished'].includes(agentState) ? (

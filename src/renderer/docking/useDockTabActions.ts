@@ -1,3 +1,4 @@
+import { closePanelWithConfirm } from '../lib/closePanelWithConfirm'
 import { accelerator, creationAction } from '../lib/menuKeys'
 import { shortcutLabel } from '../../shared/i18n/labels'
 // =============================================================================
@@ -286,6 +287,8 @@ export function useDockTabActions(params: DockTabActionsParams) {
           { type: 'separator' },
         ] as NativeContextMenuItem[]),
         { id: 'close', label: t('canvas:docking.tabMenu.close'), accelerator: idx === stack.activeIndex ? accelerator('closePanel') : undefined },
+        ...(panel?.type === 'canvas' && !routeToMain && !localOnly && !canvasMove
+          ? [{ id: 'delete-canvas', label: t('workspace:panelMenu.deleteCanvas') }] : []),
         { id: 'close-others', label: t('canvas:docking.tabMenu.closeOthers'), enabled: hasOthers },
         { id: 'close-right', label: t('canvas:docking.tabMenu.closeRight'), enabled: hasRight },
         ...(showCloseAll()
@@ -328,6 +331,9 @@ export function useDockTabActions(params: DockTabActionsParams) {
         }
         case 'rename':
           if (panel) beginRename(panelId, currentAgentWindowGoal(panelId) ?? panel.title)
+          break
+        case 'delete-canvas':
+          if (ws) await closePanelWithConfirm(ws, panelId, { deleteCanvas: true })
           break
         case 'close':
           onClosePanel?.(panelId)

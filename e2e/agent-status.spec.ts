@@ -760,3 +760,34 @@ test('T-E-001 a parent and two real workers show the same status in the overview
     await expect(teamMarks).toHaveCount(0)
   })
 })
+
+// NO-TRACE: A hidden canvas must keep the active turn and its request for input.
+test('AUX-canvas-agent an agent can finish working and ask for input while its canvas tab is closed', {
+  annotation: { type: 'requirement', description: 'When a canvas tab closes, its running agent shall continue and show its request for input in the sidebar.' },
+}, async () => {
+  f = await launchBoardFixture()
+  const gate = responseGate('release-hidden-canvas')
+  await installFauxResponder(f, `async () => {
+    ${gate.wait}
+    return fauxAssistantMessage('Which source should I use?')
+  }`)
+  const agent = await startPiPanel(f, { x: 400, y: 80 }, 'Review the evidence')
+  await expect.poll(() => overview(agent.actorId)).toMatchObject({ status: 'working' })
+  await f.app.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('dialog:confirmCloseCanvas')
+    ipcMain.handle('dialog:confirmCloseCanvas', () => 'cancel')
+  })
+  const [canvas] = await f.page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas'))
+  const view = f.page.locator(`[data-canvas-panel-id="${canvas}"]`)
+  await expandWorkspaceTree(f.page)
+  await windowRow(canvas).click({ button: 'middle' })
+  await expect(view).toHaveCount(0)
+  await expect(f.page.getByTestId('start-card')).toBeVisible()
+  await gate.release()
+  await expect.poll(() => overview(agent.actorId)).toMatchObject({ status: 'needs-input' })
+  await expect(mark(windowRow(agent.panelId), 'needs-input')).toBeVisible()
+  await expect(view).toHaveCount(0)
+  await windowRow(agent.panelId).click()
+  await expect(view).toBeVisible()
+  await expect(agent.surface.getByTestId('pi-transcript')).toContainText('Which source should I use?')
+})

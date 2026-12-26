@@ -145,3 +145,40 @@ test('panels created across several canvas tabs land on their own canvas', async
     expect(await page.evaluate(() => window.__cateE2E!.nodes().length)).toBe(1)
   }
 })
+
+// NO-TRACE: Regression for the canvas tab X offering to move or delete windows.
+test('AUX-canvas-reopen closing a canvas tab keeps all six windows in place for sidebar reopening', {
+  annotation: { type: 'requirement', description: 'When a canvas tab closes, the workspace shall retain its windows in place for reopening.' },
+}, async () => {
+  const [canvas] = await canvasTabIds(page)
+  await page.locator(`[data-dock-panel-id="${canvas}"]`).click()
+  await expect.poll(() => mountedCanvas(page)).toMatchObject({ id: canvas })
+  for (let i = 0; i < 6; i++) await createTerminalNode(page, { x: 50 + i * 100, y: 100 })
+  const nodes = () => page.evaluate(() => window.__cateE2E!.nodes())
+  const before = await nodes()
+  const terminal = () => page.evaluate(id => window.__cateE2E!.terminalPtyId(id), before[0].id)
+  await expect.poll(terminal).toBeTruthy()
+  const pty = await terminal()
+  await page.evaluate(() => window.__cateE2E!.setZoom(1.5))
+  await expect.poll(() => mountedCanvas(page)).toMatchObject({ zoom: 1.5 })
+  const viewport = await mountedCanvas(page)
+  expect(before).toHaveLength(6)
+  await app.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('dialog:confirmCloseCanvas')
+    ipcMain.handle('dialog:confirmCloseCanvas', () => 'cancel')
+  })
+  const tab = page.locator(`[data-dock-panel-id="${canvas}"]`)
+  await tab.hover()
+  await tab.getByTestId('window-tab-close').click()
+  await expect(tab).toHaveCount(0)
+  await page.evaluate(() => {
+    window.__cateE2E!.setSidebarHidden('left', false)
+    window.__cateE2E!.showNavSection('windows')
+  })
+  await page.getByTestId('window-row-' + canvas).click()
+  await expect(tab).toBeVisible()
+  await expect(page.locator(`[data-canvas-panel-id="${canvas}"]`)).toBeVisible()
+  await expect.poll(() => mountedCanvas(page)).toStrictEqual(viewport)
+  expect(await nodes()).toStrictEqual(before)
+  expect(await terminal()).toBe(pty)
+})

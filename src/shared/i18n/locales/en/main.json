@@ -367,15 +367,15 @@
       }
     },
     "closeCanvas": {
-      "message": "Close this canvas?",
-      "detailPanels_one": "Closing it will also close its {{count}} open panel.",
-      "detailPanels_other": "Closing it will also close its {{count}} open panels.",
+      "message": "Delete this canvas?",
+      "detailPanels_one": "Deleting it will also close its {{count}} open panel.",
+      "detailPanels_other": "Deleting it will also close its {{count}} open panels.",
       "detailLast": "This is the only canvas in the workspace.",
       "detailEmpty": "This canvas has no open panels.",
       "detailMove_one": "This canvas contains {{count}} open panel. What would you like to do with them?",
       "detailMove_other": "This canvas contains {{count}} open panels. What would you like to do with them?",
       "buttons": {
-        "close": "Close",
+        "close": "Delete Canvas",
         "move": "Move to Another Canvas",
         "deleteAll": "Delete All Panels",
         "cancel": "Cancel"
