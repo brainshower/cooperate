@@ -1,6 +1,7 @@
 // Floating Quick Chat — placement and drag surfaces
 // @vitest-environment jsdom
 // Test Plan: agent-ui-redesign §5.2
+// NO-TRACE: Edge resizing extends the original corner-only behavior.
 import { expect, test } from 'vitest'
 import { placeQuickChat, canDrag, dragCursor, openAtPointer, type Frame } from './quickChatPlacement'
 
@@ -55,4 +56,14 @@ test.each([
   ['no pointer known: as before', area(-200), undefined, placed],
 ])('T-U-26.2.30 %s', (_, where, pointer, expected) => {
   expect(openAtPointer(placed, where, pointer)).toStrictEqual(expected)
+})
+
+// Requirement: REQ-034. A floating chat edge shall indicate the axis it resizes.
+test.each([
+  ['left', 'ew-resize'], ['right', 'ew-resize'],
+  ['top', 'ns-resize'], ['bottom', 'ns-resize'],
+])('shows a resize cursor on the %s edge', (edge, cursor) => {
+  const handle = document.createElement('div')
+  handle.dataset.resize = edge
+  expect(dragCursor(handle, 0, false)).toBe(cursor)
 })
