@@ -27,6 +27,8 @@ import type { AgentOverview, AgentStatus } from '../../shared/agentOverview'
 import { useAppStore } from '../stores/appStore'
 import { useServerUpdateStore } from '../stores/serverUpdateStore'
 import { workspaceRuntime } from './workspace/workspaceRuntime'
+import { awaitWorkspaceSync } from './workspace/workspaceSync'
+import { isStartWorkspace } from './workspace/startWorkspace'
 import { connectSpecForTarget } from './sshTarget'
 import { holdRejoinReopen } from '../panels/BrowserPicture'
 import { defaultSwitcherEnv, useSwitcherStore } from '../canvas/switcher/switcherStore'
@@ -900,7 +902,15 @@ export function installE2EHarness(): void {
   const connectRemoteTarget = async (args: { target: string; remotePath: string; keyPath?: string }): Promise<{ workspaceId: string; ok: boolean }> => {
     const spec = connectSpecForTarget(args)
     const app = useAppStore.getState()
-    const workspaceId = app.addWorkspace()
+    // A window holds one workspace: a test copy's start folder closes first, as a
+    // person closes a workspace before joining another from the picker.
+    if (isStartWorkspace(app.selectedWorkspaceId)) {
+      app.removeWorkspace(app.selectedWorkspaceId, true)
+      await awaitWorkspaceSync()
+    }
+    const here = app.getWorkspace(useAppStore.getState().selectedWorkspaceId)
+    const workspaceId = here && !here.rootPath ? here.id : app.addWorkspace()
+    await awaitWorkspaceSync()
     await app.selectWorkspace(workspaceId)
     return { workspaceId, ok: await app.connectRemoteWorkspace(workspaceId, spec) }
   }
