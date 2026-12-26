@@ -45,9 +45,9 @@ vi.mock('./windowRegistry', () => ({
 }))
 vi.mock('./ipc/pathValidation', () => ({ addAllowedRoot: vi.fn(), removeAllowedRoot: vi.fn() }))
 vi.mock('./workspaceRoots', () => ({ resolveTrustedWorkspaceRoot: vi.fn() }))
-// Upgrading the saved format has its own tests.
-vi.mock('./workspaceUpgrade', () => ({ upgradeOnOpen: vi.fn(async () => undefined) }))
-vi.mock('./projectLock', () => ({ acquireProjectLock: vi.fn(() => true), releaseProjectLock: vi.fn() }))
+// The fixture is an already trusted folder. Its server owns all writes.
+vi.mock(import('./workspaceStateStore'), () => ({ isProjectTrusted: () => true }))
+vi.mock('./projectLock', () => ({ acquireProjectLock: vi.fn(), releaseProjectLock: vi.fn() }))
 vi.mock('./workspaceAbout', () => ({
   refreshWorkspaceAbout: vi.fn(async () => {}),
   releaseWorkspaceAbout: vi.fn(),
@@ -55,6 +55,7 @@ vi.mock('./workspaceAbout', () => ({
 vi.mock('../skills/main/seedWorkspaceCliSkill', () => ({ seedCateCliSkill: vi.fn(async () => {}) }))
 vi.mock('./runtime/runtimeManager', () => ({
   runtimes: {
+    journalConnection: () => undefined,
     has: () => state.connected,
     isConnected: () => state.connected,
     resolve: () => {

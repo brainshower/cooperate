@@ -17,7 +17,6 @@ import type {
   PanelState,
   WindowDockState,
 } from '../../../shared/types'
-import { PROJECT_DIR } from '../../../shared/brandFolders'
 import { resolveReference, storeReference } from '../../../shared/workspaceReference'
 import { toRelativePath, toAbsolutePath } from '../../../shared/pathUtils'
 import { collectPanelIds } from '../../../shared/collectPanelIds'
@@ -89,11 +88,10 @@ export function buildWorkspaceFile(
   if (snapshot.panels) {
     panels = {}
     for (const [id, p] of Object.entries(snapshot.panels)) {
-      const cwd = p.type === 'terminal' && snapshot.terminalCwds?.[id]
+      const cwd = p.type === 'terminal' && !p.worktreeId && snapshot.terminalCwds?.[id]
       const relative = cwd && storeReference(rootPath, cwd)
       panels[id] = {
-        // A worktree checkout exists on this computer only: its folder stays in session.json.
-        ...(relative && relative !== cwd && !relative.startsWith(`${PROJECT_DIR}/worktrees/`) ? { workingDirectory: relative } : {}),
+        ...(relative && relative !== cwd ? { workingDirectory: relative } : {}),
         type: p.type,
         title: p.title,
         filePath: p.filePath ? layoutFilePath(p.filePath, rootPath) : undefined,

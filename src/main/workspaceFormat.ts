@@ -252,11 +252,11 @@ async function upgrade(root: string, originals: Map<Target, string>, files?: Pic
     for (const [id, cwd] of Object.entries<string>(dock.terminalCwds ?? {})) dock.terminalCwds[id] = relative(cwd)
   }
   const layout = parsed.get('workspace.json')
-  for (const [id, panel] of Object.entries<{ workingDirectory?: string }>(session?.panels ?? {})) {
+  for (const [id, panel] of Object.entries<{ workingDirectory?: string; worktreeId?: string }>(session?.panels ?? {})) {
     if (typeof panel.workingDirectory !== 'string') continue
     const dir = relative(panel.workingDirectory)
     if (!previous.size && dir === panel.workingDirectory && path.win32.isAbsolute(dir)) unresolved++
-    if (dir !== panel.workingDirectory && layout?.panels?.[id]?.type === 'terminal') layout.panels[id].workingDirectory = dir
+    if (!panel.worktreeId && dir !== panel.workingDirectory && layout?.panels?.[id]?.type === 'terminal') layout.panels[id].workingDirectory = dir
     panel.workingDirectory = dir
   }
   for (const panel of Object.values<ProjectPanelRef>(layout?.panels ?? {})) {
