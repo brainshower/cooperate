@@ -346,9 +346,10 @@ export function useShortcuts(windowCanvasStore?: StoreApi<CanvasStore>): void {
       if ((action === 'markdownPreview' || action === 'toggleOutline') && !documentActionTarget(action)) return
       if (action === 'workspaceConfiguration' && !useAppStore.getState().selectedWorkspaceId) return
       if (action === 'tidyUp' || action === 'fitToContents' || action === 'autoLayout') {
+        // Terminals leave Cmd/Ctrl+digits to the app, so fitting works from one.
+        const fitFromTerminal = action === 'fitToContents' && terminalHasFocus
         if (
-          terminalHasFocus ||
-          isTextSurfaceFocused() ||
+          (!fitFromTerminal && (terminalHasFocus || isTextSurfaceFocused())) ||
           isKeyNavFocused() ||
           switcherOpen ||
           useUIStore.getState().showCommandPalette ||
