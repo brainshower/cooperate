@@ -1098,6 +1098,9 @@ export interface CanvasSnapshot {
 // -----------------------------------------------------------------------------
 
 export interface WorkspaceState {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
+  closedCanvasDock?: DockStateSnapshot
   /** Live main window, including a workspace waiting for its first selection. */
   holderWindowId?: number
   id: string
@@ -1369,13 +1372,6 @@ export const SHORTCUT_DEFINITIONS = {
   zoomToPointer: { labelKey: 'common:actions.zoomToPointer', shortcut: storedShortcut('3', { command: true }) },
   fitToContents: { labelKey: 'canvas:node.controls.fitToContents', shortcut: storedShortcut('4', { command: true }) },
   tidyUp: {labelKey:'canvas:section.tidy',shortcut:storedShortcut('g',{command:true})},
-  fitSection: {
-    labelKey: 'canvas:section.fit', shortcut: storedShortcut(''),
-    platforms: {
-      darwin: storedShortcut('g', { command: true, shift: true }),
-      linux: storedShortcut('g', { control: true, shift: true }),
-    },
-  },
   autoLayout: { labelKey: 'common:actions.autoLayout', shortcut: storedShortcut('') },
   undo: { labelKey: 'common:actions.undo', shortcut: storedShortcut('z', { command: true }) },
   redo: { labelKey: 'common:actions.redo', shortcut: storedShortcut('z', { command: true, shift: true }) },
@@ -1607,7 +1603,10 @@ export function resolveShortcuts(raw: unknown, platform: ShortcutPlatform = dete
   const appliedOverrides = new Map<ShortcutAction, StoredShortcut>()
   for (const action of SHORTCUT_ACTIONS) {
     const entry = (raw as Record<string, unknown>)[action]
-    const parsed = parseStoredShortcut(entry)
+    // Older profiles stored section fitting separately, with platform-specific keys.
+    const parsed = parseStoredShortcut(entry) ?? (action === 'fitToContents'
+      ? platformOverridesOf((raw as Record<string, unknown>).fitSection)[platform]
+      : undefined)
     if (!parsed) continue
     let override: StoredShortcut | null = parsed
     if (isPerPlatformShortcutAction(action)) {
@@ -1823,6 +1822,8 @@ export interface SearchDoneEvent {
  *  no special "primary nodes" list — the primary canvas is whichever canvas panel
  *  the dock layout puts in the center zone. */
 export interface SessionSnapshot {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
   workspaceId?: string
   workspaceName: string
   /** Saved `nameIsDefault` marker of the workspace. */
@@ -1997,6 +1998,8 @@ export interface ProjectPanelRef {
 // -----------------------------------------------------------------------------
 
 export interface ProjectSessionFile {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
   version: 1
   /** Stable machine-local workspace id, reused across restores so the
    *  main-process workspace list isn't duplicated on renderer reload. */
@@ -2058,7 +2061,7 @@ export interface QuickChatSubject {
 
 export interface ChatView {
   details: 'hidden' | 'shown'
-  width: 'narrow' | 'medium' | 'wide'
+  width: 'narrow' | 'medium' | 'wide' | 'full'
 }
 
 export interface Chat {
@@ -2466,7 +2469,7 @@ export interface AppSettings {
    *  into one line. Off: runs stay open. */
   agentCollapseFinishedWork: boolean
   agentDetailsDefault: ChatView['details']
-  agentTextWidth: ChatView['width']
+  agentTextWidth: Exclude<ChatView['width'], 'full'>
   agentTimeline: boolean
   agentTimelineModel: CateAgentModelRef | null
 

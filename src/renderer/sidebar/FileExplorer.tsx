@@ -934,9 +934,19 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ rootPath, inRepo = f
   const thingHost = useMemo(() => makeThingHost(WORKSPACE_TREE), [makeThingHost])
   const pinThingHosts = useMemo(() => new Map(pinsShown.map((pin) => [pin.abs, makeThingHost(pin.abs)] as const)), [pinsShown, makeThingHost])
 
-  const handleTreeKeyDown = useCallback((e: React.KeyboardEvent) => {
+  const handleTreeKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
     // Inline rename/create inputs handle their own keys.
     if (e.target instanceof HTMLInputElement) return
+    // Unfiled is a disclosure, not a file. Do not apply Delete or Enter to
+    // an old selection when the header has focus. ArrowDown enters the tree.
+    if ((e.target as HTMLElement).hasAttribute('data-unfiled-header')) {
+      if (e.key === 'ArrowDown' && flatRows.length) {
+        e.preventDefault()
+        e.currentTarget.focus({ preventScroll: true })
+        moveCursorTo(flatRows[0].path, flatRows[0].tree, true)
+      }
+      return
+    }
     if (e.key === 'Escape' && modifiedTimeTarget) {
       setModifiedTimeTarget(null)
       return

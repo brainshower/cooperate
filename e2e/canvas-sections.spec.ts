@@ -81,7 +81,7 @@ test('T-E-003 name, rename, move, resize, release a member, fit and dissolve wit
   await test.step('The heading menu lists its commands in order', async () => {
     const entries = await readNativeMenu({ app }, () => heading.click({ button: 'right' }))
     expect(entries.map((e) => e.label)).toEqual([
-      'Rename Section', 'Change Color', 'Appearance', 'Arrange', 'Zoom to Section', 'Fit Section to Contents', 'Dissolve Section',
+      'Rename Section', 'Change Color', 'Appearance', 'Arrange', 'Zoom to Section', 'Fit to contents', 'Dissolve Section',
     ])
   })
 
@@ -157,7 +157,7 @@ test('T-E-003 name, rename, move, resize, release a member, fit and dissolve wit
 
   await test.step('Fit shrinks the frame and dissolve keeps the member', async () => {
     const initial = await box()
-    await choose(page, 'Fit Section to Contents')
+    await choose(page, 'Fit to contents')
     await expect.poll(async () => (await box()).height).toBeLessThan(initial.height)
     const fitted = await box()
     await choose(page, 'Dissolve Section')

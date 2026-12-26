@@ -75,7 +75,7 @@ export function WorkRun({ steps, live, endedAt, renderStep }: WorkRunProps) {
   const repeats = repeatedFailures(steps)
 
   return (
-    <div ref={host} className="work-run" data-work-run data-work-run-open={open || undefined} data-work-run-live={working || undefined}>
+    <div ref={host} className="work-run" data-work-run data-testid="work-run" data-work-run-open={open || undefined} data-work-run-live={working || undefined}>
       <button type="button" className="activity-row work-run-head" aria-expanded={open}
         aria-label={open ? t('chat:activity.run.hide') : t('chat:activity.run.show')}
         onClick={() => setUserOpen(!open)}>

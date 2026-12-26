@@ -8,7 +8,8 @@ import { showLaunchChooser } from '../../chooser/chooserStore'
 import { checkWorkspaceClose, isJoinedWorkspace } from '../closePanelWithConfirm'
 import { setActivePanel, getActivePanelId } from '../activePanel'
 import { getWorkspaceDockStore } from './dockRegistry'
-import { captureCanvasPanel, getWorkspaceCanvasPanelIds, getWorkspaceDockSnapshot } from './canvasAccess'
+import { captureCanvasPanel, getWorkspaceCanvasPanelIds } from './canvasAccess'
+import { completeDock } from './canvasTabs'
 import { revealDockTab, resolvePanelLocation } from './panelReveal'
 import { saveSession } from './sessionSave'
 import log from '../logger'
@@ -40,9 +41,11 @@ export async function newWorkspaceWindow(id: string, saved?: SessionWindow): Pro
   const elsewhere = await window.electronAPI.workspaceView({ kind: 'siblings' })
   const ws = useAppStore.getState().getWorkspace(id)
   if (!ws) return
-  const dockState = getWorkspaceDockSnapshot(id)
+  // Closed canvas tabs go along, still closed: a canvas in neither place is removed as a leftover.
+  const closed = ws.closedCanvasIds ?? []
+  const dockState = completeDock(ws)
   const layout = dockState?.zones.center.layout
-  const visible = new Set([...elsewhere, ...frontTabs(layout)])
+  const visible = new Set([...elsewhere, ...closed, ...frontTabs(getWorkspaceDockStore(id)?.getState().zones.center.layout)])
   const unseen = collectPanelIds(layout).filter(panel => !visible.has(panel))
   const target = saved?.front ?? unseen.find(panel => ws.panels[panel]?.type === 'canvas') ?? unseen[0]
   const canvases: SessionSnapshot['canvases'] = {}
@@ -51,7 +54,7 @@ export async function newWorkspaceWindow(id: string, saved?: SessionWindow): Pro
     canvases[panel] = { id: panel, canvasNodes: snap.nodes, sections: snap.sections, zoomLevel: snap.zoomLevel, viewportOffset: snap.viewportOffset }
   }
   const snapshot: SessionSnapshot = { workspaceId: id, workspaceName: ws.name, rootPath: ws.rootPath || null,
-    workspaceNameIsDefault: ws.nameIsDefault, panels: ws.panels, canvases, dockState, connection: ws.connection }
+    workspaceNameIsDefault: ws.nameIsDefault, panels: ws.panels, canvases, dockState, closedCanvasIds: ws.closedCanvasIds, connection: ws.connection }
   if (target && layout) {
     const choose = (node: DockLayoutNode): DockLayoutNode => {
       if (node.type !== 'tabs') return { ...node, children: node.children.map(choose) }

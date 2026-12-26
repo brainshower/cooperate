@@ -209,7 +209,7 @@ const macKeys = {
   focusNext: '⌃\t', focusPrevious: '⌃⇧\t', releaseToCanvas: '⌘Escape', showRelated: '⌃⌘r',
   nextTab: '⇧⌘]', previousTab: '⇧⌘[', saveFile: '⌘s', zoomToFit: '⌘1',
   zoomToSelection: '⌘2', zoomToPointer: '⌘3', fitToContents: '⌘4', tidyUp: '⌘g',
-  fitSection: '⇧⌘g', autoLayout: '', undo: '⌘z', redo: '⇧⌘z', deleteNode: '⌘Backspace',
+  autoLayout: '', undo: '⌘z', redo: '⇧⌘z', deleteNode: '⌘Backspace',
   toggleTool: '⌃ ', navigateUp: '⌘↑', navigateDown: '⌘↓', navigateLeft: '⌘←', navigateRight: '⌘→',
   panUp: '⇧↑', panDown: '⇧↓', panLeft: '⇧←', panRight: '⇧→',
   contextReadout: '⌃⌘e', contextCopy: '⌃⌘c', contextFlag: '⌃⇧⌘e', voiceNew: '⌃⌘v',
@@ -262,7 +262,7 @@ test.each(['darwin', 'linux'] as const)('T-U-27A.4.01 saved %s shortcuts survive
 })
 
 // Requirement: REQ-004 AC3. A saved key shall displace the new default without duplicating it.
-test.each(['newCanvas', 'markdownPreview', 'toggleOutline', 'workspaceConfiguration', 'voiceNew', 'voiceContinue', 'showRelated', 'fitSection'] as const)(
+test.each(['newCanvas', 'markdownPreview', 'toggleOutline', 'workspaceConfiguration', 'voiceNew', 'voiceContinue', 'showRelated'] as const)(
   'T-U-27A.4.04 a saved owner displaces %s', action => {
     const key = macKeys[action]
     const newTerminal = storedShortcut(key.slice(-1), {

@@ -135,6 +135,7 @@ export function setupWindowPanelSync(): () => void {
         }
       }
       const dockPlacedIds = dockSnapshot ? new Set(dockPlacement.keys()) : null
+      for (const id of ws.closedCanvasIds ?? []) dockPlacedIds?.add(id)
       const { canvasPanels, childrenByCanvas, orphanCanvasChildren, freePanels } =
         partitionWorkspacePanels(Object.values(ws.panels), childToCanvas, dockPlacedIds)
       const placed = [

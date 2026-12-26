@@ -319,7 +319,6 @@ export const CommandPalette: React.FC = () => {
             { id: 'fitToContents', title: shortcutTitle('fitToContents'), icon: <ArrowsOutCardinal size={ICON_SIZE} />, action: run('fitToContents') },
             { id: 'deleteNode', title: shortcutTitle('deleteNode'), icon: <Trash size={ICON_SIZE} />, action: run('deleteNode') },
             {id:'tidyUp',title:shortcutTitle('tidyUp'),icon:<LayersIcon />,action:run('tidyUp')},
-            {id:'fitSection',title:shortcutTitle('fitSection'),icon:<LayersIcon />,action:run('fitSection')},
             ...(['compact','distribute'] as const).map(mode=>({id:mode,title:t(`canvas:section.${mode}`),icon:<LayersIcon />,action:()=>{const api=getActiveCanvasOps()?.storeApi;if(api)arrange(api,mode)}})),
             { id: 'autoLayout', title: shortcutTitle('autoLayout'), icon: <LayersIcon />, action: run('autoLayout') },
             { id: 'smartOrganize', title: t('canvas:contextMenu.smartOrganize'), icon: <LayersIcon />, action: () => {const api=getActiveCanvasOps()?.storeApi;if(api)arrange(api,'related')} },

@@ -104,9 +104,9 @@ export function useWorkspacePanelTree(workspaceId: string): WorkspacePanelTree {
 
   // Worktrees + rootPath drive the per-worktree grouping below. Read separately
   // (and shallow) so a recolor/add doesn't churn the whole tree, only the order.
-  const { worktrees, rootPath } = useAppStore(useShallow((s) => {
+  const { worktrees, rootPath, closedCanvasIds } = useAppStore(useShallow((s) => {
     const ws = s.workspaces.find((w) => w.id === workspaceId)
-    return { worktrees: ws?.worktrees, rootPath: ws?.rootPath }
+    return { closedCanvasIds: ws?.closedCanvasIds, worktrees: ws?.worktrees, rootPath: ws?.rootPath }
   }))
 
   // Panel list grouped by worktree first (so a worktree's terminals/agents stay
@@ -141,6 +141,7 @@ export function useWorkspacePanelTree(workspaceId: string): WorkspacePanelTree {
   const dockPlacedIds = dockSnapshot ? new Set(
     Object.values(dockSnapshot.zones).flatMap((zone) => collectPanelIds(zone.layout)),
   ) : null
+  for (const id of closedCanvasIds ?? []) dockPlacedIds?.add(id)
   const { canvasPanels, childrenByCanvas, orphanCanvasChildren, freePanels } =
     partitionWorkspacePanels(panelList, canvasChildOwners, dockPlacedIds)
 

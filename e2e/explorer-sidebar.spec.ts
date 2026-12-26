@@ -81,8 +81,11 @@ test('AUX-explorer-git-colors Explorer Git colors follow themes on normal, hover
   }
 })
 
+test('AUX-explorer-sidebar Files remains available while opening files, scrolling the column and changing fullscreen state', {
+  annotation: { type: 'requirement', description: 'REQ-008: When Files shares a column, the column shall scroll the expanded tree.' },
+},
 // eslint-disable-next-line no-empty-pattern -- Playwright requires destructuring to request only testInfo.
-test('AUX-explorer-sidebar Files remains available while opening files, resizing the section and changing fullscreen state', async ({}, info) => {
+async ({}, info) => {
   const folder = makeTestTemp('explorer-sidebar-')
   await fs.mkdir(path.join(folder, 'workspace'))
   const workspace = await fs.realpath(path.join(folder, 'workspace'))
@@ -103,7 +106,7 @@ test('AUX-explorer-sidebar Files remains available while opening files, resizing
     const section = page.locator('[data-nav-section="files"]')
     const panel = page.locator('[data-nav-section-body="files"]')
     // The Explorer's own buttons sit in the section header, shown on hover.
-    const headerButton = async (name: string) => { await section.hover(); return section.getByRole('button', { name, exact: true }) }
+    const headerButton = async (name: string) => { await page.getByTestId(/^nav-header-files$/).hover(); return section.getByRole('button', { name, exact: true }) }
     await expect(panel).toBeVisible()
     await expect(panel.getByRole('button', { name: 'Open Folder', exact: true })).toBeVisible()
     const opened = page.evaluate(root => window.__cateE2E!.setWorkspaceRoot(root), workspace)
@@ -118,8 +121,21 @@ test('AUX-explorer-sidebar Files remains available while opening files, resizing
     await expect(docs).toBeVisible()
     await expect(page.locator('[data-sidebar-view="search"], [data-sidebar-view="explorer"]')).toHaveCount(0)
     await docs.click()
-    const list = panel.locator('[data-explorer-list]')
-    await expect.poll(() => list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
+    const stack = page.getByTestId('navigation-column')
+    await expect.poll(() => panel.evaluate(el => getComputedStyle(el).overflowY)).toBe('visible')
+    await expect.poll(() => stack.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true)
+    await stack.evaluate(el => { el.scrollTop = el.scrollHeight })
+    await expect(page.getByTestId('files-tree-row').filter({ hasText: 'nested-39.txt' })).toBeInViewport()
+    const toolbar = page.getByTestId(/^nav-header-files$/)
+    await toolbar.hover()
+    const pins = await headerButton('Pinned Folders')
+    await expect(pins).toBeInViewport()
+    // At the default narrow width, all seven actions sit below the title.
+    await expect.poll(async () => (await pins.boundingBox())!.y - (await toolbar.boundingBox())!.y).toBeGreaterThanOrEqual(40)
+    await pins.click()
+    await expect(pins).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('Escape')
+    await expect(pins).toHaveAttribute('aria-pressed', 'false')
     await (await headerButton('Filter Files')).click()
     const filter = panel.getByPlaceholder('Filter by name')
     await filter.fill('nested-00')
@@ -130,14 +146,6 @@ test('AUX-explorer-sidebar Files remains available while opening files, resizing
     await docs.click()
     await (await headerButton('New File')).click()
     await panel.locator('input').press('Escape')
-    // The section grows from its top edge, and the sidebar from its right edge.
-    const before = (await panel.boundingBox())!
-    const grip = (await page.locator('[data-nav-section-grip="files"]').boundingBox())!
-    await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
-    await page.mouse.down()
-    await page.mouse.move(grip.x + grip.width / 2, grip.y - 60, { steps: 8 })
-    await page.mouse.up()
-    await expect.poll(async () => (await panel.boundingBox())!.height).toBeGreaterThan(before.height + 40)
     await panel.locator(`[data-filepath="${workspace}/hello.txt"]`).dblclick()
     await expect(page.getByRole('textbox', { name: 'Editor content', exact: true })).toBeVisible()
     await expect(panel).toBeVisible()
@@ -172,8 +180,11 @@ test('AUX-explorer-sidebar Files remains available while opening files, resizing
 {
   const side = 'left'
 
+  test('AUX-explorer-root Explorer root creates, moves, and remains reachable in the stacked column', {
+    annotation: { type: 'requirement', description: 'REQ-001: When Files is long, the user shall reach the root and the final row without resizing.' },
+  },
   // eslint-disable-next-line no-empty-pattern -- Playwright requires destructuring to request only testInfo.
-  test('AUX-explorer-root Explorer root creates, moves, and stays pinned in the Files section', async ({}, info) => {
+  async ({}, info) => {
     const folder = makeTestTemp('explorer-root-')
     const workspace = await fs.realpath(folder)
     await fs.mkdir(path.join(workspace, 'docs/deep'), { recursive: true })
@@ -194,7 +205,7 @@ test('AUX-explorer-sidebar Files remains available while opening files, resizing
       const section = page.locator('[data-nav-section="files"]')
       const panel = page.locator('[data-nav-section-body="files"]')
       const root = panel.locator('[data-explorer-root]')
-      const list = panel.locator('[data-explorer-list]')
+      const list = page.getByTestId('navigation-column')
       const docs = panel.locator(`[data-filepath="${workspace}/docs"]`)
       await expect(root).toBeVisible()
       await expect(root).toHaveAttribute('title', workspace)
@@ -218,11 +229,15 @@ test('AUX-explorer-sidebar Files remains available while opening files, resizing
       expect(await fs.readFile(path.join(workspace, 'deep/keep.txt'), 'utf8')).toBe('Keep me\n')
       expect(await fs.stat(path.join(workspace, 'docs/deep')).catch(() => null)).toBeNull()
 
-      const pinned = (await root.boundingBox())!
+      await expect.poll(() => panel.evaluate(el => getComputedStyle(el).overflowY)).toBe('visible')
+      await page.evaluate(() => window.__cateE2E!.showNavSection('windows'))
+      await expect(page.getByTestId(/^nav-section-body-windows$/)).toBeInViewport()
+      await expect.poll(() => page.getByTestId('navigation-sidebar').evaluate(el => el.scrollTop)).toBe(0)
       await list.evaluate(element => { element.scrollTop = element.scrollHeight })
       await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-      await expect(root).toBeVisible()
-      expect((await root.boundingBox())!.y).toBe(pinned.y)
+      await expect(page.getByTestId('files-tree-row').filter({ hasText: 'item-44.txt' })).toBeInViewport()
+      await list.evaluate(element => { element.scrollTop = 0 })
+      await expect(root).toBeInViewport()
       for (const theme of ['clay-light', 'clay-dark']) {
         await page.evaluate(id => window.__cateE2E!.setTheme(id), theme)
         await root.locator('[data-root-name]').click()

@@ -110,7 +110,7 @@ export function useInstallCardLists(workspaceId: string | null) {
   return installCardLists({ approvals: ownApprovals, installed: ownInstalled, loaded: ownLoaded }, joined, servedAnswer, servedViews.list)
 }
 
-export function ExtensionInstallCard({ msg, shimmer, made }: { msg: ToolMessage; shimmer?: boolean; made?: boolean }) {
+export function ExtensionInstallCard({ msg, shimmer, made, hideResult }: { msg: ToolMessage; shimmer?: boolean; made?: boolean; hideResult?: boolean }) {
   const t = useT()
   const context = useActivityContext()
   const requestText = useInstallRequestText()
@@ -147,6 +147,8 @@ export function ExtensionInstallCard({ msg, shimmer, made }: { msg: ToolMessage;
   }
   const show = () => { if (context?.workspaceId) void showExtension(context.workspaceId, result.extension.id, context.sourcePanelId) }
 
+  // Quick Chat keeps the decision inline and the finished result in AnswerLinks.
+  if (hideResult && (card.state === 'ready' || card.state === 'removed')) return null
   if (made) {
     if (card.state !== 'ready' && card.state !== 'removed') return null
     return <MadeCard kind="extension" name={name} open={show} missing={card.state === 'removed'}
@@ -170,15 +172,15 @@ export function ExtensionInstallCard({ msg, shimmer, made }: { msg: ToolMessage;
     {updating && view?.updateError && <p role="alert" className="m-0 text-[12px] leading-[18.6px] text-[var(--status-failed)]">{view.updateError}</p>}
     {error && <p role="alert" data-install-card-error className="m-0 truncate text-[12px] leading-[18.6px] text-[var(--status-failed)]">{error}</p>}
     {pressable && <div className="flex gap-[8px]">
-      <InstallCardButton primary disabled={busy} onClick={() => { void answer('install') }}>{card.state === 'replace' ? t('extensions:card.replace') : t('extensions:card.install')}</InstallCardButton>
-      <InstallCardButton disabled={busy} onClick={() => { void answer('not-now') }}>{t('extensions:card.notNow')}</InstallCardButton>
+      <InstallCardButton data-testid="extension-approve" primary disabled={busy} onClick={() => { void answer('install') }}>{card.state === 'replace' ? t('extensions:card.replace') : t('extensions:card.install')}</InstallCardButton>
+      <InstallCardButton data-testid="extension-decline" disabled={busy} onClick={() => { void answer('not-now') }}>{t('extensions:card.notNow')}</InstallCardButton>
     </div>}
     {card.state === 'ready' && <div className="flex gap-[8px]">
       <InstallCardButton primary onClick={show}>{t('extensions:card.showMe')}</InstallCardButton>
       <InstallCardButton onClick={manage}>{t('extensions:card.manage')}</InstallCardButton>
     </div>}
     {(card.state === 'not-installed' || card.state === 'not-replaced') && card.requestId && <div>
-      <InstallCardButton disabled={busy} onClick={() => { void answer('install') }}>{card.state === 'not-replaced' ? t('extensions:card.replace') : t('extensions:card.install')}</InstallCardButton>
+      <InstallCardButton data-testid="extension-approve" disabled={busy} onClick={() => { void answer('install') }}>{card.state === 'not-replaced' ? t('extensions:card.replace') : t('extensions:card.install')}</InstallCardButton>
     </div>}
   </div>
 }

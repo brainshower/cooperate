@@ -4,6 +4,7 @@
 // user pans and zooms. Debounced + rAF-batched so it has negligible cost.
 // =============================================================================
 
+import { mayAutofocusPanel } from '../lib/editor/editorFocus'
 import { useEffect } from 'react'
 import type { StoreApi } from 'zustand'
 import type { CanvasStore } from '../stores/canvasStore'
@@ -47,6 +48,8 @@ export function useAutoFocusLargestVisible(canvasApi: StoreApi<CanvasStore>): vo
       // selects without activating — don't fight it by auto-focusing whatever
       // scrolls into view.
       if (state.suppressAutoFocus) return
+      // A native browser form can own the keyboard outside the renderer DOM.
+      if (!document.hasFocus() || !mayAutofocusPanel(canvasApi)) return
       // Don't disturb a deliberate multi-selection: focusNode collapses the
       // selection to one node, so auto-activating mid-marquee-selection would
       // wipe the user's group. Stand down until it's back to <= 1.

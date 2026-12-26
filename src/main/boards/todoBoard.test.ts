@@ -1,8 +1,10 @@
+// Chat trackers — creation, sharing, promotion and archival.
+// Test Plan: provisional-boards §2
 import fs from 'fs/promises'
 import { afterEach, expect, vi, test } from 'vitest'
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp' } }))
 vi.mock('../logger', () => ({ default: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }))
-import { boardOps } from './boardOps'
+import { boardOps, finishTemporaryBoard } from './boardOps'
 import { createWorkspaceBoardStore } from './boardRegistry'
 import { createLockStore } from '../locks/lockStore'
 import { readHistory } from './history'
@@ -169,4 +171,77 @@ test('T-U-12.2.R5.03 to-do boards describe themselves: the chat\'s names its age
   const voice = await resolveTodoBoard(caller(VOICE_ACTOR), { create: true }, deps)
   expect(store.resolveBoard(chat.ok ? chat.board!.id : '').read().board.description).toBe('To-do list for Ada')
   expect(store.resolveBoard(voice.ok ? voice.board!.id : '').read().board.description).toBe('Shared to-do list for voice conversations in this workspace')
+})
+
+// Requirement: REQ-002: When a person adds a card, the tracker shall become permanent.
+test('T-I-12.9.02 viewing leaves the tracker temporary and human work keeps it across reload', async () => {
+  const { deps, caller, store } = await setup([agent(LEAD, 'Ada')])
+  await resolveTodoBoard(caller(LEAD), { create: true }, deps)
+  const tracker = store.list()[0]
+  const board = tracker.read().board.id
+  await boardOps.show(human, store, { board })
+  await tracker.reload()
+  expect(tracker.read().board.temporary).toBe(true)
+  await boardOps.add(human, store, { board, title: 'My task' })
+  await tracker.reload()
+  expect(tracker.read().board.temporary).toBe(false)
+})
+
+// Requirement: REQ-003: When the owner succeeds, the app shall archive only completed idle trackers.
+test('T-I-12.9.03 unfinished and shared work stays, finished work archives and a fresh tracker replaces it', async () => {
+  const { deps, caller, store } = await setup([agent(LEAD, 'Ada'), agent(WORKER, 'Sam', { parentActorId: LEAD })])
+  const owner = caller(LEAD)
+  await resolveTodoBoard(owner, { create: true }, deps)
+  const tracker = store.list()[0]
+  const board = tracker.read().board.id
+  expect(tracker.read().board.temporary).toBe(true)
+  const finish = (who = owner, busy = false) => finishTemporaryBoard(who, store, board, () => busy)
+  const card = (await boardOps.add(owner, store, { board, title: 'Check' })).card!.id
+  await finish()
+  expect(tracker.read().board.archived_at).toBeNull()
+  await boardOps.move(owner, store, { card, column: 'Done' })
+  await resolveTodoBoard(caller(WORKER), { create: true }, deps)
+  await finish(caller(WORKER))
+  await finish(owner, true)
+  expect(tracker.read().board.archived_at).toBeNull()
+  await finish()
+  expect(tracker.read().board.archived_at).toStrictEqual(expect.any(String))
+  await expect(resolveTodoBoard(owner, { create: true }, deps)).resolves.toMatchObject({ created: true })
+  await boardOps.settings(human, store, { board, unarchive: true })
+  expect(tracker.read().board).toMatchObject({ archived_at: null, temporary: false })
+})
+
+// Requirement: REQ-003: The app shall preserve boards with a human contribution, delivery or blocker.
+test('T-I-12.9.04 concurrent comment and delivery keep finished boards', async () => {
+  const { caller, store } = await setup([agent(LEAD, 'Ada')])
+  const owner = caller(LEAD)
+  const states = []
+  for (const name of ['Discussion', 'Delivery', 'Blocked']) {
+    const board = (await boardOps.create(owner, store, { name, temporary: true })).board!.id
+    const card = (await boardOps.add(owner, store, { board, title: 'Check', column: 'Done' })).card!.id
+    if (name === 'Blocked') await boardOps.setBlocked(owner, store, { card, blockedOn: 'human' })
+    await Promise.all([
+      name === 'Discussion' && boardOps.comment(human, store, { card, text: 'Keep this' }),
+      finishTemporaryBoard(owner, store, board, () => false, name === 'Delivery'),
+    ])
+    states.push(store.resolveBoard(board).read().board)
+  }
+  expect(states).toMatchObject([
+    { archived_at: null, temporary: false }, { archived_at: null, temporary: false }, { archived_at: null, temporary: true },
+  ])
+})
+
+// Requirement: REQ-004: The review shall offer only identifiable trackers without human edits.
+test('T-U-12.9.07 legacy review requires creation evidence and ignores views but protects edits', async () => {
+  const { isLegacyTracker } = await import('../../shared/boards')
+  const { store, caller } = await setup([agent(LEAD, 'Ada')])
+  const board = (await boardOps.create(caller(LEAD), store, { name: 'Plan', at: '.cooperate/boards/todo-1234567890' })).board!
+  const history = await readHistory(store.resolveBoard(board.id))
+  const creator = { ...caller(LEAD).actor, todoBoardId: board.id }
+  expect(isLegacyTracker(board, [], creator)).toBe(false)
+  expect(isLegacyTracker(board, history, creator)).toBe(true)
+  expect(isLegacyTracker(board, history, undefined)).toBe(false)
+  const viewed = [...history, { actor: human.actor.id, ts: '', action: 'seen' as const }]
+  expect(isLegacyTracker(board, viewed, creator)).toBe(true)
+  expect(isLegacyTracker(board, [...viewed, { actor: human.actor.id, ts: '', action: 'card-created' }], creator)).toBe(false)
 })

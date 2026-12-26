@@ -74,7 +74,7 @@ test('T-E-27B.1.01 the canvas, New Tab menu and Keyboard Shortcuts use the same 
 })
 
 test('T-E-27B.3.01 the canvas menu shows default keys for new windows, zoom and fitting a section', {
-  annotation: { type: 'requirement', description: 'REQ-013: When a section is selected, the canvas menu shall show the default keys for creation, Zoom to Fit All Windows and Fit Section to Contents.' },
+  annotation: { type: 'requirement', description: 'REQ-013: When a section is selected, the canvas menu shall show the default keys for creation, Zoom to Fit All Windows and Fit to contents.' },
 }, async ({ copy: { app, page } }) => {
   await test.step('Create a section containing one window', async () => {
     const node = await seedTerminal(page, { x: 120, y: 220 })
@@ -95,7 +95,7 @@ test('T-E-27B.3.01 the canvas menu shows default keys for new windows, zoom and 
       expect.objectContaining({ label: 'New Agent Chat', accelerator: accelerator('Shift+A') }),
       expect.objectContaining({ label: 'New Canvas', accelerator: accelerator('Shift+N') }),
       expect.objectContaining({ label: 'Zoom to Fit All Windows', accelerator: accelerator('1') }),
-      expect.objectContaining({ label: 'Fit Section to Contents', accelerator: accelerator('Shift+G') }),
+      expect.objectContaining({ label: 'Fit to contents', accelerator: accelerator('4') }),
     ]))
   })
 })

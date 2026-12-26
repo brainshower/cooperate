@@ -54,6 +54,7 @@ import { useChatsStore } from '../stores/chatsStore'
 import { panelRowLabel } from '../lib/panelTitle'
 import { panelLabel } from '../../shared/i18n/labels'
 import { useT } from '../i18n'
+import { refuseWhileWatching } from '../lib/workspace/workspaceControl'
 import { fitCanvasPanel } from '../extensions/fitCanvasPanel'
 
 // Node ids already reported for missing geometry, so a bad node that keeps
@@ -427,6 +428,7 @@ const CanvasNode: React.FC<CanvasNodeProps> = ({
     const frame = nodeRef.current
     const before = canvasApi.getState().nodes[nodeId]
     if (!singlePanelId || !frame || !before || before.isPinned || checkMaximized(before) || fittingContents) return
+    if (refuseWhileWatching(wsId)) return
     setFittingContents(true)
     try {
       const shrinkToMinimum = primaryPanelType === 'artifact' || primaryPanelType === 'extension'

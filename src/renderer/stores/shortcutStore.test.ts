@@ -1,5 +1,5 @@
 // Shortcut store — rebinding and persistence
-// Test Plan: hotkey-review §4.1
+// Test Plans: hotkey-review §4.1, fit-to-contents §1
 // NO-TRACE: Existing store coverage predates the hotkey review.
 import { describe, it, expect, beforeEach, afterEach, vi, test } from 'vitest'
 import { DEFAULT_SHORTCUTS, SHORTCUT_ACTIONS, defaultShortcutFor, defaultShortcutsFor, detectShortcutPlatform, normaliseShortcutKey, storedShortcut } from '../../shared/types'
@@ -352,4 +352,17 @@ test.each(['darwin', 'linux'] as const)('T-U-27A.9.03 shifted interface plus on 
   const mac = platform === 'darwin'
   const event = { ...keyEvent('+', { ctrl: !mac, meta: mac, alt: mac, shift: true }), code: 'Equal' } as KeyboardEvent
   expect(matchShortcutEvent(event)).toBe('interfaceBigger')
+})
+
+// Requirement: REQ-002. Saving another key shall preserve the platform of a former section binding.
+test('T-U-27F.1.02 an unrelated edit keeps a legacy fit shortcut on its original platform', async () => {
+  vi.stubGlobal('location', { search: '?platform=darwin' })
+  const { useSettingsStore, clearShortcut, getResolvedShortcuts } = await loadStores()
+  const key = storedShortcut('j', { command: true, shift: true })
+  const profile = { ...useSettingsStore.getState().customShortcuts, fitSection: { ...key, platform: 'darwin' } }
+  useSettingsStore.setState({ customShortcuts: profile })
+  clearShortcut('newTerminal')
+  expect(getResolvedShortcuts().fitToContents).toStrictEqual(key)
+  vi.stubGlobal('location', { search: '?platform=linux' })
+  expect(getResolvedShortcuts().fitToContents).toStrictEqual(storedShortcut('4', { command: true }))
 })

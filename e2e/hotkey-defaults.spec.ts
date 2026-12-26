@@ -57,7 +57,7 @@ test('T-E-27A.1.01 the defaults create a canvas, cycle canvases, fit a section a
   annotation: [
     { type: 'requirement', description: 'REQ-001: When the user presses Shift+Cmd+N, the app shall open a new canvas.' },
     { type: 'requirement', description: 'REQ-001: When the user presses Option+Cmd+Right, the window shall switch to the next canvas.' },
-    { type: 'requirement', description: 'REQ-001: When the user presses Shift+Cmd+G, the selected section shall fit its contents.' },
+    { type: 'requirement', description: 'REQ-001: When the user presses Cmd+4 or Ctrl+4, the selected section shall fit its contents.' },
     { type: 'requirement', description: 'REQ-001: When the user presses Shift+Cmd+X, the Files section shall stay open.' },
     { type: 'requirement', description: 'REQ-001: When the user presses Control+Cmd+R, the canvas shall show agent activity.' },
   ],
@@ -99,6 +99,8 @@ test('T-E-27A.1.01 the defaults create a canvas, cycle canvases, fit a section a
     await page.getByTestId('section-heading').click()
     expect(await frame.boundingBox()).toStrictEqual(original)
     await page.keyboard.press('ControlOrMeta+Shift+g')
+    expect(await frame.boundingBox()).toStrictEqual(original)
+    await page.keyboard.press('ControlOrMeta+4')
     await expect.poll(async () => (await frame.boundingBox())!.height).toBeLessThan(original.height - 100 * 0.8)
   })
 

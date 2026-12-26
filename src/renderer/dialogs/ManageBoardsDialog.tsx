@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { BoardOperationRequest, BoardRecord } from '../../shared/boards'
+import { isLegacyTracker, type BoardOperationRequest, type BoardRecord } from '../../shared/boards'
 import { dispatchBoardOperation, subscribeToBoardState, useBoardStore } from '../kanban/boardStore'
 import { useAppStore } from '../stores/appStore'
 import { useUIStore, type UIStore } from '../stores/uiStore'
@@ -20,6 +20,7 @@ function BoardManager({ invocation }: { invocation: Invocation }) {
   const { workspaceId, placement, position } = invocation
   const projection = useBoardStore(state => state.workspaces[workspaceId])
   const workspaceName = useAppStore(state => state.workspaces.find(workspace => workspace.id === workspaceId)?.name)
+  const [review, setReview] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
@@ -67,26 +68,42 @@ function BoardManager({ invocation }: { invocation: Invocation }) {
     void mutate({ workspaceId, operation: 'deleteBoard', args: { board: board.id } })
   }
 
-  const boards = projection?.boards ?? []
+  const all = projection?.boards ?? []
+  const candidates = all.filter(({ board, history }) =>
+    isLegacyTracker(board, history, projection?.actors.find(actor => actor.id === board.created_by)))
+  const boards = review ? candidates : all
   return (
     <Modal title={t('dialogs:manageBoards.title')} width={640} onClose={close}>
       <div className="space-y-4 p-5 text-sm text-secondary">
         {workspaceName && <p className="truncate text-xs text-muted">{workspaceName}</p>}
+        {!loading && (review || candidates.length > 0) && <button className={btn.secondary} disabled={busy}
+          onClick={() => setReview(!review)}>{review ? t('dialogs:manageBoards.back') : t('dialogs:manageBoards.review')}</button>}
+        {review && <p className="text-xs text-muted">{t('dialogs:manageBoards.reviewHint')}</p>}
         {loading && <p role="status">{t('dialogs:manageBoards.loading')}</p>}
         {(loadError || error) && <p role="alert" className="text-status-failed">{loadError || error}</p>}
-        {!loading && !loadError && ([false, true] as const).map(archived => {
+        {!loading && !loadError && (review ? [false] : [false, true]).map(archived => {
           const entries = boards.filter(entry => !!entry.board.archived_at === archived)
           return (
             <section key={String(archived)} aria-label={archived ? t('dialogs:manageBoards.archivedLabel') : t('dialogs:manageBoards.activeLabel')}>
               <h2 className="mb-2 text-xs font-semibold text-primary">{archived ? t('dialogs:manageBoards.archived') : t('dialogs:manageBoards.active')}</h2>
               {entries.length === 0 && <p className="text-xs text-muted">{archived ? t('dialogs:manageBoards.noArchived') : t('dialogs:manageBoards.noActive')}</p>}
               <ul className="divide-y divide-subtle">
-                {entries.map(({ board }) => (
+                {entries.map(({ board, columns }) => (
                   <li key={board.id} className="flex items-center gap-3 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-primary" title={board.name}>{board.name}</p>
                       <p className="break-all text-xs text-muted">{board.path}</p>
                     </div>
+                    {review && <>
+                      <span className="text-xs text-muted">{t('dialogs:manageBoards.remaining', {
+                        count: columns.flatMap(({ column, cards }) => cards.filter(card => !column.terminal || card.blocked_on)).length,
+                      })}</span>
+                      <button className={btn.secondary} disabled={busy} onClick={() => {
+                        if (window.confirm(t('dialogs:manageBoards.archiveConfirm', { name: board.name }))) {
+                          void mutate({ workspaceId, operation: 'archiveBoard', args: { board: board.id } })
+                        }
+                      }}>{t('dialogs:manageBoards.archive')}</button>
+                    </>}
                     {archived ? <>
                       <button className={btn.secondary} disabled={busy} onClick={() => { void mutate({ workspaceId, operation: 'settings', args: { board: board.id, unarchive: true } }) }}>{t('dialogs:manageBoards.restore')}</button>
                       <button className={btn.danger} disabled={busy} onClick={() => remove(board)}>{t('dialogs:manageBoards.delete')}</button>

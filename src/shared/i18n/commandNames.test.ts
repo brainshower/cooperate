@@ -14,7 +14,7 @@ const commands = {
   toggleSidebar: 'Show or Hide Sidebar', toggleMinimap: 'Show or Hide Minimap', toggleFileExplorer: 'Show or Hide Files',
   toggleSearch: 'Search Inside Files', commandPalette: 'Find Command, Setting, or File',
   focusNext: 'Next Window', focusPrevious: 'Previous Window', releaseToCanvas: 'Back to the Canvas',
-  zoomToFit: 'Zoom to Fit All Windows', zoomToSelection: 'Zoom to Focused Window', fitToContents: 'Fit Window to Contents',
+  zoomToFit: 'Zoom to Fit All Windows', zoomToSelection: 'Zoom to Focused Window', fitToContents: 'Fit to contents',
   deleteNode: 'Delete Focused Window', toggleTool: 'Select or Hand Tool', navigateUp: 'Move to Window Above',
   navigateDown: 'Move to Window Below', navigateLeft: 'Move to Window Left', navigateRight: 'Move to Window Right',
   tidyUp: 'Tidy Up Section', voiceNew: 'New Voice Conversation', voiceContinue: 'Continue Voice Conversation',

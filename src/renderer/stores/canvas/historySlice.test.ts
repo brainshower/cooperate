@@ -202,7 +202,7 @@ test('T-U-006 translate, resize, fit and dissolve each undo and redo as one step
   const steps: Array<[string, () => void]> = [
     ['translate', () => { const next = moveSection(scene(), section(), { x: 200, y: 100 })!; applySectionEdit(store, next.sections, next.nodes) }],
     ['resize', () => applySectionEdit(store, replaceSection(scene(), { ...section(), bounds: resizeSection(scene(), section(), 'se', { x: 300, y: 200 }) }))],
-    ['fit', () => fitSection(store)],
+    ['fit', () => fitSection(store, 's')],
     ['dissolve', () => applySectionEdit(store, [], store.getState().nodes, null)],
   ]
   for (const [name, edit] of steps) {

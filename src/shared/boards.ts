@@ -2,6 +2,7 @@ import type { Actor } from './types'
 
 export interface BoardColumn { id: string; name: string; order: number; wip_limit?: number; terminal?: boolean }
 export interface BoardConfig {
+  temporary?: boolean
   id: string; name: string; slug: string; owner: string; created_by: string
   owner_role?: string | null; owner_model?: string | null
   created_at: string; updated_at: string; archived_at: string | null
@@ -43,7 +44,7 @@ export type BoardHistoryAction = 'board-created' | 'board-renamed' | 'board-relo
 export interface BoardHistoryEvent { ts: string; actor: string; action: BoardHistoryAction; card?: string; [field: string]: unknown }
 export type BoardEventInput = Omit<BoardHistoryEvent, 'ts'> & { actor: string; action: BoardHistoryAction }
 export interface BoardOperationMap {
-  create: { name: string; columns?: string[]; template?: string; at?: string; visibility?: BoardConfig['visibility']; description?: string }
+  create: { name: string; temporary?: boolean; columns?: string[]; template?: string; at?: string; visibility?: BoardConfig['visibility']; description?: string }
   list: { archived?: boolean }; show: { board: string; column?: string }; open: { path: string }
   add: { board: string; title: string; column?: string; assign?: string; position?: BoardPosition; description?: string }
   edit: { card: string; title?: string; description?: string }
@@ -57,7 +58,7 @@ export interface BoardOperationMap {
   rename: { board: string; name: string }; columnAdd: { board: string; name: string; after?: string; wip?: number; terminal?: boolean }
   columnReorder: { board: string; columns: string[] }
   columnRename: { board: string; column: string; name: string }; columnRemove: { board: string; column: string }
-  settings: { board: string; stalledAfter?: number; longRunningAfter?: number; visibility?: BoardConfig['visibility']; unarchive?: boolean; description?: string }
+  settings: { board: string; stalledAfter?: number; longRunningAfter?: number; visibility?: BoardConfig['visibility']; unarchive?: boolean; keep?: boolean; description?: string }
   archiveBoard: { board: string }; deleteBoard: { board: string }
   readCard: { card: string }; history: { board: string; since?: string; until?: string }
   changes: { board: string; since?: string; limit?: number }
@@ -71,3 +72,14 @@ export type BoardOperationRequest = { [K in BoardOperation]: { workspaceId: stri
  *  the renderer shows that resource in the display language. */
 export interface BoardFailure { ok: false; code: string; message: string; messageRef?: import('./i18n').MessageRef }
 export interface BoardMutationResult { ok: true; board?: BoardRecord; card?: CardRecord | null }
+
+/** Legacy trackers have no lifetime flag. Offer a review only when both the chat
+ * and its creation history identify the board. Automatic worker grants use a human actor. */
+export function isLegacyTracker(board: BoardRecord, history: BoardHistoryEvent[] | undefined, creator?: Pick<Actor, 'id' | 'kind' | 'todoBoardId'>): boolean {
+  return board.temporary === undefined && !board.archived_at && board.class === 'scratch'
+    && creator?.kind === 'agent' && creator.id === board.created_by && creator.todoBoardId === board.id
+    && board.owner === creator.id && /(?:^|[\\/])todo-[a-f0-9]{10}(?:-[a-f0-9]{6})?$/.test(board.path)
+    && !!history?.some(event => event.action === 'board-created' && event.actor === creator.id)
+    && !history.some(event => event.actor.startsWith('human:') && !['seen', 'interrupt-resolved'].includes(event.action)
+      && !(event.action === 'participant-added' && event.via === 'inherited'))
+}

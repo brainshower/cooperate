@@ -1,3 +1,5 @@
+import { isTextSurfaceFocused } from '../../shared/PanelKeys'
+
 /** Chrome focus cancels pending editor autofocus for the current activation.
  *  A subsequent explicit panel activation increments focusEpoch and can focus again. */
 type FocusStore = { getState(): { focusEpoch: number } }
@@ -18,8 +20,8 @@ export function setPanelAutofocusBlock(blocked: () => boolean): void {
 }
 
 export function mayAutofocusPanel(store: FocusStore | null): boolean {
-  // First: a docked or tabs-only panel has no store and would otherwise always focus.
-  if (autofocusBlocked()) return false
+  // Recheck on every retry, even for docked panels without a canvas store.
+  if (autofocusBlocked() || isTextSurfaceFocused()) return false
   return !store || suspended.get(store) !== store.getState().focusEpoch
 }
 

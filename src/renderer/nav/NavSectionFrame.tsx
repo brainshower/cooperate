@@ -1,7 +1,7 @@
 // One collapsible section of the left sidebar (Files, Changes, Windows): a
 // header that opens and collapses it, with the section's icon in its colour,
 // its name, an optional count, and actions shown on hover or focus (the view's
-// own buttons, then Hide). An open section's top edge is a resize grip.
+// own buttons, then Hide). Stacked sections share a scroll container.
 // In the Navigator's wider layouts a section can instead fill a share of its
 // row or column (`grow`), take its grip on the left edge, or stay open.
 import React, { useState } from 'react'
@@ -17,18 +17,16 @@ export interface NavSectionFrameProps {
   color: string
   count?: number
   open: boolean
-  height?: number
+  stacked: boolean
   onToggle: () => void
   onHide: () => void
   canHide?: boolean
-  /** Start a drag on this section's top edge (pointer), or nudge it (keyboard, px; negative is up). */
-  onResizeStart: (section: NavSection, event: React.PointerEvent) => void
-  onResizeBy: (section: NavSection, delta: number) => void
+  /** Resize a side-by-side column from its left edge. */
+  onResizeStart?: (section: NavSection, event: React.PointerEvent) => void
+  onResizeBy?: (section: NavSection, delta: number) => void
   /** Fill this share of the space (a flex weight) instead of a fixed height. */
   grow?: number
-  /** Where the resize grip sits: the top edge (default), the left edge (a
-   *  column side by side with others), or nowhere. */
-  grip?: 'top' | 'left' | 'none'
+  grip?: 'left' | 'none'
   /** False: always open, no collapse control (side-by-side columns). */
   collapsible?: boolean
   actions?: React.ReactNode
@@ -37,13 +35,13 @@ export interface NavSectionFrameProps {
 
 const KEY_STEP = 16
 
-export function NavSectionFrame({ section, title, icon: SectionIcon, color, count, open, height, onToggle, onHide, canHide = true, onResizeStart, onResizeBy, grow, grip = 'top', collapsible = true, actions, children }: NavSectionFrameProps) {
+export function NavSectionFrame({ section, title, icon: SectionIcon, color, count, open, stacked, onToggle, onHide, canHide = true, onResizeStart, onResizeBy, grow = 1, grip = 'none', collapsible = true, actions, children }: NavSectionFrameProps) {
   const t = useT()
   const [actionsTarget, setActionsTarget] = useState<HTMLElement | null>(null)
   const isColumn = grip === 'left'
-  const sectionStyle: React.CSSProperties | undefined = open && grow !== undefined
+  const sectionStyle: React.CSSProperties | undefined = open && !stacked
     ? { flexGrow: grow, flexShrink: 1, flexBasis: 0, minWidth: isColumn ? NAV_SECTION_HEIGHT.min * 2 : undefined }
-    : open ? { flexBasis: 'auto' } : undefined
+    : undefined
   return (
     <section
       data-nav-section={section}
@@ -52,26 +50,24 @@ export function NavSectionFrame({ section, title, icon: SectionIcon, color, coun
       className={`group/section relative flex min-h-0 min-w-0 flex-col border-strong ${isColumn ? 'border-l' : 'border-t'} ${open ? 'flex-shrink' : 'flex-none'}`}
       style={sectionStyle}
     >
-      {open && grip !== 'none' && (
+      {open && isColumn && (
         <div
           role="separator"
-          aria-orientation={isColumn ? 'vertical' : 'horizontal'}
+          aria-orientation="vertical"
           aria-label={t('workspace:sidebar.nav.resizeSection', { section: title })}
           tabIndex={0}
           data-nav-section-grip={section}
-          className={`absolute z-10 touch-none focus:outline-none [&:hover>span]:opacity-100 [&:focus-visible>span]:opacity-100 ${isColumn ? '-left-[5px] bottom-0 top-0 w-[10px] cursor-col-resize' : '-top-[5px] left-0 right-0 h-[10px] cursor-row-resize'}`}
-          onPointerDown={(event) => onResizeStart(section, event)}
+          className="absolute z-10 touch-none focus:outline-none [&:hover>span]:opacity-100 [&:focus-visible>span]:opacity-100 -left-[5px] bottom-0 top-0 w-[10px] cursor-col-resize"
+          onPointerDown={(event) => onResizeStart?.(section, event)}
           onKeyDown={(event) => {
-            const back = isColumn ? 'ArrowLeft' : 'ArrowUp'
-            const forward = isColumn ? 'ArrowRight' : 'ArrowDown'
-            if (event.key === back) { event.preventDefault(); onResizeBy(section, -KEY_STEP) }
-            if (event.key === forward) { event.preventDefault(); onResizeBy(section, KEY_STEP) }
+            if (event.key === 'ArrowLeft') { event.preventDefault(); onResizeBy?.(section, -KEY_STEP) }
+            if (event.key === 'ArrowRight') { event.preventDefault(); onResizeBy?.(section, KEY_STEP) }
           }}
         >
-          <span className={`pointer-events-none absolute rounded-[3px] bg-surface-5 opacity-0 transition-opacity ${isColumn ? 'left-[3px] top-1/2 h-[30px] w-[4px] -translate-y-1/2' : 'left-1/2 top-[3px] h-[4px] w-[30px] -translate-x-1/2'}`} />
+          <span className="pointer-events-none absolute rounded-[3px] bg-surface-5 opacity-0 transition-opacity left-[3px] top-1/2 h-[30px] w-[4px] -translate-y-1/2" />
         </div>
       )}
-      <div data-nav-section-header className="flex h-[42px] flex-none items-center gap-[9px] bg-surface-2 pl-[14px] pr-[10px] text-[12px] font-semibold tracking-[.02em] text-primary">
+      <div data-nav-section-header data-testid={`nav-header-${section}`} className="flex h-[42px] flex-none items-center gap-[9px] bg-surface-2 pl-[14px] pr-[10px] text-[12px] font-semibold tracking-[.02em] text-primary">
         {collapsible ? (
           <button
             type="button"
@@ -106,8 +102,7 @@ export function NavSectionFrame({ section, title, icon: SectionIcon, color, coun
         <div
           data-nav-section-body={section}
           data-testid={`nav-section-body-${section}`}
-          className={`flex min-h-0 flex-col overflow-auto ${grow !== undefined ? 'flex-1' : ''}`}
-          style={grow !== undefined ? { minHeight: NAV_SECTION_HEIGHT.min } : { height: height ?? NAV_SECTION_HEIGHT.default, minHeight: NAV_SECTION_HEIGHT.min }}
+          className={stacked ? 'flex flex-none flex-col' : 'flex min-h-0 flex-1 flex-col overflow-auto'}
         >
           <EmbeddedSectionHeader.Provider value={{ actionsTarget }}>{children}</EmbeddedSectionHeader.Provider>
         </div>

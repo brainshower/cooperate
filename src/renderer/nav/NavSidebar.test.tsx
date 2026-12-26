@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Navigation Consolidation, phase 2: the docked left sidebar.
-// Test Plans: voice-chats-in-nav §4, settings-reorg §4.4.1
+// Navigation — the docked left sidebar and its controls.
+// Test Plans: stacked-navigation §2, voice-chats-in-nav §4, settings-reorg §4.4.1
 // NO-TRACE: Existing navigation layout and interaction regressions.
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -26,7 +26,7 @@ vi.mock('../stores/gitStatusStore', () => ({ useGitStatusSnapshot: () => mocks.g
 
 import type { Chat } from '../../shared/types'
 import type { AgentOverview } from '../../shared/agentOverview'
-import { DEFAULT_NAV_SIDEBAR, NAV_SECTION_HEIGHT } from '../../shared/navSidebar'
+import { DEFAULT_NAV_SIDEBAR } from '../../shared/navSidebar'
 import { useAppStore } from '../stores/appStore'
 import { useActivePanelStore } from '../lib/activePanel'
 import { useUIStore } from '../stores/uiStore'
@@ -317,31 +317,22 @@ describe('sections', () => {
     expect($('[data-nav-section-toggle="files"]')!.getAttribute('aria-expanded')).toBe('true')
   })
 
-  it('resizes an open section from its top edge with the keyboard, keeping the chat list\'s room', () => {
+  // Requirement: REQ-010: When several headers share a column, the column shall keep shared scrolling until only one header remains.
+  it('T-I-003 keeps a shared column when all but one visible section are collapsed', () => {
     seed()
-    const rect = HTMLElement.prototype.getBoundingClientRect
-    HTMLElement.prototype.getBoundingClientRect = function () {
-      // A 600px column: the section body as tall as it is styled, the chat list the rest.
-      const body = useNavStore.getState().nav.byRoot['/repo']?.changes?.height ?? 200
-      const h = this.hasAttribute('data-nav-section-body') ? body : this.hasAttribute('data-nav-chats-region') ? 600 - body : 0
-      return { height: h, width: 0, top: 0, left: 0, right: 0, bottom: h, x: 0, y: 0, toJSON() {} } as DOMRect
-    }
-    try {
-      render()
-      click($('[data-nav-section-toggle="changes"]'))
-      const grip = $('[data-nav-section-grip="changes"]')!
-      expect(grip.getAttribute('role')).toBe('separator')
-      key(grip, 'ArrowUp')
-      expect(useNavStore.getState().nav.byRoot['/repo'].changes).toStrictEqual({ open: true, height: 216 })
-      // A huge drag up stops where the chat list keeps its minimum.
-      for (let i = 0; i < 40; i++) key(grip, 'ArrowUp')
-      expect(useNavStore.getState().nav.byRoot['/repo'].changes!.height).toBe(200 + 400 - 120)
-      key(grip, 'ArrowDown')
-      for (let i = 0; i < 40; i++) key(grip, 'ArrowDown')
-      expect(useNavStore.getState().nav.byRoot['/repo'].changes!.height).toBe(NAV_SECTION_HEIGHT.min)
-    } finally {
-      HTMLElement.prototype.getBoundingClientRect = rect
-    }
+    render()
+    click($('[data-nav-section-toggle="changes"]'))
+    expect($('[data-nav-section-grip]')).toBeNull()
+    click($('[data-nav-conversations-toggle]'))
+    expect($('[data-nav-section-grip]')).toBeNull()
+    expect($('[data-nav-stack]')).not.toBeNull()
+    act(() => {
+      for (const section of ['files', 'windows', 'artifacts', 'conversations'] as const) useNavStore.getState().setHidden(section, true)
+    })
+    expect($('[data-nav-stack]')).toBeNull()
+    expect($('[data-nav-section-body="changes"]')).not.toBeNull()
+    act(() => useNavStore.getState().setHidden('files', false))
+    expect($('[data-nav-stack]')).not.toBeNull()
   })
 })
 
@@ -649,17 +640,14 @@ describe('the Conversations header (Voice Chats in Nav REQ-002, REQ-003, REQ-004
     useNavStore.setState({ nav: { ...DEFAULT_NAV_SIDEBAR, hidden: [], byRoot: { '/repo': { files: { open: true, height: 300 } } } } })
     render()
     const region = $('[data-nav-chats-region]')!
-    expect(region.style.minHeight).toBe('120px')
+    expect(region.style.minHeight).toBe('')
     click($('[data-nav-conversations-toggle]'))
     expect($('[data-nav-chats]')).toBeNull()
     expect($('[data-chat-row]')).toBeNull()
     expect(header()).not.toBeNull()
     expect($('[data-nav-conversations-toggle]')!.getAttribute('aria-expanded')).toBe('false')
-    // No reserved height: the region is as tall as its header (and Needs Input).
-    expect(region.getAttribute('style')).toMatch(/flex: 0 1 auto/)
-    expect(region.style.minHeight).toBe('')
-    // The open section below now grows into the space.
-    expect($('[data-nav-section="files"]')!.style.flexGrow).toBe('300')
+    expect($('[data-nav-section="files"]')!.style.flexGrow).toBe('')
+    expect(useNavStore.getState().nav.byRoot['/repo'].files?.height).toBe(300)
     expect(useNavStore.getState().nav.byRoot['/repo']).toMatchObject({ conversationsOpen: false })
     click($('[data-nav-conversations-toggle]'))
     expect($('[data-chat-row="a"]')).not.toBeNull()
@@ -715,7 +703,7 @@ describe('the Conversations header (Voice Chats in Nav REQ-002, REQ-003, REQ-004
     seed({ chats: [chat('a')] })
     render()
     const region = $('[data-nav-chats-region]')!
-    expect(region.className).toContain('overflow-y-auto')
+    expect(region.closest('[data-nav-stack]')).not.toBeNull()
     expect(header().parentElement).toBe(region)
     expect(header().previousElementSibling!.getAttribute('data-stub')).toBe('needs-input')
     expect(header().className.split(' ')).toStrictEqual(expect.arrayContaining(['sticky', 'top-0']))

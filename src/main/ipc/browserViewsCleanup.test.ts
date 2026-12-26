@@ -47,6 +47,7 @@ vi.mock(import('electron'), () => ({
   BrowserWindow: { fromWebContents: (sender: { __owner?: unknown }) => sender.__owner ?? null },
   ipcMain: { handle: (channel: string, handler: Listener) => { electron.handlers.set(channel, handler) }, on: () => {} },
   session: { fromPartition: () => ({ on: () => {} }) },
+  webContents: { getFocusedWebContents: () => null },
   WebContentsView: class {
     webContents = electron.guest()
     setBackgroundColor = () => {}

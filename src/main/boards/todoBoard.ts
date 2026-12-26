@@ -35,7 +35,7 @@ export interface TodoBoardDeps {
   isVoice(id: string): boolean
   human(): BoardCaller
   /** Create through the ordinary board operation, so the board opens for the user. */
-  create(caller: BoardCaller, args: { name: string; at: string; visibility?: 'private' | 'workspace'; description?: string }): Promise<unknown>
+  create(caller: BoardCaller, args: { name: string; at: string; temporary?: boolean; visibility?: 'private' | 'workspace'; description?: string }): Promise<unknown>
   /** The board's kanban panel, when the human holds its claim (D6). */
   humanHeldPanel?(boardId: string): string | undefined
 }
@@ -131,7 +131,7 @@ export async function resolveTodoBoard(caller: BoardCaller, options: { create: b
     : freeFolder(deps.store, `${PROJECT_DIR}/boards/todo-${createHash('sha256').update(actor.id).digest('hex').slice(0, 10)}`)
   const name = voice ? voiceTodoName() : todoName(actor.displayName)
   const description = voice ? voiceTodoDescription() : todoDescription(actor.displayName)
-  const result = await deps.create(caller, { name, at, description, ...(voice ? { visibility: 'workspace' as const } : {}) }) as { ok?: boolean; board?: { id?: string }; code?: string; message?: string }
+  const result = await deps.create(caller, { name, at, description, ...(voice ? { visibility: 'workspace' as const } : { temporary: true }) }) as { ok?: boolean; board?: { id?: string }; code?: string; message?: string }
   const id = result?.board?.id
   const board = live(deps.store, id)
   if (!result?.ok || !id || !board) return { ok: false, code: result?.code ?? 'bad-args', message: result?.message ?? englishT('boards:agentTodoBoard.createFailed') }

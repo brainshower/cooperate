@@ -16,7 +16,6 @@
     "appearance": "Appearance",
     "tinted": "Tinted",
     "outline": "Outline",
-    "fit": "Fit Section to Contents",
     "zoom": "Zoom to Section",
     "dissolve": "Dissolve Section",
     "padding": "A window is too close to the section edge. Make the section larger and try again.",
@@ -166,7 +165,7 @@
       "locked": "Position locked",
       "unlock": "Unlock",
       "maximize": "Maximize",
-      "fitToContents": "Fit Window to Contents",
+      "fitToContents": "Fit to contents",
       "restore": "Restore",
       "close": "Close Panel"
     },

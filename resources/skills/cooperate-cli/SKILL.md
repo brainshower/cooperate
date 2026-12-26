@@ -310,6 +310,8 @@ another source and report the blocked page.
 ## Working a board
 
 A board is a folder containing `board.yaml`, Markdown cards, and `.history/`.
+Use `{{brand.pinned.cliCommand}} board create Plan --temporary` for disposable agent tasks. On a successful `agent return --outcome done`, a finished temporary scratch board is archived unless the person contributed or kept it. Omit the flag for deliverables.
+
 Create a private scratch board with `{{brand.pinned.cliCommand}} board create Plan`, or a project-tree
 board with `{{brand.pinned.cliCommand}} board create Plan --at docs/plan`. Project-tree boards default
 to workspace-readable. Writes still require participation. Add

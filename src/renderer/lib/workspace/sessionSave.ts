@@ -4,10 +4,10 @@
 // periodic autosave doesn't rewrite identical files.
 // =============================================================================
 
+import { completeDock } from './canvasTabs'
 import log from '../logger'
 import { useAppStore } from '../../stores/appStore'
 import {
-  getWorkspaceDockSnapshot,
   getWorkspaceCanvasPanelIds,
   captureCanvasPanel,
 } from './canvasAccess'
@@ -85,7 +85,7 @@ export async function saveSession({ closing = false } = {}): Promise<void> {
 
     // Dock layout from the workspace's OWN dock store if activated, else its
     // last-saved snapshot. The center-zone canvas panel is the primary canvas.
-    const dockSnapshot = getWorkspaceDockSnapshot(workspace.id)
+    const dockSnapshot = completeDock(workspace)
 
     // Geometry for EVERY canvas (primary + secondary alike), keyed by canvas
     // panel id. The live per-canvas store is the source of truth; each node's
@@ -164,6 +164,7 @@ export async function saveSession({ closing = false } = {}): Promise<void> {
       ...(workspace.nameIsDefault !== undefined ? { workspaceNameIsDefault: workspace.nameIsDefault } : {}),
       rootPath: workspace.rootPath || null,
       dockState: dockSnapshot,
+      closedCanvasIds: workspace.closedCanvasIds?.filter(id => panels?.[id]?.type === 'canvas'),
       panels,
       // Geometry for every canvas, keyed by canvas panel id (incl. the primary).
       canvases,

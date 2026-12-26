@@ -161,7 +161,7 @@ function normalizeChat(raw: unknown): Chat | null {
   if (o.timeline === true && !chat.quick && !chat.workerManaged && !voice) chat.timeline = true
   const view = o.view
   if (isPlainObject(view) && (view.details === 'hidden' || view.details === 'shown')
-    && (view.width === 'narrow' || view.width === 'medium' || view.width === 'wide')) {
+    && (view.width === 'narrow' || view.width === 'medium' || view.width === 'wide' || view.width === 'full')) {
     chat.view = { ...view, details: view.details, width: view.width }
   }
   return chat

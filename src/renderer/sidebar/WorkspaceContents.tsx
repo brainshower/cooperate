@@ -127,8 +127,6 @@ export function WorkspaceContents({ workspace }: {
   }, [panelRenameValue, workspace.id, t])
 
   const handleClosePanel = useCallback(async (panelId: string) => {
-    // Routes canvas panels through the move/delete/close flow (closing a canvas
-    // from the sidebar previously skipped it and orphaned the children).
     await closePanelWithConfirm(workspace.id, panelId)
   }, [workspace.id])
 
@@ -191,6 +189,7 @@ export function WorkspaceContents({ workspace }: {
           agentLogo={info?.logo}
           hasPorts={(portsByPanel[p.id]?.length ?? 0) > 0}
           onClick={(e) => handlePanelClick(e, p.id)}
+          closed={workspace.closedCanvasIds?.includes(p.id)}
           onClose={() => handleClosePanel(p.id)}
           rename={rename}
         />
