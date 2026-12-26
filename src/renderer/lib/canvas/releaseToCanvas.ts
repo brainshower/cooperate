@@ -13,9 +13,9 @@ import type { CanvasStore } from '../../stores/canvasStore'
 import { getActiveCanvasPanelId } from '../workspace/canvasAccess'
 import { setActivePanel } from '../activePanel'
 
-export function releaseKeyboardToCanvas(canvas: Pick<CanvasStore, 'unfocus'>): void {
+export function releaseKeyboardToCanvas(canvas: Pick<CanvasStore, 'unfocus'>, canvasId = getActiveCanvasPanelId()): void {
   if (typeof document !== 'undefined') (document.activeElement as HTMLElement | null)?.blur?.()
-  setActivePanel(getActiveCanvasPanelId())
+  setActivePanel(canvasId)
   canvas.unfocus()
   claimCanvasKeyboard()
 }

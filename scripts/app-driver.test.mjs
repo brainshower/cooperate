@@ -149,13 +149,14 @@ describe('app driver copies: environment', () => {
 // no test opens SSH to a real host. It launches a real server copy from the
 // build (npm run build first), in a temporary app data folder and on ports of
 // its own, so it never meets the real Driver copies or anyone's profile.
-// A fresh clone has no build yet: there it is skipped with a note, while CI, which
-// always builds first, still fails without one. The test that launches the copy runs
+// A fresh clone and CI's unit test jobs have no build: there it is skipped with a note.
+// CI's build job sets EXPECT_BUILT_APP, so it still fails without one. The test that launches the copy runs
 // on a developer's computer only: a CI runner has no display (Linux) and is too slow
 // to have the copy serving within its 60 s (macOS), and the driver is a local tool.
 const BUILT = existsSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'dist', 'main', 'index.js'))
-if (!BUILT && !process.env.CI) console.warn('T-I-23.3.21 skipped: it launches the built app; run npm run build first.')
-describe.skipIf(!BUILT && !process.env.CI)('app driver --on through a stand-in ssh', () => {
+const SKIP_BUILT = !BUILT && !process.env.EXPECT_BUILT_APP
+if (SKIP_BUILT) console.warn('T-I-23.3.21 skipped: it launches the built app; run npm run build first.')
+describe.skipIf(SKIP_BUILT)('app driver --on through a stand-in ssh', () => {
   const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   const PORT_BASE = 9460
   let tmp, dataRoot, standIn, standInLog, env
