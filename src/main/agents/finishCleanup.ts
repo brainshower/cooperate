@@ -29,7 +29,7 @@ import type { WindowPanelInfo } from '../../shared/types'
 export type FinishPanel = Pick<WindowPanelInfo, 'panelId' | 'type' | 'name' | 'title' | 'creatorActorId' | 'boardId' | 'parentCanvasId'>
 
 /** A board an agent's panel shows: whether it is the agent's own, and whether cards are left. */
-export interface BoardUse { own: boolean; unfinished: boolean }
+export interface BoardUse { own: boolean; unfinished: boolean; retained?: boolean }
 
 export interface FinishDeps {
   /** The workspace's open panels. */
@@ -44,6 +44,7 @@ export interface FinishDeps {
   /** The deliverables of the agent's earlier finishes, kept open from then on. */
   earlierDeliverables(): string[]
   rememberDeliverables(panelIds: string[]): void
+  finishBoards?(delivered: ReadonlySet<string>, protectedBoards: ReadonlySet<string>): Promise<void>
 }
 
 export type KeptReason = 'deliverable' | 'holds-deliverable' | 'unfinished-cards' | 'not-own-board' | string
@@ -126,6 +127,7 @@ export function planFinishCleanup(input: { actorId: string; panels: FinishPanel[
     if (panel.type === 'kanban') {
       const use = panel.boardId ? input.boards.get(panel.boardId) : undefined
       if (!use?.own) { kept.push({ panelId: panel.panelId, reason: 'not-own-board' }); continue }
+      if (use.retained) { kept.push({ panelId: panel.panelId, reason: 'kept-board' }); continue }
       if (use.unfinished) { kept.push({ panelId: panel.panelId, reason: 'unfinished-cards' }); continue }
     }
     close.push(panel)
@@ -135,7 +137,7 @@ export function planFinishCleanup(input: { actorId: string; panels: FinishPanel[
 
 /** Close the panels the agent opened for its work, keeping `deliverables`. */
 export async function closeScratchPanels(deps: FinishDeps, actorId: string, deliverables: string[]): Promise<FinishCleanup> {
-  const panels = deps.panels()
+  const panels = [...deps.panels()]
   const open = new Set(panels.map(panel => panel.panelId))
   const keep = new Set([...deliverables, ...deps.earlierDeliverables()].filter(id => open.has(id)))
   const boards = new Map<string, BoardUse>()
@@ -155,6 +157,9 @@ export async function closeScratchPanels(deps: FinishDeps, actorId: string, deli
     if (refusal) kept.push({ panelId, reason: refusal.code ?? 'close-unavailable' })
     else closed.push(panelId)
   }
+  const ids = (include: (panelId: string) => boolean) => new Set(panels.flatMap(panel =>
+    panel.type === 'kanban' && panel.boardId && include(panel.panelId) ? [panel.boardId] : []))
+  await deps.finishBoards?.(ids(id => keep.has(id)), ids(id => !closed.includes(id)))
   deps.rememberDeliverables(deliverables)
   return { closed, kept, deliverables }
 }
@@ -169,6 +174,7 @@ export function finishSummary(cleanup: FinishCleanup, panels: FinishPanel[]): st
     switch (code) {
       case 'deliverable': return englishT('agent:finish.reason.deliverable')
       case 'holds-deliverable': return englishT('agent:finish.reason.holdsDeliverable')
+      case 'kept-board': return englishT('agent:finish.reason.keptBoard')
       case 'unfinished-cards': return englishT('agent:finish.reason.unfinishedCards')
       case 'not-own-board': return englishT('agent:finish.reason.notOwnBoard')
       default: return code

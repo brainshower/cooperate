@@ -1,5 +1,6 @@
-// REQ-055/056: CLI omits removed fields and shows comment counts.
-// Test Plans: phase-5-multi-agent-research §4.1, map-panel §4.1.19
+// Board CLI — arguments, temporary creation and formatted results.
+// NO-TRACE: Existing formatting checks include cases outside the board plan.
+// Test Plans: phase-5-multi-agent-research §4.1, map-panel §4.1.19, provisional-boards §2
 import { describe, expect, it, test } from 'vitest'
 import { buildRequest, formatHuman, parseCli, UsageError } from './workspaceCli'
 
@@ -94,4 +95,9 @@ test('board CLI requires a safe timestamp and non-negative comment index', () =>
 test('T-U-034 column reorder parses the ordered permutation and requires --columns', () => {
   expect(request(['column', 'reorder', 'Plan', '--columns', 'done,todo'])).toStrictEqual({ method: 'cate.board.columnReorder', args: { board: 'Plan', columns: ['done', 'todo'] } })
   expect(() => request(['column', 'reorder', 'Plan'])).toThrow()
+})
+
+// Requirement: REQ-001: When an agent supplies --temporary, the CLI shall request a temporary board.
+test('T-U-12.9.01 board create accepts an explicit temporary lifetime', () => {
+  expect(request(['create', 'Plan', '--temporary'])).toMatchObject({ args: { name: 'Plan', temporary: true } })
 })

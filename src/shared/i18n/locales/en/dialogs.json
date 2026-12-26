@@ -196,6 +196,12 @@
     }
   },
   "manageBoards": {
+    "review": "Review older agent boards",
+    "reviewHint": "These older chat trackers have no recorded edits from you. Check the work before archiving. You can restore boards here.",
+    "archive": "Archive",
+    "archiveConfirm": "Archive “{{name}}” and close its panels?",
+    "remaining": "{{count}} unfinished",
+    "back": "All boards",
     "title": "Manage Boards",
     "loading": "Loading boards…",
     "archivedLabel": "Archived boards",

@@ -230,6 +230,10 @@ export default function KanbanPanel({ workspaceId, panelId, boardId, viewerActor
   })} data-testid="board-panel">
     <ResourceLoading kind="board" load={load} hasContent />
     <PanelTitleControls>
+      {board.temporary && !board.archived_at && <HeaderTextButton data-testid="keep-temporary-board"
+        title={t('panels:board.temporaryHint')} onClick={() => action({ operation: 'settings', args: { board: board.id, keep: true } })}>
+        {t('panels:board.temporary')} · <span className="text-primary">{t('panels:board.keep')}</span>
+      </HeaderTextButton>}
       <HeaderSegmented label={t('panels:board.layout.label')} value={layout} options={[{ value: 'columns', label: t('panels:board.layout.columns'), short: t('panels:board.layout.columnsShort') }, { value: 'swimlanes', label: t('panels:board.layout.swimlanes'), short: t('panels:board.layout.swimlanesShort') }]} onChange={setLayout} />
       <HeaderTextButton aria-pressed={archived} onClick={() => setArchived(!archived)}>{t('panels:board.archivedToggle')}</HeaderTextButton><SearchField header titleStrip accent="var(--panel-kanban)" onShowArchived={() => setArchived(true)} records={records} onReveal={revealSearchResult} open={searchOpen} onOpen={() => setSearchOpen(true)} onClose={() => setSearchOpen(false)} inputRef={search} />
       <SettingsButton sections={['General', 'Columns', 'Activity flags', 'Storage', ...(canAssign ? ['Archive'] : [])]} label={t('panels:board.settings.title')} aria-expanded={settings} aria-pressed={settings} onClick={() => { setSettings(!settings); setOpened(null); setDetail(null) }} />

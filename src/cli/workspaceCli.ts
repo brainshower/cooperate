@@ -906,7 +906,7 @@ function boardRequest(raw: string[], flags: Flags): Request {
   const operation = columnCommand ? `column${columnCommand[0].toUpperCase()}${columnCommand.slice(1)}`
     : ({ 'set-blocked': 'setBlocked', 'archive-board': 'archiveBoard', 'delete-board': 'deleteBoard' } as Record<string, string>)[command] ?? command
   const definitions: Record<string, { fields: string[]; options?: string[] }> = {
-    create: { fields: ['name'], options: ['columns', 'template', 'at', 'visibility', 'description'] },
+    create: { fields: ['name'], options: ['columns', 'template', 'at', 'visibility', 'description', 'temporary'] },
     list: { fields: [], options: ['archived'] }, show: { fields: ['board'], options: ['column'] }, open: { fields: ['path'] },
     add: { fields: ['board', 'title'], options: ['column', 'assign', 'position', 'description'] },
     edit: { fields: ['card'], options: ['title', 'description'] },
@@ -938,7 +938,7 @@ function boardRequest(raw: string[], flags: Flags): Request {
     if (!definition.options?.includes(option)) throw new UsageError(cliText('errors.usage.unknownOption', { group: 'board', subcommand: command, option: part }))
     const key = names[option] ?? option
     if (key in args) throw new UsageError(cliText('errors.usage.duplicateOption', { option: part }))
-    if (['archived', 'terminal', 'unarchive'].includes(option)) { args[key] = true; continue }
+    if (['archived', 'terminal', 'unarchive', 'temporary'].includes(option)) { args[key] = true; continue }
     if (option === 'cards') {
       const refs: string[] = []
       while (index + 1 < rest.length && !rest[index + 1].startsWith('--')) refs.push(need(rest[++index], 'card reference'))
