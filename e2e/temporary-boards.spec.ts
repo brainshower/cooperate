@@ -24,7 +24,9 @@ test('T-E-12.9.06 successful completion removes the temporary board from the can
 }, async ({ boardFixture: f }) => {
   const board = await f.create('Research steps', ['--temporary'])
   await f.add(board.id, 'Review', ['--column', 'Done'])
-  await expect(f.page.getByTestId('board-panel')).toBeVisible()
+  const { panelId } = await f.showPanel()
+  // The panel shows before its window has reported it, and finishing only sees reported panels.
+  await expect.poll(() => runCate(f.page, f.terminal, 'panel', 'list', '--json')).toContain(panelId)
   const outcome = await runCate(f.page, f.terminal, 'agent', 'return', '--outcome', 'done', '--summary', 'Reviewed')
   await expect(f.page.getByTestId('board-panel'), outcome).toHaveCount(0)
   await expect.poll(() => readBoardFolder(path.join(f.workspace, board.path)).board.archived_at).toBeTruthy()
