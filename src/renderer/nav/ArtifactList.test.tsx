@@ -93,6 +93,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   act(() => root.unmount())
+  flushNavSave() // A delayed save must not outlive the test.
   host.remove()
   document.querySelectorAll('[role="menu"]').forEach(menu => menu.remove())
   useAppStore.setState(appInitial, true)
