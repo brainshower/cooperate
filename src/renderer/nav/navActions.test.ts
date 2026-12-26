@@ -2,7 +2,7 @@
 // Navigation Consolidation, phase 2: ⇧⌘X through runAction.
 // It opens Files when collapsed, collapses it when open, and shows the
 // sidebar (and the section, if hidden) first.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../lib/terminal/terminalRegistry', () => ({
   terminalRegistry: { release: vi.fn(), dispose: vi.fn(), setPendingTransfer: vi.fn(), entries: () => [], panelIdForPty: () => null, has: () => false, getEntry: vi.fn(), disposeWorkspace: vi.fn() },
@@ -14,10 +14,13 @@ import { runAction } from '../lib/runAction'
 import { useAppStore } from '../stores/appStore'
 import { useUIStore } from '../stores/uiStore'
 import { useSettingsStore } from '../stores/settingsStore'
-import { useNavStore } from './navStore'
+import { flushNavSave, useNavStore } from './navStore'
 
 const ROOT = '/repo-x'
 const filesOpen = (root = ROOT) => sectionsForRoot(useNavStore.getState().nav, root, useSettingsStore.getState().showFileExplorerOnLaunch).files.open
+
+// A delayed save must not outlive the test.
+afterEach(flushNavSave)
 
 beforeEach(() => {
   ;(window as unknown as { electronAPI: Record<string, unknown> }).electronAPI = {

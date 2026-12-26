@@ -34,7 +34,7 @@ import { useChatsStore } from '../stores/chatsStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useAgentOverviewStore } from '../stores/agentOverviewStore'
 import { NavSidebar } from './NavSidebar'
-import { useNavStore } from './navStore'
+import { flushNavSave, useNavStore } from './navStore'
 import { detectShortcutPlatform } from '../../shared/shortcutPlatform'
 import { enqueueWorkspaceSync } from '../lib/workspace/workspaceSync'
 
@@ -86,6 +86,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   act(() => root.unmount())
+  flushNavSave() // A delayed save must not outlive the test.
   host.remove()
   useAppStore.setState(appInitial, true)
 })

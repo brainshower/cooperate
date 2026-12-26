@@ -18,7 +18,7 @@ vi.mock('../lib/terminal/terminalRegistry', () => ({
 }))
 
 import { WorkspaceContents } from './WorkspaceContents'
-import { useNavStore } from '../nav/navStore'
+import { flushNavSave, useNavStore } from '../nav/navStore'
 import { DEFAULT_NAV_SIDEBAR, normalizeNavSidebar } from '../../shared/navSidebar'
 import { useAppStore } from '../stores/appStore'
 import { useStatusStore } from '../stores/statusStore'
@@ -63,6 +63,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   act(() => root.unmount())
+  flushNavSave() // A delayed save must not outlive the test.
   host.remove()
   releaseWorkspaceDockStore(WS)
   releaseCanvasStoreForPanel('cv')

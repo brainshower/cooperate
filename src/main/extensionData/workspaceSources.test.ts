@@ -265,12 +265,15 @@ test('T-U-016 prefers the approved original over the attachment, and uses no sta
   expect((await w.items.sourceRows(id)).find(row => row.id === 'agreement')).toMatchObject({ state: 'connected', path: original, standIn: false })
   const second = await newBoard(w, 'Second lease')
   const folder = (await w.items.sourceContext(second)).folder
-  await fs.mkdir(`${folder}/records`, { recursive: true })
+  // The running app may look at the item at any moment, so both records appear in one step.
+  const staged = w.path('staged-records')
+  await fs.mkdir(staged)
   for (const record of ['lease_aaa111', 'lease_bbb222']) {
-    await fs.writeFile(`${folder}/records/${record}.md`, ['---', 'kind: lease', `id: ${record}`, 'scan: lease.txt', '---', ''].join('\n'))
+    await fs.writeFile(`${staged}/${record}.md`, ['---', 'kind: lease', `id: ${record}`, 'scan: lease.txt', '---', ''].join('\n'))
     await fs.mkdir(`${folder}/files/${record}`, { recursive: true })
     await fs.writeFile(`${folder}/files/${record}/lease.txt`, 'Made-up lease.\n')
   }
+  await fs.rename(staged, `${folder}/records`)
   await w.reopen()
   expect((await w.items.sourceRows(second)).find(row => row.id === 'agreement')).toMatchObject({ state: 'unconnected' })
 })
