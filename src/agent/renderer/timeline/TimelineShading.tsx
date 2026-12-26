@@ -66,7 +66,7 @@ export function TimelineShading({ data, active, onActive, children, turns }: Sel
         style={{
           ...tint(part, active === part, true),
           borderRadius: 12,
-          ...(prompt ? { margin: '0 0 10px auto' } : { margin: '0 -20px 10px', padding: '16px 20px 6px' }),
+          ...(prompt ? { margin: '0 0 10px auto' } : { margin: '0 calc(-1 * min(20px, var(--reading-side, 20px))) 10px', padding: '16px 20px 6px' }),
         }}>
         {replies ?? row}
       </div>
