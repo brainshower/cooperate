@@ -270,7 +270,7 @@ function UserRow({ id, text, createdAt, voiceContext, transcribing, delivery, im
         {content}
       </div>
       {images && images.length > 0 && <SentImages images={images} />}
-      {!transcribing && <div className="flex items-center gap-0.5 text-muted">
+      {!transcribing && <div data-testid="user-message-meta" className="flex items-center gap-0.5 text-muted">
         {delivery && <Tooltip label={t(STEERING_DELIVERY_KEYS[delivery].hint)} wrap>
           <span role="status" aria-live="polite" aria-atomic="true" data-steering-delivery={delivery}
             className="text-[10.5px] text-muted mr-1 rounded-full border border-subtle px-1.5 py-0.5"
