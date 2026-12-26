@@ -1,5 +1,5 @@
-// Timeline — updates, placement, errors and navigation — Phase 26a (REQ-023, REQ-029, REQ-030, REQ-031)
-// Test Plan: agent-ui-redesign §4.6
+// Timeline — updates, placement, errors and navigation — Phase 26a (REQ-001, REQ-023, REQ-029, REQ-030, REQ-031)
+// Test Plan: agent-ui-redesign §4.1.1 and §4.6
 // A fresh faux provider per workspace and scripted auxiliary responses, one per six sends.
 import { E2E_TIMEOUT_30000_MS } from './fixtures/timeouts'
 import { test, expect, type Locator } from '@playwright/test'
@@ -146,4 +146,27 @@ test('T-E-26.1.20 clicking and pressing Enter jump to the start of a shaded part
     await expect(surface.getByText('Question 7',{exact:true})).toBeInViewport()
     await expect(second).toHaveAttribute('aria-current','true')
   })
+})
+
+test('T-E-26.1.30 timeline shading hugs each prompt while replies keep the reading width', {
+  annotation: [{
+    type: 'requirement',
+    description: 'REQ-001: When Timeline is open, the tint shall follow both edges of the prompt with 16px above its text bubble.',
+  }],
+}, async () => {
+  const {surface} = await arrange()
+  await sendThrough(surface, 6)
+  await toggle(surface).click()
+  await expect(entries(surface)).toHaveCount(1)
+  const tint = surface.getByTestId('timeline-prompt').filter({ hasText: 'Question 6' })
+  const prompt = tint.getByTestId('user-message-text')
+  const reply = surface.getByTestId('message-role-assistant').filter({ hasText: 'Reply number 6.' })
+  await expect(prompt).toBeVisible()
+  await expect.poll(async () => {
+    const box = (await tint.boundingBox())!
+    const bubble = (await prompt.boundingBox())!
+    return [bubble.x - box.x, box.width - bubble.width, bubble.y - box.y].map(Math.round)
+  }).toStrictEqual([0, 0, 16])
+  await expect(tint).toHaveCSS('margin-bottom', '10px')
+  expect((await reply.boundingBox())!.width).toBeGreaterThan((await prompt.boundingBox())!.width)
 })

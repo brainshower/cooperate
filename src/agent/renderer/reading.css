@@ -9,6 +9,29 @@
 }
 /* The next user row supplies the turn spacing, regardless of how the answer ends. */
 [data-reading-area] [data-pi-transcript] [data-message-role="user"] { margin-top: 3em; }
+/* Keep the user row's top margin outside the tint. The wrapper takes the
+   bubble's width limit so the reply can use the full column independently. */
+.timeline-prompt {
+  position: relative;
+  width: fit-content;
+  max-width: 85%;
+}
+.timeline-prompt > [data-message-role="user"] { padding: 16px 0 6px; }
+.timeline-prompt [data-testid="user-message-meta"] { padding-right: 14px; }
+.timeline-prompt [data-testid="user-message-text"] {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 0;
+}
+/* Paint the inset stripe over the opaque message surface. */
+.timeline-prompt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inherit;
+  pointer-events: none;
+}
 [data-reading-area] [data-pi-transcript] [data-testid="answer-sources"] { margin-bottom: 0; }
 [data-reading-area] [data-question-composer] {
   width: var(--reading-box);
