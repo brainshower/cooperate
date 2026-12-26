@@ -23,6 +23,7 @@ import {
   SECTION_EPSILON,
 } from '../../shared/canvasSections'
 import { t } from '../../shared/i18n'
+import { shortcutLabel } from '../../shared/i18n/labels'
 import { thisWindowWorkspaceId, watchingWorkspace } from '../lib/workspace/workspaceControl'
 import { CANVAS_WARNING_HOLD_MS, showTransientNotice } from '../ui/transientNoticeStore'
 import { frameTarget } from '../stores/canvas/focusFraming'
@@ -213,9 +214,9 @@ export async function sectionMenu(api: CanvasApi, section: CanvasSection, worksp
     ...arrangementItems(api.getState(), { heading: section.id }),
     { label: label('zoom'), id: 'zoom' },
     {
-      label: label('fit'),
+      label: shortcutLabel('fitToContents'),
       id: 'fit',
-      accelerator: accelerator('fitSection'),
+      accelerator: accelerator('fitToContents'),
       enabled: edit && !!section.memberNodeIds.length,
     },
     ...canvasMoveMenu(moveSource),

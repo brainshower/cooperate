@@ -186,11 +186,13 @@ export function sectionAt(sections: CanvasSection[], p: Point) {
   return sections.find(({ bounds: b }) => p.x >= b.x && p.y >= b.y && p.x < b.x + b.w && p.y < b.y + b.h)
 }
 export function fitTarget(
-  state: Scene & { selection: string[]; activeSectionId?: string | null },
+  state: Scene & { selection: string[]; activeSectionId?: string | null; zoomSectionId?: string | null },
   explicit?: string,
 ) {
-  if (explicit || !state.selection.length)
-    return state.sections.find((s) => s.id === (explicit ?? state.activeSectionId) && s.memberNodeIds.length)
+  // A title click, unlike focusing a member, explicitly selects the section.
+  const title = explicit ?? state.zoomSectionId
+  if (title) return state.sections.find((s) => s.id === title && s.memberNodeIds.length)
+  if (state.selection.length < 2) return undefined
   return state.sections.find((s) => state.selection.every((id) => s.memberNodeIds.includes(id)))
 }
 export function enclose(rects: Rect[], side = 0, top = side): Bounds {

@@ -373,7 +373,7 @@
     "fit": {
       "existing": "{{label}} is already open.",
       "opened": "Opened {{label}}.",
-      "unavailable": "Fit to Contents is unavailable for this panel.",
+      "unavailable": "Fit to contents is unavailable for this panel.",
       "capped": "Fitted to the canvas size limit. Some content may still need scrolling.",
       "alreadyFits": "The panel already fits its contents.",
       "fitted": "Fitted the panel to its contents."

@@ -114,7 +114,7 @@ it('T-U-006 / A-U-28 / A-U-35 typing "activity" finds Show Agent Activity, which
   expect(runAction.mock.calls[0][2]).toStrictEqual({ source: 'palette' })
 })
 
-const CANVAS_ONLY = ['zoomIn', 'zoomOut', 'zoomReset', 'zoomToFit', 'zoomToSelection', 'tidyUp', 'fitSection', 'compact',
+const CANVAS_ONLY = ['zoomIn', 'zoomOut', 'zoomReset', 'zoomToFit', 'zoomToSelection', 'tidyUp', 'fitToContents', 'compact',
   'distribute', 'autoLayout', 'smartOrganize', 'toggleMinimap', 'showRelated', 'releaseToCanvas', 'toggleTool']
 
 it('lists the canvas commands while the workspace has a canvas, and none of them with tabs only, where they could do nothing', () => {

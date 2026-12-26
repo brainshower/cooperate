@@ -40,6 +40,12 @@ function persist(shortcuts: Record<ShortcutAction, StoredShortcut>, changedActio
   const previousResolved = resolveShortcuts(previous, platform)
   const overrides: Partial<Record<ShortcutAction, StoredShortcutOverride>> = {}
   for (const action of SHORTCUT_ACTIONS) {
+    // Keep a legacy section key scoped to its platform until Fit itself changes.
+    if (action === 'fitToContents' && changedAction !== action && !previous[action] &&
+        'fitSection' in previous && sameShortcut(shortcuts[action], previousResolved[action])) {
+      Object.assign(overrides, { fitSection: previous.fitSection })
+      continue
+    }
     const defaultShortcut = defaultShortcutFor(action, platform)
     // Editing a different shortcut should not persist a temporarily displaced default as unbound.
     if (action !== changedAction && !previous[action] && defaultShortcut.key && !previousResolved[action].key && !shortcuts[action].key) continue

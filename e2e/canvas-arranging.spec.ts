@@ -19,7 +19,7 @@ let app: ElectronApplication
 test.afterEach(async () => closeApp(app))
 
 const PROTECTED = 'Choose Arrange Entire Canvas… from the canvas menu, or select windows within one section.'
-const FIT = 'ControlOrMeta+Shift+g'
+const FIT = 'ControlOrMeta+4'
 const OLD_FIT = process.platform === 'darwin' ? 'Meta+Control+g' : 'Control+Alt+g'
 /** How settings and Canvas help write Tidy Up Section bound to ⌘G and, remapped, to ⇧⌘Y. */
 const TIDY_LABEL = process.platform === 'darwin' ? '⌘G' : 'Ctrl+G'
