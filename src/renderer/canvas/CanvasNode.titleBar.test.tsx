@@ -48,7 +48,7 @@ function hover(button: HTMLElement) {
 // Requirement: REQ-014 AC1. Title controls shall show command keys only for bound commands.
 test.each([
   ['terminal', 'New Terminal', '⌘T'], ['terminal', 'Quick Chat on This Window', '⌃⌘K'],
-  ['terminal', 'Close Window', '⌘W'], ['map', 'Fit Window to Contents', '⌘4'],
+  ['terminal', 'Close Panel', '⌘W'], ['map', 'Fit Window to Contents', '⌘4'],
   ['terminal', 'Lock', ''], ['terminal', 'Maximize', ''], ['terminal', 'Split', ''],
 ] as const)('T-U-27B.4.05 shows %s title button %s with its current key', (type, name, key) => {
   mountWindow(type, name === 'Split')
@@ -60,5 +60,5 @@ test.each([
 // Requirement: REQ-014 AC1. Active dock tabs shall expose an accessible close button with the current binding.
 test('T-U-27B.4.09 active dock tab close shows the shortcut', () => {
   mountWindow('terminal', true)
-  expect(hover(screen.getAllByRole('button', { name: 'Close Window' })[0])).toBe('Close Window⌘W')
+  expect(hover(screen.getAllByRole('button', { name: 'Close Panel' })[0])).toBe('Close Panel⌘W')
 })

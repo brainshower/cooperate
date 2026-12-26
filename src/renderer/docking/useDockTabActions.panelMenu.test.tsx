@@ -162,8 +162,8 @@ test('T-I-033 file and terminal tab menus have path actions before their previou
   }
 })
 
-// Requirement: REQ-013 AC2. The tab menu shall read the current Close Window key at open time.
-test('T-U-27B.3.03 shows the default and rebound Close Window command', async () => {
+// Requirement: REQ-013 AC2. The tab menu shall read the current Close Panel key at open time.
+test('T-U-27B.3.03 shows the default and rebound Close Panel command', async () => {
   const previous = useSettingsStore.getState().customShortcuts
   async function closeItem() {
     const seen = armMenu(null)
@@ -171,17 +171,17 @@ test('T-U-27B.3.03 shows the default and rebound Close Window command', async ()
     return seen.items.find(item => item.id === 'close')
   }
   try {
-    expect(await closeItem()).toMatchObject({ label: 'Close Window', accelerator: 'CmdOrCtrl+W' })
+    expect(await closeItem()).toMatchObject({ label: 'Close Panel', accelerator: 'CmdOrCtrl+W' })
     useSettingsStore.setState({ customShortcuts: { closePanel: storedShortcut('j', { command: true }) } })
-    expect(await closeItem()).toMatchObject({ label: 'Close Window', accelerator: 'CmdOrCtrl+J' })
+    expect(await closeItem()).toMatchObject({ label: 'Close Panel', accelerator: 'CmdOrCtrl+J' })
   } finally { useSettingsStore.setState({ customShortcuts: previous }) }
 })
 
 // Requirement: REQ-013 AC5. A background tab shall omit the shortcut that closes the foreground tab.
-test('T-U-27B.3.09 an inactive tab offers Close Window without the foreground key', async () => {
+test('T-U-27B.3.09 an inactive tab offers Close Panel without the foreground key', async () => {
   const seen = armMenu(null)
   await act(async () => { await api.current!.handleTabContextMenu(evt(), 'chat-1') })
   const close = seen.items.find(item => item.id === 'close')
-  expect(close?.label).toBe('Close Window')
+  expect(close?.label).toBe('Close Panel')
   expect(close?.accelerator).toBeUndefined()
 })

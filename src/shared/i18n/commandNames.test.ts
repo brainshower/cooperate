@@ -7,7 +7,9 @@ import canvas from './locales/en/canvas.json'
 import main from './locales/en/main.json'
 
 const commands = {
-  newEditor: 'New Document', newAgent: 'New Agent Chat', closePanel: 'Close Window',
+  newEditor: 'New Document', newAgent: 'New Agent Chat', closePanel: 'Close Panel',
+  closeWorkspace: 'Close Workspace', newWorkspaceWindow: 'New Window for Workspace',
+  nextCanvas: 'Next Canvas', previousCanvas: 'Previous Canvas',
   switchWorkspaceWindow: 'Switch Workspace Across CoOperate Windows',
   toggleSidebar: 'Show or Hide Sidebar', toggleMinimap: 'Show or Hide Minimap', toggleFileExplorer: 'Show or Hide Files',
   toggleSearch: 'Search Inside Files', commandPalette: 'Find Command, Setting, or File',
@@ -29,7 +31,7 @@ test('T-U-27B.1.01 resolves the English command catalogue', () => {
 
 // Requirement: REQ-011 AC1. Alternate menu and toolbar entries shall use the same names.
 test('T-U-27B.1.02 removes obsolete command names from menus and creation labels', () => {
-  expect(labels).not.toMatch(/"(?:New Editor|New Chat|Close Panel|Switch Workspace Across Windows|Toggle Sidebar|Toggle Minimap|Toggle File Explorer|Search Workspace|Command Palette|Switch to (?:Next|Previous) Panel|Release to Canvas|Zoom to Fit All Panels|Zoom to Focused Panel|Fit to Contents|Delete Focused Panel|Toggle Select \/ Hand Tool|Navigate to Panel \w+|Tidy Up|Voice: (?:new|continue) conversation|Dictation|Open global settings|Open workspace configuration)(?:…|\.\.\.)?"/)
+  expect(labels).not.toMatch(/"(?:New Editor|New Chat|Next Workspace in This Window|Previous Workspace in This Window|Switch Workspace Across Windows|Toggle Sidebar|Toggle Minimap|Toggle File Explorer|Search Workspace|Command Palette|Switch to (?:Next|Previous) Panel|Release to Canvas|Zoom to Fit All Panels|Zoom to Focused Panel|Fit to Contents|Delete Focused Panel|Toggle Select \/ Hand Tool|Navigate to Panel \w+|Tidy Up|Voice: (?:new|continue) conversation|Dictation|Open global settings|Open workspace configuration)(?:…|\.\.\.)?"/)
 })
 
 // Requirement: REQ-011 AC3. Desktop window commands shall interpolate the application name.
