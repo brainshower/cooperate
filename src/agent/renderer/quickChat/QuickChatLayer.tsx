@@ -111,14 +111,26 @@ function Floating({area,button,workspaceId,rootPath,chats,entries,answerReveal,s
     }
   },[area,answerReveal])
   if(editing) frames[chats.findIndex(c=>c.chatId===editing.id)]=editing.frame
-  function change(i:number,dx:number,dy:number,resize:boolean):Frame {
+  function change(i:number,dx:number,dy:number,edge:string|null):Frame {
     const f=frames[i]
-    return resize ? {...f,manual:true,width:Math.max(300,Math.min(anchor.width-48,f.width+dx)),height:Math.max(280,Math.min(anchor.height-48,f.height+dy))}
-      : {...f,manual:true,left:Math.max(0,Math.min(anchor.width-f.width,f.left+dx)),top:Math.max(0,Math.min(anchor.height-f.height,f.top+dy))}
+    if (!edge) return {...f,manual:true,left:Math.max(0,Math.min(anchor.width-f.width,f.left+dx)),top:Math.max(0,Math.min(anchor.height-f.height,f.top+dy))}
+
+    const next = { ...f, manual: true }
+    if (edge === 'left' || edge === 'right' || edge === 'corner') {
+      const delta = edge === 'left' ? -dx : dx
+      next.width = Math.max(300, Math.min(anchor.width - 48, f.width + delta))
+      if (edge === 'left') next.left += f.width - next.width
+    }
+    if (edge === 'top' || edge === 'bottom' || edge === 'corner') {
+      const delta = edge === 'top' ? -dy : dy
+      next.height = Math.max(280, Math.min(anchor.height - 48, f.height + delta))
+      if (edge === 'top') next.top += f.height - next.height
+    }
+    return next
   }
   function start(e:PointerEvent<HTMLElement>,i:number){
     const target=e.target as Element
-    const resize=!!target.closest('[data-resize]')
+    const resize=target.closest('[data-resize]')?.getAttribute('data-resize') ?? null
     if(e.button!==0 || (!resize && !canDrag(target,e.nativeEvent.offsetX))) return
     e.preventDefault()
     cancelGesture.current?.()
@@ -166,6 +178,7 @@ function Floating({area,button,workspaceId,rootPath,chats,entries,answerReveal,s
     }
 
     cancelGesture.current=stop
+    element.style.cursor=dragCursor(target,e.nativeEvent.offsetX,true)
     element.setPointerCapture(pointerId)
     element.addEventListener('pointermove',move)
     element.addEventListener('lostpointercapture',lostCapture)
@@ -179,19 +192,26 @@ function Floating({area,button,workspaceId,rootPath,chats,entries,answerReveal,s
   return <div className="pointer-events-none absolute inset-0 z-[51] overflow-hidden" onClick={e=>e.stopPropagation()} onMouseDown={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
     <svg className="absolute inset-0 size-full">{entries.map((entry,i)=>!entry.alone && <QuickChatLine key={entry.id} x={anchor.x} y={anchor.y} left={frames[i].left} top={frames[i].top} working={entry.status==='working'} reduced={reduced}/>)}</svg>
     {entries.map(({id,status},i)=><section key={id} data-attached-chat="" data-testid="quick-chat-floating" data-quick-floating={id} aria-label={t('canvas:attachedChat.title')} tabIndex={-1}
-      onPointerMove={e=>{e.currentTarget.style.cursor=dragCursor(e.target as Element,e.nativeEvent.offsetX,editing?.id===id)}}
+      onPointerMove={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.style.cursor=dragCursor(e.target as Element,e.nativeEvent.offsetX,false)}}
       onFocus={()=>raise(id)} onPointerDown={e=>{raise(id);start(e,i)}}
-      className="pointer-events-auto absolute flex flex-col overflow-hidden rounded-[14px] border border-strong bg-surface-1 outline-none"
+      className="pointer-events-auto absolute rounded-[14px] border border-strong bg-surface-1 outline-none"
       style={{left:frames[i].left,top:frames[i].top,width:frames[i].width,height:frames[i].height,zIndex:id===raised?1:0,
         boxShadow:status==='done'?'0 18px 48px var(--shadow-node)':statusGlow(status==='asking'?'needs-input':'working')}}>
-      <FloatingContents entry={entries[i]} workspaceId={workspaceId} rootPath={rootPath} close={close}/>
-      <button data-resize="" data-testid="quick-chat-floating-resize" className={`${FOCUS_RING} absolute bottom-[3px] right-[3px] size-2.5 cursor-nwse-resize rounded-br border-b-2 border-r-2 border-[var(--surface-5)]`} aria-label={t('canvas:attachedChat.resize')}
+      <div className="flex size-full flex-col overflow-hidden rounded-[13px]">
+        <FloatingContents entry={entries[i]} workspaceId={workspaceId} rootPath={rootPath} close={close}/>
+      </div>
+      {/* Straddle the border so the scrollbar remains usable. */}
+      <div data-resize="left" className="absolute inset-y-2 -left-[3px] w-[6px]" />
+      <div data-resize="right" className="absolute inset-y-2 -right-[3px] w-[6px]" />
+      <div data-resize="top" className="absolute inset-x-2 -top-[3px] h-[6px]" />
+      <div data-resize="bottom" className="absolute inset-x-2 -bottom-[3px] h-[6px]" />
+      <button data-resize="corner" data-testid="quick-chat-floating-resize" className={`${FOCUS_RING} absolute bottom-[3px] right-[3px] size-2.5 cursor-nwse-resize rounded-br border-b-2 border-r-2 border-[var(--surface-5)]`} aria-label={t('canvas:attachedChat.resize')}
         onKeyDown={e=>{
           if(!e.key.startsWith('Arrow')) return
           e.preventDefault()
           const dx=e.key==='ArrowRight'?16:e.key==='ArrowLeft'?-16:0
           const dy=e.key==='ArrowDown'?16:e.key==='ArrowUp'?-16:0
-          persist(frames.map((f,j)=>i===j?change(i,dx,dy,true):f))
+          persist(frames.map((f,j)=>i===j?change(i,dx,dy,'corner'):f))
         }}/>
     </section>)}
   </div>

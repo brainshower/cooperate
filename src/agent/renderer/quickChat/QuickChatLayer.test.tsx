@@ -1,6 +1,7 @@
 // QuickChatLayer — dragging and closing the floating title bar
 // Test Plan: agent-ui-redesign §4.7.2
-import { fireEvent, render, screen } from '@testing-library/react'
+// NO-TRACE: Edge resizing extends the original corner-only behavior.
+import { fireEvent, queryByAttribute, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { QuickChatState } from '../../../shared/types'
@@ -90,4 +91,23 @@ test('T-I-26.2.19 cancels a pending drop when the pointer is canceled', () => {
 
   expect(panel).toHaveStyle({ left: '80px', top: '100px' })
   expect(save).not.toHaveBeenCalled()
+})
+
+// Requirement: REQ-034. Edge resizing shall preserve the opposite edge, including at minimum size.
+test.each([
+  ['left', 200, 30, 200, 100, 300, 600],
+  ['right', -200, 30, 80, 100, 300, 600],
+  ['top', 30, 400, 80, 420, 420, 280],
+  ['bottom', 30, -400, 80, 100, 420, 280],
+] as const)('resizes from the %s edge down to the minimum', (edge, dx, dy, x, y, w, h) => {
+  const { panel, save } = showFloatingChat()
+  const handle = queryByAttribute('data-resize', panel, edge)
+  expect(handle).toBeInTheDocument()
+
+  pointer(handle!, 'pointerdown', 500, 500, 1)
+  pointer(panel, 'pointermove', 500 + dx, 500 + dy, 1)
+  expect(panel).toHaveStyle({ left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` })
+  pointer(panel, 'pointerup', 500 + dx, 500 + dy)
+
+  expect(save).toHaveBeenCalledExactlyOnceWith([{ ...chat, offset: { x, y }, size: { w, h }, manual: true }])
 })

@@ -42,6 +42,7 @@ test('T-E-26.2.02 title bar drags and resize survive zoom, pan and restart', {
   annotation: [
     { type: 'requirement', description: 'REQ-034: The floating quick chat shall keep its on-screen size and offset as the canvas zooms and pans.' },
     { type: 'requirement', description: 'REQ-034: When dragged from the title text or blank title bar space, the floating quick chat shall move.' },
+    { type: 'requirement', description: 'REQ-034: When dragged by an edge, the floating quick chat shall resize on that axis and keep the opposite edge fixed.' },
     { type: 'requirement', description: 'REQ-034: The floating quick chat shall keep its dragged offset and resized dimensions after relaunch.' },
     { type: 'requirement', description: 'REQ-034: The title bar close button shall dismiss the floating quick chat.' },
   ],
@@ -104,11 +105,25 @@ test('T-E-26.2.02 title bar drags and resize survive zoom, pan and restart', {
     await expect.poll(geometry).toStrictEqual(edited)
   })
 
+  await test.step('Grow each edge independently, keeping the opposite edge fixed', async () => {
+    const box = (await panel.boundingBox())!
+    const midX = box.x + box.width / 2
+    const midY = box.y + box.height / 2
+    await drag(box.x + 3, midY, -12, 8)
+    await expect.poll(geometry).toStrictEqual([width - 28, height - 40, x - 92, y - 40])
+    await drag(box.x + box.width - 3, midY, 16, 8)
+    await expect.poll(geometry).toStrictEqual([width - 12, height - 40, x - 92, y - 40])
+    await drag(midX, box.y + 3, 8, -10)
+    await expect.poll(geometry).toStrictEqual([width - 12, height - 30, x - 92, y - 50])
+    await drag(midX, box.y + box.height - 3, 8, 14)
+    await expect.poll(geometry).toStrictEqual([width - 12, height - 16, x - 92, y - 50])
+  })
+
   await test.step('Quit and relaunch: the dragged offset and the new size are kept', async () => {
     await quitCleanly(app)
     await launch()
     await expect(floatingPanel()).toBeVisible()
-    await expect.poll(geometry).toStrictEqual(edited)
+    await expect.poll(geometry).toStrictEqual([width - 12, height - 16, x - 92, y - 50])
   })
 
   await test.step('Close the panel from the title bar', async () => {
