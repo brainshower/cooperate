@@ -174,11 +174,6 @@ function hasFocusedControl(): boolean {
   return !!el && el !== document.body && el !== document.documentElement
 }
 
-function isTextEntryFocused(): boolean {
-  const el = document.activeElement as HTMLElement | null
-  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)
-}
-
 /** Joined clients always stream. The host streams locally only while watching. */
 export function browserUsesPicture(joinedClient: boolean, hosted: boolean, inControl: boolean): boolean {
   return joinedClient || (hosted && !inControl)
@@ -1324,7 +1319,7 @@ export default function BrowserPanel({
     if (!isFocused) return
     const priorFocus = document.activeElement
     const frame = requestAnimationFrame(() => {
-      if (document.activeElement !== priorFocus || isTextEntryFocused() || !mayTakeAutomaticFocus()) return
+      if (document.activeElement !== priorFocus || !mayTakeAutomaticFocus()) return
       if (coveredRef.current) focusPane()
       else if (isStartPageUrl(currentUrlRef.current)) urlInputRef.current?.focus()
       else webviewRef.current?.focus()
