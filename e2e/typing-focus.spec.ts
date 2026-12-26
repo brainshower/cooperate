@@ -27,29 +27,36 @@ test('T-E-001 typing continues at the selection when a larger terminal becomes v
     return chat
   }, terminal)
   const draft = page.getByTestId('chat-composer-input')
-  await draft.click()
-  await draft.fill('red blue')
-  await page.keyboard.press('Home')
-  await page.keyboard.press('Shift+ArrowRight')
-  await expect(draft).toBeFocused()
-  await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(true)
-  await page.clock.install()
-  await page.evaluate(() => window.__cateE2E!.setVoiceSettings({ autoFocusLargestVisibleNode: true }))
-  // Run through the canvas debounce and terminal focus retries without refocusing the field.
-  await page.clock.runFor(800)
-  await page.keyboard.type('R')
-  await expect(draft).toHaveValue('Red blue')
-  expect(await page.evaluate(() => window.__cateE2E!.nodes().find(node => node.active)?.panelId)).toBe(chat)
 
-  // Prove the larger terminal would actually win without the edit.
-  await draft.blur()
-  await expect(draft).not.toBeFocused()
-  await page.evaluate(() => window.__cateE2E!.setViewport({ x: -30, y: 0 }))
-  await expect.poll(async () => {
+  await test.step('Select the first letter of a chat draft', async () => {
+    await draft.click()
+    await draft.fill('red blue')
+    await page.keyboard.press('Home')
+    await page.keyboard.press('Shift+ArrowRight')
+    await expect(draft).toBeFocused()
+    await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(true)
+  })
+
+  await test.step('Keep typing while automatic focus evaluates the larger terminal', async () => {
+    await page.clock.install()
+    await page.evaluate(() => window.__cateE2E!.setVoiceSettings({ autoFocusLargestVisibleNode: true }))
+    // Run through the canvas debounce and terminal focus retries without refocusing the field.
     await page.clock.runFor(800)
-    return page.evaluate(() => ({
-      focused: document.hasFocus(),
-      active: window.__cateE2E!.nodes().find(node => node.active)?.id,
-    }))
-  }).toStrictEqual({ focused: true, active: terminal })
+    await page.keyboard.type('R')
+    await expect(draft).toHaveValue('Red blue')
+    expect(await page.evaluate(() => window.__cateE2E!.nodes().find(node => node.active)?.panelId)).toBe(chat)
+  })
+
+  await test.step('Allow automatic activation after leaving the draft', async () => {
+    await draft.blur()
+    await expect(draft).not.toBeFocused()
+    await page.evaluate(() => window.__cateE2E!.setViewport({ x: -30, y: 0 }))
+    await expect.poll(async () => {
+      await page.clock.runFor(800)
+      return page.evaluate(() => ({
+        focused: document.hasFocus(),
+        active: window.__cateE2E!.nodes().find(node => node.active)?.id,
+      }))
+    }).toStrictEqual({ focused: true, active: terminal })
+  })
 })
