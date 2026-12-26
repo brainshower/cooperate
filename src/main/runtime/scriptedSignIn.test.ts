@@ -25,9 +25,9 @@ describe('the scripted reach', () => {
 
   it('with no reachMs it answers at once', async () => {
     setSignInScript({})
-    const started = Date.now()
-    await effects().scanHostKey()
-    expect(Date.now() - started).toBeLessThan(100)
+    const timer = vi.spyOn(globalThis, 'setTimeout')
+    await expect(effects().scanHostKey()).resolves.toMatchObject({ ok: true })
+    expect(timer).not.toHaveBeenCalled()
   })
 
   it('network-blocked fails as macOS blocking the local network, with its block', async () => {

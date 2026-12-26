@@ -1,5 +1,6 @@
 // Test Plan: optimization-capture §4.1.7
 import { expect, test } from 'vitest'
+import { fastestRun } from '../../test/fastestRun'
 import { createJournalRedactor } from './redact'
 
 test('T-U-24.1.10 redacts known and shaped secrets at every depth and handles unreadable values', () => {
@@ -62,17 +63,14 @@ test('T-U-24.1.10 redacts an 80 KB unbroken string quickly and leaves it unchang
     addresses: 'https://fixture.test/p'.repeat(3_637),
   }
   for (const [shape, input] of Object.entries(runs)) {
-    const started = performance.now()
-    const output = redact(input)
-    const elapsed = performance.now() - started
-    expect(output, shape).toBe(input)
-    expect(elapsed, shape).toBeLessThan(200)
+    expect(redact(input), shape).toBe(input)
+    expect(fastestRun(200, () => redact(input)), shape).toBeLessThan(200)
   }
   // A query at the end of such a run is still removed, and a secret in it still redacted.
   const long = 'https://fixture.test/' + 'p'.repeat(80_000)
-  const started = performance.now()
-  expect(redact(`${long}?api_key=synthetic-value then synthetic-secret`)).toBe(`${long} then [redacted]`)
-  expect(performance.now() - started).toBeLessThan(200)
+  const withSecrets = `${long}?api_key=synthetic-value then synthetic-secret`
+  expect(redact(withSecrets)).toBe(`${long} then [redacted]`)
+  expect(fastestRun(200, () => redact(withSecrets))).toBeLessThan(200)
 })
 
 test('T-U-24.1.10 keeps the address forms it stripped before: the query goes, text around the address stays', () => {
@@ -142,9 +140,7 @@ test('T-U-24.1.10 stays linear on long runs of pairs and of secret values', () =
     quotedPairs: '"token=x" '.repeat(10_000),
   }
   for (const [shape, input] of Object.entries(runs)) {
-    const started = performance.now()
-    redact(input)
-    expect(performance.now() - started, shape).toBeLessThan(200)
+    expect(fastestRun(200, () => redact(input)), shape).toBeLessThan(200)
   }
   expect(redact(runs.secrets)).toBe('token=[redacted]')
 })

@@ -90,7 +90,11 @@ export function ArtifactList({ workspaceId, rootPath, artifacts }: { workspaceId
     if (!window.electronAPI) return
     const chat = artifact.creatorChat ? chats?.find(candidate => nativeActorId(workspaceId, candidate) === artifact.creatorChat) : undefined
     const action = await showHostContextMenu(hostWin, artifactRowMenuItems(artifact, chat ? chat.goal || chat.title : undefined, keepOffered(workspaceId)))
-    await runArtifactRowAction(action, artifactTarget(workspaceId, artifact), { confirmDelete, beginRename: () => setRenaming(artifact.id) })
+    await runArtifactRowAction(action, artifactTarget(workspaceId, artifact), { confirmDelete, beginRename: () => {
+      // The last rename may still be about to focus its row, which would close this field.
+      cancelAnimationFrame(refocus.current)
+      setRenaming(artifact.id)
+    } })
       .catch(error => console.error('Artifact menu action failed', error))
   }
   const renamed = (artifact: ArtifactSummary, label: string | null) => {

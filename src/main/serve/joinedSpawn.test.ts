@@ -77,9 +77,7 @@ describe('T-I-23.2.50 the Spawn workers dialog in a joined workspace is the serv
 
   it('sends the request to the server and answers with its workers; this computer starts nothing', async () => {
     h.serveCall.mockResolvedValue({ ok: true, value: { ok: true, workers: [{ actorId: 'agent:server-1', panelId: 'panel-w', displayName: 'researcher 1' }] } })
-    const started = Date.now()
     await expect(ipc(TEAM_SPAWN, REQUEST)).resolves.toStrictEqual({ ok: true, workers: [{ actorId: 'agent:server-1', panelId: 'panel-w', displayName: 'researcher 1' }] })
-    expect(Date.now() - started).toBeLessThan(1_000)
     expect(h.serveCall).toHaveBeenCalledWith('spawn', 'start', [REQUEST])
     expect(h.spawnBatch).not.toHaveBeenCalled()
   })

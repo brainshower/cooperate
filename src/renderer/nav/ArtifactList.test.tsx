@@ -281,6 +281,19 @@ describe('the row menu and inline rename', () => {
     expect(rowLabels()).toContain('Vendor comparison')
   })
 
+  it('a rename started right after another ends keeps its field open', async () => {
+    const frames = new Map<number, FrameRequestCallback>()
+    let last = 0
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => { frames.set(++last, run); return last })
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => { frames.delete(id) })
+    menuChoice = 'rename'
+    await rightClick($('[data-artifact-row="art_1a2b3c"]'))
+    await key($('[data-artifact-rename]'), 'Escape')
+    await rightClick($('[data-artifact-row="art_1a2b3c"]'))
+    await act(async () => { for (const run of [...frames.values()]) run(0) })
+    expect($('[data-artifact-rename]')).not.toBeNull()
+  })
+
   it('a rename the registry refuses (the artifact was deleted meanwhile) shows one notice', async () => {
     api.artifactRename.mockResolvedValueOnce({ ok: false, code: 'not-found', message: 'No artifact' })
     menuChoice = 'rename'

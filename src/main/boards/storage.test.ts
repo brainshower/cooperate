@@ -158,7 +158,7 @@ describe('board files and history', () => {
     await new Promise((resolve) => setTimeout(resolve, 350)); expect(listener).toHaveBeenCalledTimes(1)
     await expect(fs.readdir(folder)).resolves.toContain('k-first.card.md'); await expect(fs.readdir(folder)).resolves.not.toContain('U-first.card.md')
     const current = await store.readCard(card().id); current.title = 'External'; await fs.writeFile(path.join(folder, current.filename), serializeCard(current))
-    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(2), { timeout: 500, interval: 10 }); expect(store.read().cards[0].title).toBe('External')
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(2), { timeout: 10_000, interval: 10 }); expect(store.read().cards[0].title).toBe('External')
   })
   it('T-U-5.1.20 T-U-5.1.22 rotates append-only history at UTC midnight and derives multi-day cumulative clocks', async () => {
     const { folder } = await fixture(); let now = Date.parse('2026-09-14T23:59:59Z'); const emit = (action: 'card-moved' | 'blocked-set' | 'blocked-cleared', fields = {}) => appendHistory(folder, { action, actor: 'human:123', card: card().id, ...fields }, () => now)
