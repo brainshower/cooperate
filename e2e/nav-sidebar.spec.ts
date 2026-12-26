@@ -101,7 +101,9 @@ test.describe('docked left sidebar', () => {
     await expect(page.locator('[data-nav-search]')).toBeFocused()
   })
 
-  test('T-E-022 width, section sizes, collapsed and hidden sections survive a restart; Reset layout restores the defaults', async () => {
+  test('T-E-022 width, collapsed and hidden sections survive a restart; Reset layout restores the defaults', {
+    annotation: { type: 'requirement', description: 'REQ-007: When a workspace reopens, the sidebar shall restore width and section preferences without vertical dividers.' },
+  }, async () => {
     let launched = await launchApp({ userDataDir: userData, env: { PI_OFFLINE: '1' } })
     app = launched.electronApp
     let page = launched.mainWindow
@@ -112,21 +114,12 @@ test.describe('docked left sidebar', () => {
 
     await page.locator('[data-nav-section-toggle="files"]').click()
     await page.locator('[data-nav-section-toggle="changes"]').click()
-    const before = (await page.locator('[data-nav-section-body="changes"]').boundingBox())!.height
-    await dragBy(page, '[data-nav-section-grip="changes"]', 0, -50)
-    // Chromium's pointer coordinates and the saved section size are rounded to pixels.
-    await expect.poll(async () => {
-      const height = (await page.locator('[data-nav-section-body="changes"]').boundingBox())!.height
-      return Math.abs(Math.round(height) - Math.round(before + 50))
-    }).toBeLessThanOrEqual(1)
-    // The section above the divider (Files) gave the space; nothing else collapsed.
+    await expect(page.getByTestId('navigation-sidebar').getByRole('separator', { name: /Changes/ })).toHaveCount(0)
     await expect(page.locator('[data-nav-section-body="files"]')).toBeVisible()
     await page.locator('[data-nav-section-toggle="files"]').click()
     await page.locator('[data-nav-section="windows"]').hover()
     await page.locator('[data-nav-section-hide="windows"]').click()
     await expect(page.locator('[data-nav-section="windows"]')).toHaveCount(0)
-    // Compare the rendered height with the same sections collapsed or hidden after relaunch.
-    const changesHeight = Math.round((await page.locator('[data-nav-section-body="changes"]').boundingBox())!.height)
 
     // The sidebar saves shortly after a change.
     await expect.poll(() => page.evaluate(async () => {
@@ -141,7 +134,7 @@ test.describe('docked left sidebar', () => {
     await expect.poll(async () => Math.round((await sidebar(page).boundingBox())!.width)).toBe(Math.round(startWidth + 60))
     await expect(page.locator('[data-nav-section-toggle="files"]')).toHaveAttribute('aria-expanded', 'false')
     await expect(page.locator('[data-nav-section-toggle="changes"]')).toHaveAttribute('aria-expanded', 'true')
-    await expect.poll(async () => Math.round((await page.locator('[data-nav-section-body="changes"]').boundingBox())!.height)).toBe(changesHeight)
+    await expect(page.getByTestId(/^nav-section-body-changes$/)).toBeVisible()
     await expect(page.locator('[data-nav-section="windows"]')).toHaveCount(0)
 
     await page.locator('[data-nav-sections-menu]').click()

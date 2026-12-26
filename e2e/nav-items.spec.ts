@@ -1,5 +1,5 @@
 // Navigation Consolidation — Files lists what the user made: Unfiled, single entries, filing by drag, Show Contents, Move…, folders that follow a rename, the Artifacts section off by default — Phase: none (smaller feature), Navigation Consolidation (REQ-021)
-// Test Plan: navigation-consolidation §4.1.13
+// Test Plans: navigation-consolidation §4.1.13, stacked-navigation
 // Artifacts and extension items not yet in a workspace folder sit in Unfiled; one in a folder is one
 // entry there, opened by a click like a file. Dragging one onto a folder files it through its own Keep;
 // Changes then shows it as one entry. Show Contents shows its files on request. The Artifacts section is
@@ -56,6 +56,58 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => { await f?.close() })
+
+test('T-E-008 revealing the Files controls keeps the next section under the pointer', {
+  annotation: [
+    { type: 'plan', description: 'stacked-navigation' },
+    { type: 'requirement', description: 'REQ-013: When the narrow Files toolbar appears, the next section shall remain in place.' },
+  ],
+}, async () => {
+  await f.page.evaluate(() => window.__cateE2E!.setNavSidebarWidth(220))
+  const filesHeader = f.page.getByTestId(/^nav-header-files$/)
+  const windowsHeader = f.page.getByTestId(/^nav-header-windows$/)
+  await windowsHeader.hover()
+  const start = (await windowsHeader.boundingBox())!.y
+  await filesHeader.hover()
+  await expect(filesHeader.getByRole('button', { name: 'Pinned Folders' })).toBeVisible()
+  await expect(filesHeader.getByRole('button', { name: 'Reload' })).toBeVisible()
+  expect((await windowsHeader.boundingBox())!.y).toBe(start)
+})
+
+test('T-E-007 Unfiled scrolls with the stack and can be collapsed from its sticky header', {
+  annotation: [
+    { type: 'plan', description: 'stacked-navigation' },
+    { type: 'requirement', description: 'REQ-008: When Files shares a column, the Unfiled group shall scroll with the other files.' },
+    { type: 'requirement', description: 'REQ-011: While scrolling through loose items, the Unfiled header shall remain visible.' },
+    { type: 'requirement', description: 'REQ-012: When activated, the Unfiled header shall collapse it and reveal the following tree.' },
+  ],
+}, async () => {
+  for (let i = 0; i < 40; i++) writeFileSync(path.join(f.workspace, `note-${i}.md`), 'Notes')
+  await f.page.evaluate(async () => {
+    const workspaceId = window.__cateE2E!.selectedWorkspaceId()
+    for (let i = 0; i < 37; i++) {
+      await window.electronAPI.boardOp({ workspaceId, operation: 'create', args: { name: `Backlog ${i}`, at: `.cooperate/boards/backlog-${i}` } })
+    }
+  })
+  const group = f.page.getByTestId('unfiled-group')
+  const rows = group.getByTestId('files-tree-row')
+  await expect(rows).toHaveCount(40)
+  await expect(group).toHaveCSS('overflow-y', 'visible')
+  const header = group.getByTestId('unfiled-header')
+  await expect(header).toHaveCSS('position', 'sticky')
+  const stack = f.page.getByTestId('navigation-column')
+  await stack.hover()
+  await f.page.mouse.wheel(0, 450)
+  await expect.poll(() => stack.evaluate(el => el.scrollTop)).toBeGreaterThan(250)
+  await expect(header).toBeInViewport()
+  await header.click()
+  await expect(rows).toHaveCount(0)
+  await expect(header).toBeFocused()
+  await expect(header).toBeInViewport()
+  await expect(f.page.getByTestId('files-tree-row').filter({ hasText: 'planning' })).toBeInViewport()
+  await header.press('Space')
+  await expect(rows).toHaveCount(40)
+})
 
 test('T-E-040 outside a git repo: Unfiled lists every item and artifact by name, without "(not in git)"; there is no Changes section', async () => {
   await expect(unfiled().locator('[data-thing-name]')).toHaveText(['Launch wall', 'Q4 planning', 'Vendor comparison'], { timeout: 15_000 })

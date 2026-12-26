@@ -12,7 +12,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import {
   ArrowSquareOut, ArrowUp, Browsers, CaretRight, ChatsCircle, Check, FolderOpen, Gear, GitBranch, ListDashes, MagnifyingGlass, Microphone, Plus, PresentationChart, SidebarSimple, SlidersHorizontal,
 } from '@phosphor-icons/react'
-import { windowGroupingForRoot, chatGroupingForRoot, conversationsOpenForRoot, NAV_CHATS_MIN_HEIGHT, NAV_SECTION_HEIGHT, NAV_SECTIONS, NAV_VISIBILITY_SECTIONS, NAV_WIDTH, sectionsForRoot, type NavRegion, type NavSection } from '../../shared/navSidebar'
+import { windowGroupingForRoot, chatGroupingForRoot, conversationsOpenForRoot, NAV_SECTIONS, NAV_VISIBILITY_SECTIONS, NAV_WIDTH, sectionsForRoot, type NavRegion, type NavSection } from '../../shared/navSidebar'
 import { navigatorLayout } from '../../shared/navigator'
 import { useHostWindow } from '../lib/hostWindow'
 import { useActivePanelStore } from '../lib/activePanel'
@@ -47,6 +47,7 @@ import { NavSectionFrame } from './NavSectionFrame'
 import { useHasRepo } from './useHasRepo'
 import { SearchResults, type SearchResultsHandle } from './SearchResults'
 import { resizeAtDivider } from './navLayout'
+import { useNavStack } from './useNavStack'
 import { useWorkspaceThings } from './workspaceThings'
 import { changeEntryCount, thingFoldersInRepo } from '../sidebar/changedThings'
 import { useNavStore } from './navStore'
@@ -146,8 +147,6 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
   const searchRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<SearchResultsHandle>(null)
   const searching = query.trim().length > 0
-  const columnRef = useRef<HTMLDivElement>(null)
-  const chatsRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { if (!loaded) void useNavStore.getState().load() }, [loaded])
   useChatsLoad(rootPath, workspace)
@@ -182,36 +181,10 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
   const shown = NAV_SECTIONS.filter(section => !nav.hidden.includes(section) && available(section))
   const chatsShown = !nav.hidden.includes('conversations') || shown.length === 0
   const visibleCount = shown.length + Number(chatsShown)
-  const openShown = shown.filter(section => sections[section].open)
-
-  // Resizing a section's top edge: measure the chat list and every open section
-  // body first, then apply new sizes together.
-  const measure = useCallback(() => {
-    const column = columnRef.current
-    const chats = chatsRef.current?.getBoundingClientRect().height ?? 0
-    const bodies = openShown.map(section => column?.querySelector<HTMLElement>(`[data-nav-section-body="${section}"]`)?.getBoundingClientRect().height ?? NAV_SECTION_HEIGHT.default)
-    return [chats, ...bodies]
-  }, [openShown])
-  const applySizes = useCallback((sizes: number[]) => {
-    const heights: Partial<Record<NavSection, number>> = {}
-    openShown.forEach((section, i) => { heights[section] = sizes[i + 1] })
-    useNavStore.getState().setSectionHeights(rootPath, heights)
-  }, [openShown, rootPath])
-  const mins = useMemo(() => [NAV_CHATS_MIN_HEIGHT, ...openShown.map(() => NAV_SECTION_HEIGHT.min)], [openShown])
-
-  const onResizeStart = (section: NavSection, event: React.PointerEvent) => {
-    event.preventDefault()
-    const divider = openShown.indexOf(section) + 1
-    const measured = measure()
-    const startY = event.clientY
-    const move = (e: PointerEvent) => applySizes(resizeAtDivider(measured, divider, e.clientY - startY, mins))
-    const up = () => { hostWin.removeEventListener('pointermove', move); hostWin.removeEventListener('pointerup', up) }
-    hostWin.addEventListener('pointermove', move)
-    hostWin.addEventListener('pointerup', up)
-  }
-  const onResizeBy = (section: NavSection, delta: number) => {
-    applySizes(resizeAtDivider(measure(), openShown.indexOf(section) + 1, delta, mins))
-  }
+  const twoColumns = layout === 'two' && chatsShown && shown.length > 0
+  const stacked = layout !== 'side' && (twoColumns ? shown.length : visibleCount) > 1
+  const stackRef = useNavStack(stacked, shown.join(','), chatsShown && !twoColumns, searching, workspaceId)
+  const stackProps = stacked ? { ref: stackRef, 'data-nav-stack': true } : {}
 
   // Width: drag the right edge, or arrow keys on it.
   const onWidthStart = (event: React.PointerEvent) => {
@@ -224,30 +197,24 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
     hostWin.addEventListener('pointerup', up)
   }
 
-  // The wider layouts: regions fill shares of a row or column. A drag measures
-  // them all first, then saves the new sizes as their weights.
-  const regionSize = (id: string, axis: 'x' | 'y') => {
-    const rect = asideRef.current?.querySelector<HTMLElement>(`[data-nav-region="${id}"]`)?.getBoundingClientRect()
-    return rect ? (axis === 'x' ? rect.width : rect.height) : 0
-  }
-  const dragRegions = (event: React.PointerEvent, ids: readonly string[], divider: number, axis: 'x' | 'y', min: number, save: (sizes: number[]) => void) => {
+  // Horizontal dividers retain their per-layout widths.
+  const regionSize = (id: string) =>
+    asideRef.current?.querySelector<HTMLElement>(`[data-nav-region="${id}"]`)?.getBoundingClientRect().width ?? 0
+  const dragRegions = (event: React.PointerEvent, ids: readonly string[], divider: number, min: number, save: (sizes: number[]) => void) => {
     event.preventDefault()
-    const measured = ids.map(id => regionSize(id, axis))
+    const measured = ids.map(regionSize)
     const mins = ids.map(() => min)
-    const start = axis === 'x' ? event.clientX : event.clientY
-    const move = (e: PointerEvent) => save(resizeAtDivider(measured, divider, (axis === 'x' ? e.clientX : e.clientY) - start, mins))
+    const start = event.clientX
+    const move = (e: PointerEvent) => save(resizeAtDivider(measured, divider, e.clientX - start, mins))
     const up = () => { hostWin.removeEventListener('pointermove', move); hostWin.removeEventListener('pointerup', up) }
     hostWin.addEventListener('pointermove', move)
     hostWin.addEventListener('pointerup', up)
   }
-  const nudgeRegions = (ids: readonly string[], divider: number, axis: 'x' | 'y', delta: number, min: number, save: (sizes: number[]) => void) => {
-    save(resizeAtDivider(ids.map(id => regionSize(id, axis)), divider, delta, ids.map(() => min)))
+  const nudgeRegions = (ids: readonly string[], divider: number, delta: number, min: number, save: (sizes: number[]) => void) => {
+    save(resizeAtDivider(ids.map(regionSize), divider, delta, ids.map(() => min)))
   }
   const sizes = nav.navigator
   const saveTwoColumns = (next: number[]) => useNavStore.getState().setNavigatorSizes(s => ({ ...s, two: { ...s.two, columns: [next[0], next[1]] } }))
-  const saveTwoStack = (next: number[]) => useNavStore.getState().setNavigatorSizes(s => ({
-    ...s, two: { ...s.two, stack: { ...s.two.stack, ...Object.fromEntries(openShown.map((section, i) => [section, next[i]])) } },
-  }))
   const sideRegions: NavRegion[] = [...(chatsShown ? ['chats' as const] : []), ...shown]
   const saveSide = (next: number[]) => useNavStore.getState().setNavigatorSizes(s => ({
     ...s, side: { ...s.side, ...Object.fromEntries(sideRegions.map((region, i) => [region, next[i]])) },
@@ -444,7 +411,7 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
     </div>
   )
   const chatsRegion = (style: React.CSSProperties) => (
-    <div ref={chatsRef} data-nav-chats-region data-nav-region="chats" className="min-h-0 min-w-0 overflow-y-auto" style={style}>
+    <div data-nav-chats-region data-nav-region="chats" className="min-h-0 min-w-0 overflow-y-auto" style={style}>
       <NeedsInputSection />
       {workspaceId && conversationsHeader}
       {workspaceId && conversationsOpen && <ChatList workspaceId={workspaceId} rootPath={rootPath} query={query} activeAgentPanelId={activeAgentPanelId} />}
@@ -466,12 +433,10 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
       ><ListDashes size={13} /></SidebarHeaderButton> : undefined}
       count={section === 'files' ? undefined : counts[section]}
       open={sections[section].open}
-      height={sections[section].height}
+      stacked={stacked}
       onToggle={() => useNavStore.getState().toggleSection(rootPath, section)}
       onHide={() => useNavStore.getState().setHidden(section, true)}
       canHide={visibleCount > 1}
-      onResizeStart={onResizeStart}
-      onResizeBy={onResizeBy}
       {...extra}
     >
       {body(section)}
@@ -498,20 +463,12 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
   )
 
   const noDrag = { WebkitAppRegion: 'no-drag' } as React.CSSProperties
-  // Collapsed, Conversations keeps only its header (and Needs Input); the open sections below take the room.
-  const oneColumnChats: React.CSSProperties = conversationsOpen ? { flex: '1 1 0', minHeight: NAV_CHATS_MIN_HEIGHT } : { flex: '0 1 auto' }
-  const stackGrip = (section: NavSection): 'top' | 'none' => (openShown.indexOf(section) > 0 ? 'top' : 'none')
-
   let regions: React.ReactNode
-  if (layout === 'two' && chatsShown && shown.length > 0) {
+  if (twoColumns) {
     const [chatsWeight, stackWeight] = sizes.two.columns ?? DEFAULT_TWO_COLUMNS
     const columns = ['chats', 'stack'] as const
-    const columnDrag = (event: React.PointerEvent) => dragRegions(event, columns, 1, 'x', NAV_COLUMN_MIN, saveTwoColumns)
-    const columnNudge = (delta: number) => nudgeRegions(columns, 1, 'x', delta, NAV_COLUMN_MIN, saveTwoColumns)
-    const stackResize = (section: NavSection, event: React.PointerEvent) =>
-      dragRegions(event, openShown, openShown.indexOf(section), 'y', NAV_SECTION_HEIGHT.min, saveTwoStack)
-    const stackNudge = (section: NavSection, delta: number) =>
-      nudgeRegions(openShown, openShown.indexOf(section), 'y', delta, NAV_SECTION_HEIGHT.min, saveTwoStack)
+    const columnDrag = (event: React.PointerEvent) => dragRegions(event, columns, 1, NAV_COLUMN_MIN, saveTwoColumns)
+    const columnNudge = (delta: number) => nudgeRegions(columns, 1, delta, NAV_COLUMN_MIN, saveTwoColumns)
     regions = (
       <div data-nav-layout="two" className="flex min-h-0 flex-1 flex-row border-t border-strong">
         {chatsRegion({ flexGrow: chatsWeight, flexShrink: 1, flexBasis: 0, minWidth: NAV_COLUMN_MIN })}
@@ -520,13 +477,8 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
           columnDrag,
           columnNudge,
         )}
-        <div data-nav-region="stack" className="flex min-h-0 min-w-0 flex-col [&>section:first-child]:border-t-0" style={{ flexGrow: stackWeight, flexShrink: 1, flexBasis: 0, minWidth: NAV_COLUMN_MIN }}>
-          {shown.map(section => frame(section, {
-            grow: sizes.two.stack[section] ?? NAV_SECTION_HEIGHT.default,
-            grip: stackGrip(section),
-            onResizeStart: stackResize,
-            onResizeBy: stackNudge,
-          }))}
+        <div {...stackProps} data-testid="navigation-column" data-nav-region="stack" className="flex min-h-0 min-w-0 flex-col [&>section:first-child]:border-t-0" style={{ flexGrow: stackWeight, flexShrink: 1, flexBasis: 0, minWidth: NAV_COLUMN_MIN }}>
+          {shown.map(section => frame(section))}
         </div>
       </div>
     )
@@ -534,9 +486,9 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
     const sideFrame = { open: true, collapsible: false } as const
     const sideGrip = (section: NavSection) => sideRegions.indexOf(section) === 0 ? 'none' : 'left'
     const sideResize = (section: NavSection, event: React.PointerEvent) =>
-      dragRegions(event, sideRegions, sideRegions.indexOf(section), 'x', NAV_COLUMN_MIN, saveSide)
+      dragRegions(event, sideRegions, sideRegions.indexOf(section), NAV_COLUMN_MIN, saveSide)
     const sideNudge = (section: NavSection, delta: number) =>
-      nudgeRegions(sideRegions, sideRegions.indexOf(section), 'x', delta, NAV_COLUMN_MIN, saveSide)
+      nudgeRegions(sideRegions, sideRegions.indexOf(section), delta, NAV_COLUMN_MIN, saveSide)
     regions = (
       <div data-nav-layout="side" className="flex min-h-0 flex-1 flex-row border-t border-strong">
         {chatsShown && chatsRegion({ flexGrow: sizes.side.chats ?? DEFAULT_SIDE_WIDTH, flexShrink: 1, flexBasis: 0, minWidth: NAV_COLUMN_MIN })}
@@ -551,9 +503,9 @@ export function NavSidebar({ mode = 'docked' }: NavSidebarProps) {
     )
   } else {
     regions = (
-      <div ref={columnRef} data-nav-layout="one" className="flex min-h-0 flex-1 flex-col">
-        {chatsShown && chatsRegion(oneColumnChats)}
-        {shown.map(section => frame(section, chatsShown && conversationsOpen ? {} : { grow: sections[section].height ?? NAV_SECTION_HEIGHT.default, grip: stackGrip(section) }))}
+      <div {...stackProps} data-testid="navigation-column" data-nav-layout="one" className="flex min-h-0 flex-1 flex-col">
+        {chatsShown && chatsRegion(stacked ? {} : { flexGrow: 1, flexBasis: 0 })}
+        {shown.map(section => frame(section))}
       </div>
     )
   }
