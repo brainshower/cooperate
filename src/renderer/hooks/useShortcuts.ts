@@ -345,7 +345,7 @@ export function useShortcuts(windowCanvasStore?: StoreApi<CanvasStore>): void {
       if (!action) return
       if ((action === 'markdownPreview' || action === 'toggleOutline') && !documentActionTarget(action)) return
       if (action === 'workspaceConfiguration' && !useAppStore.getState().selectedWorkspaceId) return
-      if (action === 'tidyUp' || action === 'fitSection' || action === 'autoLayout') {
+      if (action === 'tidyUp' || action === 'fitToContents' || action === 'autoLayout') {
         if (
           terminalHasFocus ||
           isTextSurfaceFocused() ||
@@ -432,7 +432,6 @@ export function useShortcuts(windowCanvasStore?: StoreApi<CanvasStore>): void {
       e.preventDefault()
       e.stopPropagation()
 
-      if (action === 'fitToContents' && e.repeat) return
       runAction(action, windowCanvasStore).catch(() => { /* noop */ })
     }
 

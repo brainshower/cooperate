@@ -43,7 +43,10 @@ const state = { sections: [section], nodes: { book }, selection: ['book'] }
 test('pads new sections by 28/80 and fits by 24/68, including pinned members', () => {
   expect(paddedBounds([book], true)).toStrictEqual({ x: 22, y: 20, w: 356, h: 308 })
   expect(paddedBounds([{ ...book, isPinned: true }])).toStrictEqual({ x: 26, y: 32, w: 348, h: 292 })
-  expect(fitTarget(state)).toBe(section)
+  expect(fitTarget(state)).toBeUndefined()
+  expect(fitTarget({ ...state, selection: [], activeSectionId: section.id })).toBeUndefined()
+  expect(fitTarget({ ...state, zoomSectionId: section.id })).toBe(section)
+  expect(fitTarget({ ...state, zoomSectionId: section.id, sections: [{ ...section, memberNodeIds: [] }] })).toBeUndefined()
   expect(fitTarget({ ...state, selection: ['loose', 'book'] })).toBeUndefined()
 })
 test('a heading drag redirects the whole boundary past an obstacle and carries a pinned member with it', () => {
@@ -102,10 +105,11 @@ test('keeps each paper key and appearance stable across reordering and repeated 
  expect(restoreSections(reversed.reverse(),state.nodes)).toStrictEqual([section,extra])
 })
 
-test('T-U-014 a single selected member resolves all three siblings including the extreme pin',()=>{
+// Requirement: REQ-012. A shared section shall fit every member, including unselected pins.
+test('T-U-014 two selected members resolve all three siblings including the extreme pin',()=>{
  const nodes={book,left:{...book,id:'left',origin:{x:-600,y:200}},pin:{...book,id:'pin',origin:{x:500,y:-200},isPinned:true}}
  const s={...section,memberNodeIds:Object.keys(nodes)}
- expect(fitTarget({...state,nodes,sections:[s]})).toBe(s)
+ expect(fitTarget({...state,nodes,sections:[s],selection:['book','left']})).toBe(s)
  expect(paddedBounds(Object.values(nodes))).toStrictEqual({x:-624,y:-268,w:1448,h:692})
 })
 

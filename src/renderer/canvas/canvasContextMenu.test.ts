@@ -100,7 +100,7 @@ test.each(['darwin', 'linux'] as const)('T-U-27B.3.01 exposes creation, fit and 
     expect(keys).toMatchObject({
       'new-terminal': 'CmdOrCtrl+T', 'new-editor': 'CmdOrCtrl+Shift+E', 'new-browser': 'CmdOrCtrl+Shift+B',
       'new-cateAgent': 'CmdOrCtrl+Shift+A', 'new-canvas': 'CmdOrCtrl+Shift+N', 'zoom-to-fit': 'CmdOrCtrl+1',
-      'fit-section': platform === 'darwin' ? 'CmdOrCtrl+Shift+G' : 'Ctrl+Shift+G',
+      'fit-section': 'CmdOrCtrl+4',
     })
   } finally { vi.unstubAllGlobals() }
 })

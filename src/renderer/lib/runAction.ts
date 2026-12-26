@@ -431,8 +431,13 @@ export async function runAction(
       await zoomToPointer()
       break
     case 'fitToContents': {
-      const selection = canvasStore()?.selection
-      if (selection?.length !== 1) break
+      const api = resolvedCanvas()
+      if (!api) break
+      const { selection, zoomSectionId } = api.getState()
+      if (zoomSectionId || selection.length !== 1) {
+        fitSection(api)
+        break
+      }
       const nodeId = CSS.escape(selection[0])
       document.querySelector<HTMLButtonElement>(`[data-node-id="${nodeId}"] button[data-shortcut-action="fitToContents"]`)?.click()
       break
@@ -467,13 +472,9 @@ export async function runAction(
       canvasStore()?.panViewport('right')
       break
     case 'tidyUp':
-    case 'fitSection':
     case 'autoLayout': {
       const api = resolvedCanvas()
-      if (api) {
-        if (action === 'fitSection') fitSection(api)
-        else arrange(api, action === 'autoLayout' ? 'grid' : 'tidy')
-      }
+      if (api) arrange(api, action === 'autoLayout' ? 'grid' : 'tidy')
       break
     }
     case 'undo':

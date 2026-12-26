@@ -74,7 +74,7 @@ export interface CatePanel {
   /** The context changed: the item was renamed, archived or restored, or
    *  became read-only. Returns an unsubscribe function. */
   onContextChange(cb: (context: CatePanelContext) => void): () => void
-  /** Offer Fit to Contents using the guest viewport size in CSS pixels. Pass null to withdraw it. */
+  /** Offer Fit to contents using the guest viewport size in CSS pixels. Pass null to withdraw it. */
   setContentSize(size: { width: number; height: number } | null): void
   /** Offer View update in the panel footer for a change that would interrupt the current edit.
    *  A new offer replaces the old one. The returned function withdraws this offer. */
