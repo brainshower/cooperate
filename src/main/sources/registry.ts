@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { mkdirSync, readFileSync, statSync } from 'node:fs'
+import { mkdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
+import { storeReference, resolveReference } from '../../shared/workspaceReference'
 import { PROJECT_DIR } from '../../shared/brandFolders'
 import { observeSourcePath } from './folderObservation'
 import { quarantineCorruptFile } from '../quarantineCorruptFile'
@@ -62,12 +63,11 @@ function signature(file: string): string | undefined {
   }
 }
 
-const textOf = (entries: RegisteredSource[]) => JSON.stringify(entries, null, 2) + '\n'
 
 export class SourceRegistry {
   private readonly file: string
 
-  constructor(workspaceRoot: string) {
+  constructor(private readonly workspaceRoot: string) {
     this.file = join(workspaceRoot, PROJECT_DIR, 'sources', 'registry.json')
   }
 
@@ -94,6 +94,19 @@ export class SourceRegistry {
     // file is copied aside first, so nothing is lost, and the other entries are kept.
     const ids = new Set<string>()
     const entries = Array.isArray(parsed) ? parsed.filter((entry): entry is RegisteredSource => {
+      if (isObject(entry) && typeof entry.relativePath === 'string') {
+        if (isAbsolute(entry.relativePath) || /^[a-z]:|^\\/i.test(entry.relativePath)) return false
+        entry.path = resolveReference(this.workspaceRoot, entry.relativePath)
+        if (typeof entry.path !== 'string') return false
+        try {
+          const canonical = realpathSync(entry.path)
+          if (storeReference(realpathSync(this.workspaceRoot), canonical) === canonical) return false
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+        }
+        delete entry.relativePath
+        delete entry.bookmark
+      }
       if (!validEntry(entry) || ids.has(entry.id)) return false
       ids.add(entry.id)
       return true
@@ -108,7 +121,10 @@ export class SourceRegistry {
   }
 
   private save(entries: RegisteredSource[]) {
-    const text = textOf(entries)
+    const text = JSON.stringify(entries.map(entry => {
+      const relativePath = storeReference(this.workspaceRoot, entry.path)
+      return relativePath === entry.path ? entry : { ...entry, path: undefined, bookmark: undefined, relativePath }
+    }), null, 2) + '\n'
     const kept = loaded.get(this.file)
     if (kept && kept.text === text && kept.signature === signature(this.file)) return
     const dir = dirname(this.file)

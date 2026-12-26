@@ -8,6 +8,7 @@ import { withFileAccess, type WorkspaceFileAccess } from '../../main/runtime/wit
 // Catalog fetch/cache/update behavior lives in skillsCatalog.ts.
 // =============================================================================
 
+import { resolveReference, storeReference } from '../../shared/workspaceReference'
 import { parseLocator, formatLocator } from '../../shared/runtimeLocator'
 import { runtimes } from '../../main/runtime/runtimeManager'
 import { hostJoin } from '../../agent/main/codingDir'
@@ -53,7 +54,9 @@ async function readManifestData(runtime: Runtime, runtimeId: string, hostCwd: st
       // next manifest write persists the pruned list, so this self-heals.
       // Only the tracking row goes; files already on disk are left alone.
       skills: Array.isArray(parsed.skills)
-        ? parsed.skills.filter((s) => isKnownSkillTarget(s?.targetId))
+        ? parsed.skills.filter((s) => isKnownSkillTarget(s?.targetId)).map(s => ({
+          ...s, path: resolveReference(formatLocator({ runtimeId, path: hostCwd }), s.path) ?? '',
+        }))
         : [],
       seeded: Array.isArray(parsed.seeded) ? parsed.seeded.filter((s) => typeof s === 'string') : [],
     }
@@ -70,7 +73,9 @@ async function writeManifest(runtime: Runtime, runtimeId: string, hostCwd: strin
   await runtime.file.mkdir(hostJoin(runtimeId, hostCwd, PROJECT_DIR))
   // Omit an empty seeded list so pre-seeding manifests round-trip unchanged.
   const out: SkillsManifest = manifest.seeded?.length ? manifest : { skills: manifest.skills }
-  await runtime.file.writeFile(manifestPath(runtimeId, hostCwd), `${JSON.stringify(out, null, 2)}\n`)
+  await runtime.file.writeFile(manifestPath(runtimeId, hostCwd), `${JSON.stringify({
+    ...out, skills: out.skills.map(s => ({ ...s, path: storeReference(formatLocator({ runtimeId, path: hostCwd }), s.path) })),
+  }, null, 2)}\n`)
 }
 
 /** Seed markers for this workspace (see SkillsManifest.seeded). */

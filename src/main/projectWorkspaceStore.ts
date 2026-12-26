@@ -1,3 +1,5 @@
+import { isValidWorkspace, checkFormat, readOptional, previewLegacyLayout } from './workspaceFormat'
+import { storeReference, resolveReference } from '../shared/workspaceReference'
 import { BRAND } from '../shared/brand'
 import { ipcMain } from 'electron'
 import fs from 'fs/promises'
@@ -237,32 +239,25 @@ async function readWorkspaceWithFallback(filePath: string): Promise<ProjectWorks
   return primary
 }
 
-function isValidWorkspace(data: unknown): data is ProjectWorkspaceFile {
-  if (!isPlainObject(data)) return false
-  // workspace.json carries the shareable name/color; session.json does not —
-  // that's what tells the two version-1 files apart.
-  if (data.version !== 1 || typeof data.name !== 'string' || typeof data.color !== 'string') return false
-  // workspace.json is committable and hand-editable, so also check the container
-  // shapes the restore code dereferences. A structurally broken file degrades to
-  // the .bak tier instead of flowing malformed entries into the renderer (or
-  // crashing workspaceNodeCount on e.g. a null canvases entry).
-  if (data.dockState !== undefined) {
-    if (!isPlainObject(data.dockState) || !isPlainObject(data.dockState.zones)) return false
-  }
-  if (data.panels !== undefined) {
-    if (!isPlainObject(data.panels)) return false
-    for (const ref of Object.values(data.panels)) {
-      if (!isPlainObject(ref) || typeof ref.type !== 'string') return false
+// Session consumers include the windowless server and worktree listeners.
+// Convert on the disk boundary so neither consumer needs the renderer.
+function sessionPaths(root: string, session: ProjectSessionFile, mode: 'save' | 'load'): ProjectSessionFile {
+  const convert = mode === 'save' ? storeReference : resolveReference
+  const panels = Object.fromEntries(Object.entries(session.panels).map(([id, panel]) => {
+    const copy = { ...panel }
+    if (panel.workingDirectory) copy.workingDirectory = convert(root, panel.workingDirectory)
+    if (panel.agentSession?.cwd) {
+      const cwd = convert(root, panel.agentSession.cwd)
+      copy.agentSession = cwd ? { ...panel.agentSession, cwd } : undefined
     }
-  }
-  if (data.canvases !== undefined) {
-    if (!isPlainObject(data.canvases)) return false
-    for (const canvas of Object.values(data.canvases)) {
-      if (!isPlainObject(canvas)) return false
-      if (canvas.canvasNodes !== undefined && !isPlainObject(canvas.canvasNodes)) return false
-    }
-  }
-  return true
+    return [id, copy]
+  }))
+  const worktrees = session.worktrees?.flatMap(tree => {
+    if (typeof tree?.path !== 'string') return []
+    const path = convert(root, tree.path)
+    return path ? [{ ...tree, path }] : []
+  })
+  return { ...session, panels, ...(worktrees ? { worktrees } : {}) }
 }
 
 function isValidSession(data: unknown): data is ProjectSessionFile {
@@ -318,7 +313,7 @@ export async function saveProjectStateLocal(
       fs.readFile(sessionPath(rootPath), 'utf-8').catch(() => null),
     ])
     const wsJson = JSON.stringify(carryUnknownWorkspaceFields(workspace, parseExisting(wsOnDisk)), null, 2)
-    const sessJson = JSON.stringify(carryUnknownSessionFields(session, parseExisting(sessOnDisk)), null, 2)
+    const sessJson = JSON.stringify(carryUnknownSessionFields(sessionPaths(rootPath, session, 'save'), parseExisting(sessOnDisk)), null, 2)
     // session.json is machine-local and never hand-edited, so always write it.
     const writes: Promise<void>[] = [atomicWriteWithBak(sessionPath(rootPath), sessJson)]
     if (opts.layoutHeld) {
@@ -352,7 +347,9 @@ export async function loadProjectState(rootPath: string): Promise<{
   workspace: ProjectWorkspaceFile
   session: ProjectSessionFile | null
 } | null> {
-  const ws = await readWorkspaceWithFallback(workspacePath(rootPath))
+  const local = { readFile: (file: string) => fs.readFile(file, 'utf8') }
+  const format = checkFormat(await readOptional(local, path.join(cateDir(rootPath), 'format.json')))
+  let ws = await readWorkspaceWithFallback(workspacePath(rootPath))
   if (!ws || !isValidWorkspace(ws)) return null
   // Track the on-disk content so a later autosave can tell our own writes apart
   // from an external edit. Hash the raw file (not a re-serialization) so the
@@ -361,7 +358,13 @@ export async function loadProjectState(rootPath: string): Promise<{
     .readFile(workspacePath(rootPath), 'utf-8')
     .then((raw) => rememberWorkspaceContent(rootPath, raw))
     .catch(() => {})
-  const sess = await tryReadWithFallback<ProjectSessionFile>(sessionPath(rootPath), isValidSession)
+  let sess = await tryReadWithFallback<ProjectSessionFile>(sessionPath(rootPath), isValidSession)
+  if (sess && (!format || format.formatVersion === 1)) {
+    const chats = await readOptional(local, path.join(cateDir(rootPath), 'chats.json'))
+    const preview = await previewLegacyLayout(rootPath, ws, sess, chats)
+    ws = preview.workspace
+    sess = preview.session
+  }
   // Sweep any orphaned tmp files a crashed write may have left behind.
   await Promise.all([
     cleanOrphanedTmpFiles(workspacePath(rootPath)),
@@ -369,7 +372,7 @@ export async function loadProjectState(rootPath: string): Promise<{
   ])
   return {
     workspace: ws,
-    session: sess,
+    session: sess && sessionPaths(rootPath, sess, 'load'),
   }
 }
 
@@ -384,7 +387,7 @@ export function saveProjectStateSync(): void {
       const readOnDisk = (file: string): string | null => {
         try { return fsSync.readFileSync(file, 'utf-8') } catch { return null }
       }
-      session = JSON.stringify(carryUnknownSessionFields(JSON.parse(session) as ProjectSessionFile, parseExisting(readOnDisk(sessionPath(rootPath)))), null, 2)
+      session = JSON.stringify(carryUnknownSessionFields(sessionPaths(rootPath, JSON.parse(session) as ProjectSessionFile, 'save'), parseExisting(readOnDisk(sessionPath(rootPath)))), null, 2)
       atomicWriteWithBakSync(sessionPath(rootPath), session)
       if (workspaceEditedExternallySync(rootPath)) {
         log.info('Skipping workspace.json sync overwrite for %s — edited externally', cateDir(rootPath))
@@ -449,12 +452,12 @@ export async function updateSessionFromModel(
   await enqueueSave(rootPath, async () => {
     if (!(await fs.stat(rootPath).catch(() => null))?.isDirectory()) return
     const current = await tryReadWithFallback<ProjectSessionFile>(sessionPath(rootPath), isValidSession)
-    const next = change(current ?? { version: 1, panels: {} })
+    const next = change(current ? sessionPaths(rootPath, current, 'load') : { version: 1, panels: {} })
     if (!next) return
     await fs.mkdir(cateDir(rootPath), { recursive: true })
     await ensureCateGitignore(cateDir(rootPath))
     const sessOnDisk = await fs.readFile(sessionPath(rootPath), 'utf-8').catch(() => null)
-    const sessJson = JSON.stringify(carryUnknownSessionFields(next, parseExisting(sessOnDisk)), null, 2)
+    const sessJson = JSON.stringify(carryUnknownSessionFields(sessionPaths(rootPath, next, 'save'), parseExisting(sessOnDisk)), null, 2)
     await atomicWriteWithBak(sessionPath(rootPath), sessJson)
     tellSessionWorktrees(rootPath, next)
     const saved = lastSavedProjectStates.get(rootPath)
@@ -518,7 +521,7 @@ async function saveProjectStateRemote(
     }
   }
 
-  // Write-once .gitignore so committable workspace.json is the only shared file.
+  // Leave the workspace owner’s Git policy in place.
   await runtime.file
     .stat(gitignoreFile)
     .catch(() => runtime.file.writeFile(gitignoreFile, CATE_GITIGNORE_CONTENT))
@@ -530,7 +533,7 @@ async function saveProjectStateRemote(
   ])
   await Promise.all([
     runtime.file.writeFile(workspaceFile, JSON.stringify(carryUnknownWorkspaceFields(workspace, parseExisting(wsOnServer)), null, 2)),
-    runtime.file.writeFile(sessionFile, JSON.stringify(carryUnknownSessionFields(session, parseExisting(sessOnServer)), null, 2)),
+    runtime.file.writeFile(sessionFile, JSON.stringify(carryUnknownSessionFields(sessionPaths(rootPath, session, 'save'), parseExisting(sessOnServer)), null, 2)),
   ])
   log.debug('Remote project state saved to %s', rootPath)
 }
@@ -560,7 +563,7 @@ async function loadProjectStateRemote(rootPath: string): Promise<{
       /* malformed session.json — fall back to no session */
     }
   }
-  return { workspace: ws, session: sess }
+  return { workspace: ws, session: sess && sessionPaths(rootPath, sess, 'load') }
 }
 
 export function registerProjectStateHandlers(): void {

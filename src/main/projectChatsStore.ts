@@ -15,6 +15,7 @@ import { t } from '../shared/i18n'
 import { deleteTimeline, loadTimeline, subscribeTimelines } from './chatTimeline'
 import { PROJECT_CHAT_ARCHIVE, PROJECT_CHAT_READS, PROJECT_TIMELINE_CHANGED, PROJECT_TIMELINE_LOAD, PROJECT_CHATS_LOAD, PROJECT_CHATS_SAVE, PROJECT_CHATS_WATCHED_GET, PROJECT_CHATS_WATCHED_SET } from '../shared/ipc-channels'
 import type { CateAgentModelRef, Chat, ConnectionMethod, ProjectChatsFile, VoiceChatRecord, WorkerIdentity } from '../shared/types'
+import { resolveReference, storeReference } from '../shared/workspaceReference'
 import { carryUnknownFields, listById, parseExisting, sameField, struct, type StructShape } from './carryUnknownFields'
 import { isPlainObject } from './jsonUtils'
 import { cutChatMetadata } from '../shared/chatHistory'
@@ -209,6 +210,26 @@ function normalizeWatched(parsed: unknown, chats: Chat[]): string | undefined {
 }
 
 /** Coerce a parsed chats file into a clean Chat[] (shared local/remote). */
+function restoredChats(root: string, parsed: unknown): Chat[] {
+  return normalizeChatsFile(parsed).map(chat => chatReferences(chat, root, 'load'))
+}
+
+function chatReferences(chat: Chat, root: string, mode: 'save' | 'load'): Chat {
+  const convert = mode === 'save' ? storeReference : resolveReference
+  const result = { ...chat }
+  if (chat.sessionFile) result.sessionFile = convert(root, chat.sessionFile)
+  if (chat.quickSubject?.kind === 'file') {
+    // A joined screen can supply a plain relative subject ID. Keep its
+    // identity distinct from a path that must expand back to a locator.
+    const original = chat.quickSubject.id
+    if (mode === 'load' && !original.startsWith('./')) return result
+    let id = convert(root, mode === 'load' ? original.slice(2) : original)
+    if (mode === 'save' && id !== original) id = './' + id
+    result.quickSubject = id ? { ...chat.quickSubject, id } : undefined
+  }
+  return result
+}
+
 function normalizeChatsFile(parsed: unknown): Chat[] {
   const o = parsed as Partial<ProjectChatsFile> | null
   if (!o || !Array.isArray(o.chats)) return []
@@ -246,7 +267,7 @@ async function loadChatsRemote(rootPath: string): Promise<Chat[]> {
   if (!raw) { readRemoteRoots.add(rootPath); return [] }
   try {
     const parsed = JSON.parse(raw)
-    const chats = normalizeChatsFile(parsed)
+    const chats = restoredChats(rootPath, parsed)
     if (!pendingWatch.has(rootPath)) watchedByRoot.set(rootPath, normalizeWatched(parsed, chats))
     readRemoteRoots.add(rootPath)
     return chats
@@ -289,7 +310,8 @@ async function saveChatList(rootPath: string, chats: Chat[]): Promise<void> {
 function chatsFile(rootPath: string, chats: Chat[], lastWritten: string | null): ProjectChatsFile {
   const existing = parseExisting(lastWritten)
   const watched = pendingWatch.has(rootPath) ? watchedByRoot.get(rootPath) : normalizeWatched(existing, chats)
-  const file: ProjectChatsFile = { version: 1, chats, ...(watched && chats.some(chat => chat.id === watched) ? { watchedChatId: watched } : {}) }
+  const stored = chats.map(chat => chatReferences(chat, rootPath, 'save'))
+  const file: ProjectChatsFile = { version: 1, chats: stored, ...(watched && chats.some(chat => chat.id === watched) ? { watchedChatId: watched } : {}) }
   // The renderer's chats hold unknown fields from an earlier load; the file's are newer.
   return carryUnknownFields(file, existing, CHATS_FILE_SHAPE, { fileWins: true })
 }
@@ -326,7 +348,7 @@ export async function loadChats(rootPath: string, deriveInterrupted = true): Pro
     log.warn('[projectChatsStore] corrupt %s%s; starting empty', file, backup ? `, backed up to ${backup}` : '')
     return []
   }
-  const chats = await withLastMessageAt(normalizeChatsFile(parsed), runtime.file)
+  const chats = await withLastMessageAt(restoredChats(rootPath, parsed), runtime.file)
   if (!pendingWatch.has(rootPath)) watchedByRoot.set(rootPath, normalizeWatched(parsed, chats))
   return deriveInterrupted && interruptedDeriver ? interruptedDeriver(rootPath, chats) : chats
 }

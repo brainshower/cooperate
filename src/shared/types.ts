@@ -1935,6 +1935,8 @@ export interface ProjectWorkspaceFile {
 export type BrowserRunsOn = 'server' | 'device'
 
 export interface ProjectPanelRef {
+  /** Terminal preference inside this workspace, relative to its root. */
+  workingDirectory?: string
   /** Saved `titleIsDefault` marker of the panel. */
   titleIsDefault?: boolean
   questionSlideoutWidth?: number
@@ -2012,7 +2014,7 @@ export interface ProjectSessionFile {
   /** Git worktree registry (id/path/branch/color/label). Machine-local because
    *  the checkouts under `.cooperate/worktrees` are gitignored and personal — kept
    *  here (not in committed workspace.json) so colors/labels survive a restart.
-   *  Paths are absolute, matching `ProjectSessionPanel.workingDirectory`. */
+   *  Paths inside the workspace are relative on disk and absolute in memory. */
   worktrees?: WorktreeMeta[]
   /** Resolved runtime connection for THIS workspace on THIS machine. Machine-
    *  local on purpose — a server/wsl choice is the opener's, not the repo's, so

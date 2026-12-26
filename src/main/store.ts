@@ -493,6 +493,7 @@ export function registerHandlers(): void {
 
   ipcMain.handle(PROJECT_TRUST_SET, async (_event, locator: string, trusted: boolean) => {
     setProjectTrusted(locator, trusted)
+    if (trusted) await (await import('./workspaceManager')).resumeWorkspaceAfterTrust(locator)
     return getTrustedProjects()
   })
 

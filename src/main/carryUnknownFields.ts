@@ -215,6 +215,7 @@ const PANEL_SEARCH = struct<PanelSearchState>(
 
 const PANEL_REF = struct<ProjectPanelRef>(
   {
+    workingDirectory: true,
     titleIsDefault: true, questionSlideoutWidth: true, reviewSlideoutWidth: true, boardId: true,
     mapId: true, artifactId: true, type: true, title: true, name: true, owner: true,
     creatorActorId: true, requestedActorName: true, filePath: true, tabs: true, activeTabId: true,

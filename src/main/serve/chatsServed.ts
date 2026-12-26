@@ -276,7 +276,7 @@ export interface ServedDeps {
 export interface ServedTrust {
   isTrusted(rootPath: string): boolean
   /** The person trusted the folder from a screen: saved here, as from this app's own window. */
-  trust(rootPath: string): void
+  trust(rootPath: string): void | Promise<void>
 }
 
 /** How long a screen not in control waits for a chat it shows to start elsewhere. */
@@ -415,7 +415,7 @@ export function createScreenServices(screen: JoinedScreen & { requestedFolder?: 
   async function trustService(trust: ServedTrust, method: string): Promise<boolean> {
     const { rootPath } = await here()
     if (method === 'get') return trust.isTrusted(rootPath)
-    if (method === 'trust') { trust.trust(rootPath); return true }
+    if (method === 'trust') { await trust.trust(rootPath); return true }
     throw new ServeRefusal('unknown', englishT('main:runtimeRpc.unknownMethod', { method: `trust.${method}` }))
   }
 

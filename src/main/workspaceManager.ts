@@ -46,6 +46,7 @@ import { seedCateCliSkill } from '../skills/main/seedWorkspaceCliSkill'
 import type { RuntimeConnection } from '../shared/types'
 import { defaultWorkspaceName } from '../shared/defaultTitles'
 import { notifyWorkspaceClosed } from './workspaceClosed'
+import { upgradeOnOpen } from './workspaceUpgrade'
 import { setProjectTrusted } from './workspaceStateStore'
 import { traceWorkspaceWindow } from './workspaceWindowTrace'
 import { makeWorkspaceFolder } from './serve/serverFolders'
@@ -84,7 +85,11 @@ function tellLocalWorkspaceOpened(workspace: WorkspaceInfo): void {
  * before (the orchestrator's interim ruling on Gaps GAP-024, pending Matt).
  */
 async function writeWorkspaceFolder(root: string, name: string): Promise<WorkspaceMutationError | null> {
-  const made = await makeWorkspaceFolder(root, name)
+  let made
+  try { made = await makeWorkspaceFolder(root, name) }
+  catch (error) {
+    return { code: 'ROOT_REGISTRATION_FAILED', message: t('main:errors.workspaceRootRegistrationFailed', { reason: String(error) }) }
+  }
   if (made.ok) return null
   if (made.reason === 'cant-write' && (await fs.stat(path.join(root, PROJECT_DIR)).catch(() => null))?.isDirectory()) {
     log.info('workspaceManager: %s can\'t be written; its workspace opens as it is', root)
@@ -206,9 +211,9 @@ function rootInUse(rootPath: string, exceptId?: string): boolean {
 
 /** Claim the lock for a root; if a live instance already owns it, warn that
  *  layout changes here won't be saved (autosave is suppressed for it). */
-function claimProjectLock(rootPath: string, name?: string): void {
-  if (!rootPath) return
-  if (acquireProjectLock(rootPath)) return
+function claimProjectLock(rootPath: string, name?: string): boolean {
+  if (!rootPath) return false
+  if (acquireProjectLock(rootPath)) return true
   void dialog.showMessageBox({
     type: 'warning',
     message: t('main:projectLock.message'),
@@ -216,6 +221,7 @@ function claimProjectLock(rootPath: string, name?: string): void {
     buttons: [t('main:projectLock.ok')],
     noLink: true,
   })
+  return false
 }
 
 /** Drop the project lock once no remaining workspace here uses that root. */
@@ -254,6 +260,8 @@ function replayAllowedRoots(runtimeId: string, runtime: ReturnType<typeof runtim
     const locator = parseLocator(workspace.rootPath)
     if (!locator.path || locator.runtimeId !== runtimeId) continue
     runtime.addAllowedRoot(locator.path, workspace.id).then(async () => {
+      if (workspaces.get(workspace.id)?.rootPath !== workspace.rootPath) return
+      if (await upgradeOnOpen(workspace.rootPath, workspace.id) === 'deferred') return
       await attachWorkspaceConfig(workspace.id, workspace.rootPath)
       await seedCateCliSkill(workspace.rootPath, { scopeId: workspace.id })
     }).catch(() => {
@@ -300,6 +308,18 @@ async function loadWorkspaceBoards(info: WorkspaceInfo): Promise<void> {
   await loadWorkspaceData(info)
 }
 
+// Trust may first be granted by a joining screen, after the server has
+// registered the folder. Resume the same startup sequence on its owner.
+export async function resumeWorkspaceAfterTrust(root: string): Promise<void> {
+  const info = workspaceUsingRoot(root)
+  if (!info) return
+  if (isLocalLocator(root) && projectLockHeldElsewhere(root)) return
+  if (await upgradeOnOpen(root, info.id, mainWorkspaceOwner(info.id)) === 'deferred') return
+  if (workspaces.get(info.id)?.rootPath !== root) return
+  await loadWorkspaceBoards(info)
+  void seedCateCliSkill(root, { scopeId: info.id })
+}
+
 async function loadWorkspaceData(info: WorkspaceInfo): Promise<void> {
   if (!info.rootPath) return
   void attachedChatLifecycle?.load(info.rootPath).catch(error => log.warn('Could not clean up attached chat transcripts: %O', error))
@@ -323,7 +343,11 @@ function waitForServer(info: WorkspaceInfo): boolean {
     if (id !== runtimeId) return
     stop()
     const current = workspaces.get(info.id)
-    if (current?.rootPath === info.rootPath) void loadWorkspaceData(current)
+    if (current?.rootPath === info.rootPath) {
+      void upgradeOnOpen(current.rootPath, current.id).then(status => {
+        if (status !== 'deferred' && workspaces.get(current.id)?.rootPath === current.rootPath) return loadWorkspaceData(current)
+      }).catch(error => log.error('Could not prepare reconnected workspace', error))
+    }
   })
   return true
 }
@@ -390,14 +414,22 @@ async function createWorkspace(
     rootPath: trustedRoot,
     ...(connection ? { connection } : {}),
   }
+  let deferred = false
   workspaces.set(info.id, info)
   recordWorkspaceOpen(info)
   if (info.rootPath) {
     if (!remote) addAllowedRoot(info.rootPath, info.id)
     try {
       await forwardAllowedRoot(info.rootPath, 'add', info.id)
+      if (remote || claimProjectLock(info.rootPath, info.name)) {
+        deferred = await upgradeOnOpen(info.rootPath, info.id, windowId) === 'deferred'
+      }
     } catch (err) {
-      if (!remote) removeAllowedRoot(info.rootPath, info.id)
+      if (!remote) {
+        releaseProjectLock(info.rootPath)
+        removeAllowedRoot(info.rootPath, info.id)
+      }
+      removeAllowedRootBestEffort(info.rootPath, info.id)
       workspaces.delete(info.id)
       if (claimWindowId !== undefined) releaseMainWorkspace(info.id)
       return {
@@ -405,20 +437,19 @@ async function createWorkspace(
         error: { code: 'ROOT_REGISTRATION_FAILED', message: t('main:errors.workspaceRootRegistrationFailed', { reason: err instanceof Error ? err.message : String(err) }) },
       }
     }
-    if (!remote) claimProjectLock(info.rootPath, info.name)
   }
   log.info('Workspace created: %s (%s%s)', info.id, info.rootPath || 'no root', remote ? ', remote' : '')
-  await loadWorkspaceBoards(info)
+  if (!deferred) await loadWorkspaceBoards(info)
   // Seed the bundled cate-cli skill for the agents used in this workspace (same install
   // path as the skills modal). It runs after the workspace's configuration is read, so a
   // remote folder's "teach the cate command" choice applies instead of the defaults.
   // Best effort, never blocks open.
-  if (info.rootPath) void seedCateCliSkill(info.rootPath, { scopeId: info.id })
+  if (!deferred && info.rootPath) void seedCateCliSkill(info.rootPath, { scopeId: info.id })
   if (info.rootPath && !remote) tellLocalWorkspaceOpened(info)
   return { ok: true, workspace: info }
 }
 
-async function updateWorkspace(id: string, changes: Partial<Omit<WorkspaceInfo, 'id'>>): Promise<WorkspaceMutationResult> {
+async function updateWorkspace(id: string, changes: Partial<Omit<WorkspaceInfo, 'id'>>, windowId?: number): Promise<WorkspaceMutationResult> {
   if (!isValidWorkspaceId(id)) {
     log.warn('workspaceManager: updateWorkspace called with invalid id: %s', id)
     return {
@@ -441,10 +472,13 @@ async function updateWorkspace(id: string, changes: Partial<Omit<WorkspaceInfo, 
   }
 
   let nextRootPath = existing.rootPath
+  const existingLocal = !!existing.rootPath && isLocalLocator(existing.rootPath)
+  let nextLocal = existingLocal
   if (typeof changes.rootPath === 'string') {
+    nextLocal = !!changes.rootPath && isLocalLocator(changes.rootPath)
     if (!changes.rootPath) {
       nextRootPath = ''
-    } else if (!isLocalLocator(changes.rootPath)) {
+    } else if (!nextLocal) {
       // Remote/WSL locator — trusted as-is; the daemon validates its own fs.
       nextRootPath = changes.rootPath
     } else {
@@ -483,20 +517,26 @@ async function updateWorkspace(id: string, changes: Partial<Omit<WorkspaceInfo, 
   }
 
   const rootChanged = existing.rootPath !== nextRootPath
-  const existingLocal = !!existing.rootPath && isLocalLocator(existing.rootPath)
-  const nextLocal = !!nextRootPath && isLocalLocator(nextRootPath)
   // A workspace given a folder of this computer is made there now (REQ-010 AC2, AC6).
   if (rootChanged && nextLocal) {
     const failed = await writeWorkspaceFolder(nextRootPath, changes.name ?? existing.name)
     if (failed) return { ok: false, error: failed }
   }
+  let deferred = false
   const updated = { ...existing, ...changes, rootPath: nextRootPath }
   if (updated.rootPath && rootChanged) {
     if (nextLocal) addAllowedRoot(updated.rootPath, id)
     try {
       await forwardAllowedRoot(updated.rootPath, 'add', id)
+      if (!nextLocal || claimProjectLock(updated.rootPath, updated.name)) {
+        deferred = await upgradeOnOpen(updated.rootPath, id, windowId) === 'deferred'
+      }
     } catch (err) {
-      if (nextLocal) removeAllowedRoot(updated.rootPath, id)
+      if (nextLocal) {
+        releaseProjectLock(updated.rootPath)
+        removeAllowedRoot(updated.rootPath, id)
+      }
+      removeAllowedRootBestEffort(updated.rootPath, id)
       return {
         ok: false,
         error: { code: 'ROOT_REGISTRATION_FAILED', message: t('main:errors.workspaceRootRegistrationFailed', { reason: err instanceof Error ? err.message : String(err) }) },
@@ -505,7 +545,10 @@ async function updateWorkspace(id: string, changes: Partial<Omit<WorkspaceInfo, 
   }
   if (existing.rootPath && rootChanged && await attachedChatLifecycle?.close(id) === false) {
     if (updated.rootPath) {
-      if (nextLocal) removeAllowedRoot(updated.rootPath, id)
+      if (nextLocal) {
+        releaseProjectLock(updated.rootPath)
+        removeAllowedRoot(updated.rootPath, id)
+      }
       removeAllowedRootBestEffort(updated.rootPath, id)
     }
     return { ok: false, error: { code: 'ATTACHED_CHAT_BUSY', message: t('canvas:attachedChat.closeBusy') } }
@@ -520,13 +563,12 @@ async function updateWorkspace(id: string, changes: Partial<Omit<WorkspaceInfo, 
     await boardLifecycle?.close(id)
     await artifactLifecycle?.close(id)
     await extensionDataLifecycle?.close(id)
-    await loadWorkspaceBoards(updated)
+    if (!deferred) await loadWorkspaceBoards(updated)
     // Release the lock on the old root (local only) and claim the new one.
     if (existingLocal) dropProjectLock(existing.rootPath, id)
-    if (nextLocal) claimProjectLock(updated.rootPath, updated.name)
     // A workspace first gets its folder through here (local folder pick, remote
     // attach) — seed exactly like createWorkspace. Best effort, never blocks.
-    if (updated.rootPath) void seedCateCliSkill(updated.rootPath, { scopeId: updated.id })
+    if (!deferred && updated.rootPath) void seedCateCliSkill(updated.rootPath, { scopeId: updated.id })
     if (nextLocal) tellLocalWorkspaceOpened(updated)
     if (updated.rootPath) tellWorkspaceFolderGiven(updated)
   }
@@ -747,7 +789,7 @@ export function registerWorkspaceHandlers(): void {
         if (changes.rootPath !== undefined && existing && win && getWindowType(win.id) === 'main' && owner !== undefined && owner !== win.id) {
           return Promise.resolve({ ok: false, error: duplicateWorkspace(existing) } as const)
         }
-        return updateWorkspace(id, changes).then(updated => {
+        return updateWorkspace(id, changes, win?.id).then(updated => {
           if (updated.ok && existing?.rootPath && updated.workspace.rootPath !== existing.rootPath) {
             workspaceRootLeft?.(existing.rootPath)
           }

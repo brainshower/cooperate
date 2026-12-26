@@ -147,6 +147,7 @@ import {
   PROJECT_CHATS_SAVE,
   PROJECT_CHATS_WATCHED_GET,
   PROJECT_CHATS_WATCHED_SET,
+  WORKSPACE_UPGRADED,
   WORKSPACE_EXTERNAL_EDIT,
   WORKSPACE_EXTERNAL_EDIT_DISMISS,
   LIVE_LAYOUT_APPLY,
@@ -1461,6 +1462,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   /** Subscribe to workspace.json external-edit state. Fires whenever a project's
    *  on-disk workspace file diverges from what Cate last wrote (edited
    *  externally) or comes back in sync after a reload. */
+  onWorkspaceUpgraded(callback: (payload: { version: number; unresolved: number; recovery?: string }) => void): () => void {
+    return createIpcListener(WORKSPACE_UPGRADED, callback)
+  },
   onWorkspaceExternalEdit(callback: (payload: { rootPath: string }) => void): () => void {
     return createIpcListener(WORKSPACE_EXTERNAL_EDIT, callback)
   },

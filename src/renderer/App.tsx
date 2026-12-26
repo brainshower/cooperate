@@ -69,6 +69,7 @@ import { BrandWordmark } from './ui/BrandLogo'
 import { panelRowLabel } from './lib/panelTitle'
 import { SearchOverlayHost } from './workspaceSearch/SearchOverlayHost'
 import { ContextReadoutHost } from './context/ContextReadoutHost'
+import { showTransientNotice } from './ui/transientNoticeStore'
 import { TransientNoticeHost } from './ui/TransientNotice'
 import { UpgradeFailedNoticeHost } from './extensions/UpgradeFailedNotice'
 import { UnsentChangesHost } from './artifacts/UnsentChangesDialog'
@@ -208,6 +209,12 @@ function MainApp() {
   // A workspace whose layout a model holds (Always-On Server REQ-019): changes
   // made on another screen show here as they happen, with no reload prompt.
   useEffect(() => installLiveLayout(), [])
+
+  useEffect(() => window.electronAPI.onWorkspaceUpgraded?.(({ version, recovery, unresolved }) => {
+    const lead = unresolved ? t('main:workspaceFormat.unresolved', { version, unresolved }) : t('main:workspaceFormat.upgraded', { version })
+    const what = recovery ? t('main:workspaceFormat.backup', { recovery }) : undefined
+    showTransientNotice({ state: unresolved ? 'warning' : 'success', lead, what, text: what ? [lead, what].join(' · ') : lead, holdMs: 6000 })
+  }), [])
 
   // When the active workspace's workspace.json is detected to have changed on
   // disk (edited externally while Cate was running), prompt to reload the
