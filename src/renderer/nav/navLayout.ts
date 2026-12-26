@@ -1,8 +1,3 @@
-// Sizing for the sidebar's column of regions: the chat list first, then each
-// open section's body. Sizes are measured once, before any change, and the new
-// sizes are applied together; resizing one region at a time made the layout
-// reflow mid-drag and collapse the others.
-
 /** Move the divider above region `divider` (1-based into `measured`) by
  *  `delta` px (positive is down). Only the two regions beside it change, and
  *  neither goes below its minimum. */
@@ -17,4 +12,17 @@ export function resizeAtDivider(measured: readonly number[], divider: number, de
   sizes[above] += d
   sizes[below] -= d
   return sizes
+}
+
+export function stackInsets(heights: readonly number[], available: number): { top: number; bottom: number }[] {
+  let bottom = heights.reduce((sum, height) => sum + height, 0)
+  // Leave at least one file row between pinned headers.
+  if (bottom + 28 > available) return []
+  let top = 0
+  return heights.map(height => {
+    bottom -= height
+    const inset = { top, bottom }
+    top += height
+    return inset
+  })
 }

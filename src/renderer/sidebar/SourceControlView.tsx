@@ -962,7 +962,7 @@ const RepoSourceControl: React.FC<RepoSourceControlProps> = ({ rootPath, nested 
 
       {/* File sections — the standalone panel scrolls here; nested repos flow
           into the wrapper's shared scroll container instead. */}
-      <div ref={filesRef} data-nav-rows className={nested ? '' : 'flex-1 min-h-0 overflow-y-auto'}>
+      <div ref={filesRef} data-changes-list data-nav-rows className={nested ? '' : 'flex-1 min-h-0 overflow-y-auto'}>
         {/* Staged Changes */}
         <Section
           title={t('workspace:sourceControl.sections.staged')}
@@ -1145,7 +1145,7 @@ export const SourceControlView: React.FC<SourceControlViewProps> = ({ rootPath }
         title={t('workspace:sourceControl.title')}
         subtitle={<span className="text-muted">{t('workspace:sourceControl.repositories', { count: repos.length })}</span>}
       />
-      <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-subtle">
+      <div data-changes-list className="flex-1 min-h-0 overflow-y-auto divide-y divide-subtle">
         {repos.map((repo) => (
           <RepoSourceControl key={repo} rootPath={repo} nested />
         ))}
