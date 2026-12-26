@@ -1,5 +1,6 @@
 {
   "startCard": {
+    "reopenCanvas": "Reopen {{name}}",
     "title": "Start here",
     "help": "Help",
     "newAgent": "New agent chat",
@@ -302,7 +303,7 @@
     "voiceContinue": "Voice: continue conversation AI speak talk mic microphone",
     "dictate": "Dictation AI voice speak talk mic microphone",
     "tidyUp": "Tidy Up",
-    "fitToContents": "Fit to Contents",
+    "fitToContents": "Fit window to contents Fit section to contents resize group",
     "newTerminal": "shell console command line",
     "newBrowser": "web internet page",
     "newCanvas": "board space",
@@ -320,7 +321,6 @@
     "zoomOut": "reduce shrink",
     "zoomReset": "actual size",
     "zoomToPointer": "cursor",
-    "fitSection": "resize group",
     "autoLayout": "auto layout canvas",
     "smartOrganize": "arrange related windows organize related windows",
     "markdownPreview": "render md",

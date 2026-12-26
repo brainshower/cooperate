@@ -5,6 +5,7 @@ import { folderToOpen } from './workspace/keepFolder'
 import { passesWhileWatching } from '../../shared/watchingShortcuts'
 import { lastPointer, requestQuickChat } from './quickChatShortcut'
 import { focusedLeafPanel } from '../context/contributors/canvas'
+import { isTextSurfaceFocused } from '../shared/PanelKeys'
 import { getMarkdownPreviewToggle } from './editor/activeEditorRegistry'
 import { toggleEditorOutline } from './editor/toggleEditorOutline'
 import { getActiveCanvasPanelId, getCanvasOpsById, getNodeDockLayout, placementBesideTab, placementForActivePanel } from './workspace/canvasAccess'
@@ -119,6 +120,7 @@ function closeTarget(workspaceId: string): { panelId: string; canvasId?: string 
   if (!canvasId) return null
   const canvas = getCanvasOpsById(canvasId)?.storeApi.getState()
   // Release to Canvas keeps one selection even though it drops keyboard focus.
+  if (panel.type === 'canvas' && location?.type === 'dock' && !canvas?.selection.length) return { panelId: activeId }
   if (!canvas || canvas.selection.length !== 1) return null
   const nodeId = canvas.selection[0]
   const layout = getNodeDockLayout(canvasId, nodeId)
@@ -286,10 +288,19 @@ export async function runAction(
     return
   }
 
+  // Explicit creation hands off the keyboard. Never release a different
+  // field the user moved to while a folder picker was pending.
+  async function workspaceForKeyboardHandoff() {
+    const field = isTextSurfaceFocused() ? document.activeElement as HTMLElement : null
+    const workspaceId = await ensureWorkspaceFolder(selectedWorkspaceId)
+    if (workspaceId && field && field === document.activeElement) field.blur()
+    return workspaceId
+  }
+
   switch (action as ShortcutAction) {
     case 'newTerminal': {
       const placement = placementForActivePanel()
-      const wsId = await ensureWorkspaceFolder(selectedWorkspaceId)
+      const wsId = await workspaceForKeyboardHandoff()
       if (wsId) {
         // Inherit the selected terminal/agent's worktree so ⌘T from inside a
         // worktree opens the new terminal in that same worktree.
@@ -302,13 +313,13 @@ export async function runAction(
     }
     case 'newBrowser': {
       const placement = placementForActivePanel()
-      const wsId = await ensureWorkspaceFolder(selectedWorkspaceId)
+      const wsId = await workspaceForKeyboardHandoff()
       if (wsId) appStore().createBrowser(wsId, undefined, undefined, placement)
       break
     }
     case 'newEditor': {
       const placement = placementForActivePanel()
-      const wsId = await ensureWorkspaceFolder(selectedWorkspaceId)
+      const wsId = await workspaceForKeyboardHandoff()
       if (wsId) appStore().createEditor(wsId, undefined, undefined, placement)
       break
     }
@@ -461,8 +472,13 @@ export async function runAction(
       await zoomToPointer()
       break
     case 'fitToContents': {
-      const selection = canvasStore()?.selection
-      if (selection?.length !== 1) break
+      const api = resolvedCanvas()
+      if (!api) break
+      const { selection, zoomSectionId } = api.getState()
+      if (zoomSectionId || selection.length !== 1) {
+        fitSection(api)
+        break
+      }
       const nodeId = CSS.escape(selection[0])
       document.querySelector<HTMLButtonElement>(`[data-node-id="${nodeId}"] button[data-shortcut-action="fitToContents"]`)?.click()
       break
@@ -497,13 +513,9 @@ export async function runAction(
       canvasStore()?.panViewport('right')
       break
     case 'tidyUp':
-    case 'fitSection':
     case 'autoLayout': {
       const api = resolvedCanvas()
-      if (api) {
-        if (action === 'fitSection') fitSection(api)
-        else arrange(api, action === 'autoLayout' ? 'grid' : 'tidy')
-      }
+      if (api) arrange(api, action === 'autoLayout' ? 'grid' : 'tidy')
       break
     }
     case 'undo':

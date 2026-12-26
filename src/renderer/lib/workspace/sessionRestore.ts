@@ -5,6 +5,7 @@
 // with the neutral injection slot at module load.
 // =============================================================================
 
+import { applyCanvasTabs } from './canvasTabs'
 import { markRestoredTab } from '../browser/restoredTab'
 import log from '../logger'
 import {
@@ -14,7 +15,6 @@ import {
   getWorkspaceCanvasPanelId,
 } from '../../stores/appStore'
 import { setActivePanel } from '../activePanel'
-import { getOrCreateWorkspaceDockStore } from './dockRegistry'
 import {
   getCanvasSnapshotForPanel,
   getWorkspaceCanvasPanelIds,
@@ -344,14 +344,15 @@ async function restoreSessionHydrate(snapshot: SessionSnapshot, workspaceId: str
   // center canvas resolves to the same panel the snapshot used.
   if (snapshot.dockState) {
     try {
-      getOrCreateWorkspaceDockStore(wsId).getState().restoreSnapshot(snapshot.dockState)
+      applyCanvasTabs(wsId, snapshot.dockState, snapshot.closedCanvasIds ?? [])
       log.debug(`[session] dock state restored for workspace ${wsId}`)
     } catch (err) {
       log.warn('[session] failed to restore dock state:', err)
     }
   }
 
-  const preferredCanvasPanelId = resolveSnapshotCanvasPanelId(snapshot) ?? getWorkspaceCanvasPanelId(wsId)
+  const preferredCanvasPanelId = snapshot.closedCanvasIds?.length ? getWorkspaceCanvasPanelId(wsId)
+    : resolveSnapshotCanvasPanelId(snapshot) ?? getWorkspaceCanvasPanelId(wsId)
   if (preferredCanvasPanelId) {
     ensureCanvasOpsForPanel(preferredCanvasPanelId)
     setActivePanel(preferredCanvasPanelId)

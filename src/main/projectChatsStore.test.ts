@@ -600,9 +600,10 @@ it('INV-01 local chat saves and loads use the scoped runtime', async () => {
 it('keeps saved chat views and timeline eligibility, discarding malformed choices and quick chat flags', async () => {
   const base = { title: 'Chat', createdAt: 1, updatedAt: 1, lastMessageAt: 1 }
   const valid: Chat = { ...base, id: 'one', view: { details: 'shown', width: 'wide' }, timeline: true }
+  const full: Chat = { ...base, id: 'four', view: { details: 'hidden', width: 'full' } }
   const invalid = { ...base, id: 'two', view: { details: 'bad', width: 'medium' }, timeline: false }
-  await saveChats(root, [valid, invalid as unknown as Chat, { ...base, id: 'three', quick: true, timeline: true }])
-  expect(await loadChats(root)).toStrictEqual([valid, { ...base, id: 'two' }, { ...base, id: 'three', quick: true }])
+  await saveChats(root, [valid, full, invalid as unknown as Chat, { ...base, id: 'three', quick: true, timeline: true }])
+  expect(await loadChats(root)).toStrictEqual([valid, full, { ...base, id: 'two' }, { ...base, id: 'three', quick: true }])
 })
 
 it('T-I-26.1.09,22 excludes quick, helper and voice, retains on archive and removes only deleted timelines',async()=>{

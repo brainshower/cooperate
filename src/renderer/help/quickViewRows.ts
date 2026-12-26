@@ -34,7 +34,6 @@ export const groups: { id: TextId; rows: Row[] }[] = [
     { id: 'pan', gesture: 'pan' },
     { id: 'toggleTool', commands: ['toggleTool'] },
     { id: 'tidyUp', commands: ['tidyUp'] },
-    { id: 'fitSection', commands: ['fitSection'] },
   ] },
   { id: 'creating', rows: [
     { id: 'newAgent', commands: ['newAgent'] },

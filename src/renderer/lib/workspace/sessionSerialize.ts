@@ -172,6 +172,7 @@ export function buildSessionFile(
   return {
     version: 1,
     workspaceId: snapshot.workspaceId,
+    ...(snapshot.closedCanvasIds?.length ? { closedCanvasIds: snapshot.closedCanvasIds } : {}),
     panels,
     dockWindows: dockWindows?.length ? dockWindows : undefined,
     // Worktree registry is machine-local (gitignored checkouts) — kept here, not
@@ -257,6 +258,7 @@ export function projectFilesToSnapshot(
   }
 
   return migrateEditorOutlines({
+    ...(Array.isArray(sess?.closedCanvasIds) ? { closedCanvasIds: sess.closedCanvasIds } : {}),
     workspaceId: sess?.workspaceId,
     workspaceName: ws.name,
     ...(ws.nameIsDefault !== undefined ? { workspaceNameIsDefault: ws.nameIsDefault } : {}),

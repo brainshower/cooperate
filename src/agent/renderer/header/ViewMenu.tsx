@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { SlidersHorizontal } from '@phosphor-icons/react'
 import type { ChatView } from '../../../shared/types'
 import { useT } from '../../../renderer/i18n'
-import { readingColumn } from '../readingColumn'
+import { readingColumn, widthChoices } from '../readingColumn'
 import { FOCUS_RING } from './focusRing'
 
 export interface ViewProps {
@@ -19,7 +19,7 @@ export function ViewMenu({ available, fontSize, view, onChange }: ViewProps) {
   const dialog = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const { offered } = readingColumn(available, fontSize, view.width)
-  const help = offered.length === 0 ? t('agent:view.none') : offered.length === 2 ? t('agent:view.noWide') : t('agent:view.widthHelp')
+  const help = !offered.includes('medium') ? t('agent:view.noMedium') : !offered.includes('wide') ? t('agent:view.noWide') : t('agent:view.widthHelp')
 
   useLayoutEffect(() => {
     const anchor = button.current
@@ -59,7 +59,7 @@ export function ViewMenu({ available, fontSize, view, onChange }: ViewProps) {
     }
   }, [open])
 
-  function group<K extends keyof ChatView>(field: K, label: string, description: string, values: ChatView[K][], enabled: readonly ChatView[K][]) {
+  function group<K extends keyof ChatView>(field: K, label: string, description: string, values: readonly ChatView[K][], enabled: readonly ChatView[K][]) {
     const tab = enabled.includes(view[field]) ? view[field] : enabled[0]
     return <div className="flex flex-col gap-2">
       <span className="text-primary font-medium text-[13.5px]">{label}</span>
@@ -68,7 +68,7 @@ export function ViewMenu({ available, fontSize, view, onChange }: ViewProps) {
         {values.map(value => {
           const checked = view[field] === value
           const disabled = !enabled.includes(value)
-          return <button type="button" key={value} role="radio" aria-checked={checked} aria-disabled={disabled}
+          return <button type="button" key={value} data-testid={value === 'full' ? 'agent-width-full' : undefined} role="radio" aria-checked={checked} aria-disabled={disabled}
             disabled={disabled} tabIndex={tab === value ? 0 : -1}
             className={`${FOCUS_RING} h-[30px] flex-1 text-[13px] rounded-[7px] disabled:opacity-[.45] disabled:cursor-default ${checked ? 'bg-surface-5 text-primary' : 'text-muted'}`}
             onClick={() => onChange({ ...view, [field]: value })}
@@ -87,7 +87,7 @@ export function ViewMenu({ available, fontSize, view, onChange }: ViewProps) {
     </div>
   }
   const detailChoices = group('details', t('agent:view.detailsLabel'), t('agent:view.detailsHelp'), ['hidden','shown'], ['hidden','shown'])
-  const widthChoices = group('width', t('agent:view.widthLabel'), help, ['narrow','medium','wide'], offered)
+  const widthGroup = group('width', t('agent:view.widthLabel'), help, widthChoices, offered)
   return <>
     <button ref={button} type="button" data-testid="agent-view-button" aria-label={t('agent:view.button')} aria-expanded={open} aria-haspopup="dialog"
       className={`${FOCUS_RING} grid size-[22px] place-items-center rounded-[7px] text-secondary hover:bg-hover-strong aria-expanded:bg-hover-strong aria-expanded:text-primary`}
@@ -98,10 +98,10 @@ export function ViewMenu({ available, fontSize, view, onChange }: ViewProps) {
         }
       }} onClick={() => setOpen(!open)}><SlidersHorizontal size={13} /></button>
     {open && createPortal(<div ref={dialog} role="dialog" aria-label={t('agent:view.title')}
-      className="fixed z-[10000] flex flex-col gap-[18px] w-[300px] max-h-[calc(100vh-16px)] overflow-auto p-4 rounded-xl bg-surface-2 border border-strong text-muted text-[12.5px] leading-[1.45]"
+      className="fixed z-[10000] flex flex-col gap-[18px] w-[336px] max-w-[calc(100vw-16px)] max-h-[calc(100vh-16px)] overflow-auto p-4 rounded-xl bg-surface-2 border border-strong text-muted text-[12.5px] leading-[1.45]"
       style={{boxShadow:'0 16px 40px var(--shadow-node)'}}>
       {detailChoices}
-      {widthChoices}
+      {widthGroup}
       <div className="border-t border-subtle pt-3">{t('agent:view.footer')}</div>
     </div>, document.body)}
   </>

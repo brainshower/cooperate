@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Files tree — Unfiled and filed workspace items
-// Test Plan: file-date-time §1
+// Test Plans: stacked-navigation §2, file-date-time §1
 // NO-TRACE: Existing cases exercise item navigation and filing.
 // Files lists what the user made: artifacts and extension items not yet in a
 // workspace folder sit in Unfiled; one in a folder is one entry there. A click
@@ -136,6 +136,32 @@ afterEach(() => {
 })
 
 describe('Unfiled', () => {
+  // Requirement: REQ-006: When leaving Unfiled with ArrowDown, the tree shall open the first visible item on Enter.
+  it('T-I-002 transfers keyboard navigation from the Unfiled header to the first item', async () => {
+    await render()
+    const user = userEvent.setup()
+    const header = screen.getByRole('treeitem', { name: /Unfiled/i })
+    header.focus()
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(mocks.openThing).toHaveBeenCalledWith('ws', expect.objectContaining({ id: 'itm_000001' }), 'auto')
+    expect(header.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  // Requirement: REQ-012: Keyboard activation shall toggle Unfiled and retain focus on the header.
+  it('T-I-004 collapses and reopens Unfiled from the keyboard without losing focus', async () => {
+    await render()
+    const user = userEvent.setup()
+    const header = screen.getByRole('treeitem', { name: /Unfiled/i })
+    header.focus()
+    await user.keyboard('{Enter}')
+    expect(header.getAttribute('aria-expanded')).toBe('false')
+    expect(header.matches(':focus')).toBe(true)
+    expect(unfiledNames()).toStrictEqual([])
+    await user.keyboard(' ')
+    expect(unfiledNames()).toStrictEqual(['Q4 planning', 'Vendor comparison'])
+    expect(header.matches(':focus')).toBe(true)
+  })
+
   it('lists the items and artifacts not in a workspace folder, by name, with a count; archived ones are left out', async () => {
     await render()
     expect(unfiledNames()).toStrictEqual(['Q4 planning', 'Vendor comparison'])

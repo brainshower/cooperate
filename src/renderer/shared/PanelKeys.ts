@@ -1,7 +1,9 @@
 import type { KeyboardEvent } from 'react'
-export function isTextSurfaceFocused(target: EventTarget | null = document.activeElement): boolean {
+export function isTextSurfaceFocused(target: EventTarget | null = typeof document === 'undefined' ? null : document.activeElement): boolean {
   // A server browser's picture sends every key to the page on the server (GAP-053).
-  return target instanceof HTMLElement && !!target.closest('input,textarea,select,[contenteditable="true"],[data-browser-picture-box]')
+  // A guest's inner field is opaque to the host. Keep its keyboard ownership.
+  return !!target && target instanceof HTMLElement && (target.isContentEditable
+    || !!target.closest('input,textarea,select,webview,iframe,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"],[data-browser-picture-box]'))
 }
 /** Attach only to a focusable panel container. Text surfaces own their keys. */
 export function panelKeyHandler(event: KeyboardEvent, handlers: { search: () => void; escape: () => void; home: () => void; open: () => void; move: (key: string) => void

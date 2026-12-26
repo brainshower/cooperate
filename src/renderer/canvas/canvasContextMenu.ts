@@ -39,7 +39,7 @@ export function canvasMenuItems(
 
   if (!scope.selection) canvas.push(...arrangementItems(state, { pointer }))
   if (fitTarget(state)) {
-    canvas.push({ id: 'fit-section', label: label('fit'), accelerator: accelerator('fitSection'), enabled: !observing() })
+    canvas.push({ id: 'fit-section', label: shortcutLabel('fitToContents'), accelerator: accelerator('fitToContents'), enabled: !observing() })
   }
   if (pointer) canvas.push({ id: 'zoom-section', label: label('zoom') })
   canvas.push({ id: 'zoom-to-fit', label: shortcutLabel('zoomToFit'), accelerator: accelerator('zoomToFit') })

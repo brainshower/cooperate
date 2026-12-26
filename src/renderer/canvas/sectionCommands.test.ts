@@ -18,7 +18,7 @@ vi.mock('../lib/workspace/workspaceControl', () => ({ watchingWorkspace: () => w
 vi.mock('../stores/shortcutStore', () => ({
   getResolvedShortcuts: () => ({
     tidyUp: { key: 'g', command: true, control: false, option: false, shift: false },
-    fitSection: { key: 'g', command: true, control: true, option: false, shift: false },
+    fitToContents: { key: 'g', command: true, control: true, option: false, shift: false },
     autoLayout: { key: '', command: false, control: false, option: false, shift: false },
   }),
 }))
@@ -159,6 +159,8 @@ test('T-U-015 fit does nothing without a single owner, on empty or already fitte
 
   store.setState({ selection: [], activeSectionId: null }); fitSection(store); unchanged()             // no active target
   store.setState({ selection: [], activeSectionId: 'e' }); fitSection(store); unchanged()              // empty section
+  store.setState({ selection: [a], activeSectionId: 's' }); fitSection(store); unchanged()
+  store.setState({ selection: [], activeSectionId: 's' }); fitSection(store); unchanged()
   fitSection(store, 'e'); unchanged()                                                                   // explicit empty heading
   store.setState({ selection: [a, loose], activeSectionId: 's' }); fitSection(store); unchanged()     // mixed owners
   store.setState({ selection: [loose], activeSectionId: 's' }); fitSection(store); unchanged()        // loose selection
@@ -168,7 +170,7 @@ test('T-U-015 fit does nothing without a single owner, on empty or already fitte
   store.setState({ selection: [], activeSectionId: 's', sections: [{ ...roomy, bounds: { x: -24, y: -68, w: 348, h: 292 } }] })
   const fitted = store.getState().sections
   const history = store.getState().history
-  fitSection(store)
+  fitSection(store, 's')
   expect(store.getState().sections).toBe(fitted) // already fitted: unchanged, no entry
   expect(store.getState().history).toBe(history)
 })
@@ -185,7 +187,7 @@ test('T-U-015 a fit never grows into a neighbor', () => {
     const store = canvas()
     const a = store.getState().addNode('a', 'editor', at, size, true)
     store.setState({ sections: [{ id: 's', name: 'S', colorKey: 'teal', appearance: 'outline', bounds: roomy, memberNodeIds: [a] }, ...ring], selection: [], activeSectionId: 's' })
-    fitSection(store)
+    fitSection(store, 's')
     const fitted = store.getState().sections.find(x => x.id === 's')!.bounds
     expect(fitted).not.toStrictEqual(roomy)
     expect(fitted.x).toBeGreaterThanOrEqual(roomy.x)

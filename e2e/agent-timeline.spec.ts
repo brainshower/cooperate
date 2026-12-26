@@ -107,6 +107,36 @@ test('T-E-26.1.19 the Timeline pane stays in the tab without a canvas',async()=>
   })
 })
 
+test('T-E-26.1.31 Full width keeps the timeline shading and its text inside the chat', {
+  annotation: { type: 'requirement', description: 'REQ-001: While Full width is selected and Timeline is open, the chat shall keep the shading within its edges with the reply text 20px inside.' },
+}, async () => {
+  const {surface, panelId} = await arrange()
+  await sendThrough(surface, 6)
+  await f.page.evaluate(id => {
+    const api = window.__cateE2E!
+    api.resizeNode(api.nodeForPanel(id)!, {width:1100, height:700})
+  }, panelId)
+  await toggle(surface).click()
+  await expect(entries(surface)).toHaveCount(1)
+
+  await surface.getByTestId('agent-view-button').click()
+  await f.page.getByTestId('agent-width-full').click()
+  await f.page.keyboard.press('Escape')
+
+  const transcript = surface.getByTestId('pi-transcript')
+  const reply = surface.getByTestId('message-role-assistant').filter({ hasText: 'Reply number 6.' })
+  await expect(reply).toBeVisible()
+  // Layout pixels, so the canvas zoom doesn't matter.
+  await expect.poll(() => reply.evaluate(el => {
+    const area = el.closest<HTMLElement>('[data-pi-transcript]')!
+    const scale = area.getBoundingClientRect().width / area.offsetWidth
+    const left = area.getBoundingClientRect().left
+    const box = el.getBoundingClientRect()
+    return [(box.left - left) / scale, area.clientWidth - (box.right - left) / scale].map(Math.round)
+  })).toStrictEqual([20, 20])
+  expect(await transcript.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
+})
+
 test('T-E-26.1.20 clicking and pressing Enter jump to the start of a shaded part',async()=>{
   const {surface}=await arrange()
   await sendThrough(surface,12)

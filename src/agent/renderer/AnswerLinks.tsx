@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { buildCanvasIndex } from './canvasActivity'
+import { agentReads } from './searchActivity'
+import { useMemo, useState } from 'react'
 import { useT } from '../../renderer/i18n'
 import { PANEL_ICONS } from '../../renderer/panels/panelIcons'
 import type { ReadRecord } from '../../shared/provenance'
@@ -8,8 +10,17 @@ import { ArtifactLinkCard } from './ArtifactLinkCard'
 import { ExtensionItemLinkCard } from './ExtensionItemLinkCard'
 import { ExtensionInstallCard } from './ExtensionInstallCard'
 import { MadeCard } from './MadeCard'
-import { SourcesFold } from './SourcesFold'
+import { SourcesFold, useChatReads } from './SourcesFold'
 import { dropPaths, madeItems } from './answerItems'
+
+export function useAnswerData(messages: CodingMessage[], rootPath: string, jumpChatId: string | undefined, running: boolean) {
+  const reads = useMemo(() => agentReads(messages), [messages])
+  const canvasIndex = useMemo(() => buildCanvasIndex(messages), [messages])
+  const hasReads = messages.some(m => m.type === 'tool' && ['read', 'workspace_read', 'workspace_outline', 'pptx_outline',
+    'media_transcript', 'browser_read', 'browser_search'].includes(m.name))
+  const records = useChatReads(rootPath, jumpChatId, running, hasReads)
+  return { reads, canvasIndex, records }
+}
 
 type Items = ReturnType<typeof madeItems>
 

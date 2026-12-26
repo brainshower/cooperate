@@ -48,7 +48,7 @@ function hover(button: HTMLElement) {
 // Requirement: REQ-014 AC1. Title controls shall show command keys only for bound commands.
 test.each([
   ['terminal', 'New Terminal', '⌘T'], ['terminal', 'Quick Chat on This Window', '⌃⌘K'],
-  ['terminal', 'Close Window', '⌘W'], ['map', 'Fit Window to Contents', '⌘4'],
+  ['terminal', 'Close Window', '⌘W'], ['map', 'Fit to contents', '⌘4'],
   ['terminal', 'Lock', ''], ['terminal', 'Maximize', ''], ['terminal', 'Split', ''],
 ] as const)('T-U-27B.4.05 shows %s title button %s with its current key', (type, name, key) => {
   mountWindow(type, name === 'Split')

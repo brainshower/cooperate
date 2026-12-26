@@ -73,6 +73,7 @@ test('T-U-27C.3.04 stores only command IDs locally and tolerates unavailable sto
 test('T-U-27C.4.01 families include zoom and arrangements without duplicate membership', () => {
   const commands = Object.values(paletteFamilies).flat()
   expect(commands).toContain('zoomToPointer')
-  expect(commands).toContain('fitSection')
+  expect(commands).toContain('fitToContents')
+  expect(commands).not.toContain('fitSection')
   expect(new Set(commands).size).toBe(commands.length)
 })

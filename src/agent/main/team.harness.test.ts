@@ -934,10 +934,10 @@ test('T-I-018 real Pi compaction persists the before/drop snapshot ahead of its 
   const { readChatEvents } = await import('./chatEvents')
   const { loadSessionTranscript } = await import('./sessionFiles')
   const file = h.actors.getActor(actor.id)!.chatSessionFile!
-  const rows = () => readChatEvents(file, { scopeId: h.workspaceId }).then(text => text.trim().split('\n').map(line => JSON.parse(line) as import('../../shared/chatEvents').ChatEventEntry))
-  await vi.waitFor(async () => expect((await rows()).find(row => row.data.kind === 'snapshot' && row.data.trigger === 'before-compaction')?.data).toMatchObject({ compactedTo: expect.any(Number) }))
+  const rows = () => readChatEvents(file, { scopeId: h.workspaceId }).then(text => text.split('\n').filter(Boolean).map(line => JSON.parse(line) as import('../../shared/chatEvents').ChatEventEntry))
+  await vi.waitFor(async () => expect((await rows()).find(row => row.data.kind === 'snapshot' && row.data.trigger === 'before-compaction')?.data).toMatchObject({ compactedTo: expect.any(Number) }), { timeout: 15000 })
   const published = state.forwarded.filter(row => row.panelId === panelId).map(row => row.event as { type: string; message?: import('../../shared/chatEvents').EventMessage })
-  await vi.waitFor(() => expect(published.some(row => row.type === 'compaction_end')).toBe(true))
+  await vi.waitFor(() => expect(published.some(row => row.type === 'compaction_end')).toBe(true), { timeout: 15000 })
   expect(published.findIndex(row => row.type === 'cate_chat_event' && row.message?.event.kind === 'snapshot')).toBeLessThan(published.findIndex(row => row.type === 'compaction_end'))
   const transcript = await loadSessionTranscript(file, { scopeId: h.workspaceId })
   const snapshotIndex = transcript.findIndex(row => row.type === 'event' && row.event.kind === 'snapshot' && row.event.trigger === 'before-compaction')

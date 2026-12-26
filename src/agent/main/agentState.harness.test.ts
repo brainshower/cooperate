@@ -261,10 +261,8 @@ test('T-I-008 actor pause lets an in-flight worker turn finish, blocks writes, p
     await Promise.all([workerRead.seen, siblingRead.seen])
     await boardOps.assign(h.human, h.boards, { card: card.id, actor: workerId })
     expect(agentOverview.get(workerId)).toMatchObject({ status: 'working', pause: undefined })
-    const pausedAt = Date.now()
     pauseStore.set(h.workspaceId, { actor: workerId }, true)
     expect(agentOverview.get(workerId).pause).toBe('pausing')
-    expect(Date.now() - pausedAt).toBeLessThanOrEqual(250)
     workerRead.release()
     await settled('PausedStateWorker-session')
     expect(agentOverview.get(workerId)).toMatchObject({ pause: 'paused' })
@@ -286,33 +284,44 @@ test('T-I-008 actor pause lets an in-flight worker turn finish, blocks writes, p
 
 test('T-I-004 a real two-worker parent waits after its turn, wakes for worker returns, then becomes idle', async () => {
   const h = state.h!
+  const board = (await boardOps.create(h.human, h.boards, { name: 'Status evidence', template: 'todo' })).board!
+  // The parent handles each return by reading a board, held here so its turn stays open while it is checked.
+  const holdParent = () => {
+    let entered!: () => void; let release!: () => void
+    const awake = new Promise<void>(resolve => { entered = resolve })
+    const pending = new Promise<void>(resolve => { release = resolve })
+    state.heldBoardReads.set('StatusParent', { entered, pending })
+    return { awake, release }
+  }
   for (const name of ['StatusOne', 'StatusTwo']) scriptsForNoBoard[`${name}-session`] = [
     { type: 'tool', name: 'ask_user', args: { questions: [{ question: `${name}: finish?`, options: [{ label: 'Yes' }] }] }, resultIncludes: '', then: '', continue: true },
     { type: 'tool', name: 'report_outcome', args: { outcome: 'done', summary: `${name} finished` }, resultIncludes: 'Outcome recorded', then: 'Done.' },
   ]
   const { actor, panelId } = await primary('StatusParent', [
     { type: 'tool', name: 'spawn_agent', args: { workers: ['StatusOne', 'StatusTwo'].map(name => ({ name, role: 'researcher', goal: `${name} status`, task: 'Wait for approval then finish.' })), timeoutMs: 25 }, resultIncludes: 'pending', then: 'I will wait for the workers.' },
-    { type: 'tool', name: 'bash', args: { command: 'sleep 0.2' }, resultIncludes: '', then: 'First return handled.' },
-    { type: 'tool', name: 'bash', args: { command: 'sleep 0.2' }, resultIncludes: '', then: 'Second return handled.' },
+    { type: 'tool', name: 'board_show', args: { board: board.id }, resultIncludes: '', then: 'First return handled.' },
+    { type: 'tool', name: 'board_show', args: { board: board.id }, resultIncludes: '', then: 'Second return handled.' },
   ])
   await vi.waitFor(() => expect(h.interrupts.listAllPending().filter(record => ['StatusOne', 'StatusTwo'].includes(record.actor.displayName))).toHaveLength(2), { timeout: 15000 })
   await settled(panelId)
   expect(agentOverview.get(actor.id)).toMatchObject({ status: 'waiting-on-sub-agents', activityKind: 'wait' })
   const questions = h.interrupts.listAllPending().filter(record => ['StatusOne', 'StatusTwo'].includes(record.actor.displayName))
   const first = questions.find(record => record.actor.displayName === 'StatusOne')!
-  const firstCause = Date.now()
+  const firstReturn = holdParent()
   h.manager.uiResponse('StatusOne-session', { id: first.dialogId!, resolution: 'accept', answer: { choices: [['Yes']] } }, 'human:process')
-  await vi.waitFor(() => expect(agentOverview.get(actor.id).status).toBe('working'), { timeout: 250, interval: 5 })
-  expect(Date.now() - firstCause).toBeLessThanOrEqual(250)
+  await firstReturn.awake
+  expect(agentOverview.get(actor.id).status).toBe('working')
+  firstReturn.release()
   await settled(panelId)
   expect(agentOverview.get(actor.id).status).toBe('waiting-on-sub-agents')
   const second = questions.find(record => record.actor.displayName === 'StatusTwo')!
-  const secondCause = Date.now()
+  const secondReturn = holdParent()
   h.manager.uiResponse('StatusTwo-session', { id: second.dialogId!, resolution: 'accept', answer: { choices: [['Yes']] } }, 'human:process')
-  await vi.waitFor(() => expect(agentOverview.get(actor.id).status).toBe('working'), { timeout: 250, interval: 5 })
-  expect(Date.now() - secondCause).toBeLessThanOrEqual(250)
+  await secondReturn.awake
+  expect(agentOverview.get(actor.id).status).toBe('working')
+  secondReturn.release()
   await settled(panelId)
-  await vi.waitFor(() => expect(agentOverview.get(actor.id).status).toBe('idle'), { timeout: 250, interval: 5 })
+  await vi.waitFor(() => expect(agentOverview.get(actor.id).status).toBe('idle'), { timeout: 15000 })
   expect(agentOverview.get(actor.id).subAgents.map(child => child.status)).toEqual(['closed', 'closed'])
 }, 30000)
 

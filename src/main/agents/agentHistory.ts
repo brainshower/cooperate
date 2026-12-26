@@ -138,12 +138,12 @@ export function createAgentHistory(load: (id: string) => AgentHistory = () => ({
       if (isOverviewInternalFile(path)) return () => {}
       const history = get(id)
       let entry = history.files.find(item => item.path === path)
-      if (!entry) { entry = { path, marker: 'read', writeDeleted: false, lastAt: '', history: [] }; history.files.push(entry) }
+      if (!entry) entry = { path, marker: 'read', writeDeleted: false, lastAt: '', history: [] }
       const created = entry.marker === 'write' || (kind !== 'read' && entry.marker === 'read' && !existed)
       if (kind !== 'read') { entry.marker = created ? 'write' : kind === 'delete' ? 'deleted' : 'edit'; entry.writeDeleted = created && kind === 'delete' }
       const marker: FileMarker = kind === 'read' ? 'read' : entry.marker
       access(entry, kind === 'delete' ? 'delete' : marker === 'write' ? 'write' : kind === 'read' ? 'read' : 'edit', via)
-      history.files.sort((a, b) => b.lastAt.localeCompare(a.lastAt))
+      history.files = [entry, ...history.files.filter(item => item !== entry)]
       return live(id, entry, marker)
     },
     rename(id: string, from: string, to: string, via: AccessEvent['via']) {

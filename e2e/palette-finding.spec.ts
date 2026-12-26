@@ -11,6 +11,7 @@ const test = base.extend<{ palette: Page }>({
   },
 })
 const mac = process.platform === 'darwin'
+const fitCommand = mac ? 'Fit to contents⌘4' : 'Fit to contentsCtrl+4'
 async function find(page: Page, query: string) {
   await page.keyboard.press('ControlOrMeta+k')
   await page.getByTestId('palette-input').fill(query)
@@ -81,7 +82,7 @@ test('T-E-27C.3.01 the last command leads on reopening', {
   })
 })
 
-test('T-E-27C.4.01 zoom shows the six commands, three related actions and Zoom speed', {
+test('T-E-27C.4.01 zoom shows the six commands, two related actions and Zoom speed', {
   annotation: { type: 'requirement', description: 'REQ-018: When zoom matches, the palette shall group the remaining fit and arrangement actions below direct results.' },
 }, async ({ palette }) => {
   await test.step('Check the last direct zoom match', async () => {
@@ -94,9 +95,16 @@ test('T-E-27C.4.01 zoom shows the six commands, three related actions and Zoom s
   await test.step('Check headings, related shortcuts and setting', async () => {
     await expect(palette.getByTestId('palette-heading')).toHaveText(['Commands','Related','Settings'])
     await expect(palette.getByTestId('palette-related')).toHaveText(mac
-      ? ['Fit Window to Contents⌘4','Tidy Up Section⌘G','Fit Section to Contents⇧⌘G']
-      : ['Fit Window to ContentsCtrl+4','Tidy Up SectionCtrl+G','Fit Section to ContentsCtrl+Shift+G'])
+      ? [fitCommand,'Tidy Up Section⌘G']
+      : [fitCommand,'Tidy Up SectionCtrl+G'])
     await expect(palette.getByTestId('palette-setting')).toHaveText(['Zoom speedGlobal settings › Canvas'])
+  })
+
+  await test.step('Both former names find the one fit command', async () => {
+    await palette.getByTestId('palette-input').fill('Fit window to contents')
+    await expect(palette.getByTestId('palette-command')).toHaveText([fitCommand])
+    await palette.getByTestId('palette-input').fill('Fit section to contents')
+    await expect(palette.getByTestId('palette-command')).toHaveText([fitCommand])
   })
 })
 

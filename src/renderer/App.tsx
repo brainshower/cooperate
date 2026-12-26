@@ -468,9 +468,7 @@ function MainApp() {
 
   const handleDockClosePanel = useCallback(
     async (panelId: string) => {
-      // Canvas panels get their own move/delete/cancel flow; everything else
-      // runs the dirty/running gates. Centralised in closePanelWithConfirm so
-      // the dock tab and the sidebar row behave identically.
+      // The dock tab and sidebar row share the same close behavior.
       await closePanelWithConfirm(selectedWorkspaceId, panelId)
     },
     [selectedWorkspaceId],

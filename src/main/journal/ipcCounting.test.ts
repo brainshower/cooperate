@@ -22,11 +22,13 @@ test('T-U-24.3.16 bytes are estimated by a bounded walk: strings by length, bina
   const circular: Record<string, unknown> = { a: 'x' }
   circular.self = circular
   expect(estimateBytes([circular])).toBeGreaterThan(0)
-  const wide = Array.from({ length: 100_000 }, () => ({ text: 'synthetic' }))
-  const started = performance.now()
-  const wideBytes = estimateBytes([wide])
-  expect(performance.now() - started).toBeLessThan(20)
-  expect(wideBytes).toBeGreaterThan(0)
+  let reads = 0
+  const wide = new Proxy(Array.from({ length: 100_000 }, () => ({ text: 'synthetic' })), {
+    get(target, key) { reads += 1; return Reflect.get(target, key) as unknown },
+  })
+  expect(estimateBytes([wide])).toBeGreaterThan(0)
+  // Each step of the walk reads the list's length and one entry.
+  expect(reads).toBeLessThanOrEqual(2 * BYTES_WALK_NODES + 2)
   expect(BYTES_WALK_NODES).toBe(256)
   expect(stringify).not.toHaveBeenCalled()
   stringify.mockRestore()

@@ -12,7 +12,7 @@ const position = Type.Union([Type.Literal('top'), Type.Literal('bottom'), Type.I
 const visibility = Type.Union([Type.Literal('private'), Type.Literal('workspace')])
 const fields = { title: optionalText(), description: Type.Optional(Type.String()) }
 const tools = [
-  ['board_create', 'create', 'Create a research board. Give it a description that says what it is for.', { name: text(), description: Type.Optional(Type.String({ maxLength: 500 })), columns: Type.Optional(Type.Array(text(), { minItems: 1 })), template: optionalText(), at: optionalText(), visibility: Type.Optional(visibility) }],
+  ['board_create', 'create', 'Create a research board. Set temporary only for scratch work to archive on success. Give it a description that says what it is for.', { name: text(), temporary: Type.Optional(Type.Boolean()), description: Type.Optional(Type.String({ maxLength: 500 })), columns: Type.Optional(Type.Array(text(), { minItems: 1 })), template: optionalText(), at: optionalText(), visibility: Type.Optional(visibility) }],
   ['board_list', 'list', 'Discover boards registered in this workspace, including private boards with discovery metadata only until approved.', { archived: Type.Optional(Type.Boolean()) }],
   ['board_show', 'show', 'Survey a board without claiming work. Your role chooses whether to survey or claim.', { board: text(), column: optionalText() }],
   ['board_read', 'readCard', 'Read one card and its complete comment stream. Use this for card details instead of board_show.', { card: text() }],
@@ -31,7 +31,7 @@ const tools = [
   ['board_restore', 'restore', 'Restore an archived card to the bottom of its column.', { card: text() }],
   ['board_next', 'next', 'Claim the next unassigned card. This assigns work to you; use board_show to survey. Your role chooses.', { board: text(), column: optionalText() }],
   ['board_join', 'join', 'Request human-approved participation by board ID or unambiguous name. Explain your contribution in narrative. Returns a pending Interrupt; success does not grant membership. Wait for the decision notification rather than polling or requesting again.', { board: text(), narrative: text() }],
-  ['todo_board', 'todo', "Return this chat's to-do board, creating it the first time. A worker gets its spawner's board and never creates one. If the human has taken over the board's panel, the result says how to ask for it back; it never makes a replacement.", {}],
+  ['todo_board', 'todo', "Return this chat's to-do board, creating a temporary tracker when needed. A worker gets its spawner's board and never creates one. If the human has taken over the board's panel, the result says how to ask for it back; it never makes a replacement.", {}],
 ] as const
 
 /** Phase 12 D2/D5: this extension's part of the system prompt. Pi drops
@@ -56,7 +56,7 @@ export function boardSection(line: string, worker: boolean): string {
     '',
     worker
       ? '- Track your part of multi-step work on the to-do board you share with the agent that spawned you. Add a card per step; cards you add are yours to move as you work. `todo_board` returns the board and never creates one, and you need no join request.'
-      : '- Track multi-step work on your to-do board. `todo_board` returns it, creating it the first time. Use it rather than `board_create` for your own tasks, so the user follows one board per chat. Create another board only for a distinct purpose that needs different columns.',
+      : '- Track multi-step work on your to-do board. `todo_board` returns it, creating it the first time. Use it rather than `board_create` for your own tasks, so the user can follow your work. Finish the cards and report success with report_outcome done to archive a temporary tracker. Keep requested boards as deliverables. Create another board only for a distinct purpose that needs different columns.',
     '- Put one card on it per step, move cards across columns as you work, and write findings in card comments. Comments are the research log.',
     '- If the human takes over your to-do board, keep it rather than creating a replacement. When you need its panel back, ask with `ask_user` (`reason: claim-return-request`).',
     '- `board_create` makes a board you can use at once. `board_list` discovers boards; discovering a private board shows its metadata, not its contents.',

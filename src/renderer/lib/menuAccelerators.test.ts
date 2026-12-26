@@ -10,5 +10,5 @@ test('T-U-004 uses Electron accelerator syntax and portable command modifiers', 
   expect(accelerator('newBrowser')).toBe('CmdOrCtrl+Shift+B')
   expect(accelerator('newEditor')).toBe('CmdOrCtrl+Shift+E')
   expect(accelerator('tidyUp')).toBe('CmdOrCtrl+G')
-  expect(accelerator('fitSection')).toMatch(/^(?:CmdOrCtrl|Ctrl)\+Shift\+G$/)
+  expect(accelerator('fitToContents')).toBe('CmdOrCtrl+4')
 })

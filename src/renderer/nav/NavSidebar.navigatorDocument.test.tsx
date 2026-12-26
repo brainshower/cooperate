@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+// Navigator — window layout and owner-document interactions.
+// NO-TRACE: Navigator window layout and owner-document regressions.
 // The sidebar drawn in the Navigator window: divider drags listen on the
 // Navigator's own window, and menus and dialogs open in its own document.
 import React, { act } from 'react'
@@ -114,13 +116,11 @@ describe('divider drags listen on the Navigator window', () => {
     expect(useNavStore.getState().nav.navigator.two.columns).toEqual([450, 350])
   })
 
-  it('two columns: a section\'s top edge in the stack drags on the Navigator window', () => {
+  it('two column layout keeps the window list in the shared stack without a height handle', () => {
     renderInNavigator()
     resizeTo(760)
-    pointer($('[data-nav-section-grip="windows"]')!, 'pointerdown', { clientY: 100 })
-    pointer(navWin, 'pointermove', { clientY: 140 })
-    pointer(navWin, 'pointerup', { clientY: 140 })
-    expect(useNavStore.getState().nav.navigator.two.stack).toMatchObject({ files: 340, windows: 260 })
+    expect($('[data-nav-section-grip="windows"]')).toBeNull()
+    expect($('[data-nav-stack] [data-nav-section-body="windows"]')).not.toBeNull()
   })
 
   it('side by side: a column edge drags on the Navigator window', () => {
@@ -132,12 +132,10 @@ describe('divider drags listen on the Navigator window', () => {
     expect(useNavStore.getState().nav.navigator.side).toMatchObject({ chats: 350, files: 450 })
   })
 
-  it('one column: a section\'s top edge drags on the Navigator window', () => {
+  it('one column layout keeps the window list in the shared stack without a height handle', () => {
     renderInNavigator()
-    pointer($('[data-nav-section-grip="windows"]')!, 'pointerdown', { clientY: 100 })
-    pointer(navWin, 'pointermove', { clientY: 140 })
-    pointer(navWin, 'pointerup', { clientY: 140 })
-    expect(useNavStore.getState().nav.byRoot['/repo']).toMatchObject({ files: { height: 340 }, windows: { height: 260 } })
+    expect($('[data-nav-section-grip="windows"]')).toBeNull()
+    expect($('[data-nav-stack] [data-nav-section-body="windows"]')).not.toBeNull()
   })
 
   it('pointer events on the main window do nothing to a Navigator drag', () => {

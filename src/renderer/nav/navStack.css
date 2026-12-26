@@ -1,0 +1,74 @@
+/* Keep the section DOM (including its hover group and action portal), but
+   let the column contain every sticky header and naturally sized body. */
+[data-nav-stack] {
+  position: relative;
+  container: files-section / inline-size;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+}
+
+[data-nav-stack] > :is([data-nav-section], [data-nav-chats-region]) {
+  display: contents;
+  /* The section has no box here. Its responsive toolbar must query the column. */
+  container: none;
+}
+
+[data-nav-stack] :is([data-nav-section-header], [data-nav-conversations-header]) {
+  position: sticky;
+  top: var(--header-top);
+  bottom: var(--header-bottom);
+  z-index: 3;
+  border-top: 1px solid var(--border-strong);
+}
+
+[data-nav-stack] :is([data-nav-section-body], [data-nav-chats]) {
+  flex: none;
+  scroll-margin-block: var(--before) var(--after);
+}
+
+[data-nav-stack] [data-nav-section-body] :is([data-explorer-list], [data-unfiled], [data-changes-list]) {
+  max-height: none;
+  overflow: visible;
+}
+
+[data-nav-stack] [data-nav-section-body] [data-changes-list] {
+  flex: none;
+}
+
+[data-nav-stack] :is([data-nav-section-body], [data-nav-chats]) :is([data-nav-row], [role="treeitem"], button, input, textarea) {
+  scroll-margin-block: var(--before) var(--after);
+}
+
+[data-unfiled-header] {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--surface-1);
+}
+
+[data-nav-stack] [data-unfiled-header] {
+  top: var(--before);
+}
+
+[data-unfiled][data-short] [data-unfiled-header],
+[data-nav-stack]:not([data-pin-unfiled]) [data-unfiled-header] {
+  position: static;
+}
+
+[data-unfiled] [role="group"] [role="treeitem"] {
+  scroll-margin-top: 32px;
+}
+
+[data-nav-stack][data-pin-unfiled] [data-unfiled] [role="group"] [role="treeitem"] {
+  scroll-margin-top: calc(var(--before) + 32px);
+}
+
+/* The narrow Files toolbar occupies a second row. Keep its space while
+   hidden so a pointer moving to the next section still hits the same row. */
+@container files-section (width < 320px) {
+  [data-nav-stack] [data-nav-section="files"]:not(:hover, :focus-within)
+    > [data-nav-section-header] > [data-nav-section-actions]:not(:empty) {
+    display: flex;
+    visibility: hidden;
+  }
+}

@@ -8,6 +8,7 @@ import { resolveReference } from '../nodes/resolve'
 import { HUMAN_PROCESS_SESSION_KEY, isActorId } from '../../shared/actorIds'
 import { BOARD_OPENED, BOARD_STATE } from '../../shared/ipc-channels'
 import { localFolderOf } from '../workspaceFolder'
+import type { BoardStore } from './boardStore'
 import { actorStore } from '../actorStore'
 import { getWorkspaceInfo } from '../workspaceManager'
 import { broadcastToAll, getWindow, sendToWindow } from '../windowRegistry'
@@ -189,6 +190,20 @@ export function getWorkspaceBoards(workspaceId: string): Promise<WorkspaceBoardS
   void pending.catch(() => { if (stores.get(workspaceId) === pending) stores.delete(workspaceId) })
   return pending
 }
+/** Unread activity notices are not requests for help. They are produced for
+ * ordinary card moves, including the final move into Done. */
+export function temporaryBoardBusy(workspaceId: string, board: BoardStore, owner: string): boolean {
+  const { board: config, cards } = board.read()
+  if (config.participants.some(id => {
+    if (id === owner) return false
+    const worker = actorStore.getActor(id)
+    return !worker || isActorWorking(worker, workspaceId) || (!!worker.parentActorId && !worker.endedAt && !worker.outcome)
+  })) return true
+  return getInterruptStore().listAllPending().some(record => record.workspaceId === workspaceId && record.reason !== 'inform'
+    && (cards.some(card => card.id === record.sourceCard || card.linked_interrupts.includes(record.id))
+      || ('boardId' in record.payload && record.payload.boardId === config.id)))
+}
+
 export function loadedWorkspaceBoards(workspaceId: string): WorkspaceBoardStore | undefined { return loadedStores.get(workspaceId) }
 export async function closeWorkspaceBoards(workspaceId: string): Promise<void> {
   stalledObservers.get(workspaceId)?.dispose(); stalledObservers.delete(workspaceId)

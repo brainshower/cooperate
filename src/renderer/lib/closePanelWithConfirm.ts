@@ -1,14 +1,4 @@
-// =============================================================================
-// closePanelWithConfirm — the single entry point for closing one panel with the
-// right confirmation flow for its type. Canvas panels route through
-// confirmCloseCanvas (move/delete/cancel for the children they host); every
-// other panel goes through the dirty-editor / running-terminal gates.
-//
-// Centralising this keeps every close affordance (dock tab, sidebar row,
-// context menu) consistent — in particular, closing a canvas always offers to
-// move or close its children instead of silently orphaning them.
-// =============================================================================
-
+import { hideCanvasTab } from './workspace/canvasTabs'
 import { useAppStore } from '../stores/appStore'
 import { isJoinedRecord } from './workspace/joinedRecord'
 import { confirmClosePanels } from './confirmClosePanels'
@@ -19,14 +9,18 @@ import { confirmCloseCanvas } from './canvas/confirmCloseCanvas'
 import { recordHumanPanelWrite } from './panelWriteHistory'
 import { allowAttachedChatClose } from '../../agent/renderer/attachedChatLifetime'
 
-/** Returns true when the panel was closed, false when the user cancelled. */
+/** A human closing a canvas tab keeps the canvas and all its sessions alive.
+ * Only explicit deletion runs the child move/delete flow. */
 export async function closePanelWithConfirm(
   workspaceId: string,
   panelId: string,
-  options: { actor?: 'human' | 'agent'; validateClose?: (panelIds: string[]) => Promise<boolean> } = {},
+  options: { deleteCanvas?: boolean; actor?: 'human' | 'agent'; validateClose?: (panelIds: string[]) => Promise<boolean> } = {},
 ): Promise<boolean> {
   const ws = useAppStore.getState().workspaces.find((w) => w.id === workspaceId)
   const panel = ws?.panels[panelId]
+  if (ws && panel?.type === 'canvas' && !options.deleteCanvas && options.actor !== 'agent') {
+    return hideCanvasTab(ws, panelId)
+  }
   const confirmActorClose = window.electronAPI?.actorConfirmPanelClose
   const closeTargets = [{ workspaceId, panelIds: [panelId] }]
 
