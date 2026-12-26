@@ -272,14 +272,14 @@ export function buildApplicationMenu(): void {
         { role: 'hideOthers' },
         { role: 'unhide' },
         { type: 'separator' },
-        { role: 'quit' },
-        // The second quit (Always-On Server REQ-009, Build Spec C-7): closes the
+        // The keep-running option (Always-On Server REQ-009, Build Spec C-7): closes the
         // windows; the app and its work keep running. No shortcut on purpose.
         // Not offered while "Let other computers connect" is off (REQ-009 AC8); the
         // menu is rebuilt when the switch changes (store.ts).
         ...(keepRunningOffered({ servingOn: servingAllowed() })
           ? [{ id: 'quit-keep-running', label: t('main:menu.app.quitKeepRunning'), click: () => { void quitKeepRunning() } }]
           : []),
+        { role: 'quit' },
       ],
     },
     // File menu

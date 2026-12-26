@@ -400,20 +400,21 @@ test('Help → Third-Party Licenses sits right after Report Issue and opens the 
 // T-U-23.2.30 — the app menu has no Quit and Keep Server Running while "Let other
 // computers connect" is off; it comes back when the menu is rebuilt with it on
 // (Always-On Server REQ-009 AC8; Build Spec C-7).
+// Requirement: REQ-009: Quit shall always be last, immediately after the keep-running option when offered.
 describe('T-U-23.2.30 the app menu and the server switch', () => {
-  it('off: removed, not disabled; on: right after Quit', () => {
+  it('keeps Quit last and offers keeping the server running just above it only when sharing is on', () => {
     ;(getSetting as unknown as { mockReturnValue: (v: unknown) => void }).mockReturnValue({})
     const appItems = () => (lastTemplate()[0].submenu ?? []) as Item[]
     try {
       setServeSwitchReader(() => false)
       buildApplicationMenu()
       expect(appItems().find(item => item.id === 'quit-keep-running')).toBeUndefined()
-      expect(appItems().some(item => item.role === 'quit')).toBe(true)
+      expect(appItems().at(-1)?.role).toBe('quit')
       setServeSwitchReader(() => true)
       buildApplicationMenu()
       const items = appItems()
-      const quit = items.findIndex(item => item.role === 'quit')
-      expect(items[quit + 1]?.id).toBe('quit-keep-running')
+      expect(items.at(-2)?.id).toBe('quit-keep-running')
+      expect(items.at(-1)?.role).toBe('quit')
     } finally {
       resetServeSwitchForTests()
     }
