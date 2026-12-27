@@ -186,7 +186,7 @@ export function SecondaryButton({
 // -----------------------------------------------------------------------------
 
 interface ToggleProps {
-  testId?: string
+  'data-testid'?: string
   disabled?: boolean
   state?: 'manual' | 'blocked' | 'locked'
   label: string
@@ -194,7 +194,7 @@ interface ToggleProps {
   onChange: (value: boolean) => void
 }
 
-export function Toggle({ checked, onChange, state, label, disabled, testId }: ToggleProps) {
+export function Toggle({ checked, onChange, state, label, disabled, 'data-testid': testId }: ToggleProps) {
   return (
     <button
       role="switch"

@@ -75,7 +75,7 @@ export function ServeSwitchSetting({ ownScreen = true }: { ownScreen?: boolean }
         ? <span data-serve-off-hint className="block text-[13px] leading-[19.5px] text-secondary">{t('settings:general.serve.offHint')}</span>
         : ownScreen && <RemoteLoginLine />}
     >
-      <Toggle testId="accept-connections" label={label} checked={on} onChange={(v) => setSetting('acceptConnections', v)} />
+      <Toggle data-testid="accept-connections" label={label} checked={on} onChange={(v) => setSetting('acceptConnections', v)} />
     </SettingRow>
   )
 }
