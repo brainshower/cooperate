@@ -11,7 +11,7 @@ import { workspaceFileRuntime } from './workspaceFileRuntime'
 import { isLocalLocator, parseLocator, formatLocator } from '../shared/runtimeLocator'
 import { broadcastToAll, windowFromEvent } from './windowRegistry'
 import { notifySkillsAdded } from '../skills/main/skillsChanges'
-import { WORKSPACE_ABOUT_GET, WORKSPACE_ABOUT_SET, WORKSPACE_ABOUT_OPEN, WORKSPACE_ABOUT_CHANGED } from '../shared/ipc-channels'
+import { WORKSPACE_DIAGNOSTICS, WORKSPACE_ABOUT_GET, WORKSPACE_ABOUT_SET, WORKSPACE_ABOUT_OPEN, WORKSPACE_ABOUT_CHANGED } from '../shared/ipc-channels'
 import type { WorkspaceAboutSnapshot } from '../shared/workspaceConfig'
 import { KeyedLock } from './keyedLock'
 import { PROJECT_AGENT_DIR, PROJECT_DIR } from '../shared/brandFolders'
@@ -132,6 +132,14 @@ export function releaseWorkspaceAbout(root: string): void {
   void watched.get(root)?.close(); watched.delete(root); mirrors.delete(root); fingerprints.delete(root)
 }
 export function registerWorkspaceAboutHandlers(): void {
+  ipcMain.handle(WORKSPACE_DIAGNOSTICS, async (_event, id: string, recheck?: boolean) => {
+    const root = rootFor(id)
+    const { joinedServeFor, callServer, reachedByJoin } = await import('./serve/joinedServer')
+    const joined = joinedServeFor(id)
+    if (joined) return callServer(joined, 'chat', 'diagnostics', [recheck])
+    if (reachedByJoin(parseLocator(root).runtimeId)) return
+    return (await import('./workspaceDiagnostics')).ownerReport(root, recheck === true)
+  })
   ipcMain.handle(WORKSPACE_ABOUT_GET, (_event, workspaceId: string) => readWorkspaceAbout(workspaceId))
   ipcMain.handle(WORKSPACE_ABOUT_OPEN, async (event, workspaceId: string, requestedFile?: string) => {
     const snapshot = await readWorkspaceAbout(workspaceId)

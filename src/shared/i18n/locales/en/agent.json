@@ -491,6 +491,9 @@
     "notices": {
       "compacted": "Context compacted.",
       "transcriptLoadFailed": "Could not load this saved conversation. Retry to load its history.",
+      "continuation": "Continuation of {{title}}",
+      "missingHistory": "Your original conversation is saved. Continue in a linked chat without the missing history.",
+      "continueMissing": "Continue conversation",
       "historyRetry": "Saved history could not be loaded. Retry this conversation.",
       "startRetry": "The agent could not start. Retry this conversation.",
       "sendFailedRetry": "Send failed. Please try again.",

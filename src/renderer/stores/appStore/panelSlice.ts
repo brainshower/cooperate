@@ -605,7 +605,7 @@ export function createPanelSlice(rawSet: AppSet, get: AppGet): PanelSliceActions
       }))
     },
 
-    closeAllPanels(wsId, restoredPanelIds) {
+    closeAllPanels(wsId, restoredPanelIds, reason) {
       const ws = get().workspaces.find((w) => w.id === wsId)
       if (!ws) return
 
@@ -623,7 +623,7 @@ export function createPanelSlice(rawSet: AppSet, get: AppGet): PanelSliceActions
       const releasedAgents = Object.values(ws.panels)
         .filter(panel => panel.type === 'cateAgent' && !restoredPanelIds?.has(panel.id))
         .map(panel => panel.id)
-      if (releasedAgents.length) releasePanelChatsToSidebar(ws.rootPath, releasedAgents)
+      if (reason !== 'workspace' && releasedAgents.length) releasePanelChatsToSidebar(ws.rootPath, releasedAgents)
 
       set((state) => ({
         workspaces: state.workspaces.map((w) =>

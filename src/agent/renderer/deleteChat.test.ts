@@ -47,7 +47,7 @@ test('T-I-25.1.18 T-I-25.1.20 removes the chat, its workers at any depth and the
   expect(useChatsStore.getState().getChats('/repo').map(c => c.id)).toEqual(['other', 'w3'])
   expect(dispose).toHaveBeenCalledWith('lead', 'ws')
   expect(agentDeleteSession.mock.calls.map(call => call[0]).sort()).toEqual([`/repo/${TEST_PROJECT_DIR}/lead.jsonl`, `/repo/${TEST_PROJECT_DIR}/w1.jsonl`, `/repo/${TEST_PROJECT_DIR}/w2.jsonl`])
-  expect(projectChatsSave).toHaveBeenLastCalledWith('/repo', expect.not.arrayContaining([expect.objectContaining({ id: 'lead' })]))
+  expect(projectChatsSave).toHaveBeenLastCalledWith('/repo', expect.not.arrayContaining([expect.objectContaining({ id: 'lead' })]), true)
 })
 
 test('still removes the records when a transcript cannot be deleted', async () => {

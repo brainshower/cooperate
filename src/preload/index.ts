@@ -6,7 +6,7 @@ import {
   SERVE_SAVE_KEY_THERE,
 } from '../shared/ipc-channels'
 import { SKILLS_CONFIG_CHANGED } from '../shared/ipc-channels'
-import { WORKSPACE_ABOUT_GET, WORKSPACE_ABOUT_SET, WORKSPACE_ABOUT_OPEN, WORKSPACE_ABOUT_CHANGED } from '../shared/ipc-channels'
+import { WORKSPACE_DIAGNOSTICS, WORKSPACE_ABOUT_GET, WORKSPACE_ABOUT_SET, WORKSPACE_ABOUT_OPEN, WORKSPACE_ABOUT_CHANGED } from '../shared/ipc-channels'
 import { WORKSPACE_CONFIG_GET, WORKSPACE_CONFIG_CHANGE, WORKSPACE_CONFIG_CHANGED } from '../shared/ipc-channels'
 import { SKILLS_SCOPE_READ, SKILLS_SCOPE_CHECK, SKILLS_SCOPE_CHANGE, SKILLS_SCOPE_CATALOG, SKILLS_SCOPE_FILE } from '../shared/ipc-channels'
 import { VOICE_HALT, VOICE_LOG_TURN, VOICE_ESCAPE, VOICE_SEND, VOICE_GUEST_TARGET } from '../shared/ipc-channels'
@@ -656,6 +656,7 @@ const invokeForwarders = {
   codingAgentCall: makeInvoker<'codingAgentCall'>(CODING_AGENT_CALL),
   codingAgentJoinedRuns: makeInvoker<'codingAgentJoinedRuns'>(CODING_AGENT_JOINED_RUNS),
   codingAgentJoinedWorktrees: makeInvoker<'codingAgentJoinedWorktrees'>(CODING_AGENT_JOINED_WORKTREES),
+  workspaceDiagnostics: (id: string, recheck?: boolean) => ipcRenderer.invoke(WORKSPACE_DIAGNOSTICS, id, recheck),
   workspaceAboutGet: (workspaceId: string) => ipcRenderer.invoke(WORKSPACE_ABOUT_GET, workspaceId),
   workspaceAboutSet: (workspaceId: string, text: string) => ipcRenderer.invoke(WORKSPACE_ABOUT_SET, workspaceId, text),
   workspaceAboutOpen: (workspaceId: string, file?: string) => ipcRenderer.invoke(WORKSPACE_ABOUT_OPEN, workspaceId, file),
@@ -1467,7 +1468,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   /** Subscribe to workspace.json external-edit state. Fires whenever a project's
    *  on-disk workspace file diverges from what Cate last wrote (edited
    *  externally) or comes back in sync after a reload. */
-  onWorkspaceUpgraded(callback: (payload: { version?: number; unresolved?: number; recovery?: string; issues: string[] }) => void): () => void {
+  onWorkspaceUpgraded(callback: (payload: { workspaceId: string; name?: string; findings?: import('../shared/workspaceDiagnostics').WorkspaceFinding[]; version?: number; unresolved?: number; recovery?: string; issues: string[] }) => void): () => void {
     return createIpcListener(WORKSPACE_UPGRADED, callback)
   },
   onWorkspaceExternalEdit(callback: (payload: { rootPath: string }) => void): () => void {

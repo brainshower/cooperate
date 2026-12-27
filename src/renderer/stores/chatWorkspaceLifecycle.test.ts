@@ -1,5 +1,6 @@
+// Chat ownership — preserve hosted conversations across workspace transitions
+// Test Plan: workspace-portability §3
 // @vitest-environment jsdom
-// Chat ownership across workspace transitions
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { Chat } from '../../shared/types'
 import { useChatsStore } from './chatsStore'
@@ -10,11 +11,11 @@ const chats = useChatsStore.getState
 const app = useAppStore.getState
 let root: string
 let disk: Chat[]
-const save = vi.fn(async (_root: string, rows: Chat[]) => {
+const save = vi.fn<(root: string, rows: Chat[]) => Promise<void>>(async (_root: string, rows: Chat[]) => {
   disk = rows
 })
-const load = vi.fn(async () => disk)
-const remove = vi.fn(async () => undefined)
+const load = vi.fn<() => Promise<Chat[]>>(async () => disk)
+const remove = vi.fn<(id: string) => Promise<void>>(async () => undefined)
 function mount(count = 3) {
   const ws = createDefaultWorkspace('Example', root, 'example')
   for (let i = 0; i < count; i++)
@@ -35,8 +36,9 @@ function hosts() {
     .map((c) => c.hostPanelId)
 }
 const expected = ['panel0', 'panel1', 'panel2']
-beforeEach(async ({ task }) => {
-  root = (task.name.startsWith('T-I-97') ? 'cooperate-runtime://server/' : '/') + task.id
+beforeEach(async () => {
+  const task = expect.getState()
+  root = (task.currentTestName?.includes('T-I-97') ? 'cooperate-runtime://server/' : '/') + encodeURIComponent(task.currentTestName!)
   disk = Array.from({ length: 44 }, (_, i) => ({
     id: 'id' + i,
     title: 'Topic ' + i,
@@ -67,9 +69,8 @@ afterEach(() => {
 
 async function race() {
   let finish!: (value: Chat[]) => void
-  load.mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
+  load.mockReturnValueOnce(
+    new Promise((resolve) => {
         finish = resolve
       }),
   )
@@ -79,35 +80,40 @@ async function race() {
   const fresh = reopen()
   finish([{ id: 'stale', title: 'stale', createdAt: 1, updatedAt: 1 }])
   await Promise.all([old, fresh])
-  expect(chats().getChats(root)[0].title).toBe('Current')
+  return chats().getChats(root)[0].title
 }
 
-// Requirement: REQ-014 AC1: The workspace shall meet this outcome when tested — No release save.
+// AC1
+// Requirement: REQ-014: The workspace shall preserve assignments on same-process reopen.
 test('T-U-904 Close workspace with one hosted conversation', async () => {
   mount(1)
   close()
   expect(save).not.toHaveBeenCalled()
 })
 
-// Requirement: REQ-014 AC3: The workspace shall meet this outcome when tested — Timeline remains assigned on disk.
+// AC3
+// Requirement: REQ-014: The workspace shall retain IDs, timestamps, transcript, timeline and view.
 test('T-U-905 Dispose a timeline panel', async () => {
   close()
   expect(disk[0]).toMatchObject({ timeline: true, hostPanelId: 'panel0' })
 })
 
-// Requirement: REQ-014 AC4: The workspace shall meet this outcome when tested — No write after revocation.
+// AC4
+// Requirement: REQ-014: The workspace shall not save a release on workspace teardown.
 test('T-U-906 Remove workspace after main already removed it', async () => {
   close(false, true)
   expect(save).not.toHaveBeenCalled()
 })
 
-// Requirement: REQ-014 AC5: The workspace shall meet this outcome when tested — Release hosted chats.
+// AC5
+// Requirement: REQ-014: The workspace shall release the conversation to the sidebar on explicit panel closure.
 test('T-U-907 Close all windows explicitly', async () => {
   app().closeAllPanels('example')
-  expect(hosts()).toEqual([undefined, undefined, undefined])
+  expect(hosts()).toStrictEqual([undefined, undefined, undefined])
 })
 
-// Requirement: REQ-014 AC6: The workspace shall meet this outcome when tested — Only the original IDs return.
+// AC6
+// Requirement: REQ-014: The workspace shall prevent duplicates across repeated transitions.
 test('T-U-908 Close and load twice', async () => {
   close()
   await reopen()
@@ -120,22 +126,25 @@ test('T-U-908 Close and load twice', async () => {
         .map((c) => c.id),
     ).size,
   ).toBe(44)
-  expect(hosts()).toEqual(expected)
+  expect(hosts()).toStrictEqual(expected)
 })
 
-// Requirement: REQ-014 AC7: The workspace shall meet this outcome when tested — No server release write.
+// AC7
+// Requirement: REQ-014: The workspace shall respect remote, joined, detached and multi-canvas ownership.
 test('T-U-909 Leave a joined session', async () => {
   close(true)
   expect(save).not.toHaveBeenCalled()
 })
 
-// Requirement: REQ-014 AC7: The workspace shall meet this outcome when tested — Preserve each host.
+// AC7
+// Requirement: REQ-014: The workspace shall respect remote, joined, detached and multi-canvas ownership.
 test('T-U-910 Close a workspace with multiple agent panels', async () => {
   close()
-  expect(disk.slice(0, 3).map((c) => c.hostPanelId)).toEqual(expected)
+  expect(disk.slice(0, 3).map((c) => c.hostPanelId)).toStrictEqual(expected)
 })
 
-// Requirement: REQ-015 AC1: The workspace shall meet this outcome when tested — Read the new title.
+// AC1
+// Requirement: REQ-015: The workspace shall read saved assignments on reopen.
 test('T-U-911 Owner changes title during closure', async () => {
   close()
   disk[0] = { ...disk[0], title: 'Owner' }
@@ -143,64 +152,73 @@ test('T-U-911 Owner changes title during closure', async () => {
   expect(chats().getChat(root, 'id0')?.title).toBe('Owner')
 })
 
-// Requirement: REQ-015 AC2: The workspace shall meet this outcome when tested — Retire its loaded flag.
+// AC2
+// Requirement: REQ-015: The workspace shall discard stale renderer state.
 test('T-U-912 Remove a workspace', async () => {
   close()
-  expect(chats().loadedRoots[root]).toBeFalsy()
+  expect(chats().loadedRoots[root]).toBeUndefined()
 })
 
-// Requirement: REQ-015 AC3: The workspace shall meet this outcome when tested — Reload authoritative host.
+// AC3
+// Requirement: REQ-015: The workspace shall never reuse a failed save as committed state.
 test('T-U-913 Reject a panel assignment save', async () => {
   save.mockRejectedValueOnce(new Error('write'))
   chats().moveChat(root, 'id0', null)
-  await vi.waitFor(() => expect(hosts()).toEqual(expected), { timeout: 200 })
+  await vi.waitFor(() => expect(hosts()).toStrictEqual(expected), { timeout: 200 })
 })
 
-// Requirement: REQ-015 AC4: The workspace shall meet this outcome when tested — Keep the legitimate save.
+// AC4
+// Requirement: REQ-015: The workspace shall finish legitimate writes before releasing access.
 test('T-U-914 Save a draft before close', async () => {
   chats().patchChat(root, 'id0', { title: 'Edited' })
   close()
   expect(disk[0].title).toBe('Edited')
-  expect(save).toHaveBeenCalledTimes(1)
+  expect(save).toHaveBeenCalledExactlyOnceWith(root, expect.any(Array), true)
 })
 
-// Requirement: REQ-015 AC5: The workspace shall meet this outcome when tested — New host wins.
+// AC5
+// Requirement: REQ-015: The workspace shall retire late reads across generations.
 test('T-U-915 Finish an old read after a new one', async () => {
-  await race()
+  await expect(race()).resolves.toBe('Current')
 })
 
-// Requirement: REQ-015 AC6: The workspace shall meet this outcome when tested — No empty write.
+// AC6
+// Requirement: REQ-015: The workspace shall never save an empty list after failed load.
 test('T-U-916 Reject the first registry read', async () => {
   load.mockRejectedValueOnce(new Error('read'))
   await chats().loadChats('/other')
-  expect(chats().loadedRoots['/other']).toBeFalsy()
+  expect(chats().loadedRoots['/other']).toBeUndefined()
   expect(save).not.toHaveBeenCalled()
 })
 
-// Requirement: REQ-015 AC7: The workspace shall meet this outcome when tested — Second cache survives.
+// AC7
+// Requirement: REQ-015: The workspace shall isolate roots and active consumers.
 test('T-U-917 Close one of two roots', async () => {
   await chats().loadChats('/other')
   close()
   expect(chats().getChats('/other')).toHaveLength(44)
 })
 
-// Requirement: REQ-014 AC1: The workspace shall meet this outcome when tested — Preserve every assignment.
+// AC1
+// Requirement: REQ-014: The workspace shall preserve assignments on same-process reopen.
 test('T-I-966 Close three hosted chats among 44 and reload', async () => {
   close()
   await reopen()
-  expect(hosts()).toEqual(expected)
+  expect(hosts()).toStrictEqual(expected)
   expect(chats().getChats(root)).toHaveLength(44)
 })
 
-// Requirement: REQ-014 AC2: The workspace shall meet this outcome when tested — All saved hosts restored.
+// AC2
+// Requirement: REQ-014: The workspace shall restore the same chat after restart.
 test('T-I-967 Recreate renderer after workspace removal', async () => {
   close()
   useChatsStore.setState({ chatsByRoot: {}, loadedRoots: {} })
   await reopen()
-  expect(hosts()).toEqual(expected)
+  expect(hosts()).toStrictEqual(expected)
 })
 
-// Requirement: REQ-014 AC3: The workspace shall meet this outcome when tested — Registry unchanged.
+// AC3
+// Requirement: REQ-014: The workspace shall retain IDs, timestamps, transcript, timeline and view.
 test('T-I-968 Close with rejected saves', async () => {
   save.mockRejectedValueOnce(new Error('revoked'))
   close()
@@ -209,56 +227,65 @@ test('T-I-968 Close with rejected saves', async () => {
   save.mockImplementation(async (_, rows) => {
     disk = rows
   })
-  expect(hosts()).toEqual(expected)
+  expect(hosts()).toStrictEqual(expected)
 })
 
-// Requirement: REQ-014 AC4: The workspace shall meet this outcome when tested — No released assignments persisted.
+// AC4
+// Requirement: REQ-014: The workspace shall not save a release on workspace teardown.
 test('T-I-969 Close with writable registry', async () => {
   const before = JSON.stringify(disk)
   close()
   expect(JSON.stringify(disk)).toBe(before)
 })
 
-// Requirement: REQ-014 AC5: The workspace shall meet this outcome when tested — Only its host is released.
+// AC5
+// Requirement: REQ-014: The workspace shall release the conversation to the sidebar on explicit panel closure.
 test('T-I-970 Explicitly close one panel', async () => {
   app().closePanel('example', 'panel1')
-  expect(hosts()).toEqual(['panel0', undefined, 'panel2'])
+  expect(hosts()).toStrictEqual(['panel0', undefined, 'panel2'])
 })
 
-// Requirement: REQ-014 AC6: The workspace shall meet this outcome when tested — Stable assignments and count.
+// AC6
+// Requirement: REQ-014: The workspace shall prevent duplicates across repeated transitions.
 test('T-I-971 Repeat three times', async () => {
+  const assignments = []
   for (let i = 0; i < 3; i++) {
     close()
     await reopen()
-    expect(hosts()).toEqual(expected)
+    assignments.push(hosts())
   }
+  expect(assignments).toStrictEqual([expected, expected, expected])
   expect(disk).toHaveLength(44)
 })
 
-// Requirement: REQ-014 AC7: The workspace shall meet this outcome when tested — Preserve all child hosts.
+// AC7
+// Requirement: REQ-014: The workspace shall respect remote, joined, detached and multi-canvas ownership.
 test('T-I-972 Teardown multiple canvases', async () => {
   const ws = app().getWorkspace('example')!
   for (const id of ['one', 'two']) ws.panels[id] = { id, type: 'canvas', title: id } as (typeof ws.panels)[string]
   close()
   await reopen()
-  expect(hosts()).toEqual(expected)
+  expect(hosts()).toStrictEqual(expected)
 })
 
-// Requirement: REQ-015 AC1: The workspace shall meet this outcome when tested — Rehydrate remote registry.
+// AC1
+// Requirement: REQ-015: The workspace shall read saved assignments on reopen.
 test('T-I-973 Reopen a remote locator', async () => {
   close()
   await reopen()
   expect(load).toHaveBeenCalledTimes(2)
-  expect(hosts()).toEqual(expected)
+  expect(hosts()).toStrictEqual(expected)
 })
 
-// Requirement: REQ-015 AC2: The workspace shall meet this outcome when tested — Discard cached list.
+// AC2
+// Requirement: REQ-015: The workspace shall discard stale renderer state.
 test('T-I-974 Load after remote disconnect', async () => {
   close(true)
-  expect(chats().loadedRoots[root]).toBeFalsy()
+  expect(chats().loadedRoots[root]).toBeUndefined()
 })
 
-// Requirement: REQ-015 AC3: The workspace shall meet this outcome when tested — Do not propagate rejected assignment.
+// AC3
+// Requirement: REQ-015: The workspace shall never reuse a failed save as committed state.
 test('T-I-975 Reject a write then update another record', async () => {
   save.mockRejectedValueOnce(new Error('busy'))
   chats().moveChat(root, 'id0', null)
@@ -267,12 +294,12 @@ test('T-I-975 Reject a write then update another record', async () => {
   expect(disk[0].hostPanelId).toBe('panel0')
 })
 
-// Requirement: REQ-015 AC4: The workspace shall meet this outcome when tested — Remove after acknowledgement.
+// AC4
+// Requirement: REQ-015: The workspace shall finish legitimate writes before releasing access.
 test('T-I-976 Delay write acknowledgement', async () => {
   let finish!: () => void
-  save.mockImplementationOnce(
-    () =>
-      new Promise<void>((resolve) => {
+  save.mockReturnValueOnce(
+    new Promise<void>((resolve) => {
         finish = resolve
       }),
   )
@@ -281,31 +308,35 @@ test('T-I-976 Delay write acknowledgement', async () => {
   await new Promise<void>((resolve) => queueMicrotask(resolve))
   const early = remove.mock.calls.length
   finish()
-  await vi.waitFor(() => expect(remove).toHaveBeenCalled())
+  await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('example'))
   expect(early).toBe(0)
 })
 
-// Requirement: REQ-015 AC5: The workspace shall meet this outcome when tested — Ignore old result.
+// AC5
+// Requirement: REQ-015: The workspace shall retire late reads across generations.
 test('T-I-977 Remote read races reopen', async () => {
-  await race()
+  await expect(race()).resolves.toBe('Current')
 })
 
-// Requirement: REQ-015 AC7: The workspace shall meet this outcome when tested — Keep owned chat records.
+// AC7
+// Requirement: REQ-015: The workspace shall isolate roots and active consumers.
 test('T-I-978 Leave joined client', async () => {
   close(true)
   await reopen()
-  expect(hosts()).toEqual(expected)
+  expect(hosts()).toStrictEqual(expected)
   expect(save).not.toHaveBeenCalled()
 })
 
-// Requirement: REQ-015 AC7: The workspace shall meet this outcome when tested — Preserve other root.
+// AC7
+// Requirement: REQ-015: The workspace shall isolate roots and active consumers.
 test('T-I-979 Remove second window consumer', async () => {
   await chats().loadChats('/kept')
   close(true)
   expect(chats().getChat('/kept', 'id0')?.hostPanelId).toBe('panel0')
 })
 
-// Requirement: REQ-017 AC5: The workspace shall meet this outcome when tested — Keep original and linked new chat.
+// AC5
+// Requirement: REQ-017: The workspace shall offer a linked new session without replacing history.
 test('T-U-931 Continue a missing chat', async () => {
   chats().patchChat(root, 'id0', { private: true, pinned: true, model: { provider: 'test', model: 'model' } })
   chats().continueMissingChat?.(root, 'id0')
@@ -316,17 +347,19 @@ test('T-U-931 Continue a missing chat', async () => {
   expect(rows).toHaveLength(45)
 })
 
-// Requirement: REQ-017 AC5: The workspace shall meet this outcome when tested — Retain model selection.
+// AC5
+// Requirement: REQ-017: The workspace shall offer a linked new session without replacing history.
 test('T-U-934 Start a continuation with a model', async () => {
   chats().patchChat(root, 'id0', { private: true, pinned: true, model: { provider: 'test', model: 'model' } })
   chats().continueMissingChat?.(root, 'id0')
   const rows = chats().getChats(root)
   const next = rows[44]
   expect(rows[0].sessionFile).toBe('history/0.jsonl')
-  expect(next?.model).toEqual({ provider: 'test', model: 'model' })
+  expect(next?.model).toStrictEqual({ provider: 'test', model: 'model' })
 })
 
-// Requirement: REQ-017 AC5: The workspace shall meet this outcome when tested — Keep private flag.
+// AC5
+// Requirement: REQ-017: The workspace shall offer a linked new session without replacing history.
 test('T-U-935 Continue private chat', async () => {
   chats().patchChat(root, 'id0', { private: true, pinned: true, model: { provider: 'test', model: 'model' } })
   chats().continueMissingChat?.(root, 'id0')
@@ -336,29 +369,30 @@ test('T-U-935 Continue private chat', async () => {
   expect(next?.private).toBe(true)
 })
 
-// Requirement: REQ-017 AC5: The workspace shall meet this outcome when tested — Original stays pinned.
+// AC5
+// Requirement: REQ-017: The workspace shall offer a linked new session without replacing history.
 test('T-U-936 Continue pinned chat', async () => {
   chats().patchChat(root, 'id0', { private: true, pinned: true, model: { provider: 'test', model: 'model' } })
   chats().continueMissingChat?.(root, 'id0')
   const rows = chats().getChats(root)
-  const next = rows[44]
   expect(rows[0].sessionFile).toBe('history/0.jsonl')
   expect(rows[0].pinned).toBe(true)
   expect(rows).toHaveLength(45)
 })
 
-// Requirement: REQ-017 AC5: The workspace shall meet this outcome when tested — Keep timeline on original.
+// AC5
+// Requirement: REQ-017: The workspace shall offer a linked new session without replacing history.
 test('T-U-937 Continue a chat with timeline', async () => {
   chats().patchChat(root, 'id0', { private: true, pinned: true, model: { provider: 'test', model: 'model' } })
   chats().continueMissingChat?.(root, 'id0')
   const rows = chats().getChats(root)
-  const next = rows[44]
   expect(rows[0].sessionFile).toBe('history/0.jsonl')
   expect(rows[0].timeline).toBe(true)
   expect(rows).toHaveLength(45)
 })
 
-// Requirement: REQ-017 AC5: The workspace shall meet this outcome when tested — New session occupies that host.
+// AC5
+// Requirement: REQ-017: The workspace shall offer a linked new session without replacing history.
 test('T-U-938 Continue in a hosted window', async () => {
   chats().patchChat(root, 'id0', { private: true, pinned: true, model: { provider: 'test', model: 'model' } })
   chats().continueMissingChat?.(root, 'id0')
@@ -369,7 +403,8 @@ test('T-U-938 Continue in a hosted window', async () => {
   expect(rows[0].hostPanelId).toBeUndefined()
 })
 
-// Requirement: REQ-017 AC5: The workspace shall meet this outcome when tested — Do not inherit missing file.
+// AC5
+// Requirement: REQ-017: The workspace shall offer a linked new session without replacing history.
 test('T-U-939 Continue without original file', async () => {
   chats().patchChat(root, 'id0', { private: true, pinned: true, model: { provider: 'test', model: 'model' } })
   chats().continueMissingChat?.(root, 'id0')
@@ -380,7 +415,8 @@ test('T-U-939 Continue without original file', async () => {
   expect(next?.sessionFile).toBeUndefined()
 })
 
-// Requirement: REQ-017 AC5: The workspace shall meet this outcome when tested — No new record.
+// AC5
+// Requirement: REQ-017: The workspace shall offer a linked new session without replacing history.
 test('T-U-940 Continue unknown ID', async () => {
   chats().patchChat(root, 'id0', { private: true, pinned: true, model: { provider: 'test', model: 'model' } })
   chats().continueMissingChat?.(root, 'unknown')
@@ -391,12 +427,13 @@ test('T-U-940 Continue unknown ID', async () => {
   expect(next).toBeUndefined()
 })
 
-// Requirement: REQ-015 AC4: A new conversation shall be merged with the first read before closure.
+// AC4
+// Requirement: REQ-015: A new conversation shall be merged with the first read before closure.
 test('T-U-971 creating before first read and closing keeps the new and the old chats', async () => {
   useChatsStore.setState({ loadedRoots: {}, chatsByRoot: {} })
   const added = chats().createChat(root, 'Keep')
   close()
-  await vi.waitFor(() => expect(remove).toHaveBeenCalled())
+  await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('example'))
   expect(disk).toHaveLength(45)
   expect(disk.at(-1)?.id).toBe(added.id)
 })

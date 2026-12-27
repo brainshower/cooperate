@@ -1,5 +1,5 @@
 // Phase workspace portability — conversation continuity and diagnostics (REQ-014 through REQ-020)
-// Test Plan: workspace-portability follow-up
+// Test Plan: workspace-portability §3
 import { test, expect, type Page, type ElectronApplication } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import path from 'node:path'
@@ -113,7 +113,7 @@ async function reopen() {
   }, root)
   expect(opened).toBe(true)
 }
-const transcript = () => page.getByTestId('pi-transcript').first()
+const transcript = () => page.getByTestId('pi-transcript').filter({ visible: true })
 const notice = () => page.getByTestId('transient-notice')
 const report = () => page.getByTestId('workspace-diagnostics')
 async function settings() {
@@ -134,11 +134,13 @@ async function continued() {
   expect(saved()[3].continuedFromChatId).toBe('story0')
   expect(saved()[0].sessionFile).toBe(session(0))
 }
+
 test.beforeEach(() => {
   profile = chooserProfile()
   root = profile.folder('Research')
   seedProfile(profile.userDataDir, { trusted: [root, profile.folder('Second')] })
 })
+
 test.afterEach(async () => {
   if (app) await closeApp(app)
   profile.remove()
@@ -162,6 +164,7 @@ test(
       await windowTab(page, panel).click()
       await expect(transcript()).toContainText('Saved question ' + i)
     }
+    expect(saved().map((chat: { hostPanelId: string }) => chat.hostPanelId)).toEqual(panels)
   },
 )
 
@@ -198,7 +201,7 @@ test(
     await expect(transcript()).toContainText('Saved question 0')
     await reopen()
     await expect(transcript()).toContainText('Saved question 0')
-    const input = page.getByTestId('chat-composer-input').first()
+    const input = page.getByTestId('chat-composer-input').filter({ visible: true })
     await input.fill('Carry on')
     await input.press('Enter')
     await expect(transcript()).toContainText('History retained', { timeout: E2E_TIMEOUT_45000_MS })
@@ -270,6 +273,7 @@ test(
   },
   async () => {
     await continued()
+    expect(saved()[3].continuedFromChatId).toBe(saved()[0].id)
   },
 )
 
@@ -452,29 +456,42 @@ test(
   },
 )
 
-test('T-E-921 recheck restores a returned session into the existing window', {
-  annotation: {type:'requirement',description:'REQ-017: When a transcript returns during use, checking again shall restore its messages.'}
-}, async()=>{
-  seed(true)
-  await launch()
-  await expect(page.getByTestId('missing-history')).toBeVisible()
-  await settings()
-  await expect(report()).toContainText('Travel 0')
-  history(0,true)
-  await page.getByTestId('check-workspace').click()
-  await expect(report()).toContainText('No outstanding')
-  await page.keyboard.press('Escape')
-  await expect(transcript()).toContainText('Saved question 0')
-})
-test('T-E-922 retry recovers a session which returned at another path', {
-  annotation:{type:'requirement',description:'REQ-017: When a transcript moves, Retry shall attempt verified recovery.'}
-},async()=>{
-  seed(true)
-  await launch()
-  await expect(page.getByTestId('missing-history')).toBeVisible()
-  history(0,true)
-  await page.getByTestId('continue-without-history').focus()
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Enter')
-  await expect(transcript()).toContainText('Saved question 0')
-})
+test(
+  'T-E-921 recheck restores a returned session into the existing window',
+  {
+    annotation: {
+      type: 'requirement',
+      description: 'REQ-017: When a transcript returns during use, the workspace shall restore its messages on recheck.',
+    },
+  },
+  async () => {
+    seed(true)
+    await launch()
+    await expect(page.getByTestId('missing-history')).toBeVisible()
+    await settings()
+    await expect(report()).toContainText('Travel 0')
+    history(0, true)
+    await page.getByTestId('check-workspace').click()
+    await expect(report()).toContainText('No outstanding')
+    await page.keyboard.press('Escape')
+    await expect(transcript()).toContainText('Saved question 0')
+  },
+)
+
+test(
+  'T-E-922 retry recovers a session which returned at another path',
+  {
+    annotation: {
+      type: 'requirement',
+      description: 'REQ-017: When a transcript moves, the workspace shall attempt verified recovery on retry.',
+    },
+  },
+  async () => {
+    seed(true)
+    await launch()
+    await expect(page.getByTestId('missing-history')).toBeVisible()
+    history(0, true)
+    await page.getByTestId('retry-chat-history').click()
+    await expect(transcript()).toContainText('Saved question 0')
+  },
+)

@@ -2067,6 +2067,8 @@ export interface ChatView {
 }
 
 export interface Chat {
+  /** A deliberate new session when the earlier history was unavailable. */
+  continuedFromChatId?: string
   /** Missing on older chats, which follow the current defaults. */
   view?: ChatView
   timeline?: true

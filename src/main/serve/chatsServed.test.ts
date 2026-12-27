@@ -236,7 +236,8 @@ async function sessionEntries(manager: CodingManager, panelId: string) {
 }
 
 describe.skipIf(posixOnly)('Always-On Server: chats run in the server app (REQ-006)', () => {
-  // Requirement: REQ-020 AC2: A joining screen shall receive its server workspace's diagnostics.
+  // AC2
+// Requirement: REQ-020: A joining screen shall receive its server workspace's diagnostics.
   it('T-U-976 the server chooses the diagnostic root from the joined workspace', async () => {
     const app = await serverApp([])
     const screen = await app.join()

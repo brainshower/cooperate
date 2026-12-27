@@ -183,6 +183,7 @@ export interface ServedCodingAgents {
 export interface ServedDeps {
   capture?: typeof servedCapture
   loadChatReads?(root: string, id: string): Promise<unknown>
+  diagnostics?(root: string, recheck: boolean): Promise<unknown>
   loadTimeline?(root: string, id: string): Promise<unknown>
   onTimelineChanged?(listener: (root: string, id: string) => void): () => void
   chats: ServedChatDriver
@@ -438,6 +439,7 @@ export function createScreenServices(screen: JoinedScreen & { requestedFolder?: 
   }
 
   async function chat(method: string, args: unknown[]): Promise<unknown> {
+    if (method === 'diagnostics') return deps.diagnostics?.((await here()).rootPath, args[0] === true && mayChange())
     if (method === 'reads' && typeof args[0] === 'string') return deps.loadChatReads?.((await here()).rootPath, args[0]) ?? []
     if (method === 'timeline' && typeof args[0] === 'string') return deps.loadTimeline?.((await here()).rootPath,args[0])
     if (method === 'create') {

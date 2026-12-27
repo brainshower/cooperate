@@ -250,7 +250,7 @@ describe('private chats', () => {
   it('T-U-034 Make private and Share with agents save the chat', async () => {
     await runChatMenuAction('make-private', ctx(chat('a')))
     expect(useChatsStore.getState().getChat(ROOT, 'a')?.private).toBe(true)
-    expect(window.electronAPI.projectChatsSave).toHaveBeenLastCalledWith(ROOT, expect.arrayContaining([expect.objectContaining({ id: 'a', private: true })]))
+    expect(window.electronAPI.projectChatsSave).toHaveBeenLastCalledWith(ROOT, expect.arrayContaining([expect.objectContaining({ id: 'a', private: true })]), true)
     await runChatMenuAction('share', ctx(chat('a', { private: true })))
     expect(useChatsStore.getState().getChat(ROOT, 'a')?.private).toBeUndefined()
     setChatPrivate(ROOT, 'missing', true)

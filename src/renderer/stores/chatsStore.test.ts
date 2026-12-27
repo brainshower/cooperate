@@ -160,7 +160,7 @@ test('REQ-029 publishes the worker-managed flag atomically with chat creation', 
   off()
   expect(observed).toStrictEqual([created])
   expect(created.workerManaged).toBe(true)
-  expect(save).toHaveBeenCalledWith(ROOT, expect.arrayContaining([created]))
+  expect(save).toHaveBeenCalledWith(ROOT, expect.arrayContaining([created]), true)
 })
 
 describe('patchChats', () => {

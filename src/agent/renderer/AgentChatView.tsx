@@ -221,13 +221,19 @@ const DirectCateChatView: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps -- asked once per chat-list event.
   }, [startedTick])
 
-  const retrySession = React.useCallback(async () => {
+  const recoveryRevision = useChatsStore(state => state.recoveryRevision?.[rootPath] ?? 0)
+  const retrySession = React.useCallback(async (inspect = true) => {
     const currentChat = chatRef.current
     if (!currentChat || retrying) return
     setRetrying(true)
     try {
       if (readOnly || needsTranscript) {
-        if (await hydrateDirectChatTranscript(currentChat, wsId) && !readOnly) markHistoryPrepared()
+        if (inspect && window.electronAPI.workspaceDiagnostics) {
+          const checked = await window.electronAPI.workspaceDiagnostics(wsId, true).catch(() => undefined)
+          if (checked) await useChatsStore.getState().loadChats(rootPath, true)
+        }
+        const latest = useChatsStore.getState().getChat(rootPath, currentChat.id) ?? currentChat
+        if (await hydrateDirectChatTranscript(latest, wsId) && !readOnly) markHistoryPrepared()
         return
       }
       const ok = await holdingUnlessRunning() ? false
@@ -237,6 +243,13 @@ const DirectCateChatView: React.FC<{
     } finally { setRetrying(false) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- holding() reads the live session state.
   }, [actorDisplayName, directCwd, needsTranscript, readOnly, retrying, rootPath, signInHold, wsId])
+
+  const lastRecovery = React.useRef(recoveryRevision)
+  React.useEffect(() => {
+    if (lastRecovery.current === recoveryRevision) return
+    lastRecovery.current = recoveryRevision
+    if (sessionRecovery === 'history') void retrySession(false)
+  }, [recoveryRevision, retrySession, sessionRecovery])
 
   const pickWorktree = React.useCallback(async (id: string) => {
     if (!chat || readOnly) return
@@ -283,8 +296,15 @@ const DirectCateChatView: React.FC<{
   return (
     <div data-interrupt-chat={agentKey} data-workspace-id={wsId} className="flex h-full min-h-0 flex-1 flex-col">
       {sessionRecovery && (!readOnly || sessionRecovery === 'history') && <div role="status" className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+        {sessionRecovery === 'history' && !readOnly && !chat.workerManaged && !chat.quick && chat.hostPanelId && <>
+          <span data-testid="missing-history">{t('agent:chat.notices.missingHistory')}</span>
+          <button type="button" data-testid="continue-without-history" className="rounded px-3 py-1 hover:bg-[var(--bg-hover)]"
+            onClick={() => useChatsStore.getState().continueMissingChat(rootPath, chat.id)}>
+            {t('agent:chat.notices.continueMissing')}
+          </button>
+        </>}
         <span>{t(sessionRecovery === 'history' ? 'agent:chat.notices.historyRetry' : 'agent:chat.notices.startRetry')}</span>
-        <button type="button" disabled={sessionStarting || retrying} onClick={() => { void retrySession() }}
+        <button type="button" data-testid="retry-chat-history" disabled={sessionStarting || retrying} onClick={() => { void retrySession() }}
           className="rounded px-3 py-1 hover:bg-[var(--bg-hover)] disabled:opacity-50">
           {t('common:runtimeLock.retry')}
         </button>

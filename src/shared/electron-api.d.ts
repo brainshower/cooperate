@@ -636,6 +636,7 @@ export interface ElectronAPI {
   // ---------------------------------------------------------------------------
 
   /** Get a single setting value. */
+  workspaceDiagnostics(workspaceId: string, recheck?: boolean): Promise<import('./workspaceDiagnostics').WorkspaceReport | undefined>
   workspaceAboutGet(workspaceId: string): Promise<import('./workspaceConfig').WorkspaceAboutSnapshot>
   workspaceAboutSet(workspaceId: string, text: string): Promise<{ ok: boolean }>
   workspaceAboutOpen(workspaceId: string, file?: string): Promise<string>
@@ -1326,7 +1327,7 @@ export interface ElectronAPI {
   /** Subscribe to external edits of a project's workspace.json. Fires when the
    *  on-disk file is found to differ from what Cate last wrote (i.e. a reload
    *  should be offered). */
-  onWorkspaceUpgraded(callback: (payload: { version?: number; unresolved?: number; recovery?: string; issues: string[] }) => void): () => void
+  onWorkspaceUpgraded(callback: (payload: { workspaceId: string; name?: string; findings?: import('./workspaceDiagnostics').WorkspaceFinding[]; version?: number; unresolved?: number; recovery?: string; issues: string[] }) => void): () => void
   onWorkspaceExternalEdit(callback: (payload: { rootPath: string }) => void): () => void
 
   /** Tell main the user declined the reload prompt — resume normal saving so

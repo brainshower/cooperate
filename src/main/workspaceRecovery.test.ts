@@ -1,4 +1,5 @@
 // Workspace recovery — inspect the owning runtime and persisted files
+// Test Plan: workspace-portability §3
 import { beforeEach, afterEach, expect, test } from 'vitest'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
@@ -77,7 +78,7 @@ let report: {
   notify: boolean
   fingerprints: string[]
 }
-let seen: string[] = []
+let seen: string[]
 async function check() {
   const issues = await inspectReferences(runtime, root, 'owner', {
     previous: seen,
@@ -114,31 +115,35 @@ async function item(kind: string, duplicate = false) {
   await fs.rename(file(name + '/before'), file(name + '/after'))
   if (duplicate) await fs.cp(file(name + '/after'), file(name + '/other'), { recursive: true })
   await check()
-  expect((await read(reg))[id].path).toBe(name + (duplicate ? '/before' : '/after'))
+  return (await read(reg))[id].path
 }
 
-// Requirement: REQ-016 AC1: The workspace shall meet this outcome when tested — Resolve the same ID.
+// AC1
+// Requirement: REQ-016: The workspace shall relink a unique verified session.
 test('T-U-918 Move transcript to another historical directory', async () => {
   await candidate()
   await check()
   expect((await read()).chats[0].sessionFile).toBe(moved)
 })
 
-// Requirement: REQ-016 AC2: The workspace shall meet this outcome when tested — Preserve outcome and placement.
+// AC2
+// Requirement: REQ-016: The workspace shall preserve placement and metadata including voice.
 test('T-U-919 Move a voice transcript', async () => {
   await candidate()
   await check()
-  expect((await read()).chats[0]).toEqual({ ...chat, sessionFile: moved })
+  expect((await read()).chats[0]).toStrictEqual({ ...chat, sessionFile: moved })
 })
 
-// Requirement: REQ-016 AC3: The workspace shall meet this outcome when tested — No outstanding reference.
+// AC3
+// Requirement: REQ-016: The workspace shall open recovered history without intervention.
 test('T-U-920 Rescan a repaired chat', async () => {
   await candidate()
   await check()
-  expect(await check()).toEqual([])
+  await expect(check()).resolves.toStrictEqual([])
 })
 
-// Requirement: REQ-016 AC4: The workspace shall meet this outcome when tested — Second pass performs no write.
+// AC4
+// Requirement: REQ-016: The workspace shall persist the repair once.
 test('T-U-921 Inspect a repair twice', async () => {
   await candidate()
   await check()
@@ -148,112 +153,128 @@ test('T-U-921 Inspect a repair twice', async () => {
   expect(writes).toBe(count)
 })
 
-// Requirement: REQ-016 AC5: The workspace shall meet this outcome when tested — Report ambiguity.
+// AC5
+// Requirement: REQ-016: The workspace shall reject ambiguous candidates.
 test('T-U-922 Supply duplicate matching headers', async () => {
   await candidate()
   await candidate(dir + '--other--/copy.jsonl')
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
   expect(report.findings[0]?.reason).toBe('ambiguous')
 })
 
-// Requirement: REQ-016 AC6: The workspace shall meet this outcome when tested — Keep the original pointer.
+// AC6
+// Requirement: REQ-016: The workspace shall require trusted identity beyond names or timestamps.
 test('T-U-923 Supply equal filename with wrong header', async () => {
   await candidate(old.replace('--old--', '--other--'), 'wrong')
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
 })
 
-// Requirement: REQ-016 AC7: The workspace shall meet this outcome when tested — Keep the readable file.
+// AC7
+// Requirement: REQ-016: The workspace shall never overwrite a readable transcript.
 test('T-U-924 Supply a readable transcript and a duplicate', async () => {
   await candidate(old)
   await candidate()
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
   expect(writes).toBe(0)
 })
 
-// Requirement: REQ-016 AC8: The workspace shall meet this outcome when tested — Do not probe outside.
+// AC8
+// Requirement: REQ-016: The workspace shall enforce owner scope and canonical containment.
 test('T-U-925 Use an escaping session reference', async () => {
   await put(registry, { chats: [{ ...chat, sessionFile: '../escape' }] })
   await check()
   expect(outside).toBe(false)
 })
 
-// Requirement: REQ-016 AC10: The workspace shall meet this outcome when tested — No missing issue.
+// AC10
+// Requirement: REQ-016: The workspace shall distinguish confirmed unwritten sessions from missing history.
 test('T-U-926 Give an unwritten chat no transcript', async () => {
   await put(registry, { chats: [{ id: 'new', title: 'New' }] })
-  expect(await check()).toEqual([])
+  await expect(check()).resolves.toStrictEqual([])
 })
 
-// Requirement: REQ-017 AC1: The workspace shall meet this outcome when tested — Keep chat record.
+// AC1
+// Requirement: REQ-017: The workspace shall keep every unavailable record.
 test('T-U-927 Remove a previously written transcript', async () => {
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
 })
 
-// Requirement: REQ-017 AC2: The workspace shall meet this outcome when tested — Name the conversation.
+// AC2
+// Requirement: REQ-017: The workspace shall retain visibility and assignment.
 test('T-U-928 Lose a voice transcript', async () => {
   await check()
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'chat', title: 'Travel' }))
 })
 
-// Requirement: REQ-017 AC3: The workspace shall meet this outcome when tested — Preserve events.
+// AC3
+// Requirement: REQ-017: The workspace shall present readable history and events.
 test('T-U-929 Lose the native file with an event log present', async () => {
   await put(old + '.events.jsonl', { id: 'event' })
   await check()
-  expect(await read(old + '.events.jsonl')).toEqual({ id: 'event' })
+  await expect(read(old + '.events.jsonl')).resolves.toStrictEqual({ id: 'event' })
 })
 
-// Requirement: REQ-017 AC4: The workspace shall meet this outcome when tested — Clear outstanding loss.
+// AC4
+// Requirement: REQ-017: The workspace shall recheck after resources return.
 test('T-U-930 Restore a previously missing file', async () => {
   await check()
   await candidate(old)
-  expect(await check()).toEqual([])
+  await expect(check()).resolves.toStrictEqual([])
 })
 
-// Requirement: REQ-017 AC6: The workspace shall meet this outcome when tested — Communicate context loss.
+// AC6
+// Requirement: REQ-017: The workspace shall explain missing context before continuation.
 test('T-U-932 Open missing history', async () => {
   await check()
   expect(report.findings[0]?.reason).toBe('missing')
 })
 
-// Requirement: REQ-017 AC7: The workspace shall meet this outcome when tested — Preserve both records.
+// AC7
+// Requirement: REQ-017: The workspace shall keep both histories when the original returns.
 test('T-U-933 Restore an original after continuation', async () => {
   const pair = { chats: [chat, { id: 'next', continuedFromChatId: chat.id }] }
   await put(registry, pair)
   await candidate(old)
   await check()
-  expect(await read()).toEqual(pair)
+  await expect(read()).resolves.toStrictEqual(pair)
 })
 
-// Requirement: REQ-018 AC1: The workspace shall meet this outcome when tested — Repair the board path.
+// AC1
+// Requirement: REQ-018: The workspace shall repair uniquely identified internal resources.
 test('T-U-941 Move identified board', async () => {
-  await item('board')
+  await expect(item('board')).resolves.toBe(PROJECT_DIR + '/boards/after')
 })
 
-// Requirement: REQ-018 AC2: The workspace shall meet this outcome when tested — Keep ambiguous reference.
+// AC2
+// Requirement: REQ-018: The workspace shall never guess between candidates.
 test('T-U-942 Duplicate a board identity', async () => {
-  await item('board', true)
+  await expect(item('board', true)).resolves.toBe(PROJECT_DIR + '/boards/before')
 })
 
-// Requirement: REQ-018 AC3: The workspace shall meet this outcome when tested — Classify worktree.
+// AC3
+// Requirement: REQ-018: The workspace shall classify missing worktrees separately.
 test('T-U-943 Missing checkout', async () => {
   await tree()
   await check()
   expect(report.findings.some((f) => f.kind === 'worktree')).toBe(true)
 })
 
-// Requirement: REQ-018 AC4: The workspace shall meet this outcome when tested — Retire with backup.
+// AC4
+// Requirement: REQ-018: The workspace shall retire confirmed obsolete unused registrations with evidence.
 test('T-U-944 Prove an unused checkout obsolete', async () => {
   await tree()
   git = true
   await check()
-  expect((await read(session)).worktrees).toEqual([])
+  expect((await read(session)).worktrees).toStrictEqual([])
   expect(report.repairs).toContain('worktree')
 })
 
-// Requirement: REQ-018 AC5: The workspace shall meet this outcome when tested — Keep registration.
+// AC5
+// Requirement: REQ-018: The workspace shall keep temporary or dependent registrations.
 test('T-U-945 Unavailable checkout with a dependent chat', async () => {
   await tree()
   git = true
@@ -262,21 +283,24 @@ test('T-U-945 Unavailable checkout with a dependent chat', async () => {
   expect((await read(session)).worktrees).toHaveLength(1)
 })
 
-// Requirement: REQ-018 AC6: The workspace shall meet this outcome when tested — Do not remove it.
+// AC6
+// Requirement: REQ-018: The workspace shall never modify Git, user files or external dependencies.
 test('T-U-946 Missing worktree with no Git evidence', async () => {
   await tree()
   await check()
   expect((await read(session)).worktrees).toHaveLength(1)
 })
 
-// Requirement: REQ-018 AC7: The workspace shall meet this outcome when tested — Report only the missing editor.
+// AC7
+// Requirement: REQ-018: The workspace shall leave unrelated resources usable.
 test('T-U-947 Open a missing editor and a working editor', async () => {
   await put(PROJECT_DIR + '/workspace.json', { panels: { a: { filePath: 'gone' }, b: { filePath: registry } } })
-  expect(await check()).toEqual(expect.arrayContaining(['gone', old]))
+  await expect(check()).resolves.toStrictEqual(expect.arrayContaining(['gone', old]))
   expect(report.findings).toHaveLength(2)
 })
 
-// Requirement: REQ-018 AC8: The workspace shall meet this outcome when tested — Do not rebind.
+// AC8
+// Requirement: REQ-018: The workspace shall prevent external substitution.
 test('T-U-948 Missing external resource', async () => {
   await put(registry, { chats: [{ ...chat, sessionFile: '/outside/transcript.jsonl' }] })
   await candidate()
@@ -284,14 +308,16 @@ test('T-U-948 Missing external resource', async () => {
   expect((await read()).chats[0].sessionFile).toBe('/outside/transcript.jsonl')
 })
 
-// Requirement: REQ-019 AC1: The workspace shall meet this outcome when tested — No unresolved warning.
+// AC1
+// Requirement: REQ-019: The workspace shall attempt recovery first.
 test('T-U-949 Repair before notice', async () => {
   await candidate()
-  expect(await check()).toEqual([])
+  await expect(check()).resolves.toStrictEqual([])
   expect(report.notify).toBe(false)
 })
 
-// Requirement: REQ-019 AC2: The workspace shall meet this outcome when tested — Record success silently.
+// AC2
+// Requirement: REQ-019: The workspace shall avoid interruptions for routine repairs.
 test('T-U-950 Repair automatically', async () => {
   await candidate()
   await check()
@@ -299,7 +325,8 @@ test('T-U-950 Repair automatically', async () => {
   expect(report.notify).toBe(false)
 })
 
-// Requirement: REQ-019 AC3: The workspace shall meet this outcome when tested — No repeat warning.
+// AC3
+// Requirement: REQ-019: The workspace shall suppress unchanged findings across restarts.
 test('T-U-951 Inspect same missing path twice', async () => {
   await check()
   expect(report.notify).toBe(true)
@@ -307,7 +334,8 @@ test('T-U-951 Inspect same missing path twice', async () => {
   expect(report.notify).toBe(false)
 })
 
-// Requirement: REQ-019 AC4: The workspace shall meet this outcome when tested — Warn on recurrence.
+// AC4
+// Requirement: REQ-019: The workspace shall warn on recurrence after confirmed resolution.
 test('T-U-952 Remove restored file again', async () => {
   await check()
   await candidate(old)
@@ -317,20 +345,23 @@ test('T-U-952 Remove restored file again', async () => {
   expect(report.notify).toBe(true)
 })
 
-// Requirement: REQ-019 AC5: The workspace shall meet this outcome when tested — Report human title.
+// AC5
+// Requirement: REQ-019: The workspace shall summarize user impact by workspace.
 test('T-U-953 Missing chat with long storage path', async () => {
   await check()
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'chat', title: 'Travel' }))
 })
 
-// Requirement: REQ-019 AC6: The workspace shall meet this outcome when tested — Offer review rather than file editing.
+// AC6
+// Requirement: REQ-019: The workspace shall offer review without manual file repair.
 test('T-U-954 Unrecoverable chat', async () => {
   await check()
   expect(report.notify).toBe(true)
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'chat', title: 'Travel' }))
 })
 
-// Requirement: REQ-019 AC7: The workspace shall meet this outcome when tested — Warn independently.
+// AC7
+// Requirement: REQ-019: The workspace shall scope suppression to device and workspace.
 test('T-U-955 Open a second root', async () => {
   await check()
   root = path.join(base, 'second')
@@ -339,7 +370,8 @@ test('T-U-955 Open a second root', async () => {
   expect(report.notify).toBe(true)
 })
 
-// Requirement: REQ-019 AC8: The workspace shall meet this outcome when tested — Retry successfully.
+// AC8
+// Requirement: REQ-019: The workspace shall retry even when notification is suppressed.
 test('T-U-956 Repair after a suppressed notification', async () => {
   await check()
   await check()
@@ -348,27 +380,31 @@ test('T-U-956 Repair after a suppressed notification', async () => {
   expect((await read()).chats[0].sessionFile).toBe(moved)
 })
 
-// Requirement: REQ-020 AC1: The workspace shall meet this outcome when tested — Report remains available.
+// AC1
+// Requirement: REQ-020: The workspace shall keep the report available in Workspace Settings.
 test('T-U-957 Reinspect a suppressed warning', async () => {
   await check()
   await check()
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'chat', title: 'Travel' }))
 })
 
-// Requirement: REQ-020 AC2: The workspace shall meet this outcome when tested — Identify report owner.
+// AC2
+// Requirement: REQ-020: The workspace shall isolate reports by workspace.
 test('T-U-958 Inspect two distinct folders', async () => {
   await check()
   expect(report.root).toBe(root)
 })
 
-// Requirement: REQ-020 AC3: The workspace shall meet this outcome when tested — Classify inaccessible separately.
+// AC3
+// Requirement: REQ-020: The workspace shall distinguish repaired, pending, ambiguous and unavailable resources.
 test('T-U-959 Access denied', async () => {
   denied = file(old)
   await check()
   expect(report.findings[0]?.reason).toBe('inaccessible')
 })
 
-// Requirement: REQ-020 AC4: The workspace shall meet this outcome when tested — Repair pointer.
+// AC4
+// Requirement: REQ-020: The workspace shall run recovery when the user chooses Check again.
 test('T-U-960 Check again with new candidate', async () => {
   await check()
   await candidate()
@@ -376,15 +412,17 @@ test('T-U-960 Check again with new candidate', async () => {
   expect((await read()).chats[0].sessionFile).toBe(moved)
 })
 
-// Requirement: REQ-020 AC5: The workspace shall meet this outcome when tested — Clear finding.
+// AC5
+// Requirement: REQ-020: The workspace shall remove resolved findings.
 test('T-U-961 Restore a terminal directory', async () => {
   await put(session, { panels: { p: { workingDirectory: 'docs' } } })
-  expect(await check()).toContain('docs')
+  await expect(check()).resolves.toContain('docs')
   await fs.mkdir(file('docs'))
-  expect(await check()).not.toContain('docs')
+  await expect(check()).resolves.not.toContain('docs')
 })
 
-// Requirement: REQ-020 AC6: The workspace shall meet this outcome when tested — Do not log transcript content.
+// AC6
+// Requirement: REQ-020: The workspace shall record repairs without conversation content.
 test('T-U-962 Repair a private chat', async () => {
   await candidate()
   await check()
@@ -392,21 +430,24 @@ test('T-U-962 Repair a private chat', async () => {
   expect(JSON.stringify(report)).not.toContain('private text')
 })
 
-// Requirement: REQ-016 AC1: The workspace shall meet this outcome when tested — Repair relative reference.
+// AC1
+// Requirement: REQ-016: The workspace shall relink a unique verified session.
 test('T-I-980 Relocate session across cwd encodings', async () => {
   await candidate()
   await check()
   expect((await read()).chats[0].sessionFile).toBe(moved)
 })
 
-// Requirement: REQ-016 AC2: The workspace shall meet this outcome when tested — Preserve metadata.
+// AC2
+// Requirement: REQ-016: The workspace shall preserve placement and metadata including voice.
 test('T-I-981 Repair registry with unknown fields', async () => {
   await candidate()
   await check()
-  expect(await read()).toEqual({ ...rows, chats: [{ ...chat, sessionFile: moved }] })
+  await expect(read()).resolves.toStrictEqual({ ...rows, chats: [{ ...chat, sessionFile: moved }] })
 })
 
-// Requirement: REQ-016 AC3: The workspace shall meet this outcome when tested — Only missing voice and checkout findings remain.
+// AC3
+// Requirement: REQ-016: The workspace shall open recovered history without intervention.
 test('T-I-982 Repair 44 record workspace', async () => {
   await candidate()
   await put(registry, {
@@ -422,7 +463,8 @@ test('T-I-982 Repair 44 record workspace', async () => {
   expect((await read()).chats[0].sessionFile).toBe(moved)
 })
 
-// Requirement: REQ-016 AC4: The workspace shall meet this outcome when tested — Validate backup and idempotence.
+// AC4
+// Requirement: REQ-016: The workspace shall persist the repair once.
 test('T-I-983 Reload repaired bytes', async () => {
   await candidate()
   await check()
@@ -430,98 +472,110 @@ test('T-I-983 Reload repaired bytes', async () => {
   await check()
   expect((await read()).chats[0].sessionFile).toBe(moved)
   expect(writes).toBe(count)
-  expect(await fs.readdir(file(PROJECT_DIR + '/recovery'))).not.toHaveLength(0)
+  await expect(fs.readdir(file(PROJECT_DIR + '/recovery'))).resolves.not.toHaveLength(0)
 })
 
-// Requirement: REQ-016 AC5: The workspace shall meet this outcome when tested — Reject ambiguity.
+// AC5
+// Requirement: REQ-016: The workspace shall reject ambiguous candidates.
 test('T-I-984 Duplicate session across directories', async () => {
   await candidate()
   await candidate(dir + '--second--/candidate.jsonl')
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
   expect(report.findings[0]?.reason).toBe('ambiguous')
 })
 
-// Requirement: REQ-016 AC6: The workspace shall meet this outcome when tested — No false match.
+// AC6
+// Requirement: REQ-016: The workspace shall require trusted identity beyond names or timestamps.
 test('T-I-985 Use conflicting header and filename', async () => {
   await candidate(moved, 'conflict')
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
 })
 
-// Requirement: REQ-016 AC7: The workspace shall meet this outcome when tested — Preserve original bytes.
+// AC7
+// Requirement: REQ-016: The workspace shall never overwrite a readable transcript.
 test('T-I-986 Existing target still present', async () => {
   await candidate(old)
   await candidate()
   await check()
-  expect(await chatFiles.readFile(file(registry))).toBe(JSON.stringify(rows))
+  await expect(chatFiles.readFile(file(registry))).resolves.toBe(JSON.stringify(rows))
 })
 
-// Requirement: REQ-016 AC8: The workspace shall meet this outcome when tested — Reject external content.
+// AC8
+// Requirement: REQ-016: The workspace shall enforce owner scope and canonical containment.
 test('T-I-987 Candidate is a symlink outside the root', async () => {
   await candidate()
   const target = path.join(base, 'outside')
   await fs.rename(file(moved), target)
   await fs.symlink(target, file(moved))
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
 })
 
-// Requirement: REQ-016 AC9: The workspace shall meet this outcome when tested — Retain original bytes.
+// AC9
+// Requirement: REQ-016: The workspace shall back up, compare, atomically replace and verify.
 test('T-I-988 Simulate registry rename failure', async () => {
   await candidate()
   denied = 'rename'
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'chat', title: 'Travel' }))
 })
 
-// Requirement: REQ-017 AC1: The workspace shall meet this outcome when tested — Leave damaged bytes untouched.
+// AC1
+// Requirement: REQ-017: The workspace shall keep every unavailable record.
 test('T-I-989 Unreadable JSON registry', async () => {
   await chatFiles.writeFile(file(registry), '{')
   await check()
-  expect(await chatFiles.readFile(file(registry))).toBe('{')
+  await expect(chatFiles.readFile(file(registry))).resolves.toBe('{')
 })
 
-// Requirement: REQ-017 AC2: The workspace shall meet this outcome when tested — Report identifiable loss.
+// AC2
+// Requirement: REQ-017: The workspace shall retain visibility and assignment.
 test('T-I-990 No file for a named voice chat', async () => {
   await check()
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'chat', title: 'Travel' }))
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
 })
 
-// Requirement: REQ-017 AC3: The workspace shall meet this outcome when tested — Preserve available history.
+// AC3
+// Requirement: REQ-017: The workspace shall present readable history and events.
 test('T-I-991 Native file missing with sidecar', async () => {
   await put(old + '.events.jsonl', { type: 'event' })
   await check()
-  expect(await read()).toEqual(rows)
-  expect(await read(old + '.events.jsonl')).toEqual({ type: 'event' })
+  await expect(read()).resolves.toStrictEqual(rows)
+  await expect(read(old + '.events.jsonl')).resolves.toStrictEqual({ type: 'event' })
 })
 
-// Requirement: REQ-017 AC4: The workspace shall meet this outcome when tested — Clear warning.
+// AC4
+// Requirement: REQ-017: The workspace shall recheck after resources return.
 test('T-I-992 File reappears after two misses', async () => {
   await check()
   await check()
   await candidate(old)
-  expect(await check()).toEqual([])
+  await expect(check()).resolves.toStrictEqual([])
 })
 
-// Requirement: REQ-017 AC7: The workspace shall meet this outcome when tested — Keep IDs and relationship.
+// AC7
+// Requirement: REQ-017: The workspace shall keep both histories when the original returns.
 test('T-I-993 Original and continuation both present', async () => {
   const chats = [chat, { id: 'second', continuedFromChatId: chat.id }]
   await put(registry, { chats })
   await candidate()
   await check()
   expect((await read()).chats[0].sessionFile).toBe(moved)
-  expect((await read()).chats[1]).toEqual(chats[1])
+  expect((await read()).chats[1]).toStrictEqual(chats[1])
 })
 
-// Requirement: REQ-018 AC1: The workspace shall meet this outcome when tested — Persist corrected map link.
+// AC1
+// Requirement: REQ-018: The workspace shall repair uniquely identified internal resources.
 test('T-I-994 Relocate map with matching ID', async () => {
-  await item('map')
+  await expect(item('map')).resolves.toBe(PROJECT_DIR + '/maps/after')
 })
 
-// Requirement: REQ-018 AC1: The workspace shall meet this outcome when tested — Persist corrected artifact link.
+// AC1
+// Requirement: REQ-018: The workspace shall repair uniquely identified internal resources.
 test('T-I-995 Relocate artifact with matching ID', async () => {
   const folder = PROJECT_DIR + '/artifacts'
   const index = folder + '/registry.json'
@@ -533,7 +587,8 @@ test('T-I-995 Relocate artifact with matching ID', async () => {
   expect((await read(index)).art_abc123.path).toBe(folder + '/new')
 })
 
-// Requirement: REQ-018 AC1: The workspace shall meet this outcome when tested — Persist correct bundle.
+// AC1
+// Requirement: REQ-018: The workspace shall repair uniquely identified internal resources.
 test('T-I-996 Relocate a skill with verified identity', async () => {
   const index = PROJECT_DIR + '/skills.json'
   await put(index, { skills: [{ skillId: 'one', path: 'skills/one/SKILL.md' }] })
@@ -544,7 +599,8 @@ test('T-I-996 Relocate a skill with verified identity', async () => {
   expect((await read(index)).skills[0].path).toBe('skills/moved/SKILL.md')
 })
 
-// Requirement: REQ-018 AC2: The workspace shall meet this outcome when tested — Never overwrite the new edit.
+// AC2
+// Requirement: REQ-018: The workspace shall never guess between candidates.
 test('T-I-997 Registry changes during repair', async () => {
   await candidate()
   concurrent = true
@@ -552,39 +608,44 @@ test('T-I-997 Registry changes during repair', async () => {
   expect((await read()).extra).toBe('edited')
 })
 
-// Requirement: REQ-018 AC6: The workspace shall meet this outcome when tested — No external read or substitution.
+// AC6
+// Requirement: REQ-018: The workspace shall never modify Git, user files or external dependencies.
 test('T-I-998 Missing external source', async () => {
   await put(PROJECT_DIR + '/sources/registry.json', [{ path: '/external/out.csv' }])
   await check()
   expect(outside).toBe(false)
 })
 
-// Requirement: REQ-018 AC7: The workspace shall meet this outcome when tested — Workspace still opens with findings.
+// AC7
+// Requirement: REQ-018: The workspace shall leave unrelated resources usable.
 test('T-I-999 Recovery blocked by denied write', async () => {
   await candidate()
   failWrite = true
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'chat', title: 'Travel' }))
 })
 
-// Requirement: REQ-016 AC5: The owner shall not assign a single transcript to competing claimants.
+// AC5
+// Requirement: REQ-016: The owner shall not assign a single transcript to competing claimants.
 test('T-U-964 competing saved pointers are ambiguous', async () => {
   await candidate()
   const data = { chats: [chat, { ...chat, id: 'another' }] }
   await put(registry, data)
   await check()
-  expect(await read()).toEqual(data)
+  await expect(read()).resolves.toStrictEqual(data)
 })
 
-// Requirement: REQ-016 AC6: An empty session header shall not replace missing written history.
+// AC6
+// Requirement: REQ-016: An empty session header shall not replace missing written history.
 test('T-U-965 a matching header alone does not prove saved messages are available', async () => {
   await put(moved, header)
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
 })
 
-// Requirement: REQ-018 AC2: A missing bundle shall not take over a different registered bundle.
+// AC2
+// Requirement: REQ-018: A missing bundle shall not take over a different registered bundle.
 test('T-U-966 a matching skill that is already assigned is left alone', async () => {
   const index = PROJECT_DIR + '/skills.json'
   const config = {
@@ -598,7 +659,7 @@ test('T-U-966 a matching skill that is already assigned is left alone', async ()
   await check()
   await fs.rm(file('skills/one'), { recursive: true })
   await check()
-  expect(await read(index)).toEqual(config)
+  await expect(read(index)).resolves.toStrictEqual(config)
 })
 
 async function missingCSV(duplicate: boolean) {
@@ -615,18 +676,23 @@ async function missingCSV(duplicate: boolean) {
   await chatFiles.writeFile(file('data/new.csv'), text)
   if (duplicate) await chatFiles.writeFile(file('data/other.csv'), text)
   await check()
-  expect(await read(index)).toEqual([{ ...original, relativePath: duplicate ? 'data/old.csv' : 'data/new.csv' }])
+  return { original, records: await read(index) }
 }
 
-// Requirement: REQ-018 AC1: A renamed linked source shall be recovered by fingerprint.
+// AC1
+// Requirement: REQ-018: A renamed linked source shall be recovered by fingerprint.
 test('T-U-967 a unique renamed source keeps its owner', async () => {
-  await missingCSV(false)
+  const { original, records } = await missingCSV(false)
+  expect(records).toStrictEqual([{ ...original, relativePath: 'data/new.csv' }])
 })
-// Requirement: REQ-018 AC2: Multiple identical replacements shall not be guessed.
+// AC2
+// Requirement: REQ-018: Multiple identical replacements shall not be guessed.
 test('T-U-968 ambiguous copies of a linked source remain unassigned', async () => {
-  await missingCSV(true)
+  const { original, records } = await missingCSV(true)
+  expect(records).toStrictEqual([{ ...original, relativePath: 'data/old.csv' }])
 })
-// Requirement: REQ-020 AC3: An unavailable working directory shall identify its panel.
+// AC3
+// Requirement: REQ-020: An unavailable working directory shall identify its panel.
 test('T-U-972 a missing working directory names its terminal', async () => {
   await put(PROJECT_DIR + '/workspace.json', {
     panels: { shell: { type: 'terminal', title: 'Build', workingDirectory: 'absent' } },
@@ -635,7 +701,8 @@ test('T-U-972 a missing working directory names its terminal', async () => {
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'directory', title: 'Build', path: 'absent' }))
 })
 
-// Requirement: REQ-018 AC8: Inspection shall not probe external skill directories.
+// AC8
+// Requirement: REQ-018: Inspection shall not probe external skill directories.
 test('T-U-973 external skill paths stay outside automatic recovery', async () => {
   const skill = path.join(base, 'other', 'SKILL.md')
   await chatFiles.writeFile(skill, 'private')
@@ -643,22 +710,24 @@ test('T-U-973 external skill paths stay outside automatic recovery', async () =>
   await check()
   expect(outside).toBe(false)
 })
-// Requirement: REQ-016 AC8: A linked recovery directory shall not receive any backups.
+// AC8
+// Requirement: REQ-016: A linked recovery directory shall not receive any backups.
 test('T-U-974 symlink outside the recovery directory blocks repair', async () => {
   const external = path.join(base, 'external')
   await fs.mkdir(external)
   await fs.symlink(external, file(PROJECT_DIR + '/recovery'), 'junction')
   await candidate()
   await check()
-  expect(await fs.readdir(external)).toEqual([])
-  expect(await read()).toEqual(rows)
+  await expect(fs.readdir(external)).resolves.toStrictEqual([])
+  await expect(read()).resolves.toStrictEqual(rows)
 })
-// Requirement: REQ-016 AC6: Invalid candidate messages shall not replace a missing session.
+// AC6
+// Requirement: REQ-016: Invalid candidate messages shall not replace a missing session.
 test('T-U-975 malformed messages cannot establish recoverable history', async () => {
   await chatFiles.writeFile(
     file(moved),
     JSON.stringify(header) + '\n' + JSON.stringify({ type: 'message', message: { role: 'user' } }),
   )
   await check()
-  expect(await read()).toEqual(rows)
+  await expect(read()).resolves.toStrictEqual(rows)
 })

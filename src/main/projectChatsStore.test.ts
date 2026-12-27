@@ -655,7 +655,8 @@ test('T-I-25.2.04 archives and restores a family from the workspace and a joined
   } finally { screen.release?.() }
 })
 
-// Requirement: REQ-015 AC3: A refused window save shall not become the source of the next watched-chat update.
+// AC3
+// Requirement: REQ-015: A refused window save shall not become the source of the next watched-chat update.
 test('T-U-963 changing the watched chat after a failed read keeps the saved host', async () => {
   const remote = 'cooperate-runtime://srv_watch/home/dev/kept'
   const original = { id: 'held', hostPanelId: 'agent', title: 'Saved', createdAt: 1, updatedAt: 2 }
@@ -668,7 +669,8 @@ test('T-U-963 changing the watched chat after a failed read keeps the saved host
   expect((await loadChats(remote))[0].hostPanelId).toBe('agent')
 })
 
-// Requirement: REQ-015 AC6: A transient read refusal shall protect the stored list.
+// AC6
+// Requirement: REQ-015: A transient read refusal shall protect the stored list.
 test('T-U-969 the final registry read fails before a write',async()=>{
   const remote='cooperate-runtime://srv_fault/home/dev/read'
   const file='/home/dev/read/'+BRAND.pinned.projectDirName+'/chats.json'
@@ -681,7 +683,8 @@ test('T-U-969 the final registry read fails before a write',async()=>{
   }finally{readFailure=null}
   expect(hostFiles.get(file)).toBe(content)
 })
-// Requirement: REQ-015 AC6: A parse failure shall not authorize an empty replacement.
+// AC6
+// Requirement: REQ-015: A parse failure shall not authorize an empty replacement.
 test('T-U-970 retain a corrupt remote registry for recovery',async()=>{
   const remote='cooperate-runtime://srv_fault/home/dev/broken'
   const file='/home/dev/broken/'+BRAND.pinned.projectDirName+'/chats.json'
@@ -691,17 +694,12 @@ test('T-U-970 retain a corrupt remote registry for recovery',async()=>{
   expect(hostFiles.get(file)).toBe('{')
 })
 
-// Requirement: REQ-015 AC2: A Voice selection shall carry forward an owner-side repair made after a list save.
-test('T-U-977 selecting a watched chat cannot undo recovery after reopening',async()=>{
-  const saved={id:'owner',title:'Topic',createdAt:1,updatedAt:2,sessionFile:path.join(root,'before.jsonl')}
-  await saveChats(root,[saved])
-  const file=path.join(root,BRAND.pinned.projectDirName,'chats.json')
-  const record=JSON.parse(await fs.readFile(file,'utf8'))
-  record.chats[0].sessionFile='after.jsonl'
-  await fs.writeFile(file,JSON.stringify(record))
-  await loadChats(root)
-  await saveWatchedChatId(root,null)
-  expect((await loadChats(root))[0].sessionFile).toBe(path.join(root,'after.jsonl'))
+// AC2
+// Requirement: REQ-015: A Voice selection shall carry forward an owner-side repair made after a list save.
+test('T-U-977 selecting a watched chat cannot undo recovery after reopening', async () => {
+  await reopenAfterRepair()
+  await saveWatchedChatId(root, null)
+  expect((await loadChats(root))[0].sessionFile).toBe(path.join(root, 'after.jsonl'))
 })
 
 async function reopenAfterRepair() {
@@ -715,14 +713,16 @@ async function reopenAfterRepair() {
   return previous
 }
 
-// Requirement: REQ-015 AC2: Quit must retain session repairs made since the last save.
+// AC2
+// Requirement: REQ-015: The workspace shall retain on quit the session repairs made since the last save.
 test('T-U-978 marking a chat at quit retains the recovered path', async () => {
   await reopenAfterRepair()
   await markChatsAtQuit(root, chats => chats.map(chat => ({ ...chat, updatedAt: 3 })))
   expect((await loadChats(root))[0]).toMatchObject({ updatedAt: 3, sessionFile: path.join(root, 'after.jsonl') })
 })
 
-// Requirement: REQ-015 AC2: Reject edits to a session that has been replaced.
+// AC2
+// Requirement: REQ-015: The workspace shall reject edits to a session that has been replaced.
 test('T-U-979 a cut based on the old path cannot replace recovered history', async () => {
   const previous = await reopenAfterRepair()
   await expect(replaceProjectChatHistory(root, 'owner', previous, path.join(root, 'cut.jsonl'))).resolves.toBe(false)
