@@ -205,7 +205,7 @@
     "fast-check": "4.11.0",
     "globals": "^15.15.0",
     "js-yaml": "4.3.1",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "json5": "2.2.3",
     "lucide-react": "^1.94.0",
     "node-api-headers": "^1.9.0",
