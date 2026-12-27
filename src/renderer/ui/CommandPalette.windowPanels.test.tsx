@@ -133,11 +133,12 @@ describe('CommandPalette in the main window', () => {
 
   it('offers tool creation, existing actions, and help aliases', () => {
     renderPalette('main')
-    for (const label of ['New Map', 'Open Map', 'New Board', 'Open Board', 'New Workspace', 'Open Workspace', 'Show or Hide Minimap', 'Zoom In', 'Zoom Out', 'Next Window', 'Previous Window', 'Select or Hand Tool', 'Global Settings', 'Keyboard Shortcuts']) {
+    for (const label of ['New Map', 'Open Map', 'New Board', 'Open Board', 'New Workspace', 'Open Workspace', 'Close Workspace', 'New Window for Workspace', 'Next Canvas', 'Previous Canvas', 'Show or Hide Minimap', 'Zoom In', 'Zoom Out', 'Next Window', 'Previous Window', 'Select or Hand Tool', 'Global Settings', 'Keyboard Shortcuts']) {
       expect(host.textContent).toContain(label)
     }
-    // Remote Works Like Local REQ-033 AC2: New Window, Open Folder and New File are gone.
-    for (const label of ['New Window', 'Open Folder', 'New File']) expect(host.textContent).not.toContain(label)
+    // Only the workspace-specific window command is available.
+    const labels = Array.from(host.querySelectorAll('[data-palette-command] > span'), span => span.textContent)
+    for (const label of ['New Window', 'Open Folder', 'New File']) expect(labels).not.toContain(label)
     const input = host.querySelector('input')!
     for (const query of ['help', 'hotkeys']) {
       act(() => {

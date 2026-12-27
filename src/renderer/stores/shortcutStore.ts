@@ -107,6 +107,7 @@ export function resetAllShortcuts(): void {
 }
 
 export function matchShortcutEvent(event: KeyboardEvent): ShortcutAction | null {
+  if (event.getModifierState?.('AltGraph')) return null
   const eventKey = normaliseKey(event)
   const platform = detectShortcutPlatform()
   const shortcuts = getResolvedShortcuts()

@@ -16,6 +16,7 @@ export function ownsMainWorkspace(id: string): boolean {
 
 /** The Navigator is a portal of the main renderer, so use its host's id. */
 export function inThisWindow(workspace: { id: string; holderWindowId?: number }): boolean {
+  if (owned.has(workspace.id)) return true
   return workspace.holderWindowId === undefined
     ? ownsMainWorkspace(workspace.id)
     : workspace.holderWindowId === window.electronAPI?.contextWindowId?.()

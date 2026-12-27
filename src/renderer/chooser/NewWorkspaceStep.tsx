@@ -16,7 +16,6 @@ import type { BrowsedFolder, ChooserServer, OpenEntry } from '../../shared/works
 import { ChooserMenu } from './ChooserMenu'
 import { ChooserStepHeader } from './ChooserStepHeader'
 import { ServerFolderBrowser, type FolderSource } from './ServerFolderBrowser'
-import { WindowChoice } from './WindowChoice'
 import type { ChooserMode } from './chooserModel'
 import type { SignInNeeded } from '../../shared/serverSignIn'
 
@@ -52,7 +51,6 @@ function folderName(folder: string): string {
 }
 
 export function NewWorkspaceStep({
-  mode,
   existing = false,
   servers,
   initialServer,
@@ -325,7 +323,6 @@ export function NewWorkspaceStep({
         )}
       </div>
       <div data-chooser-actions className="chooser-step-footer flex flex-wrap items-center justify-end gap-2 p-6">
-        {mode === 'mid-session' && <WindowChoice className="mr-auto" />}
         <button type="button" data-chooser-create data-testid="chooser-create" className={btn.primary} disabled={!folder || busy || checking || !!checkError || (opening && !folder.hasWorkspace)} onClick={() => { void create() }}>
           {opening || folder?.hasWorkspace ? t('workspace:chooser.openWorkspace') : t('workspace:chooser.createWorkspace')}
         </button>

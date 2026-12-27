@@ -1,6 +1,5 @@
 // T-U-23.2.11 — Quit and Keep Server Running (Always-On Server REQ-009; Build Spec
-// C-7, C-8, C-9). `window-all-closed` and the last window's close keep the app while
-// it serves a joined screen or is in keep-running mode, and quit otherwise (AC5);
+// C-7, C-8, C-9). Ordinary window closure leaves the application running,
 // the second quit closes only the windows (AC2); the windowless item's menu.
 // Test Plan: always-on-server §4.2.4
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -30,7 +29,7 @@ vi.mock('electron', () => {
   return { ...e, default: e }
 })
 vi.mock('../logger', () => ({ default: { info: () => {}, warn: () => {}, error: () => {} } }))
-vi.mock('../dockWindowFlush', () => ({ flushDockWindowsBeforeQuit: () => Promise.resolve() }))
+vi.mock('../dockWindowFlush', () => ({ flushDockWindowsBeforeQuit: ({ windowIds }: { windowIds: number[] }) => Promise.resolve(new Set(windowIds)) }))
 vi.mock('../windowRegistry', () => ({
   getActiveMainWindow: () => {
     const main = env.windows.find(win => win.type === 'main')
@@ -65,37 +64,7 @@ beforeEach(() => {
   env.windows = [{ id: 1, type: 'main' }]
 })
 
-const allClosed = () => keepRunning.decideAllWindowsClosed({ keepAppWithoutWindows: serveState.keepAppWithoutWindows() })
-
-describe('T-U-23.2.11 closing the last window (AC5)', () => {
-  it('quits as today when the app neither serves a joined screen nor is in keep-running mode', () => {
-    expect(allClosed()).toBe('quit')
-    expect(keepRunning.decideLastMainWindowClose({ quitCommitted: false, closingToKeepRunning: false, keepAppWithoutWindows: serveState.keepAppWithoutWindows() })).toBe('quit')
-  })
-
-  it('keeps the app while it serves a joined screen, and quits again once none is served', () => {
-    serveState.setServedScreenCount(1)
-    expect(allClosed()).toBe('keep')
-    expect(keepRunning.decideLastMainWindowClose({ quitCommitted: false, closingToKeepRunning: false, keepAppWithoutWindows: serveState.keepAppWithoutWindows() })).toBe('keep-running')
-    serveState.setServedScreenCount(0)
-    expect(allClosed()).toBe('quit')
-  })
-
-  it('keeps the app in keep-running mode', () => {
-    serveState.enterKeepRunningMode()
-    expect(allClosed()).toBe('keep')
-    serveState.leaveKeepRunningMode()
-    expect(allClosed()).toBe('quit')
-  })
-
-  it('lets the windows go during a committed quit and during the keep-running close itself', () => {
-    for (const keep of [false, true]) {
-      expect(keepRunning.decideLastMainWindowClose({ quitCommitted: true, closingToKeepRunning: false, keepAppWithoutWindows: keep })).toBe('proceed')
-      expect(keepRunning.decideLastMainWindowClose({ quitCommitted: false, closingToKeepRunning: true, keepAppWithoutWindows: keep })).toBe('proceed')
-    }
-  })
-})
-
+// Ordinary window close is tested through the actual lifecycle handlers.
 describe('T-U-23.2.11 Quit and Keep Server Running (AC2)', () => {
   it('runs the step before closing first, then enters keep-running mode, saves the session and closes the windows', async () => {
     const order: string[] = []
@@ -107,7 +76,7 @@ describe('T-U-23.2.11 Quit and Keep Server Running (AC2)', () => {
     await keepRunning.quitKeepRunning()
     expect(order).toStrictEqual(['offer:false', 'save:true', 'close:true'])
     // The app now outlives its windows.
-    expect(allClosed()).toBe('keep')
+    expect(serveState.keepAppWithoutWindows()).toBe(true)
   })
 
   it('a second request while the windows are closing does nothing more', async () => {
@@ -183,17 +152,16 @@ describe('T-U-23.2.11 the windowless item (AC3, AC4; Build Spec C-9)', () => {
 describe('T-U-23.2.26 a window opened again ends keep-running mode (AC6)', () => {
   const opened = (type: string) => { for (const fn of env.registered) fn({}, type) }
 
-  it('opening a main window (icon, second launch, Open) ends keep-running mode, and closing it then quits', () => {
+  it('opening a main window (icon, second launch, Open) ends keep-running mode', () => {
     env.registered = []
     installServerTray()
     serveState.enterKeepRunningMode()
     env.windows = []
-    expect(allClosed()).toBe('keep')
+    expect(serveState.keepAppWithoutWindows()).toBe(true)
     env.windows = [{ id: 3, type: 'main' }]
     opened('main')
     expect(serveState.inKeepRunningMode()).toBe(false)
-    expect(allClosed()).toBe('quit')
-    expect(keepRunning.decideLastMainWindowClose({ quitCommitted: false, closingToKeepRunning: false, keepAppWithoutWindows: serveState.keepAppWithoutWindows() })).toBe('quit')
+    expect(serveState.keepAppWithoutWindows()).toBe(false)
   })
 
   it('a dock window opening leaves keep-running mode on', () => {
@@ -209,9 +177,9 @@ describe('T-U-23.2.26 a window opened again ends keep-running mode (AC6)', () =>
     serveState.setServedScreenCount(1)
     serveState.mainWindowOpened()
     expect(serveState.inKeepRunningMode()).toBe(false)
-    expect(allClosed()).toBe('keep')
+    expect(serveState.keepAppWithoutWindows()).toBe(true)
     serveState.setServedScreenCount(0)
-    expect(allClosed()).toBe('quit')
+    expect(serveState.keepAppWithoutWindows()).toBe(false)
   })
 
   it('opening a window when not kept running changes nothing', () => {
@@ -219,12 +187,12 @@ describe('T-U-23.2.26 a window opened again ends keep-running mode (AC6)', () =>
     serveState.onServeStateChange(listener)
     serveState.mainWindowOpened()
     expect(listener).not.toHaveBeenCalled()
-    expect(allClosed()).toBe('quit')
+    expect(serveState.keepAppWithoutWindows()).toBe(false)
   })
 })
 
 // T-U-23.2.30 — while "Let other computers connect" is off, Quit and Keep Server
-// Running is not offered and closing the last window quits (REQ-009 AC8).
+// Running is not offered and no background server is kept (REQ-009 AC8).
 describe('T-U-23.2.30 the server switch off: no second quit (AC8)', () => {
   beforeEach(() => serveSwitch.resetServeSwitchForTests())
 
@@ -236,7 +204,7 @@ describe('T-U-23.2.30 the server switch off: no second quit (AC8)', () => {
     expect(keepRunning.keepRunningOffered({ servingOn: false, windowsOpen: true })).toBe(false)
   })
 
-  it('off: a stale request closes nothing and enters no keep-running mode; closing the last window quits even with a screen counted', async () => {
+  it('off: a stale request closes nothing and enters no keep-running mode; no background server is kept even with a screen counted', async () => {
     serveSwitch.setServeSwitchReader(() => false)
     const closeWindows = vi.fn()
     const beforeWindowsClose = vi.fn(async () => {})
@@ -246,8 +214,7 @@ describe('T-U-23.2.30 the server switch off: no second quit (AC8)', () => {
     expect(closeWindows).not.toHaveBeenCalled()
     expect(serveState.inKeepRunningMode()).toBe(false)
     serveState.setServedScreenCount(1)
-    expect(allClosed()).toBe('quit')
-    expect(keepRunning.decideLastMainWindowClose({ quitCommitted: false, closingToKeepRunning: false, keepAppWithoutWindows: serveState.keepAppWithoutWindows() })).toBe('quit')
+    expect(serveState.keepAppWithoutWindows()).toBe(false)
   })
 
   it('turned on again: both are back', async () => {
@@ -258,6 +225,6 @@ describe('T-U-23.2.30 the server switch off: no second quit (AC8)', () => {
     keepRunning.setKeepRunningSteps({ saveSession: async () => {}, closeWindows })
     await keepRunning.quitKeepRunning()
     expect(closeWindows).toHaveBeenCalledOnce()
-    expect(allClosed()).toBe('keep')
+    expect(serveState.keepAppWithoutWindows()).toBe(true)
   })
 })

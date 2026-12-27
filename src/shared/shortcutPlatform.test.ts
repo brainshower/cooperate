@@ -8,7 +8,6 @@ import {
   DEFAULT_SHORTCUTS,
   displayString,
   SHORTCUT_ACTIONS,
-  SHORTCUT_DEFINITIONS,
   storedShortcut,
   type ShortcutAction,
 } from './types'
@@ -189,13 +188,13 @@ describe('Phase 14 Show Related', () => {
     expect(platformKeyLabel(defaultShortcutsFor('linux').showRelated, 'linux')).toBe('Ctrl+Alt+R')
   })
   it('T-U-003 pre-existing defaults retain their baseline except the new Zoom Toward Pointer chord', () => {
-    const { tidyUp:_tidy,showRelated: _added, contextFlag: _flag, interfaceBigger: _bigger, interfaceSmaller: _smaller, interfaceReset: _reset, zoomToPointer: _pointer, fitToContents: _fit, switchWorkspaceWindow: _window, openWorkspace: _open, quickChat: _quick, ...existing } = DEFAULT_SHORTCUTS
-    expect(existing).toMatchSnapshot()
+    const { tidyUp:_tidy,showRelated: _added, contextFlag: _flag, interfaceBigger: _bigger, interfaceSmaller: _smaller, interfaceReset: _reset, zoomToPointer: _pointer, fitToContents: _fit, switchWorkspaceWindow: _window, openWorkspace: _open, quickChat: _quick, closeWorkspace: _close, newWorkspaceWindow: _view, nextCanvas, previousCanvas, ...existing } = DEFAULT_SHORTCUTS
+    expect({ ...existing, nextWorkspace: nextCanvas, previousWorkspace: previousCanvas }).toMatchSnapshot()
     // Expected values generated from daa3bc1e, before Show Related existed.
     for (const platform of ['darwin', 'linux', 'win32'] as const) {
       const { tidyUp:_tidy,showRelated: _newAction, contextFlag: _flag, interfaceBigger: _bigger, interfaceSmaller: _smaller, interfaceReset: _reset, switchWorkspaceWindow: _window, newWorkspace, openWorkspace, quickChat: _quick, ...resolved } = defaultShortcutsFor(platform)
       // New File's ⌘N went to New Workspace, beside Open Workspace's ⌘O (Remote Works Like Local REQ-033).
-      const { newFile, ...baseline } = baselineShortcuts[platform] as typeof baselineShortcuts[typeof platform] & { newFile: unknown }
+      const { newFile, nextWorkspace, previousWorkspace, ...baseline } = baselineShortcuts[platform] as typeof baselineShortcuts[typeof platform] & { newFile: unknown }
       expect(newWorkspace).toStrictEqual(newFile)
       expect(openWorkspace).toStrictEqual(storedShortcut('o', { command: true }))
       expect(resolved).toStrictEqual({
@@ -207,8 +206,9 @@ describe('Phase 14 Show Related', () => {
         workspaceConfiguration: storedShortcut(',', { command: true, option: true }),
         voiceNew: platform === 'win32' ? storedShortcut('') : platform === 'darwin' ? cmdCtrl('v') : ctrlAlt('v'),
         voiceContinue: platform === 'win32' ? storedShortcut('') : { ...(platform === 'darwin' ? cmdCtrl('v') : ctrlAlt('v')), shift: true },
-        nextWorkspace: platform === 'linux' ? ctrlAlt('pagedown') : baseline.nextWorkspace,
-        previousWorkspace: platform === 'linux' ? ctrlAlt('pageup') : baseline.previousWorkspace,
+        closeWorkspace: storedShortcut(''), newWorkspaceWindow: storedShortcut(''),
+        nextCanvas: platform === 'linux' ? ctrlAlt('pagedown') : nextWorkspace,
+        previousCanvas: platform === 'linux' ? ctrlAlt('pageup') : previousWorkspace,
         autoLayout: storedShortcut(''),
         zoomToPointer: storedShortcut('3', { command: true }),
         fitToContents: storedShortcut('4', { command: true }),

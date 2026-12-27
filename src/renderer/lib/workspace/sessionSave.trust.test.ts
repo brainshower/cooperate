@@ -11,7 +11,7 @@
 // The rule is flat: untrusted project ⇒ no project-state write at all.
 // =============================================================================
 
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, test, expect, beforeEach, vi } from 'vitest'
 
 vi.mock('../logger', () => ({
   default: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), log: vi.fn() },
@@ -88,4 +88,13 @@ describe('autosave and workspace trust', () => {
 
     expect(savesForRoot()).toHaveLength(1)
   })
+})
+
+// Requirement: REQ-009 When a write fails, the app shall reject close until the session is saved.
+test('T-I-23.4.303 close reports a failed write and retries it before allowing teardown', async () => {
+  useWorkspaceTrustStore.setState({ trusted: [ROOT], hydrated: true, queue: [] })
+  projectStateSave.mockRejectedValueOnce(new Error('disk full'))
+  await expect(saveSession({ closing: true })).rejects.toThrow('disk full')
+  await saveSession({ closing: true })
+  expect(savesForRoot()).toHaveLength(2)
 })

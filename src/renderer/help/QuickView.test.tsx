@@ -378,7 +378,7 @@ const pairs = [
   ['Finding and viewing','Bigger, smaller, 100% interface','interfaceBigger'],
   ['Windows and tabs','Next, previous window','focusNext'],
   ['Windows and tabs','Next, previous tab','nextTab'],
-  ['Windows and tabs','Next, previous workspace','nextWorkspace'],
+  ['Windows and tabs','Next, previous canvas','nextCanvas'],
 ] as const
 
 // Requirement: REQ-027 AC3. Each pair shall select the first named command.

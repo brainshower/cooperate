@@ -167,7 +167,7 @@
       "maximize": "Maximize",
       "fitToContents": "Fit to contents",
       "restore": "Restore",
-      "close": "Close Window"
+      "close": "Close Panel"
     },
     "menu": {
       "maximize": "Maximize",
@@ -177,7 +177,7 @@
       "moveToFront": "Move to Front",
       "moveToBack": "Move to Back",
       "forceReleaseClaim": "Force Release Claim",
-      "close": "Close Window"
+      "close": "Close Panel"
     }
   },
   "placementHint": {
@@ -302,7 +302,7 @@
     "tabMenu": {
       "resetTerminalRendering": "Reset Terminal Rendering",
       "rename": "Rename",
-      "close": "Close Window",
+      "close": "Close Panel",
       "closeOthers": "Close Others",
       "closeRight": "Close to the Right",
       "closeAll": "Close All",

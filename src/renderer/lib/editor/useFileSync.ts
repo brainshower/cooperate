@@ -434,6 +434,7 @@ export function useFileSync({
     }
 
     diskRequests.set(model, {}) // invalidate reads started before this save
+    void window.electronAPI.workspaceView?.({ kind: 'editor', panel: panelId, saved: true })
     baselineRef.current = content
     rememberBaseline(targetPath, content)
     void statDisk(targetPath).then(stamp => rememberDiskStamp(targetPath, content, stamp))

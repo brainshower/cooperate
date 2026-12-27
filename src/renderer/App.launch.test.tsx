@@ -5,7 +5,6 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { windowStart, type ChooserData } from '../shared/workspaceChooser'
 import { launchChooserShowing, noteClosedAtChooser, setLaunchChooserShowing, takeClosedAtChooser } from '../main/lifecycle/launchChooser'
-import { decideAllWindowsClosed } from '../main/lifecycle/keepRunning'
 import { ChooserHost } from './chooser/ChooserSurface'
 import { useChooserStore } from './chooser/chooserStore'
 import { useAppStore } from './stores/appStore'
@@ -54,16 +53,14 @@ describe('the chooser at launch', () => {
     expect(windowStart({ restoreAll: false, hasPlan: false, launch: 'chooser', workspacesHeld: 0 })).toBeUndefined()
   })
 
-  it('T-I-23.4.17 closing the launch chooser leaves CoOperate running with no window (AC4); otherwise the last window\'s close still quits', () => {
+  it('T-I-23.4.17 closing the launch chooser leaves CoOperate running with no window (AC4)', () => {
     setLaunchChooserShowing(7, true)
     expect(launchChooserShowing(7)).toBe(true)
     noteClosedAtChooser(7)
     expect(launchChooserShowing(7)).toBe(false)
     // window-all-closed: kept running though nothing asked to keep it.
     expect(takeClosedAtChooser()).toBe(true)
-    // Read once: a later close of a workspace window quits as before.
     expect(takeClosedAtChooser()).toBe(false)
-    expect(decideAllWindowsClosed({ keepAppWithoutWindows: false })).toBe('quit')
   })
 
   it('T-I-23.4.17 a window that opened what it chose no longer counts as the launch chooser', () => {

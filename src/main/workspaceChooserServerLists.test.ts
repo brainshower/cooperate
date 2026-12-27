@@ -36,7 +36,7 @@ vi.mock('./lifecycle/launchChooser', () => ({ setLaunchChooserShowing: vi.fn() }
 vi.mock('./windows/bringForward', () => ({ bringWindowForward: vi.fn() }))
 vi.mock('./workspaceRoots', () => ({ resolveTrustedWorkspaceRoot: vi.fn() }))
 
-import { CHOOSER_RETRY_MS, registerWorkspaceChooserHandlers } from './workspaceChooserIpc'
+import { groupIntoWindows, CHOOSER_RETRY_MS, registerWorkspaceChooserHandlers } from './workspaceChooserIpc'
 import { CHOOSER_REFRESH_SERVERS, CHOOSER_SERVER_LIST } from '../shared/ipc-channels'
 import { MessageError } from '../shared/i18n/messageError'
 
@@ -210,4 +210,15 @@ describe('T-U-23.4.43 an open chooser asks again only the servers whose list did
     records.serverRecordById.mockResolvedValue(null)
     await expect(ask({ onlyUnloaded: true })).resolves.toMatchObject({ unloaded: 0 })
   })
+})
+
+// Requirement: REQ-017 When restoring an old group, the app shall cascade separate windows from the selected workspace.
+it('T-U-23.4.303 restores a selected root at its old bounds and cascades only the other requested root', () => {
+  const bounds = { x: 1, y: 2, width: 800, height: 600 }
+  const a = { rootPath: '/a', name: 'A' }
+  const b = { rootPath: '/b', name: 'B' }
+  expect(groupIntoWindows([a, b], { savedAt: 1, windows: [{ workspaces: ['/a', '/b', '/c'], selected: '/b', bounds }] })).toStrictEqual([
+    { workspaces: [b], selected: 0, bounds },
+    { workspaces: [a], selected: 0, bounds: { ...bounds, x: 29, y: 30 } },
+  ])
 })

@@ -42,7 +42,7 @@ describe('T-U-23.3.13 the declared list of shortcuts that change nothing (REQ-01
   it.each([
     // Changes nothing: this screen's own view, its windows, Settings, the palette.
     ['toggleSidebar', true], ['commandPalette', true], ['shortcutHelp', true], ['zoomIn', true],
-    ['zoomToFit', true], ['nextTab', true], ['nextWorkspace', true], ['panLeft', true], ['interfaceBigger', true],
+    ['zoomToFit', true], ['nextTab', true], ['nextCanvas', true], ['panLeft', true], ['interfaceBigger', true],
     // Changes the workspace, or types into or selects in a panel.
     ['newTerminal', false], ['newEditor', false], ['closePanel', false], ['saveFile', false],
     ['fitToContents', false], ['undo', false], ['redo', false], ['deleteNode', false], ['autoLayout', false], ['releaseToCanvas', false],

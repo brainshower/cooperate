@@ -113,6 +113,7 @@ import { appSleepOffer, installSleepOffer } from './serve/sleepOfferIpc'
 import { endJoinsServingOff, installJoinServer, onServingOffRefused, quitWithoutStoppedMark } from './serve/joinServerWiring'
 import { installServerWorkspaces } from './serve/serverWorkspacesWiring'
 import { installWorkspaceHistory, workspacesInWindow } from './workspaceHistoryWiring'
+import { registerWorkspaceViews } from './workspaceViews'
 import { registerWorkspaceChooserHandlers } from './workspaceChooserIpc'
 import { registerChooserFolderHandlers } from './chooserFolders'
 import { onServeSwitchChange, quitAfterRefusingWhileOff, servingAllowed, setServeSwitchReader } from './serve/serveSwitch'
@@ -626,6 +627,7 @@ app.whenReady().then(async () => {
   installServerWorkspaces()
   installWorkspaceHistory()
   registerWorkspaceChooserHandlers()
+  registerWorkspaceViews()
   registerChooserFolderHandlers()
   // One record per server on this computer, made once from the saved server
   // workspaces and their sign-ins (Remote Works Like Local REQ-011 AC5).

@@ -39,7 +39,7 @@ function asWindow(value: unknown): SessionWindow | null {
   if (!workspaces.length) return null
   const selected = typeof value.selected === 'string' && workspaces.includes(value.selected) ? value.selected : undefined
   const bounds = asBounds(value.bounds)
-  return { workspaces, ...(selected ? { selected } : {}), ...(bounds ? { bounds } : {}) }
+  return { workspaces, ...(typeof value.front === 'string' ? { front: value.front } : {}), ...(selected ? { selected } : {}), ...(bounds ? { bounds } : {}) }
 }
 
 /** The file's shape, checked; throws on a file that isn't one (the store quarantines it). */
@@ -54,16 +54,16 @@ export function normalizeWorkspaceSessions(parsed: unknown): WorkspaceSessionsFi
   return { seeded: parsed.seeded === true, sessions: sessions.slice(0, MAX_SESSIONS) }
 }
 
-/** The windows that hold a workspace, each workspace in one window only. */
+/** The windows that hold a workspace, deduplicating legacy groups while retaining explicit views. */
 function cleanWindows(windows: SessionWindow[]): SessionWindow[] {
   const seen = new Set<string>()
   const kept: SessionWindow[] = []
   for (const window of windows) {
-    const workspaces = window.workspaces.filter(root => !!root && !seen.has(root))
+    const workspaces = window.workspaces.filter(root => !!root && (window.front !== undefined || !seen.has(root)))
     for (const root of workspaces) seen.add(root)
     if (!workspaces.length) continue
     const selected = window.selected && workspaces.includes(window.selected) ? window.selected : undefined
-    kept.push({ workspaces, ...(selected ? { selected } : {}), ...(window.bounds ? { bounds: window.bounds } : {}) })
+    kept.push({ workspaces, ...(window.front ? { front: window.front } : {}), ...(selected ? { selected } : {}), ...(window.bounds ? { bounds: window.bounds } : {}) })
   }
   return kept
 }

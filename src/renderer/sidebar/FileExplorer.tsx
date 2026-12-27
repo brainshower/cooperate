@@ -263,7 +263,6 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ rootPath, inRepo = f
   const gitTree = useGitTreeFor(rootPath)
 
   const createTerminal = useAppStore((s) => s.createTerminal)
-  const removeWorkspace = useAppStore((s) => s.removeWorkspace)
 
   const openSearch = useCallback(() => {
     setSearchVisible(true)
@@ -1114,9 +1113,8 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ rootPath, inRepo = f
       }
       case 'remove-workspace':
         if (hostWin.confirm(t('workspace:fileExplorer.removeFolderConfirm', { name: folderName }))) {
-          const { allowAttachedChatClose } = await import('../../agent/renderer/attachedChatLifetime')
-          const { isJoinedWorkspace } = await import('../lib/closePanelWithConfirm')
-          if (await allowAttachedChatClose([{ workspaceId: selectedWorkspaceId }])) removeWorkspace(selectedWorkspaceId, true, await isJoinedWorkspace(selectedWorkspaceId))
+          const { removeWorkspacesWithConfirm } = await import('../lib/closePanelWithConfirm')
+          await removeWorkspacesWithConfirm([selectedWorkspaceId])
         }
         break
       case 'find-in-folder': openSearch(); break
@@ -1124,7 +1122,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ rootPath, inRepo = f
       case 'copy-rel-path': await copyFileText(folderName, hostWin); break
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rootPath, startRootCreate, createTerminal, selectedWorkspaceId, removeWorkspace, openSearch, folderName, handleReload, t, hostWin])
+  }, [rootPath, startRootCreate, createTerminal, selectedWorkspaceId, openSearch, folderName, handleReload, t, hostWin])
 
   const handleRootDragOver = useCallback((e: React.DragEvent) => {
     if (!isExternalFileDrag(e) && !hasCateFileDrag(e.dataTransfer)) return

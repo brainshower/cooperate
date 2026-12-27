@@ -69,3 +69,10 @@ describe('the sessions', () => {
     expect(file.sessions).toStrictEqual([{ savedAt: 1, windows: [{ workspaces: ['/work/a'] }] }])
   })
 })
+
+// Requirement: REQ-017 Saved sibling views shall retain independent front tabs.
+it('T-U-23.4.304 two views of the same root survive a save and reload', () => {
+  const windows = ['first','second'].map(front => ({ workspaces: ['/work/a'], selected: '/work/a', front }))
+  const file = keepSession(fresh(), { savedAt: 10, windows }, false)
+  expect(normalizeWorkspaceSessions(file).sessions[0].windows).toStrictEqual(windows)
+})

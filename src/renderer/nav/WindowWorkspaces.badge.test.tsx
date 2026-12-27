@@ -64,8 +64,9 @@ describe('color badge', () => {
   it("shows each workspace's own color and the first letter of its name", async () => {
     await open([workspace('alpha', { color: '#ff0000' }), workspace('beta', { color: '#00ff00' })])
     expect(badge('alpha').style.background).toBe('rgb(255, 0, 0)')
-    expect(badge('beta').style.background).toBe('rgb(0, 255, 0)')
+    expect(badge('beta')).toBeNull()
     expect(badge('alpha').textContent).toBe('A')
+    await open([workspace('beta', { color: '#00ff00' })])
     expect(badge('beta').textContent).toBe('B')
   })
 
@@ -77,7 +78,7 @@ describe('color badge', () => {
   it('the current row is tinted with its color; other rows are not', async () => {
     await open([workspace('alpha', { color: '#ff0000' }), workspace('beta', { color: '#00ff00' })])
     expect($('[data-nav-workspace-id="alpha"]')!.parentElement!.style.background).toContain('rgb(255, 0, 0)')
-    expect($('[data-nav-workspace-id="beta"]')!.parentElement!.style.background).toBe('')
+    expect($('[data-nav-workspace-id="beta"]')).toBeNull()
   })
 
   it('a color change shows on the badge right away', async () => {

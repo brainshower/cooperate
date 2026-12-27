@@ -39,6 +39,12 @@ export function openNow(
   const open: OpenWorkspace[] = []
   for (const [owner, roots] of byWindow) {
     for (const rootPath of roots) {
+      const existing = open.find(item => item.rootPath === rootPath)
+      if (existing) {
+        existing.thisWindow ||= owner === windowId
+        existing.viewCount = (existing.viewCount ?? 1) + 1
+        continue
+      }
       const item: OpenWorkspace = { rootPath, thisWindow: owner === windowId }
       // A folder here has no server connection, and no record names its runtime.
       const connection = connectionOf(rootPath)

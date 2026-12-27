@@ -1269,8 +1269,10 @@ export const SHORTCUT_DEFINITIONS = {
   toggleMinimap: { labelKey: 'common:actions.toggleMinimap', shortcut: storedShortcut('m', { command: true, shift: true }) },
   commandPalette: { labelKey: 'common:actions.commandPalette', shortcut: storedShortcut('k', { command: true }) },
   shortcutHelp: { labelKey: 'common:actions.shortcutHelp', shortcut: storedShortcut('h', { command: true, shift: true }) },
-  nextWorkspace: {
-    labelKey: 'common:actions.nextWorkspace',
+  closeWorkspace: { labelKey: 'common:actions.closeWorkspace', shortcut: storedShortcut('') },
+  newWorkspaceWindow: { labelKey: 'common:actions.newWorkspaceWindow', shortcut: storedShortcut('') },
+  nextCanvas: {
+    labelKey: 'common:actions.nextCanvas',
     shortcut: storedShortcut('→', { command: true, option: true }),
     platforms: {
       darwin: storedShortcut('→', { command: true, option: true }),
@@ -1278,8 +1280,8 @@ export const SHORTCUT_DEFINITIONS = {
       linux: storedShortcut('pagedown', { control: true, option: true }),
     },
   },
-  previousWorkspace: {
-    labelKey: 'common:actions.previousWorkspace',
+  previousCanvas: {
+    labelKey: 'common:actions.previousCanvas',
     shortcut: storedShortcut('←', { command: true, option: true }),
     platforms: {
       darwin: storedShortcut('←', { command: true, option: true }),
@@ -1610,10 +1612,7 @@ export function resolveShortcuts(raw: unknown, platform: ShortcutPlatform = dete
     if (isPerPlatformShortcutAction(action)) {
       const tagged = entry as { platform?: unknown; foreign?: Record<string, unknown> }
       // Recorded elsewhere: only this platform's own entry, if carried, applies.
-      // Workspace shortcuts were shared before their Linux defaults changed.
-      // Keep legacy keys until the next save tags them for this platform.
-      const legacy = tagged.platform === undefined && (action === 'nextWorkspace' || action === 'previousWorkspace')
-      if (!legacy && tagged.platform !== platform) override = parseStoredShortcut(tagged.foreign?.[platform])
+      if (tagged.platform !== platform) override = parseStoredShortcut(tagged.foreign?.[platform])
     }
     if (!override) continue
     shortcuts[action] = override

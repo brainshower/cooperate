@@ -314,6 +314,7 @@ import {
   CROSS_WINDOW_DRAG_RESOLVE,
   WORKSPACE_CREATE,
   WORKSPACE_UPDATE,
+  WORKSPACE_VIEW_EVENT, WORKSPACE_VIEW, WORKSPACE_VIEW_CLOSE, WORKSPACE_VIEW_ANSWER,
   WORKSPACE_REMOVE,
   WORKSPACE_CHANGED,
   WORKSPACE_WINDOW_SESSION,
@@ -983,6 +984,10 @@ const invokeForwarders = {
   workspaceActivate: makeInvoker<'workspaceActivate'>(WORKSPACE_ACTIVATE),
   onWorkspaceSelect: (callback) => createIpcListener(WORKSPACE_SELECT, callback),
   workspaceUpdate: makeInvoker<'workspaceUpdate'>(WORKSPACE_UPDATE),
+  workspaceView: makeInvoker<'workspaceView'>(WORKSPACE_VIEW),
+  onViewEvent: callback => createIpcListener(WORKSPACE_VIEW_EVENT, callback),
+  onViewClose: callback => createIpcListener(WORKSPACE_VIEW_CLOSE, callback),
+  answerViewClose: (token, accepted) => ipcRenderer.send(WORKSPACE_VIEW_ANSWER, token, accepted),
   workspaceRemove: makeInvoker<'workspaceRemove'>(WORKSPACE_REMOVE),
   workspaceSearch: makeInvoker<'workspaceSearch'>(WORKSPACE_SEARCH),
   onWorkspaceSearchIndexing: (callback: Parameters<ElectronAPI['onWorkspaceSearchIndexing']>[0]) =>

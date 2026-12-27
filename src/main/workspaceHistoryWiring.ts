@@ -27,7 +27,7 @@ import log from './logger'
 import { quarantineCorruptFile } from './quarantineCorruptFile'
 import { loadProjectState, onWorkspaceFileSaved } from './projectWorkspaceStore'
 import { getRecentProjects, getRemoteProjects, getSidebarSession } from './workspaceStateStore'
-import { getWindow, getWindowType, listWindows, mainWorkspaceHolder, mainWorkspaceOwner, onMainWorkspaceClaimed, onWindowClosed, windowFromEvent } from './windowRegistry'
+import { getWindow, getWindowType, listWindows, visibleInView, mainWorkspaceOf, mainWorkspaceHolder, mainWorkspaceOwner, onMainWorkspaceClaimed, onWindowClosed, windowFromEvent } from './windowRegistry'
 import { listWorkspaces, mainWindowOwnsRoot, onWorkspaceFolderGiven, onWorkspaceRootLeft } from './workspaceManager'
 import { onSessionEnding } from './lifecycle/sessionEnding'
 import { WINDOW_WORKSPACES_STATE, WORKSPACE_REOPEN_INFO, WORKSPACE_SESSIONS_DROP, WORKSPACE_SNAPSHOTS_SAVE } from '../shared/ipc-channels'
@@ -301,7 +301,7 @@ export function workspacesInWindow(windowId: number) {
   const ids = new Set([...(windowStates.get(windowId)?.order ?? []), ...byId.keys()])
   return Array.from(ids).flatMap(id => {
     const workspace = byId.get(id)
-    return workspace && mainWorkspaceHolder(id) === windowId ? [workspace] : []
+    return workspace && (mainWorkspaceHolder(id) === windowId || mainWorkspaceOf(windowId) === id) ? [workspace] : []
   })
 }
 
@@ -317,7 +317,8 @@ function windowPart(windowId: number): SessionWindow | null {
   const selected = all.find(ws => ws.id === told?.selected)?.rootPath
   let bounds: SessionWindow['bounds']
   try { bounds = win.getNormalBounds() } catch { bounds = undefined }
-  return { workspaces: roots, ...(selected && roots.includes(selected) ? { selected } : {}), ...(bounds ? { bounds } : {}) }
+  const [front] = visibleInView(windowId)
+  return { workspaces: roots, ...(front ? { front } : {}), ...(selected && roots.includes(selected) ? { selected } : {}), ...(bounds ? { bounds } : {}) }
 }
 
 /** The workspaces each main window has now, by root (the chooser's "Open now"). */

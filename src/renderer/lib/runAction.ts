@@ -56,6 +56,7 @@ import { openSwitcher } from '../canvas/switcher/switcherStore'
 import { activateHoverZoomTarget, clearHoverZoomTarget } from './canvas/hoverZoomTarget'
 import { zoomToPointer } from './canvas/zoomToPointer'
 import { cycleActiveTab } from './canvas/tabCycling'
+import { navigateCanvas, newWorkspaceWindow } from './workspace/workspaceViews'
 import { openNewWorkspaceStep, openWorkspaceChooser } from '../chooser/chooserStore'
 
 /**
@@ -177,6 +178,13 @@ export async function runAction(
   // nothing here and the control strip flashes.
   if (!passesWhileWatching(action) && refuseWhileWatching(selectedWorkspaceId)) return
 
+  if (action === 'closeWorkspace' || action === 'newWorkspaceWindow' || action === 'nextCanvas' || action === 'previousCanvas') {
+    const type = new URLSearchParams(window.location.search).get('type')
+    if (type && type !== 'main') {
+      await window.electronAPI.runActionInMain(action)
+      return
+    }
+  }
   if (action === 'workspaceConfiguration') {
     if (selectedWorkspaceId) useUIStore.getState().openSettings({ screen: 'workspace', workspaceId: selectedWorkspaceId })
     return
@@ -383,11 +391,17 @@ export async function runAction(
     case 'shortcutHelp':
       useUIStore.getState().setShowShortcutHelp(!useUIStore.getState().showShortcutHelp)
       break
-    case 'nextWorkspace':
-      void appStore().switchWorkspaceByOffset(1)
+    case 'closeWorkspace':
+      if (selectedWorkspaceId) await window.electronAPI.workspaceView({ kind: 'close' })
       break
-    case 'previousWorkspace':
-      void appStore().switchWorkspaceByOffset(-1)
+    case 'newWorkspaceWindow':
+      if (selectedWorkspaceId) await newWorkspaceWindow(selectedWorkspaceId)
+      break
+    case 'nextCanvas':
+      if (selectedWorkspaceId) await navigateCanvas(selectedWorkspaceId, 1)
+      break
+    case 'previousCanvas':
+      if (selectedWorkspaceId) await navigateCanvas(selectedWorkspaceId, -1)
       break
     case 'interfaceBigger':
     case 'interfaceSmaller':

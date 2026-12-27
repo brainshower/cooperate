@@ -162,25 +162,28 @@ describe('Quick Chat on This Window', () => {
 // Requirement: REQ-001 AC1. Linux workspace navigation shall use Ctrl+Alt+PageDown and PageUp.
 test('T-U-27A.1.06 Linux uses page keys without Mac modifiers', () => {
   const keys = resolveShortcuts({}, 'linux')
-  expect(keys.nextWorkspace).toStrictEqual(storedShortcut('pagedown', { control: true, option: true }))
-  expect(keys.previousWorkspace).toStrictEqual(storedShortcut('pageup', { control: true, option: true }))
+  expect(keys.nextCanvas).toStrictEqual(storedShortcut('pagedown', { control: true, option: true }))
+  expect(keys.previousCanvas).toStrictEqual(storedShortcut('pageup', { control: true, option: true }))
   expect(Object.values(keys).some(key => key.command && key.control)).toBe(false)
 })
 
-// Requirement: REQ-004 AC2. Untagged workspace overrides shall apply on either platform.
-test('T-U-27A.4.02 both legacy workspace bindings survive migration', () => {
-  const legacy = {
-    nextWorkspace: storedShortcut('j', { command: true }),
-    previousWorkspace: storedShortcut('k', { command: true, shift: true }),
+// Requirement: REQ-011 Retired workspace keys shall not become custom canvas keys.
+test('T-U-23.4.301 ignores retired workspace overrides on every platform', () => {
+  const legacy = { nextWorkspace: storedShortcut('j', { command: true }), previousWorkspace: storedShortcut('k', { command: true }) }
+  for (const platform of ['darwin','linux','win32'] as const) {
+    const resolved = resolveShortcuts(legacy, platform)
+    expect(resolved).toStrictEqual(resolveShortcuts({}, platform))
+    expect(resolved).not.toHaveProperty('nextWorkspace')
+    expect(resolved).not.toHaveProperty('previousWorkspace')
+    expect(resolved.closeWorkspace.key).toBe('')
+    expect(resolved.newWorkspaceWindow.key).toBe('')
   }
-  expect(resolveShortcuts(legacy, 'darwin')).toMatchObject(legacy)
-  expect(resolveShortcuts(legacy, 'linux')).toMatchObject(legacy)
 })
 
 // Requirement: REQ-004 AC1. A foreign workspace binding shall not replace the local default.
 test('T-U-27A.4.05 ignores workspace keys recorded on another platform', () => {
-  const nextWorkspace = { ...storedShortcut('j', { control: true }), platform: 'linux' }
-  expect(resolveShortcuts({ nextWorkspace }, 'darwin').nextWorkspace)
+  const nextCanvas = { ...storedShortcut('j', { control: true }), platform: 'linux' }
+  expect(resolveShortcuts({ nextCanvas }, 'darwin').nextCanvas)
     .toStrictEqual(storedShortcut('→', { command: true, option: true }))
 })
 
@@ -200,7 +203,7 @@ const macKeys = {
   quickChat: '⌃⌘k', newCanvas: '⇧⌘n', newWorkspace: '⌘n', openWorkspace: '⌘o',
   closePanel: '⌘w', toggleSidebar: '⌘b', toggleFileExplorer: '', toggleSearch: '⇧⌘f',
   toggleMinimap: '⇧⌘m', commandPalette: '⌘k', shortcutHelp: '⇧⌘h',
-  nextWorkspace: '⌥⌘→', previousWorkspace: '⌥⌘←', switchWorkspaceWindow: '⌃⌘`',
+  closeWorkspace: '', newWorkspaceWindow: '', nextCanvas: '⌥⌘→', previousCanvas: '⌥⌘←', switchWorkspaceWindow: '⌃⌘`',
   zoomIn: '⌘=', zoomOut: '⌘-', zoomReset: '⌘0',
   interfaceBigger: '⌥⌘=', interfaceSmaller: '⌥⌘-', interfaceReset: '⌥⌘0',
   focusNext: '⌃\t', focusPrevious: '⌃⇧\t', releaseToCanvas: '⌘Escape', showRelated: '⌃⌘r',
@@ -225,7 +228,7 @@ test('T-U-27A.1.02 Linux catalog defaults', () => {
     id, key.replace('⌃⇧⌘', '⌃⌥⇧').replace('⌃⌘', '⌃⌥').replace('⇧⌘', '⌃⇧').replace('⌥⌘', '⌃⌥').replace('⌘', '⌃'),
   ]))
   expect(chords('linux')).toStrictEqual({
-    ...common, nextWorkspace: '⌃⌥pagedown', previousWorkspace: '⌃⌥pageup', switchWorkspaceWindow: '⌃⌥w',
+    ...common, nextCanvas: '⌃⌥pagedown', previousCanvas: '⌃⌥pageup', switchWorkspaceWindow: '⌃⌥w',
     nextTab: '⌃pagedown', previousTab: '⌃pageup', interfaceBigger: '⌃⇧=', interfaceSmaller: '⌃⇧-', interfaceReset: '⌃⇧0',
   })
 })

@@ -74,6 +74,14 @@ export async function closeAllPanelsWithConfirm(workspaceId: string): Promise<bo
  *  Forgets the workspaces' projects from recents (user-initiated close).
  *  Returns true when the workspaces were removed, false when the user cancelled. */
 export async function removeWorkspacesWithConfirm(workspaceIds: string[]): Promise<boolean> {
+  if (workspaceIds.length === 1 && window.electronAPI?.workspaceView) {
+    const [closed] = await window.electronAPI.workspaceView({ kind: 'close' })
+    return closed === workspaceIds[0]
+  }
+  return checkWorkspaceClose(workspaceIds)
+}
+
+export async function checkWorkspaceClose(workspaceIds: string[], mode: 'remove' | 'check' | 'view' = 'remove'): Promise<boolean> {
   const app = useAppStore.getState()
   const closeTargets = workspaceIds.map(workspaceId => ({ workspaceId }))
   if (!(await allowAttachedChatClose(closeTargets, true))) return false
@@ -86,9 +94,10 @@ export async function removeWorkspacesWithConfirm(workspaceIds: string[]): Promi
   if (!(await confirmCloseDirtyPanels(panels))) return false
   // A joined workspace's terminals run on its server and keep running when it is
   // closed here (only disconnected, as on quit): nothing of them to confirm.
-  if (!(await confirmCloseRunningTerminals(panelsOf(workspaceIds.filter(id => !joined.has(id)))))) return false
+  if (mode !== 'view' && !(await confirmCloseRunningTerminals(panelsOf(workspaceIds.filter(id => !joined.has(id)))))) return false
   if (!(await confirmCloseUnsentArtifacts(panels))) return false
   if (!(await allowAttachedChatClose(closeTargets))) return false
+  if (mode !== 'remove') return true
   for (const id of workspaceIds) {
     useAppStore.getState().removeWorkspace(id, true, joined.has(id))
   }

@@ -69,6 +69,7 @@ export function setWindowSwitcherLabel(windowId: number, workspace: unknown): vo
   if (getWindowType(windowId) !== 'main') return
   const label = workspace as WindowWorkspaceLabel | undefined
   const next: WindowWorkspaceLabel = {
+    tab: typeof label?.tab === 'string' ? label.tab : undefined,
     workspaceId: typeof label?.workspaceId === 'string' ? label.workspaceId : undefined,
     name: typeof label?.name === 'string' ? label.name.trim() : undefined,
     folder: typeof label?.folder === 'string' ? label.folder.trim() || undefined : undefined,
@@ -165,10 +166,13 @@ function start(source: BrowserWindow, held: Session['held']): void {
   for (const win of [host, ...alternatives]) {
     const label = labels.get(win.id)
     const workspaces = members(win.id)
+    if (label && !label.workspaceId && !label.name && !label.folder && !workspaces.length) continue
     const selected = workspaces.find(ws => ws.id === label?.workspaceId) ?? workspaces[0]
     const entries: WindowWorkspaceLabel[] = workspaces.length ? workspaces.map(ws => ({
       workspaceId: ws.id,
-      name: isDefaultWorkspaceName(ws) ? undefined : ws.name,
+      name: label?.tab && label.workspaceId === ws.id && [...labels.values()].some(other => other !== label && other.workspaceId === ws.id)
+        ? `${ws.name} · ${label.tab}`
+        : isDefaultWorkspaceName(ws) ? undefined : ws.name,
       folder: ws.rootPath ?? undefined,
     })) : [label ?? {}]
     for (const entry of entries) {

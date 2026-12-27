@@ -15,7 +15,11 @@ import { getOrCreateWorkspaceDockStore, releaseWorkspaceDockStore } from './work
 import { closePanelWithConfirm } from './closePanelWithConfirm'
 import { setupWindowPanelSync } from './workspace/windowPanelSync'
 import { revealPanel } from './workspace/panelReveal'
+import { newWorkspaceWindow } from './workspace/workspaceViews'
 import { buildSessionFile, buildWorkspaceFile, projectFilesToSnapshot } from './workspace/sessionSerialize'
+
+// Saving to disk is outside these tests.
+vi.mock(import('./workspace/sessionSave'), async load => ({ ...await load(), saveSession: async () => {} }))
 
 function panel(id: string, type: PanelState['type']): PanelState {
   return { id, type, title: id, isDirty: false, owner: null, creatorActorId: 'human:process' }
@@ -248,4 +252,20 @@ test('the window report retains a hidden canvas and its agent under the same par
       expect.objectContaining({ panelId: 'agent', parentCanvasId: 'board' }),
     ]))
   } finally { stop() }
+})
+
+// Requirement (draft): When the user opens another window on a workspace, the new window shall keep a closed canvas
+// closed, with its windows, so it can be reopened there.
+// NO-TRACE: Regression for a new window removing a canvas whose tab was closed.
+test('another window on the workspace keeps a closed canvas and the place of its tab', async () => {
+  const ws = workspace([panel('front', 'canvas'), panel('closed', 'canvas')], ['front', 'closed'])
+  await closePanelWithConfirm(ws, 'closed')
+  const workspaceView = vi.fn<typeof window.electronAPI.workspaceView>().mockResolvedValue([])
+  Object.assign(window.electronAPI, { workspaceView })
+  await newWorkspaceWindow(ws)
+  const request = workspaceView.mock.calls.map(([asked]) => asked).find(asked => asked.kind === 'new')
+  expect(request).toMatchObject({ snapshot: {
+    closedCanvasIds: ['closed'],
+    dockState: { zones: { center: { layout: { panelIds: ['front', 'closed'] } } } },
+  } })
 })

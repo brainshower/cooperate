@@ -206,6 +206,8 @@
       "openWorkspace": "Open Workspace…",
       "reloadWorkspace": "Reload Workspace from Disk",
       "save": "Save",
+      "closeSaveFailed": "Could not save the workspace. It is still open. Try closing it again.",
+      "closeViews": "Close “{{name}}” in all {{count}} windows?",
       "closeWindow": "Close {{appName}} Window"
     },
     "edit": {
