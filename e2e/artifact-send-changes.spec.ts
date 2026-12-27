@@ -558,26 +558,23 @@ test('T-E-043 clicking another window on the canvas and then the artifact again 
   })
 })
 
-test('T-E-044 unsent changes survive another workspace being shown: the viewer comes back with the ticks and the strip, still asked about', async () => {
+test('T-E-044 unsent changes survive another canvas being shown: the viewer comes back with the ticks and the strip, still asked about', async () => {
   const { viewerId, folder } = await chatWithChecklist(f, 'Travelling checklist', 'travelling-checklist')
   await toggle(f, viewerId, 2)
   await toggle(f, viewerId, 5)
   await expect(strip(f.page, viewerId)).toBeVisible()
   expect(await ticked(f, viewerId)).toEqual([2, 5])
-  const home = await f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
+  const home = await f.page.evaluate(() => window.__cateE2E!.activeCanvasPanelId())
 
-  await test.step('another workspace is shown: the viewer is unmounted, with no question', async () => {
-    // The whole shell remounts and the viewer is unmounted, with no close.
-    const other = await f.page.evaluate(() => window.__cateE2E!.addWorkspace('Elsewhere'))
-    await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
-    await expect.poll(() => f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(other)
+  await test.step('another canvas is shown: the viewer is unmounted, with no question', async () => {
+    // The viewer's canvas is unmounted, with no close.
+    await f.page.evaluate(() => window.__cateE2E!.createDockCanvas())
     await expect(viewer(f.page, viewerId)).toHaveCount(0)
     await expect(unsentDialog(f.page)).toHaveCount(0)
   })
 
   await test.step('back: the same ticks in the frame, and the strip, without a question', async () => {
-    await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), home)
-    await expect.poll(() => f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(home)
+    await f.page.getByTestId(`dock-tab-panel-id-${home}`).click()
     await expect(strip(f.page, viewerId)).toBeVisible({ timeout: 20_000 })
     await expect.poll(() => ticked(f, viewerId).catch(() => null), { timeout: 20_000 }).toEqual([2, 5])
     await expect(unsentDialog(f.page)).toHaveCount(0)
@@ -960,10 +957,9 @@ test('T-E-047 an artifact deleted while its viewer is away takes its unsent chan
   await expect.poll(() => { try { return saved() } catch { return null } }, { timeout: 15_000 }).not.toBeNull()
   const artifactId = saved()!
 
-  await test.step('another workspace is shown, and the artifact is deleted while its viewer is away', async () => {
+  await test.step('another canvas is shown, and the artifact is deleted while its viewer is away', async () => {
     // The viewer is away, and its changes are held.
-    const other = await f.page.evaluate(() => window.__cateE2E!.addWorkspace('Elsewhere'))
-    await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
+    await f.page.evaluate(() => window.__cateE2E!.createDockCanvas())
     await expect(viewer(f.page, viewerId)).toHaveCount(0)
     expect(await f.page.evaluate(request => window.electronAPI.artifactDelete(request), { workspaceId: home, artifactId })).toMatchObject({ ok: true })
     expect(existsSync(path.join(f.workspace, '.cooperate/artifacts/deleted-checklist'))).toBe(false)

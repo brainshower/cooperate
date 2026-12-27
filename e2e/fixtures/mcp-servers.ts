@@ -3,7 +3,7 @@ import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { expect, test as base } from '@playwright/test'
 import type { ElectronApplication, Page } from 'playwright'
-import { closeApp, launchApp } from './electron-app'
+import { closeApp, launchApp, roomForChat } from './electron-app'
 import { PROJECT_AGENT_DIR } from '../../src/shared/brandFolders'
 
 export const stdioFixturePath = path.resolve('src/main/externalTools/testServers/stdio.mjs')
@@ -64,6 +64,7 @@ export const test = base.extend<{ toolsApp: ExternalToolsFixture; mcpEndpoints: 
       })
       const { electronApp, mainWindow: page } = result
       app = electronApp
+      await roomForChat(app, page)
       await expect.poll(() => page.evaluate(() => window.electronAPI.runtimeLocalStatus()), { timeout: 60_000 })
         .toMatchObject({ phase: 'connected' })
       if (!noWorkspace) await openWorkspaceFolder(page, workspace)

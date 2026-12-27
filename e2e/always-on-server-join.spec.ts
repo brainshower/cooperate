@@ -33,6 +33,7 @@ import settingsText from '../src/shared/i18n/locales/en/settings.json'
 import workspaceText from '../src/shared/i18n/locales/en/workspace.json'
 import commonText from '../src/shared/i18n/locales/en/common.json'
 import { SERVER_LABEL, card, chatRow, connectLoopback, fill, startConnect, text, trustIfAsked } from './fixtures/remote-connection'
+import { openInNewWindow } from './fixtures/workspace-switch'
 import { BRAND } from '../src/shared/brand'
 import {
   test, expect, chooseQuitAndKeepRunning, launchAgain, openWorkspaceFolder, processAlive, processesNaming, windowCount,
@@ -250,7 +251,7 @@ test('T-E-23.2.05 the same folder joined by two of the server\'s addresses is on
   test.setTimeout(180_000)
   const { server, joining } = serverPair
   const folder = seedFolder(server.root)
-  const connect = (target: string) => joining.page.evaluate(args => window.__cateE2E!.connectRemoteTarget(args), { target, remotePath: folder })
+  const connect = (target: string, page = joining.page) => page.evaluate(args => window.__cateE2E!.connectRemoteTarget(args), { target, remotePath: folder })
   const remoteWorkspaces = () => joining.page.evaluate(() => window.__cateE2E!.workspaceList().filter(ws => !ws.rootPath.startsWith('/')).map(ws => ws.id))
   const addresses = (id: string) => joining.page.evaluate(wsId => {
     const connection = window.__cateE2E!.workspaceConnection(wsId)
@@ -272,8 +273,11 @@ test('T-E-23.2.05 the same folder joined by two of the server\'s addresses is on
     await expect.poll(() => joining.page.evaluate(id => window.__cateE2E!.panelExists(id), editorId)).toBe(true)
   })
 
-  await test.step('joining the same folder by localhost shows that workspace: one in the list, its canvas still there, the new address first', async () => {
-    expect((await trustIfAsked(joining.page, connect('e2e@localhost'))).ok).toBe(true)
+  await test.step('joining the same folder by localhost from another window shows that workspace: one in the list, its canvas still there, the new address first', async () => {
+    const another = path.join(joining.root, 'another-folder')
+    mkdirSync(another)
+    const second = await openInNewWindow(joining.app, joining.page, another)
+    expect((await trustIfAsked(second, connect('e2e@localhost', second))).ok).toBe(true)
     await expect.poll(remoteWorkspaces, { message: 'one workspace for the server and folder' }).toEqual([workspaceId])
     expect(await joining.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(workspaceId)
     expect(await joining.page.evaluate(id => window.__cateE2E!.panelExists(id), editorId)).toBe(true)

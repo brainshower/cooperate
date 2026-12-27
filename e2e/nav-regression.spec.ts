@@ -13,6 +13,7 @@ import type { ElectronApplication } from 'playwright'
 import { launchApp, closeApp } from './fixtures/electron-app'
 import { answerNativeMenus, pickNextMenuItem } from './fixtures/nativeMenu'
 import { installFauxResponder, openFauxGate, startPiPanel } from './fixtures/faux-pi'
+import { openInstead } from './fixtures/workspace-switch'
 import { makeTestTemp, testTempFolder } from '../src/test/testTempFolder'
 
 const env = { PI_OFFLINE: '1' }
@@ -187,7 +188,7 @@ test.describe('navigation regression', () => {
     expect((await page.evaluate(id => window.__cateE2E!.panelLocation(id!), opened))?.kind).toBe('dock')
   })
 
-  test('T-E-039 right after switching into a tabs-only workspace, ⌘T (no click first) opens a tab there, and nothing logs an error', async () => {
+  test('T-E-039 right after reopening a tabs-only workspace, ⌘T (no click first) opens a tab there, and nothing logs an error', async () => {
     const launched = await launchApp({ userDataDir: userData, env })
     app = launched.electronApp
     const page = launched.mainWindow
@@ -206,21 +207,18 @@ test.describe('navigation regression', () => {
     // A second workspace with a canvas, focused on that canvas.
     const otherDir = await fs.realpath(await fs.mkdtemp(path.join(testTempFolder(), 'navreg-e2e-b-')))
     extra.push(otherDir)
-    const other = await page.evaluate(dir => window.__cateE2E!.addWorkspace('Other', dir), otherDir)
-    const selected = page.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
-    await page.getByRole('button', { name: 'Trust and open' }).click({ timeout: 5_000 }).catch(() => undefined)
-    await selected
+    const other = await openInstead(page, otherDir, { name: 'Other' })
     await expect.poll(() => page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas').length)).toBe(1)
     const [otherCanvas] = await page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas'))
     await page.evaluate(id => window.__cateE2E!.focusPanel(id), otherCanvas)
     const otherCount = await page.evaluate(() => window.__cateE2E!.panelTypes().length)
     // Straight back home and ⌘T, no click in between.
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), home)
+    await openInstead(page, workspace, { id: home })
     await page.keyboard.press('ControlOrMeta+t')
     await expect.poll(() => page.evaluate(() => window.__cateE2E!.panelIdsOfType('terminal').length)).toBe(1)
     const [terminal] = await page.evaluate(() => window.__cateE2E!.panelIdsOfType('terminal'))
     expect(await page.evaluate(id => window.__cateE2E!.panelLocation(id)?.kind, terminal)).toBe('dock')
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
+    await openInstead(page, otherDir, { id: other })
     expect(await page.evaluate(() => window.__cateE2E!.panelTypes().length)).toBe(otherCount)
     expect(errors).toEqual([])
   })

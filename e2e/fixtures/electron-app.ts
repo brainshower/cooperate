@@ -577,6 +577,15 @@ export async function titleBarCentre(
   return { x: rect.x + 40, y: rect.y + 6 }
 }
 
+/** Size a window so a whole new agent chat (760 by 720) fits below its toolbar: at the
+ *  default size the chat's composer and review buttons are below the window's edge. */
+export async function roomForChat(app: ElectronApplication, page: Page): Promise<void> {
+  const native = await app.browserWindow(page)
+  await native.evaluate(win => win.setBounds({ width: 1600, height: 1000 }))
+  await native.dispose()
+  await expect.poll(() => page.evaluate(() => innerHeight)).toBeGreaterThan(900)
+}
+
 /**
  * Park a node at a known point in the window, whatever the zoom.
  *

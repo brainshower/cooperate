@@ -34,6 +34,7 @@ import { sendGuestKeys, type GuestKeyEvent } from './fixtures/context'
 import { focusGuest, holdNextMainWindow, launchSwitcherFixture, navigatorShowing, SECOND_FOLDER_NAME, type SwitcherFixture } from './fixtures/switcher-app'
 import { chordKey, input, isContextDestroyed, modifierReleases, retryMain, sendHostKeys, type SyntheticInput } from './fixtures/workspace-switcher-input'
 import { chooser, windowWorkspaces } from './fixtures/workspace-chooser'
+import { openInstead } from './fixtures/workspace-switch'
 import type { Page } from 'playwright'
 
 const IS_MAC = process.platform === 'darwin'
@@ -299,18 +300,14 @@ test('T-E-009 a second window holds its own workspace, and choosing the first wi
   })
 })
 
-test('T-E-010 choosing an unseen saved workspace from another window restores its editor in the original window', {
-  annotation: { type: 'requirement', description: 'REQ-006: When the user chooses a saved workspace from another window, the app shall restore the workspace in its owner window.' },
+test('T-E-010 choosing a saved workspace from another window opens it with its editor in a window of its own', {
+  annotation: { type: 'requirement', description: 'REQ-002: When the user opens a saved workspace while the window has one, the app shall restore the workspace in a separate window.' },
 }, async () => {
-  // Arrange two saved workspaces and start a new app session with the first selected.
+  // Arrange two saved workspaces and start a new app session with the first open.
   const firstId = await f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
   const firstEditor = await f.editor({ x: 160, y: 140 })
   const secondEditor = await f.addWorkspaceWithEditor('Second workspace')
-  await f.page.evaluate(async id => {
-    const harness = window.__cateE2E!
-    await harness.selectWorkspace(id)
-    await harness.saveAndReloadWorkspace()
-  }, firstId)
+  await openInstead(f.page, f.workspace, { id: firstId })
   await f.restart()
   const firstPanel = f.page.locator(`[data-panel-host="${firstEditor.panelId}"]`)
   await expect(firstPanel).toBeVisible()
@@ -322,31 +319,25 @@ test('T-E-010 choosing an unseen saved workspace from another window restores it
   }, { box: true })
 
   await test.step('Choose the saved workspace in the second window', async () => {
-    await secondPage.getByTestId('workspace-open').click()
-    await chooser(secondPage).row('Second workspace').click()
-    await expect(f.page.locator(`[data-panel-host="${secondEditor.panelId}"]`)).toBeVisible()
-    await expect(firstPanel).toHaveCount(0)
+    const thirdPage = await openInNewWindow(f, secondPage, 'Second workspace')
+    await expect(thirdPage.locator(`[data-panel-host="${secondEditor.panelId}"]`)).toBeVisible()
+    await expect(firstPanel).toBeVisible()
+    await expect(f.page.locator(`[data-panel-host="${secondEditor.panelId}"]`)).toHaveCount(0)
     await expect(secondPage.locator('[data-nav-workspaces-toggle]')).toContainText(SECOND_FOLDER)
     await expect(secondPage.locator(`[data-panel-host="${secondEditor.panelId}"]`)).toHaveCount(0)
     await expect(secondPage.locator(`[data-panel-host="${firstEditor.panelId}"]`)).toHaveCount(0)
   })
 })
 
-test('T-E-011 a Navigator pick during Follow restores the saved editor in its original window and preserves the other windows', {
+test('T-E-011 a Navigator pick during Follow of a workspace open in another window goes to that window and preserves the others', {
   annotation: { type: 'requirement', description: 'REQ-006: When the user opens a workspace from the Navigator during Follow, the app shall show the workspace in its owner window.' },
 }, async () => {
-  // Arrange three saved workspaces; the second is closed (it stays in the history) so it can
-  // open in its own window, and the third stays saved in the first window, not yet shown.
+  // Arrange two saved workspaces; the second is closed (it stays in the history) so it can
+  // open in its own window.
   const firstId = await f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
   const firstEditor = await f.editor({ x: 160, y: 140 })
   const second = await f.addWorkspaceWithEditor('Second workspace')
-  const third = await f.addWorkspaceWithEditor('Third workspace')
-  await f.page.evaluate(async ({ firstId, secondId }) => {
-    const harness = window.__cateE2E!
-    await harness.selectWorkspace(firstId)
-    await harness.saveAndReloadWorkspace()
-    harness.removeWorkspace(secondId)
-  }, { firstId, secondId: second.workspaceId })
+  await openInstead(f.page, f.workspace, { id: firstId })
   await f.restart()
   const secondPage = await openInNewWindow(f, f.page, 'Second workspace')
   const secondPanel = secondPage.locator(`[data-panel-host="${second.panelId}"]`)
@@ -363,26 +354,25 @@ test('T-E-011 a Navigator pick during Follow restores the saved editor in its or
   const release = await test.step('Open a third main window from the chooser', () =>
     holdNextMainWindow(f.app, () => chooseInNewWindow(f.page, SECOND_FOLDER)), { box: true })
 
-  const thirdPage = await test.step('Pick the third workspace during the Navigator handoff', async () => {
+  const thirdPage = await test.step('Pick the first workspace during the Navigator handoff', async () => {
     await pickerButton.click()
-    await chooser(secondPage).row('Third workspace').click()
+    await chooser(secondPage).row(path.basename(f.workspace)).click()
     return release()
   })
 
-  await expect(f.page.locator(`[data-panel-host="${third.panelId}"]`)).toBeVisible()
-  await expect(thirdPage.locator(`[data-panel-host="${third.panelId}"]`)).toHaveCount(0)
+  await expect(f.page.locator(`[data-panel-host="${firstEditor.panelId}"]`)).toBeVisible()
+  await expect(thirdPage.locator(`[data-panel-host="${firstEditor.panelId}"]`)).toHaveCount(0)
+  await expect(secondPage.locator(`[data-panel-host="${firstEditor.panelId}"]`)).toHaveCount(0)
   await expect(secondPanel).toBeVisible()
-  await expect(f.page.locator(`[data-panel-host="${firstEditor.panelId}"]`)).toHaveCount(0)
 
   await expect.poll(async () => path.basename((await windowWorkspaces(thirdPage)).shown ?? '')).toBe(SECOND_FOLDER)
   await focusHiddenWindow(f.app, thirdPage)
   await openSwitcherFromMenu(f)
   const windowRows = thirdPage.getByTestId('workspace-window-switcher').getByRole('option')
-  await expect(windowRows).toHaveCount(4)
+  await expect(windowRows).toHaveCount(3)
   await expect(windowRows.filter({ hasText: 'Current' }).getByText(SECOND_FOLDER, { exact: true })).toBeVisible()
   await expect(windowRows.getByText(path.basename(f.workspace), { exact: true })).toBeVisible()
   await expect(windowRows.getByText('Second workspace', { exact: true })).toBeVisible()
-  await expect(windowRows.getByText('Third workspace', { exact: true })).toBeVisible()
 })
 
 test('T-E-012 ten saved workspaces opened one by one into new windows while the Navigator follows each keep their own canvases', async () => {
@@ -399,12 +389,7 @@ test('T-E-012 ten saved workspaces opened one by one into new windows while the 
       saved.push({ name, ...await f.addWorkspaceWithEditor(name) })
     }
     // Closed, each stays in the history and can open in its own window.
-    await f.page.evaluate(async ({ back, closing }) => {
-      const harness = window.__cateE2E!
-      await harness.selectWorkspace(back)
-      await harness.saveAndReloadWorkspace()
-      for (const workspaceId of closing) harness.removeWorkspace(workspaceId)
-    }, { back: id, closing: saved.map(workspace => workspace.workspaceId) })
+    await openInstead(f.page, f.workspace, { id })
     return { ...editor, saved }
   })
 

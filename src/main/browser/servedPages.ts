@@ -18,7 +18,7 @@ import { configureBrowserGuestSession, getBrowserGuestPreloadPath, installBrowse
 import { watchDownloadsForSession } from '../ipc/browserControl'
 import { MessageError } from '../../shared/i18n/messageError'
 import type { ServedCommand, ServedInput, ServedPage, ServedPageEvent, ServedPageRequest, ServedPages, ServedPageState } from './serverBrowser'
-import type { ScreencastTarget } from './screencast'
+import type { ScreencastFrame, ScreencastTarget } from './screencast'
 import { associateJournalContents } from '../journal/crashCapture'
 import { trackBrowserJournal } from '../journal/browserEvents'
 import { browserPageEvidence, recordJournalEvent } from '../journal/captureRuntime'
@@ -202,7 +202,7 @@ async function makePage(request: ServedPageRequest): Promise<ServedPage> {
   const target: ScreencastTarget = {
     send: (method, params) => contents.isDestroyed() ? Promise.resolve(null) : dbg.sendCommand(method, params ?? {}),
     onFrame(listener) {
-      const onMessage = (_event: unknown, method: string, params: { data: string; sessionId: number }) => {
+      const onMessage = (_event: unknown, method: string, params: ScreencastFrame) => {
         if (method === 'Page.screencastFrame') listener(params)
       }
       dbg.on('message', onMessage)

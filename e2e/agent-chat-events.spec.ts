@@ -14,10 +14,10 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { E2E_TIMEOUT_10000_MS, E2E_TIMEOUT_120000_MS, E2E_TIMEOUT_180000_MS, E2E_TIMEOUT_30000_MS, E2E_TIMEOUT_60000_MS, E2E_TIMEOUT_90000_MS } from './fixtures/timeouts'
-import { test, expect, type Locator } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { launchBoardFixture, type BoardFixture } from './fixtures/board'
 import { focusPanel, installFauxResponder, overviewOf, startPiPanel, writeRole } from './fixtures/faux-pi'
-import { trustAndOpenWorkspace } from './fixtures/workspace-trust'
+import { openInNewWindow } from './fixtures/workspace-switch'
 import type { WindowPanelReport } from '../src/shared/types'
 
 let f: BoardFixture
@@ -134,8 +134,8 @@ async function holdNextWorkspaceCreate(workspaceId: string) {
   }, workspaceId)
 }
 
-async function reportAfterOpeningTerminal() {
-  return f.page.evaluate(async timeout => {
+async function reportAfterOpeningTerminal(page: Page) {
+  return page.evaluate(async timeout => {
     let terminalId = ''
     let stop = () => {}
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -170,7 +170,7 @@ test('T-E-018 two workers return as two cards with no close line until a window 
     { type: 'requirement', description: 'REQ-039: When the parent spawns two workers successfully, the system shall show one spawn card with a live status dot and a Go to window action for each worker.' },
     { type: 'requirement', description: 'REQ-040: When the two workers return, the parent chat shall show their outcomes as separate return cards in place of raw delivery rows live and after reload.' },
     { type: 'requirement', description: 'REQ-040: When a worker’s window remains open during a reload of its slowly restored workspace, the parent chat shall omit a close line for that worker.' },
-    { type: 'requirement', description: 'REQ-040: When a worker’s workspace is deferred during a reload with another workspace selected, the parent chat shall omit a close line for its still-open worker window.' },
+    { type: 'requirement', description: 'REQ-040: When another workspace’s window reloads, the parent chat shall omit a close line for a worker window still open in its own.' },
     { type: 'requirement', description: 'REQ-040: When the user closes a returned worker’s window, the parent chat shall record one close line naming the worker and attributing the close to the user.' },
     { type: 'requirement', description: 'REQ-041: When a person changes a worker’s goal, the system shall show the change in the worker’s chat with attribution to the person and no goal row in the parent’s chat.' },
     { type: 'requirement', description: 'REQ-042: When the user chooses Return in chat on a worker’s row, the system shall jump to and highlight that worker’s return card.' },
@@ -331,23 +331,19 @@ test('T-E-018 two workers return as two cards with no close line until a window 
       await expect(userMessages(restored)).toHaveCount(1)
     })
 
-    await test.step('a reload while another workspace is selected adds no close line for the open worker window', async () => {
-      // The workers' workspace comes back listed but deferred until it is selected.
+    await test.step('a reload of another workspace\'s window adds no close line for the open worker window', async () => {
       const otherRoot = path.join(f.userData, 'other-workspace')
       mkdirSync(otherRoot)
-      const otherWorkspace = await f.page.evaluate(() => window.__cateE2E!.addWorkspace('Other'))
-      await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), otherWorkspace)
-      await trustAndOpenWorkspace(f.page, otherRoot)
-      await expect.poll(async () => (await f.page.evaluate(() => window.electronAPI.sidebarSessionGet()))?.selected).toBe(otherRoot)
-      await f.page.reload()
-      await expect.poll(() => f.page.evaluate(() => window.__cateE2E?.selectedWorkspaceId())).toBe(otherWorkspace)
-      // The canvas shown is the other workspace's, without the parent's window.
-      expect(await f.page.evaluate(id => window.__cateE2E!.nodeForPanel(id), parent.panelId)).toBeNull()
-      // In the first main union containing the newly opened terminal, the deferred worker is still present.
-      const { terminalId, panels } = await reportAfterOpeningTerminal()
+      const other = await openInNewWindow(f.app, f.page, otherRoot)
+      const otherWorkspace = await other.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
+      await other.reload()
+      await expect.poll(() => other.evaluate(() => window.__cateE2E?.selectedWorkspaceId())).toBe(otherWorkspace)
+      // The canvas shown there is the other workspace's, without the parent's window.
+      expect(await other.evaluate(id => window.__cateE2E!.nodeForPanel(id), parent.panelId)).toBeNull()
+      // In the first main union containing the newly opened terminal, the worker is still present.
+      const { terminalId, panels } = await reportAfterOpeningTerminal(other)
       expect(panels.find(panel => panel.panelId === terminalId)?.workspaceId).toBe(otherWorkspace)
       expect(panels.find(panel => panel.panelId === survivingPanelId)?.workspaceId).toBe(workersWorkspace)
-      await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), workersWorkspace)
       await expectRestoredLayout(panelIds, afterClose)
       const restored = await focusPanel(f, parent.panelId)
       await expectReturns(restored)

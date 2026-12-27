@@ -2,7 +2,7 @@
 // Test Plan: hotkey-review §4.4
 // A workspace with no canvas is a normal state (Navigation Consolidation,
 // phase 5 "Shell without a canvas"): closing the last canvas keeps the window
-// drawn, tabs-only survives a workspace switch and a restart, and only a
+// drawn, tabs-only survives closing and reopening the workspace and a restart, and only a
 // completely empty main area gets a fresh canvas.
 import { test, expect, type Page } from '@playwright/test'
 import fs from 'node:fs/promises'
@@ -11,6 +11,7 @@ import path from 'node:path'
 import type { ElectronApplication } from 'playwright'
 import { launchApp, closeApp } from './fixtures/electron-app'
 import { readyTerminal, runCate } from './fixtures/workspace-cli-terminal'
+import { openInstead } from './fixtures/workspace-switch'
 
 const env = { PI_OFFLINE: '1' }
 
@@ -62,7 +63,7 @@ test.describe('no canvas', () => {
     await fs.rm(userData, { recursive: true, force: true })
   })
 
-  test('AUX-tabs-only-restore closing the last canvas keeps the window; tabs only survives a switch and a restart; an empty main area offers Start here', { annotation: { type: 'requirement', description: 'REQ-029: When the last tab closes, the workspace shall show Start here in the empty tab area.' } }, async () => {
+  test('AUX-tabs-only-restore closing the last canvas keeps the window; tabs only survives a reopen and a restart; an empty main area offers Start here', { annotation: { type: 'requirement', description: 'REQ-029: When the last tab closes, the workspace shall show Start here in the empty tab area.' } }, async () => {
     let launched = await launchApp({ userDataDir: userData, env })
     app = launched.electronApp
     let page = launched.mainWindow
@@ -91,16 +92,15 @@ test.describe('no canvas', () => {
     expect((await page.evaluate(id => window.__cateE2E!.panelLocation(id), two))?.kind).toBe('dock')
     await expect(tab(page, two)).toBeVisible()
 
-    // Switch to another workspace and back: nothing leaks across, and no canvas is added.
+    // Open another workspace in its place and come back: nothing leaks across, and no canvas is added.
     const home = await page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
-    const other = await page.evaluate(() => window.__cateE2E!.addWorkspace('Other'))
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
-    await expect.poll(() => page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(other)
+    const otherDir = path.join(userData, 'other-workspace')
+    await fs.mkdir(otherDir)
+    await openInstead(page, otherDir, { name: 'Other' })
     await expect(page.locator('[data-app-sidebar="left"]')).toBeVisible()
     await expect(tab(page, one)).toHaveCount(0)
     await expect(tab(page, two)).toHaveCount(0)
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), home)
-    await expect.poll(() => page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(home)
+    await openInstead(page, workspace, { id: home })
     await expect(tab(page, one)).toBeVisible()
     expect(await canvases(page)).toEqual([])
 
@@ -254,15 +254,12 @@ test.describe('no canvas', () => {
     // lands here and the other workspace's canvas gains nothing.
     const secondDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'cate-nocanvas-e2e-b-')))
     try {
-      const other = await page.evaluate(dir => window.__cateE2E!.addWorkspace('Other', dir), secondDir)
-      const selected = page.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
-      await page.getByRole('button', { name: 'Trust and open' }).click({ timeout: 5_000 }).catch(() => undefined)
-      await selected
+      const other = await openInstead(page, secondDir, { name: 'Other' })
       await expect.poll(async () => (await canvases(page)).length).toBe(1)
       const otherCanvas = (await canvases(page))[0]
       await page.evaluate(id => window.__cateE2E!.focusPanel(id), otherCanvas)
       const otherPanels = await page.evaluate(() => window.__cateE2E!.panelTypes().length)
-      await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), home)
+      await openInstead(page, workspace, { id: home })
       const terminalsBefore = await ofType('terminal')
 
       await test.step('Open a terminal tab in the restored tabs-only workspace', async () => {
@@ -272,7 +269,7 @@ test.describe('no canvas', () => {
         await expect.poll(async () => (await ofType('terminal')).length).toBe(terminalsBefore.length + 1)
         expect(await canvases(page)).toStrictEqual([])
       })
-      await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
+      await openInstead(page, secondDir, { id: other })
       expect(await page.evaluate(() => window.__cateE2E!.panelTypes().length)).toBe(otherPanels)
     } finally {
       await fs.rm(secondDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
