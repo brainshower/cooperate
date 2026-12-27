@@ -752,7 +752,7 @@ LICENSE-axe-core-THIRD-PARTY.txt:
 Electron and Chromium
 ------------------------------------------------------------------------------
 
-Version: 41.10.3
+Version: 41.10.7
 License: MIT (Electron); Chromium's components under their own licenses
 Source: https://github.com/electron/electron
 Ships in: the app itself
@@ -1011,7 +1011,7 @@ impeccable.txt:
 Mantle
 ------------------------------------------------------------------------------
 
-Version: the copy in Electron 41.10.3
+Version: the copy in Electron 41.10.7
 License: MIT
 Source: https://github.com/Mantle/Mantle
 Ships in: the macOS app (Frameworks/Mantle.framework)
@@ -3794,7 +3794,7 @@ Ships in: the cooperate-pptx skill (parts adapted)
 ReactiveObjC
 ------------------------------------------------------------------------------
 
-Version: the copy in Electron 41.10.3
+Version: the copy in Electron 41.10.7
 License: MIT
 Source: https://github.com/ReactiveCocoa/ReactiveObjC
 Ships in: the macOS app (Frameworks/ReactiveObjC.framework)
@@ -3900,7 +3900,7 @@ Ships in: the artifact frame and the extension kit
 Squirrel.Mac
 ------------------------------------------------------------------------------
 
-Version: the copy in Electron 41.10.3
+Version: the copy in Electron 41.10.7
 License: MIT
 Source: https://github.com/Squirrel/Squirrel.Mac
 Ships in: the macOS app (Frameworks/Squirrel.framework)
@@ -4236,7 +4236,7 @@ Copyright 2020 Google LLC
 NPM PACKAGES
 ==============================================================================
 
-813 package versions. Packages whose license terms are the same
+812 package versions. Packages whose license terms are the same
 share one text under LICENSE TEXTS, which lists each package with its
 copyright lines.
 
@@ -4286,7 +4286,7 @@ copyright lines.
   * @babel/helper-validator-identifier 7.29.7 (MIT) [text 9]
   * @babel/runtime 7.29.2 (MIT) [text 9]
   * @babel/runtime 7.29.10 (MIT) [text 9]
-  * @borewit/text-codec 0.2.2 (MIT) [text 10]
+  * @borewit/text-codec 0.2.3 (MIT) [text 10]
   * @braintree/sanitize-url 7.1.2 (MIT) [text 1]
   * @chevrotain/cst-dts-gen 13.2.0 (Apache-2.0) [text 5]
   * @chevrotain/gast 13.2.0 (Apache-2.0) [text 5]
@@ -4343,18 +4343,18 @@ copyright lines.
   * @mixmark-io/domino 2.2.0 (BSD-2-Clause) [text 16]
   * @modelcontextprotocol/sdk 1.32.2 (MIT) [text 1]
   * @mozilla/readability 0.6.0 (Apache-2.0) [text 17]
-  * @napi-rs/canvas 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-android-arm64 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-darwin-arm64 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-darwin-x64 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-linux-arm-gnueabihf 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-linux-arm64-gnu 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-linux-arm64-musl 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-linux-riscv64-gnu 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-linux-x64-gnu 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-linux-x64-musl 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-win32-arm64-msvc 1.0.3 (MIT) [text 1]
-  * @napi-rs/canvas-win32-x64-msvc 1.0.3 (MIT) [text 1]
+  * @napi-rs/canvas 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-android-arm64 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-darwin-arm64 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-darwin-x64 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-linux-arm-gnueabihf 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-linux-arm64-gnu 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-linux-arm64-musl 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-linux-riscv64-gnu 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-linux-x64-gnu 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-linux-x64-musl 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-win32-arm64-msvc 1.2.1 (MIT) [text 18]
+  * @napi-rs/canvas-win32-x64-msvc 1.2.1 (MIT) [text 18]
   * @opentelemetry/api 1.9.0 (Apache-2.0) [text 5]
   * @opentelemetry/api 1.9.1 (Apache-2.0) [text 5]
   * @opentelemetry/api-logs 0.214.0 (Apache-2.0) [text 5]
@@ -4378,90 +4378,89 @@ copyright lines.
   * @parcel/watcher-win32-arm64 2.6.0 (MIT) [text 1]
   * @parcel/watcher-win32-x64 2.6.0 (MIT) [text 1]
   * @phosphor-icons/react 2.1.10 (MIT) [text 1]
-  * @protobufjs/aspromise 1.1.2 (BSD-3-Clause) [text 18]
-  * @protobufjs/base64 1.1.2 (BSD-3-Clause) [text 18]
-  * @protobufjs/codegen 2.0.5 (BSD-3-Clause) [text 18]
-  * @protobufjs/eventemitter 1.1.1 (BSD-3-Clause) [text 18]
-  * @protobufjs/fetch 1.1.1 (BSD-3-Clause) [text 18]
-  * @protobufjs/float 1.0.2 (BSD-3-Clause) [text 18]
-  * @protobufjs/path 1.1.2 (BSD-3-Clause) [text 18]
-  * @protobufjs/pool 1.1.0 (BSD-3-Clause) [text 18]
-  * @protobufjs/utf8 1.1.1 (BSD-3-Clause) [text 18]
-  * @protobufjs/utf8 1.1.2 (BSD-3-Clause) [text 18]
-  * @puppeteer/browsers 2.10.13 (Apache-2.0) [text 19]
-  * @radix-ui/number 1.1.3 (MIT) [text 1]
-  * @radix-ui/primitive 1.2.0 (MIT) [text 1]
-  * @radix-ui/react-accessible-icon 1.2.0 (MIT) [text 1]
-  * @radix-ui/react-accordion 1.3.1 (MIT) [text 1]
-  * @radix-ui/react-alert-dialog 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-arrow 1.1.17 (MIT) [text 1]
-  * @radix-ui/react-aspect-ratio 1.2.0 (MIT) [text 1]
-  * @radix-ui/react-avatar 1.3.1 (MIT) [text 1]
-  * @radix-ui/react-checkbox 1.4.1 (MIT) [text 1]
-  * @radix-ui/react-collapsible 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-collection 1.2.0 (MIT) [text 1]
-  * @radix-ui/react-compose-refs 1.1.5 (MIT) [text 1]
-  * @radix-ui/react-context 1.3.0 (MIT) [text 1]
-  * @radix-ui/react-context-menu 2.4.1 (MIT) [text 1]
-  * @radix-ui/react-dialog 1.3.1 (MIT) [text 1]
-  * @radix-ui/react-direction 1.2.0 (MIT) [text 1]
-  * @radix-ui/react-dismissable-layer 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-dropdown-menu 2.2.1 (MIT) [text 1]
-  * @radix-ui/react-focus-guards 1.2.0 (MIT) [text 1]
-  * @radix-ui/react-focus-scope 1.3.1 (MIT) [text 1]
-  * @radix-ui/react-form 0.3.0 (MIT) [text 1]
-  * @radix-ui/react-hover-card 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-id 1.1.4 (MIT) [text 1]
-  * @radix-ui/react-label 2.1.17 (MIT) [text 1]
-  * @radix-ui/react-menu 2.2.1 (MIT) [text 1]
-  * @radix-ui/react-menubar 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-navigation-menu 1.4.1 (MIT) [text 1]
-  * @radix-ui/react-one-time-password-field 0.2.1 (MIT) [text 1]
-  * @radix-ui/react-password-toggle-field 0.2.1 (MIT) [text 1]
-  * @radix-ui/react-popover 1.3.1 (MIT) [text 1]
-  * @radix-ui/react-popper 1.4.0 (MIT) [text 1]
-  * @radix-ui/react-portal 1.2.0 (MIT) [text 1]
-  * @radix-ui/react-presence 1.1.11 (MIT) [text 1]
-  * @radix-ui/react-primitive 2.2.0 (MIT) [text 1]
-  * @radix-ui/react-progress 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-radio-group 1.5.1 (MIT) [text 1]
-  * @radix-ui/react-roving-focus 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-scroll-area 1.4.0 (MIT) [text 1]
-  * @radix-ui/react-select 2.4.1 (MIT) [text 1]
-  * @radix-ui/react-separator 1.2.0 (MIT) [text 1]
-  * @radix-ui/react-slider 1.6.1 (MIT) [text 1]
-  * @radix-ui/react-slot 1.5.0 (MIT) [text 1]
-  * @radix-ui/react-switch 1.4.1 (MIT) [text 1]
-  * @radix-ui/react-tabs 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-toast 1.3.1 (MIT) [text 1]
-  * @radix-ui/react-toggle 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-toggle-group 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-toolbar 1.2.1 (MIT) [text 1]
-  * @radix-ui/react-tooltip 1.4.1 (MIT) [text 1]
-  * @radix-ui/react-use-callback-ref 1.1.5 (MIT) [text 1]
-  * @radix-ui/react-use-controllable-state 1.3.0 (MIT) [text 1]
-  * @radix-ui/react-use-effect-event 0.0.5 (MIT) [text 1]
-  * @radix-ui/react-use-is-hydrated 0.1.3 (MIT) [text 1]
-  * @radix-ui/react-use-layout-effect 1.1.4 (MIT) [text 1]
-  * @radix-ui/react-use-previous 1.1.4 (MIT) [text 1]
-  * @radix-ui/react-use-size 1.1.5 (MIT) [text 1]
-  * @radix-ui/react-visually-hidden 1.2.13 (MIT) [text 1]
+  * @protobufjs/aspromise 1.1.2 (BSD-3-Clause) [text 19]
+  * @protobufjs/base64 1.1.2 (BSD-3-Clause) [text 19]
+  * @protobufjs/codegen 2.0.5 (BSD-3-Clause) [text 19]
+  * @protobufjs/eventemitter 1.1.1 (BSD-3-Clause) [text 19]
+  * @protobufjs/fetch 1.1.1 (BSD-3-Clause) [text 19]
+  * @protobufjs/float 1.0.2 (BSD-3-Clause) [text 19]
+  * @protobufjs/path 1.1.2 (BSD-3-Clause) [text 19]
+  * @protobufjs/pool 1.1.0 (BSD-3-Clause) [text 19]
+  * @protobufjs/utf8 1.1.1 (BSD-3-Clause) [text 19]
+  * @protobufjs/utf8 1.1.2 (BSD-3-Clause) [text 19]
+  * @puppeteer/browsers 2.10.13 (Apache-2.0) [text 20]
+  * @radix-ui/react-accessible-icon 1.2.4 (MIT) [text 1]
+  * @radix-ui/react-accordion 1.3.5 (MIT) [text 1]
+  * @radix-ui/react-alert-dialog 1.2.5 (MIT) [text 1]
+  * @radix-ui/react-arrow 1.1.20 (MIT) [text 1]
+  * @radix-ui/react-aspect-ratio 1.2.3 (MIT) [text 1]
+  * @radix-ui/react-avatar 1.3.4 (MIT) [text 1]
+  * @radix-ui/react-checkbox 1.4.5 (MIT) [text 1]
+  * @radix-ui/react-collapsible 1.2.5 (MIT) [text 1]
+  * @radix-ui/react-collection 1.2.3 (MIT) [text 1]
+  * @radix-ui/react-compose-refs 1.1.7 (MIT) [text 1]
+  * @radix-ui/react-context 1.3.2 (MIT) [text 1]
+  * @radix-ui/react-context-menu 2.5.0 (MIT) [text 1]
+  * @radix-ui/react-dialog 1.3.5 (MIT) [text 1]
+  * @radix-ui/react-direction 1.2.2 (MIT) [text 1]
+  * @radix-ui/react-dismissable-layer 1.2.4 (MIT) [text 1]
+  * @radix-ui/react-dropdown-menu 2.3.0 (MIT) [text 1]
+  * @radix-ui/react-focus-guards 1.2.2 (MIT) [text 1]
+  * @radix-ui/react-focus-scope 1.3.4 (MIT) [text 1]
+  * @radix-ui/react-form 0.3.4 (MIT) [text 1]
+  * @radix-ui/react-hover-card 1.3.0 (MIT) [text 1]
+  * @radix-ui/react-id 1.1.7 (MIT) [text 1]
+  * @radix-ui/react-label 2.1.20 (MIT) [text 1]
+  * @radix-ui/react-menu 2.3.0 (MIT) [text 1]
+  * @radix-ui/react-menubar 1.3.0 (MIT) [text 1]
+  * @radix-ui/react-navigation-menu 1.4.5 (MIT) [text 1]
+  * @radix-ui/react-one-time-password-field 0.2.5 (MIT) [text 1]
+  * @radix-ui/react-password-toggle-field 0.2.5 (MIT) [text 1]
+  * @radix-ui/react-popover 1.4.0 (MIT) [text 1]
+  * @radix-ui/react-popper 1.5.0 (MIT) [text 1]
+  * @radix-ui/react-portal 1.3.0 (MIT) [text 1]
+  * @radix-ui/react-presence 1.1.14 (MIT) [text 1]
+  * @radix-ui/react-primitive 2.2.3 (MIT) [text 1]
+  * @radix-ui/react-progress 1.2.4 (MIT) [text 1]
+  * @radix-ui/react-radio-group 1.5.5 (MIT) [text 1]
+  * @radix-ui/react-roving-focus 1.2.5 (MIT) [text 1]
+  * @radix-ui/react-scroll-area 1.4.4 (MIT) [text 1]
+  * @radix-ui/react-select 2.5.0 (MIT) [text 1]
+  * @radix-ui/react-separator 1.2.3 (MIT) [text 1]
+  * @radix-ui/react-slider 1.7.0 (MIT) [text 1]
+  * @radix-ui/react-slot 1.5.3 (MIT) [text 1]
+  * @radix-ui/react-switch 1.4.5 (MIT) [text 1]
+  * @radix-ui/react-tabs 1.2.5 (MIT) [text 1]
+  * @radix-ui/react-toast 1.3.5 (MIT) [text 1]
+  * @radix-ui/react-toggle 1.2.4 (MIT) [text 1]
+  * @radix-ui/react-toggle-group 1.2.5 (MIT) [text 1]
+  * @radix-ui/react-toolbar 1.2.5 (MIT) [text 1]
+  * @radix-ui/react-tooltip 1.5.0 (MIT) [text 1]
+  * @radix-ui/react-use-callback-ref 1.1.7 (MIT) [text 1]
+  * @radix-ui/react-use-controllable-state 1.3.3 (MIT) [text 1]
+  * @radix-ui/react-use-effect-event 0.0.7 (MIT) [text 1]
+  * @radix-ui/react-use-is-hydrated 0.1.5 (MIT) [text 1]
+  * @radix-ui/react-use-layout-effect 1.1.6 (MIT) [text 1]
+  * @radix-ui/react-use-previous 1.1.6 (MIT) [text 1]
+  * @radix-ui/react-use-size 1.1.8 (MIT) [text 1]
+  * @radix-ui/react-visually-hidden 1.2.16 (MIT) [text 1]
+  * @radix-ui/utils 0.0.5 (MIT) [text 1]
   * @reduxjs/toolkit 2.14.0 (MIT) [text 1]
-  * @sentry/browser 10.62.0 (MIT) [text 20]
-  * @sentry/browser-utils 10.62.0 (MIT) [text 20]
-  * @sentry/conventions 0.12.0 (MIT) [text 20]
-  * @sentry/core 10.62.0 (MIT) [text 20]
-  * @sentry/electron 7.15.0 (MIT) [text 20]
-  * @sentry/feedback 10.62.0 (MIT) [text 20]
-  * @sentry/node 10.62.0 (MIT) [text 20]
-  * @sentry/node-core 10.62.0 (MIT) [text 20]
-  * @sentry/opentelemetry 10.62.0 (MIT) [text 20]
-  * @sentry/replay 10.62.0 (MIT) [text 20]
-  * @sentry/replay-canvas 10.62.0 (MIT) [text 20]
-  * @sentry/server-utils 10.62.0 (MIT) [text 21]
+  * @sentry/browser 10.62.0 (MIT) [text 21]
+  * @sentry/browser-utils 10.62.0 (MIT) [text 21]
+  * @sentry/conventions 0.12.0 (MIT) [text 21]
+  * @sentry/core 10.62.0 (MIT) [text 21]
+  * @sentry/electron 7.15.0 (MIT) [text 21]
+  * @sentry/feedback 10.62.0 (MIT) [text 21]
+  * @sentry/node 10.62.0 (MIT) [text 21]
+  * @sentry/node-core 10.62.0 (MIT) [text 21]
+  * @sentry/opentelemetry 10.62.0 (MIT) [text 21]
+  * @sentry/replay 10.62.0 (MIT) [text 21]
+  * @sentry/replay-canvas 10.62.0 (MIT) [text 21]
+  * @sentry/server-utils 10.62.0 (MIT) [text 22]
   * @silvia-odwyer/photon-node 0.3.4 (Apache-2.0) [text 5]
-  * @simple-git/args-pathspec 1.0.3 (MIT) [text 22]
-  * @simple-git/argv-parser 1.1.1 (MIT) [text 22]
+  * @simple-git/args-pathspec 1.0.3 (MIT) [text 23]
+  * @simple-git/argv-parser 1.1.1 (MIT) [text 23]
   * @smithy/core 3.33.3 (Apache-2.0) [text 6]
   * @smithy/core 3.35.1 (Apache-2.0) [text 6]
   * @smithy/credential-provider-imds 4.5.2 (Apache-2.0) [text 6]
@@ -4471,588 +4470,588 @@ copyright lines.
   * @smithy/signature-v4 5.7.4 (Apache-2.0) [text 6]
   * @smithy/types 4.18.0 (Apache-2.0) [text 6]
   * @smithy/types 4.19.0 (Apache-2.0) [text 6]
-  * @stablelib/base64 1.0.1 (MIT) [text 23]
+  * @stablelib/base64 1.0.1 (MIT) [text 24]
   * @tailwindcss/browser 4.3.5 (MIT) [text 1]
-  * @tokenizer/inflate 0.4.1 (MIT) [text 24]
-  * @tokenizer/token 0.3.0 (MIT) [text 25]
-  * @tootallnate/quickjs-emscripten 0.23.0 (MIT) [text 26]
-  * @types/d3 7.4.3 (MIT) [text 27]
-  * @types/d3-array 3.2.2 (MIT) [text 27]
-  * @types/d3-axis 3.0.6 (MIT) [text 27]
-  * @types/d3-brush 3.0.6 (MIT) [text 27]
-  * @types/d3-chord 3.0.6 (MIT) [text 27]
-  * @types/d3-color 3.1.3 (MIT) [text 27]
-  * @types/d3-contour 3.0.6 (MIT) [text 27]
-  * @types/d3-delaunay 6.0.4 (MIT) [text 27]
-  * @types/d3-dispatch 3.0.7 (MIT) [text 27]
-  * @types/d3-drag 3.0.7 (MIT) [text 27]
-  * @types/d3-dsv 3.0.7 (MIT) [text 27]
-  * @types/d3-ease 3.0.2 (MIT) [text 27]
-  * @types/d3-fetch 3.0.7 (MIT) [text 27]
-  * @types/d3-force 3.0.10 (MIT) [text 27]
-  * @types/d3-format 3.0.4 (MIT) [text 27]
-  * @types/d3-geo 3.1.1 (MIT) [text 27]
-  * @types/d3-hierarchy 3.1.7 (MIT) [text 27]
-  * @types/d3-interpolate 3.0.4 (MIT) [text 27]
-  * @types/d3-path 3.1.1 (MIT) [text 27]
-  * @types/d3-polygon 3.0.2 (MIT) [text 27]
-  * @types/d3-quadtree 3.0.6 (MIT) [text 27]
-  * @types/d3-random 3.0.4 (MIT) [text 27]
-  * @types/d3-scale 4.0.9 (MIT) [text 27]
-  * @types/d3-scale-chromatic 3.1.0 (MIT) [text 27]
-  * @types/d3-selection 3.0.12 (MIT) [text 27]
-  * @types/d3-shape 3.2.0 (MIT) [text 27]
-  * @types/d3-time 3.0.4 (MIT) [text 27]
-  * @types/d3-time-format 4.0.3 (MIT) [text 27]
-  * @types/d3-timer 3.0.2 (MIT) [text 27]
-  * @types/d3-transition 3.0.9 (MIT) [text 27]
-  * @types/d3-zoom 3.0.9 (MIT) [text 27]
-  * @types/debug 4.1.13 (MIT) [text 27]
-  * @types/estree 1.0.9 (MIT) [text 27]
-  * @types/estree-jsx 1.0.5 (MIT) [text 27]
-  * @types/geojson 7946.0.16 (MIT) [text 27]
-  * @types/hast 3.0.5 (MIT) [text 27]
-  * @types/mdast 4.0.4 (MIT) [text 27]
-  * @types/ms 2.1.0 (MIT) [text 27]
-  * @types/node 22.19.19 (MIT) [text 27]
-  * @types/node 26.1.1 (MIT) [text 27]
-  * @types/retry 0.12.0 (MIT) [text 27]
-  * @types/trusted-types 2.0.7 (MIT) [text 27]
-  * @types/unist 2.0.11 (MIT) [text 27]
-  * @types/unist 3.0.3 (MIT) [text 27]
-  * @ungap/structured-clone 1.3.3 (ISC) [text 28]
+  * @tokenizer/inflate 0.6.1 (MIT) [text 25]
+  * @tokenizer/token 1.0.0 (MIT) [text 26]
+  * @tootallnate/quickjs-emscripten 0.23.0 (MIT) [text 27]
+  * @types/d3 7.4.3 (MIT) [text 28]
+  * @types/d3-array 3.2.2 (MIT) [text 28]
+  * @types/d3-axis 3.0.6 (MIT) [text 28]
+  * @types/d3-brush 3.0.6 (MIT) [text 28]
+  * @types/d3-chord 3.0.6 (MIT) [text 28]
+  * @types/d3-color 3.1.3 (MIT) [text 28]
+  * @types/d3-contour 3.0.6 (MIT) [text 28]
+  * @types/d3-delaunay 6.0.4 (MIT) [text 28]
+  * @types/d3-dispatch 3.0.7 (MIT) [text 28]
+  * @types/d3-drag 3.0.7 (MIT) [text 28]
+  * @types/d3-dsv 3.0.7 (MIT) [text 28]
+  * @types/d3-ease 3.0.2 (MIT) [text 28]
+  * @types/d3-fetch 3.0.7 (MIT) [text 28]
+  * @types/d3-force 3.0.10 (MIT) [text 28]
+  * @types/d3-format 3.0.4 (MIT) [text 28]
+  * @types/d3-geo 3.1.1 (MIT) [text 28]
+  * @types/d3-hierarchy 3.1.7 (MIT) [text 28]
+  * @types/d3-interpolate 3.0.4 (MIT) [text 28]
+  * @types/d3-path 3.1.1 (MIT) [text 28]
+  * @types/d3-polygon 3.0.2 (MIT) [text 28]
+  * @types/d3-quadtree 3.0.6 (MIT) [text 28]
+  * @types/d3-random 3.0.4 (MIT) [text 28]
+  * @types/d3-scale 4.0.9 (MIT) [text 28]
+  * @types/d3-scale-chromatic 3.1.0 (MIT) [text 28]
+  * @types/d3-selection 3.0.12 (MIT) [text 28]
+  * @types/d3-shape 3.2.0 (MIT) [text 28]
+  * @types/d3-time 3.0.4 (MIT) [text 28]
+  * @types/d3-time-format 4.0.3 (MIT) [text 28]
+  * @types/d3-timer 3.0.2 (MIT) [text 28]
+  * @types/d3-transition 3.0.9 (MIT) [text 28]
+  * @types/d3-zoom 3.0.9 (MIT) [text 28]
+  * @types/debug 4.1.13 (MIT) [text 28]
+  * @types/estree 1.0.9 (MIT) [text 28]
+  * @types/estree-jsx 1.0.5 (MIT) [text 28]
+  * @types/geojson 7946.0.16 (MIT) [text 28]
+  * @types/hast 3.0.5 (MIT) [text 28]
+  * @types/mdast 4.0.4 (MIT) [text 28]
+  * @types/ms 2.1.0 (MIT) [text 28]
+  * @types/node 22.19.19 (MIT) [text 28]
+  * @types/node 26.1.1 (MIT) [text 28]
+  * @types/retry 0.12.0 (MIT) [text 28]
+  * @types/trusted-types 2.0.7 (MIT) [text 28]
+  * @types/unist 2.0.11 (MIT) [text 28]
+  * @types/unist 3.0.3 (MIT) [text 28]
+  * @ungap/structured-clone 1.3.3 (ISC) [text 29]
   * @upsetjs/venn.js 2.0.0 (MIT) [text 1]
   * @xmldom/xmldom 0.8.15 (MIT) [text 2]
   * @xmldom/xmldom 0.9.12 (MIT) [text 2]
-  * @xterm/addon-fit 0.10.0 (MIT) [text 29]
-  * @xterm/addon-search 0.16.0 (MIT) [text 29]
-  * @xterm/addon-serialize 0.13.0 (MIT) [text 30]
-  * @xterm/addon-web-links 0.11.0 (MIT) [text 29]
-  * @xterm/addon-webgl 0.18.0 (MIT) [text 29]
-  * @xterm/xterm 5.5.0 (MIT) [text 29]
-  * accepts 2.0.0 (MIT) [text 31]
+  * @xterm/addon-fit 0.10.0 (MIT) [text 30]
+  * @xterm/addon-search 0.16.0 (MIT) [text 30]
+  * @xterm/addon-serialize 0.13.0 (MIT) [text 31]
+  * @xterm/addon-web-links 0.11.0 (MIT) [text 30]
+  * @xterm/addon-webgl 0.18.0 (MIT) [text 30]
+  * @xterm/xterm 5.5.0 (MIT) [text 30]
+  * accepts 2.0.0 (MIT) [text 32]
   * adler-32 1.3.1 (Apache-2.0) [text 6]
-  * agent-base 7.1.4 (MIT) [text 31]
-  * agent-base 9.0.0 (MIT) [text 31]
-  * agent-browser 0.33.0 (Apache-2.0) [text 32]
+  * agent-base 7.1.4 (MIT) [text 32]
+  * agent-base 9.0.0 (MIT) [text 32]
+  * agent-browser 0.33.0 (Apache-2.0) [text 33]
   * ajv 8.20.0 (MIT) [text 15]
   * ajv-formats 3.0.1 (MIT) [text 1]
-  * argparse 1.0.10 (MIT) [text 33]
-  * argparse 2.0.1 (Python-2.0) [text 34]
-  * aria-hidden 1.2.6 (MIT) [text 1]
-  * ast-types 0.13.4 (MIT) [text 35]
-  * astring 1.9.0 (MIT) [text 29]
+  * argparse 1.0.10 (MIT) [text 34]
+  * argparse 2.0.1 (Python-2.0) [text 35]
+  * ast-types 0.13.4 (MIT) [text 36]
+  * astring 1.9.0 (MIT) [text 30]
   * b4a 1.9.0 (Apache-2.0) [text 5]
-  * bail 2.0.2 (MIT) [text 31]
-  * balanced-match 4.0.4 (MIT) [text 36]
-  * base64-js 1.5.1 (MIT) [text 37]
-  * basic-ftp 5.3.1 (MIT) [text 38]
-  * bignumber.js 9.3.1 (MIT) [text 39]
-  * bluebird 3.4.7 (MIT) [text 40]
+  * bail 2.0.2 (MIT) [text 32]
+  * balanced-match 4.0.4 (MIT) [text 37]
+  * base64-js 1.5.1 (MIT) [text 38]
+  * basic-ftp 5.3.1 (MIT) [text 39]
+  * bignumber.js 9.3.1 (MIT) [text 40]
+  * bluebird 3.4.7 (MIT) [text 41]
   * bmp-js 0.1.0 (MIT) [text 15]
-  * body-parser 2.4.0 (MIT) [text 31]
-  * bowser 2.14.1 (MIT) [text 41]
-  * brace-expansion 5.0.9 (MIT) [text 42]
-  * buffer-crc32 0.2.13 (MIT) [text 43]
-  * buffer-equal-constant-time 1.0.1 (BSD-3-Clause) [text 44]
+  * body-parser 2.4.0 (MIT) [text 32]
+  * bowser 2.14.1 (MIT) [text 42]
+  * brace-expansion 5.0.9 (MIT) [text 43]
+  * buffer-crc32 0.2.13 (MIT) [text 44]
+  * buffer-equal-constant-time 1.0.1 (BSD-3-Clause) [text 45]
   * buffer-from 1.1.2 (MIT) [text 1]
   * builder-util-runtime 9.7.0 (MIT) [text 15]
-  * bytes 3.1.2 (MIT) [text 31]
+  * bytes 3.1.2 (MIT) [text 32]
   * call-bind-apply-helpers 1.0.2 (MIT) [text 1]
   * call-bound 1.0.4 (MIT) [text 1]
-  * callsites 3.1.0 (MIT) [text 45]
-  * ccount 2.0.1 (MIT) [text 31]
+  * callsites 3.1.0 (MIT) [text 46]
+  * ccount 2.0.1 (MIT) [text 32]
   * cfb 1.2.2 (Apache-2.0) [text 6]
-  * chalk 6.0.0 (MIT) [text 45]
-  * character-entities 2.0.2 (MIT) [text 31]
-  * character-entities-html4 2.1.0 (MIT) [text 31]
-  * character-entities-legacy 3.0.0 (MIT) [text 31]
-  * character-reference-invalid 2.0.1 (MIT) [text 31]
+  * chalk 6.0.0 (MIT) [text 46]
+  * character-entities 2.0.2 (MIT) [text 32]
+  * character-entities-html4 2.1.0 (MIT) [text 32]
+  * character-entities-legacy 3.0.0 (MIT) [text 32]
+  * character-reference-invalid 2.0.1 (MIT) [text 32]
   * chevrotain 13.2.0 (Apache-2.0) [text 5]
-  * chokidar 4.0.3 (MIT) [text 46]
+  * chokidar 4.0.3 (MIT) [text 47]
   * chromium-bidi 11.0.0 (Apache-2.0) [text 5]
-  * cjs-module-lexer 2.2.0 (MIT) [text 47]
-  * class-variance-authority 0.7.1 (Apache-2.0) [text 48]
-  * cliui 8.0.1 (ISC) [text 49]
-  * clsx 2.1.1 (MIT) [text 45]
+  * cjs-module-lexer 2.2.0 (MIT) [text 48]
+  * class-variance-authority 0.7.1 (Apache-2.0) [text 49]
+  * cliui 8.0.1 (ISC) [text 50]
+  * clsx 2.1.1 (MIT) [text 46]
   * cmdk 1.1.1 (MIT) [text 1]
-  * comma-separated-tokens 2.0.3 (MIT) [text 31]
-  * commander 7.2.0 (MIT) [text 31]
-  * content-disposition 2.0.1 (MIT) [text 31]
-  * content-type 1.0.5 (MIT) [text 31]
-  * content-type 2.1.0 (MIT) [text 31]
-  * cookie 0.7.2 (MIT) [text 31]
-  * cookie-signature 1.2.2 (MIT) [text 31]
-  * core-util-is 1.0.3 (MIT) [text 50]
-  * cors 2.8.6 (MIT) [text 31]
+  * comma-separated-tokens 2.0.3 (MIT) [text 32]
+  * commander 7.2.0 (MIT) [text 32]
+  * content-disposition 2.0.1 (MIT) [text 32]
+  * content-type 1.0.5 (MIT) [text 32]
+  * content-type 2.1.0 (MIT) [text 32]
+  * cookie 0.7.2 (MIT) [text 32]
+  * cookie-signature 1.2.2 (MIT) [text 32]
+  * core-util-is 1.0.3 (MIT) [text 51]
+  * cors 2.8.6 (MIT) [text 32]
   * cose-base 1.0.3 (MIT) [text 1]
   * cose-base 2.2.0 (MIT) [text 1]
   * cosmiconfig 9.0.2 (MIT) [text 15]
   * crc-32 1.2.2 (Apache-2.0) [text 6]
-  * cross-spawn 7.0.6 (MIT) [text 37]
-  * cuint 0.2.2 (MIT) [text 51]
-  * cytoscape 3.34.3 (MIT) [text 52]
-  * cytoscape-cose-bilkent 4.1.0 (MIT) [text 53]
-  * cytoscape-fcose 2.2.0 (MIT) [text 53]
-  * d3 7.9.0 (ISC) [text 54]
-  * d3-array 2.12.1 (BSD-3-Clause) [text 55]
-  * d3-array 3.2.4 (ISC) [text 54]
-  * d3-axis 3.0.0 (ISC) [text 54]
-  * d3-brush 3.0.0 (ISC) [text 54]
-  * d3-chord 3.0.1 (ISC) [text 54]
-  * d3-color 3.1.0 (ISC) [text 54]
-  * d3-contour 4.0.2 (ISC) [text 54]
-  * d3-delaunay 6.0.4 (ISC) [text 54]
-  * d3-dispatch 3.0.1 (ISC) [text 54]
-  * d3-drag 3.0.0 (ISC) [text 54]
-  * d3-dsv 3.0.1 (ISC) [text 54]
-  * d3-ease 3.0.1 (BSD-3-Clause) [text 55]
-  * d3-fetch 3.0.1 (ISC) [text 54]
-  * d3-force 3.0.0 (ISC) [text 54]
-  * d3-format 3.1.2 (ISC) [text 54]
-  * d3-geo 3.1.1 (ISC) [text 56]
-  * d3-hierarchy 3.1.2 (ISC) [text 54]
-  * d3-interpolate 3.0.1 (ISC) [text 54]
-  * d3-path 1.0.9 (BSD-3-Clause) [text 55]
-  * d3-path 3.1.0 (ISC) [text 54]
-  * d3-polygon 3.0.1 (ISC) [text 54]
-  * d3-quadtree 3.0.1 (ISC) [text 54]
-  * d3-random 3.0.1 (ISC) [text 54]
-  * d3-sankey 0.12.3 (BSD-3-Clause) [text 55]
-  * d3-scale 4.0.2 (ISC) [text 54]
-  * d3-scale-chromatic 3.1.0 (ISC) [text 57]
-  * d3-selection 3.0.0 (ISC) [text 54]
-  * d3-shape 1.3.7 (BSD-3-Clause) [text 55]
-  * d3-shape 3.2.0 (ISC) [text 54]
-  * d3-time 3.1.0 (ISC) [text 54]
-  * d3-time-format 4.1.0 (ISC) [text 54]
-  * d3-timer 3.0.1 (ISC) [text 54]
-  * d3-transition 3.0.1 (ISC) [text 54]
-  * d3-zoom 3.0.0 (ISC) [text 54]
-  * dagre-d3-es 7.0.14 (MIT) [text 58]
-  * data-uri-to-buffer 4.0.1 (MIT) [text 59]
-  * data-uri-to-buffer 6.0.2 (MIT) [text 31]
+  * cross-spawn 7.0.6 (MIT) [text 38]
+  * cuint 0.2.2 (MIT) [text 52]
+  * cytoscape 3.34.3 (MIT) [text 53]
+  * cytoscape-cose-bilkent 4.1.0 (MIT) [text 54]
+  * cytoscape-fcose 2.2.0 (MIT) [text 54]
+  * d3 7.9.0 (ISC) [text 55]
+  * d3-array 2.12.1 (BSD-3-Clause) [text 56]
+  * d3-array 3.2.4 (ISC) [text 55]
+  * d3-axis 3.0.0 (ISC) [text 55]
+  * d3-brush 3.0.0 (ISC) [text 55]
+  * d3-chord 3.0.1 (ISC) [text 55]
+  * d3-color 3.1.0 (ISC) [text 55]
+  * d3-contour 4.0.2 (ISC) [text 55]
+  * d3-delaunay 6.0.4 (ISC) [text 55]
+  * d3-dispatch 3.0.1 (ISC) [text 55]
+  * d3-drag 3.0.0 (ISC) [text 55]
+  * d3-dsv 3.0.1 (ISC) [text 55]
+  * d3-ease 3.0.1 (BSD-3-Clause) [text 56]
+  * d3-fetch 3.0.1 (ISC) [text 55]
+  * d3-force 3.0.0 (ISC) [text 55]
+  * d3-format 3.1.2 (ISC) [text 55]
+  * d3-geo 3.1.1 (ISC) [text 57]
+  * d3-hierarchy 3.1.2 (ISC) [text 55]
+  * d3-interpolate 3.0.1 (ISC) [text 55]
+  * d3-path 1.0.9 (BSD-3-Clause) [text 56]
+  * d3-path 3.1.0 (ISC) [text 55]
+  * d3-polygon 3.0.1 (ISC) [text 55]
+  * d3-quadtree 3.0.1 (ISC) [text 55]
+  * d3-random 3.0.1 (ISC) [text 55]
+  * d3-sankey 0.12.3 (BSD-3-Clause) [text 56]
+  * d3-scale 4.0.2 (ISC) [text 55]
+  * d3-scale-chromatic 3.1.0 (ISC) [text 58]
+  * d3-selection 3.0.0 (ISC) [text 55]
+  * d3-shape 1.3.7 (BSD-3-Clause) [text 56]
+  * d3-shape 3.2.0 (ISC) [text 55]
+  * d3-time 3.1.0 (ISC) [text 55]
+  * d3-time-format 4.1.0 (ISC) [text 55]
+  * d3-timer 3.0.1 (ISC) [text 55]
+  * d3-transition 3.0.1 (ISC) [text 55]
+  * d3-zoom 3.0.0 (ISC) [text 55]
+  * dagre-d3-es 7.0.14 (MIT) [text 59]
+  * data-uri-to-buffer 4.0.1 (MIT) [text 60]
+  * data-uri-to-buffer 6.0.2 (MIT) [text 32]
   * date-fns 4.4.0 (MIT) [text 1]
   * dayjs 1.11.23 (MIT) [text 1]
-  * debug 4.4.3 (MIT) [text 60]
-  * decimal.js 10.6.0 (MIT) [text 61]
-  * decimal.js-light 2.5.1 (MIT) [text 62]
-  * decode-named-character-reference 1.3.0 (MIT) [text 31]
-  * degenerator 5.0.1 (MIT) [text 63]
-  * delaunator 5.1.0 (ISC) [text 64]
-  * depd 2.0.0 (MIT) [text 31]
-  * dequal 2.0.3 (MIT) [text 37]
+  * debug 4.4.3 (MIT) [text 61]
+  * decimal.js 10.6.0 (MIT) [text 62]
+  * decimal.js-light 2.5.1 (MIT) [text 63]
+  * decode-named-character-reference 1.3.0 (MIT) [text 32]
+  * degenerator 5.0.1 (MIT) [text 64]
+  * delaunator 5.1.0 (ISC) [text 65]
+  * depd 2.0.0 (MIT) [text 32]
+  * dequal 2.0.3 (MIT) [text 38]
   * detect-libc 2.1.2 (Apache-2.0) [text 6]
   * detect-node-es 1.1.0 (MIT) [text 1]
-  * devlop 1.1.0 (MIT) [text 31]
-  * diff 8.0.4 (BSD-3-Clause) [text 65]
-  * dingbat-to-unicode 1.0.1 (BSD-2-Clause) [text 66]
-  * dompurify 3.4.16 (Apache-2.0, offered as (MPL-2.0 OR Apache-2.0)) [text 5]
-  * duck 0.1.12 (BSD-2-Clause, stated as BSD) [text 67]
+  * devlop 1.1.0 (MIT) [text 32]
+  * diff 8.0.4 (BSD-3-Clause) [text 66]
+  * dingbat-to-unicode 1.0.1 (BSD-2-Clause) [text 67]
+  * dompurify 3.4.17 (Apache-2.0, offered as (MPL-2.0 OR Apache-2.0)) [text 5]
+  * duck 0.1.12 (BSD-2-Clause, stated as BSD) [text 68]
   * dunder-proto 1.0.1 (MIT) [text 1]
   * ecdsa-sig-formatter 1.0.11 (Apache-2.0) [text 6]
-  * ee-first 1.1.1 (MIT) [text 37]
+  * ee-first 1.1.1 (MIT) [text 38]
   * electron-log 5.4.4 (MIT) [text 15]
-  * electron-updater 6.8.9 (MIT) [text 15]
-  * elkjs 0.9.3 (EPL-2.0) [text 68]
-  * embla-carousel 8.6.0 (MIT) [text 69]
-  * embla-carousel-react 8.6.0 (MIT) [text 69]
-  * embla-carousel-reactive-utils 8.6.0 (MIT) [text 69]
-  * encodeurl 2.0.3 (MIT) [text 31]
-  * end-of-stream 1.4.5 (MIT) [text 37]
-  * env-paths 2.2.1 (MIT) [text 45]
-  * error-ex 1.3.4 (MIT) [text 37]
+  * electron-updater 6.8.11 (MIT) [text 15]
+  * elkjs 0.9.3 (EPL-2.0) [text 69]
+  * embla-carousel 8.6.0 (MIT) [text 70]
+  * embla-carousel-react 8.6.0 (MIT) [text 70]
+  * embla-carousel-reactive-utils 8.6.0 (MIT) [text 70]
+  * encodeurl 2.0.3 (MIT) [text 32]
+  * end-of-stream 1.4.5 (MIT) [text 38]
+  * env-paths 2.2.1 (MIT) [text 46]
+  * error-ex 1.3.4 (MIT) [text 38]
   * es-define-property 1.0.1 (MIT) [text 1]
   * es-errors 1.3.0 (MIT) [text 1]
-  * es-module-lexer 2.3.1 (MIT) [text 47]
+  * es-module-lexer 2.3.1 (MIT) [text 48]
   * es-object-atoms 1.1.2 (MIT) [text 1]
-  * es-toolkit 1.52.0 (MIT) [text 70]
+  * es-toolkit 1.52.0 (MIT) [text 71]
   * esbuild 0.28.2 (MIT) [text 1]
-  * escalade 3.2.0 (MIT) [text 45]
-  * escape-html 1.0.3 (MIT) [text 31]
-  * escape-string-regexp 5.0.0 (MIT) [text 45]
-  * escodegen 2.1.0 (BSD-2-Clause) [text 71]
-  * esprima 4.0.1 (BSD-2-Clause) [text 71]
-  * esquery 1.7.0 (BSD-3-Clause) [text 72]
-  * estraverse 5.3.0 (BSD-2-Clause) [text 71]
-  * estree-util-is-identifier-name 3.0.0 (MIT) [text 31]
-  * esutils 2.0.3 (BSD-2-Clause) [text 71]
-  * etag 1.8.1 (MIT) [text 31]
+  * escalade 3.2.0 (MIT) [text 46]
+  * escape-html 1.0.3 (MIT) [text 32]
+  * escape-string-regexp 5.0.0 (MIT) [text 46]
+  * escodegen 2.1.0 (BSD-2-Clause) [text 72]
+  * esprima 4.0.1 (BSD-2-Clause) [text 72]
+  * esquery 1.7.0 (BSD-3-Clause) [text 73]
+  * estraverse 5.3.0 (BSD-2-Clause) [text 72]
+  * estree-util-is-identifier-name 3.0.0 (MIT) [text 32]
+  * esutils 2.0.3 (BSD-2-Clause) [text 72]
+  * etag 1.8.1 (MIT) [text 32]
   * eventemitter3 5.0.4 (MIT) [text 15]
   * events-universal 1.0.1 (Apache-2.0) [text 5]
-  * eventsource 3.0.7 (MIT) [text 73]
+  * eventsource 3.0.7 (MIT) [text 74]
   * eventsource-parser 3.1.1 (MIT) [text 1]
-  * express 5.3.0 (MIT) [text 31]
-  * express-rate-limit 8.7.5 (MIT) [text 74]
-  * extend 3.0.2 (MIT) [text 75]
-  * extract-zip 2.0.1 (BSD-2-Clause) [text 76]
+  * express 5.3.0 (MIT) [text 32]
+  * express-rate-limit 8.7.5 (MIT) [text 75]
+  * extend 3.0.2 (MIT) [text 76]
+  * extract-zip 2.0.1 (BSD-2-Clause) [text 77]
   * fast-deep-equal 3.1.3 (MIT) [text 1]
-  * fast-fifo 1.3.2 (MIT) [text 37]
-  * fast-sha256 1.3.0 (Unlicense) [text 77]
-  * fast-uri 3.1.5 (BSD-3-Clause) [text 78]
-  * fd-slicer 1.1.0 (MIT) [text 79]
+  * fast-fifo 1.3.2 (MIT) [text 38]
+  * fast-sha256 1.3.0 (Unlicense) [text 78]
+  * fast-uri 3.1.5 (BSD-3-Clause) [text 79]
+  * fd-slicer 1.1.0 (MIT) [text 80]
   * fetch-blob 3.2.0 (MIT) [text 1]
-  * fflate 0.8.3 (MIT) [text 1]
-  * file-type 22.1.1 (MIT) [text 45]
-  * finalhandler 2.1.1 (MIT) [text 31]
+  * fflate 0.8.4 (MIT) [text 1]
+  * file-type 22.3.0 (MIT) [text 46]
+  * finalhandler 2.1.1 (MIT) [text 32]
   * formdata-polyfill 4.0.10 (MIT) [text 1]
-  * forwarded 0.2.0 (MIT) [text 31]
-  * fresh 2.0.0 (MIT) [text 31]
-  * fs-extra 10.1.0 (MIT) [text 80]
-  * function-bind 1.1.2 (MIT) [text 29]
+  * forwarded 0.2.0 (MIT) [text 32]
+  * fresh 2.0.0 (MIT) [text 32]
+  * fs-extra 10.1.0 (MIT) [text 81]
+  * function-bind 1.1.2 (MIT) [text 30]
   * gaxios 7.1.4 (Apache-2.0) [text 5]
   * gaxios 7.3.1 (Apache-2.0) [text 5]
   * gcp-metadata 8.1.2 (Apache-2.0) [text 5]
-  * get-east-asian-width 1.6.0 (MIT) [text 45]
+  * get-east-asian-width 1.6.0 (MIT) [text 46]
   * get-intrinsic 1.3.0 (MIT) [text 1]
   * get-nonce 1.0.1 (MIT) [text 1]
   * get-proto 1.0.1 (MIT) [text 1]
-  * get-stream 5.2.0 (MIT) [text 45]
-  * get-uri 6.0.5 (MIT) [text 31]
+  * get-stream 5.2.0 (MIT) [text 46]
+  * get-uri 6.0.5 (MIT) [text 32]
   * google-auth-library 10.6.2 (Apache-2.0) [text 5]
   * google-auth-library 10.9.1 (Apache-2.0) [text 5]
   * google-logging-utils 1.1.3 (Apache-2.0) [text 5]
   * gopd 1.2.0 (MIT) [text 1]
-  * graceful-fs 4.2.11 (ISC) [text 81]
+  * graceful-fs 4.2.11 (ISC) [text 82]
   * grok-mermaid 0.2.3 (Apache-2.0) [text 5]
   * hachure-fill 0.5.2 (MIT) [text 1]
-  * has-flag 4.0.0 (MIT) [text 45]
+  * has-flag 4.0.0 (MIT) [text 46]
   * has-symbols 1.1.0 (MIT) [text 1]
   * hasown 2.0.4 (MIT) [text 1]
-  * hast-util-to-jsx-runtime 2.3.6 (MIT) [text 31]
-  * hast-util-whitespace 3.0.0 (MIT) [text 31]
-  * highlight.js 10.7.3 (BSD-3-Clause) [text 82]
+  * hast-util-to-jsx-runtime 2.3.6 (MIT) [text 32]
+  * hast-util-whitespace 3.0.0 (MIT) [text 32]
+  * highlight.js 10.7.3 (BSD-3-Clause) [text 83]
   * hono 4.13.19 (MIT) [text 1]
-  * hosted-git-info 9.0.3 (ISC) [text 83]
+  * hosted-git-info 9.0.3 (ISC) [text 84]
   * html-parse-stringify 4.0.1 (MIT) [text 1]
-  * html-url-attributes 3.0.1 (MIT) [text 33]
-  * http-errors 2.0.1 (MIT) [text 37]
-  * http-proxy-agent 7.0.2 (MIT) [text 31]
-  * http-proxy-agent 9.1.0 (MIT) [text 31]
-  * https-proxy-agent 7.0.6 (MIT) [text 31]
-  * https-proxy-agent 9.1.0 (MIT) [text 31]
+  * html-url-attributes 3.0.1 (MIT) [text 34]
+  * http-errors 2.0.1 (MIT) [text 38]
+  * http-proxy-agent 7.0.2 (MIT) [text 32]
+  * http-proxy-agent 9.1.0 (MIT) [text 32]
+  * https-proxy-agent 7.0.6 (MIT) [text 32]
+  * https-proxy-agent 9.1.0 (MIT) [text 32]
   * i18next 26.4.4 (MIT) [text 15]
-  * iconv-lite 0.6.3 (MIT) [text 84]
-  * iconv-lite 0.7.3 (MIT) [text 84]
-  * idb-keyval 6.3.0 (Apache-2.0) [text 85]
-  * ieee754 1.2.1 (BSD-3-Clause) [text 86]
-  * ignore 7.0.8 (MIT) [text 87]
-  * immediate 3.0.6 (MIT) [text 84]
-  * immer 10.2.0 (MIT) [text 1]
-  * immer 11.2.10 (MIT) [text 1]
-  * import-fresh 3.3.1 (MIT) [text 45]
-  * import-in-the-middle 3.3.2 (Apache-2.0) [text 88]
-  * import-meta-resolve 4.2.0 (MIT) [text 89]
-  * imurmurhash 0.1.4 (MIT) [text 90]
-  * inherits 2.0.4 (ISC) [text 91]
-  * inline-style-parser 0.2.7 (MIT) [text 92]
-  * internmap 1.0.1 (ISC) [text 54]
-  * internmap 2.0.3 (ISC) [text 54]
-  * ip-address 10.7.3 (MIT) [text 29]
-  * ipaddr.js 1.9.1 (MIT) [text 29]
-  * is-alphabetical 2.0.1 (MIT) [text 31]
-  * is-alphanumerical 2.0.1 (MIT) [text 31]
-  * is-arrayish 0.2.1 (MIT) [text 37]
-  * is-decimal 2.0.1 (MIT) [text 31]
-  * is-extglob 2.1.1 (MIT) [text 37]
-  * is-glob 4.0.3 (MIT) [text 37]
-  * is-hexadecimal 2.0.1 (MIT) [text 31]
-  * is-plain-obj 4.1.0 (MIT) [text 45]
-  * is-promise 4.0.0 (MIT) [text 29]
-  * is-url 1.2.4 (MIT) [text 93]
-  * isarray 1.0.0 (MIT) [text 94]
-  * isexe 2.0.0 (ISC) [text 81]
+  * iconv-lite 0.6.3 (MIT) [text 85]
+  * iconv-lite 0.7.3 (MIT) [text 85]
+  * idb-keyval 6.3.0 (Apache-2.0) [text 86]
+  * ieee754 1.2.1 (BSD-3-Clause) [text 87]
+  * ignore 7.0.8 (MIT) [text 88]
+  * ignore 7.0.18 (MIT) [text 88]
+  * immediate 3.0.6 (MIT) [text 85]
+  * immer 11.2.15 (MIT) [text 1]
+  * import-fresh 3.3.1 (MIT) [text 46]
+  * import-in-the-middle 3.3.2 (Apache-2.0) [text 89]
+  * import-meta-resolve 4.2.0 (MIT) [text 90]
+  * imurmurhash 0.1.4 (MIT) [text 91]
+  * inherits 2.0.4 (ISC) [text 92]
+  * inline-style-parser 0.2.7 (MIT) [text 93]
+  * internmap 1.0.1 (ISC) [text 55]
+  * internmap 2.0.3 (ISC) [text 55]
+  * ip-address 10.7.3 (MIT) [text 30]
+  * ipaddr.js 1.9.1 (MIT) [text 30]
+  * is-alphabetical 2.0.1 (MIT) [text 32]
+  * is-alphanumerical 2.0.1 (MIT) [text 32]
+  * is-arrayish 0.2.1 (MIT) [text 38]
+  * is-decimal 2.0.1 (MIT) [text 32]
+  * is-extglob 2.1.1 (MIT) [text 38]
+  * is-glob 4.0.3 (MIT) [text 38]
+  * is-hexadecimal 2.0.1 (MIT) [text 32]
+  * is-plain-obj 4.1.0 (MIT) [text 46]
+  * is-promise 4.0.0 (MIT) [text 30]
+  * is-url 1.2.4 (MIT) [text 94]
+  * isarray 1.0.0 (MIT) [text 95]
+  * isexe 2.0.0 (ISC) [text 82]
   * jiti 2.7.0 (MIT) [text 1]
   * jose 6.2.18 (MIT) [text 15]
-  * js-tokens 4.0.0 (MIT) [text 37]
-  * js-yaml 4.3.1 (MIT) [text 33]
+  * js-tokens 4.0.0 (MIT) [text 38]
+  * js-yaml 4.3.1 (MIT) [text 34]
   * json-bigint 1.0.0 (MIT) [text 14]
-  * json-parse-even-better-errors 2.3.1 (MIT) [text 95]
+  * json-parse-even-better-errors 2.3.1 (MIT) [text 96]
   * json-schema-to-ts 3.1.1 (MIT) [text 1]
   * json-schema-traverse 1.0.0 (MIT) [text 1]
-  * json-schema-typed 8.0.2 (BSD-2-Clause) [text 96]
+  * json-schema-typed 8.0.2 (BSD-2-Clause) [text 97]
   * jsonc-parser 3.3.1 (MIT) [text 15]
-  * jsonfile 6.2.1 (MIT) [text 80]
-  * jszip 3.10.1 (MIT, offered as (MIT OR GPL-3.0-or-later)) [text 97]
-  * jwa 2.0.1 (MIT) [text 98]
-  * jws 4.0.1 (MIT) [text 98]
+  * jsonfile 6.2.1 (MIT) [text 81]
+  * jszip 3.10.2 (MIT, offered as (MIT OR GPL-3.0-or-later)) [text 98]
+  * jwa 2.0.1 (MIT) [text 99]
+  * jws 4.0.1 (MIT) [text 99]
   * katex 0.16.47 (MIT) [text 15]
-  * khroma 2.1.0 (MIT) [text 99]
+  * khroma 2.1.0 (MIT) [text 100]
   * layout-base 1.0.2 (MIT) [text 1]
   * layout-base 2.0.1 (MIT) [text 1]
-  * lazy-val 1.0.5 (MIT) [text 100]
-  * lie 3.3.0 (MIT) [text 101]
-  * lines-and-columns 1.2.4 (MIT) [text 37]
-  * lodash 4.18.1 (MIT) [text 102]
-  * lodash-es 4.18.1 (MIT) [text 102]
-  * lodash.escaperegexp 4.1.2 (MIT) [text 102]
-  * lodash.isequal 4.5.0 (MIT) [text 102]
+  * lazy-val 1.0.5 (MIT) [text 101]
+  * lie 3.3.0 (MIT) [text 102]
+  * lines-and-columns 1.2.4 (MIT) [text 38]
+  * lodash 4.18.1 (MIT) [text 103]
+  * lodash-es 4.18.1 (MIT) [text 103]
+  * lodash.escaperegexp 4.1.2 (MIT) [text 103]
+  * lodash.isequal 4.5.0 (MIT) [text 103]
   * long 5.3.2 (Apache-2.0) [text 5]
-  * longest-streak 3.1.0 (MIT) [text 31]
-  * loose-envify 1.4.0 (MIT) [text 37]
-  * lop 0.4.2 (BSD-2-Clause) [text 67]
-  * lru-cache 7.18.3 (ISC) [text 81]
-  * lru-cache 11.4.0 (BlueOak-1.0.0) [text 103]
-  * lucide-react 1.72.0 (ISC) [text 104]
+  * longest-streak 3.1.0 (MIT) [text 32]
+  * loose-envify 1.4.0 (MIT) [text 38]
+  * lop 0.4.2 (BSD-2-Clause) [text 68]
+  * lru-cache 7.18.3 (ISC) [text 82]
+  * lru-cache 11.4.0 (BlueOak-1.0.0) [text 104]
+  * lucide-react 1.94.0 (ISC) [text 105]
   * magic-string 0.30.21 (MIT) [text 2]
-  * mammoth 1.12.0 (BSD-2-Clause) [text 67]
-  * markdown-table 3.0.4 (MIT) [text 31]
-  * marked 16.4.2 (MIT) [text 105]
-  * marked 18.0.11 (MIT) [text 105]
+  * mammoth 1.12.0 (BSD-2-Clause) [text 68]
+  * markdown-table 3.0.4 (MIT) [text 32]
+  * marked 16.4.2 (MIT) [text 106]
+  * marked 18.0.11 (MIT) [text 106]
   * math-intrinsics 1.1.0 (MIT) [text 1]
-  * mdast-util-find-and-replace 3.0.2 (MIT) [text 31]
-  * mdast-util-from-markdown 2.0.3 (MIT) [text 31]
-  * mdast-util-gfm 3.1.0 (MIT) [text 31]
-  * mdast-util-gfm-autolink-literal 2.0.1 (MIT) [text 31]
-  * mdast-util-gfm-footnote 2.1.0 (MIT) [text 31]
-  * mdast-util-gfm-strikethrough 2.0.0 (MIT) [text 31]
-  * mdast-util-gfm-table 2.0.0 (MIT) [text 31]
-  * mdast-util-gfm-task-list-item 2.0.0 (MIT) [text 31]
-  * mdast-util-mdx-expression 2.0.1 (MIT) [text 31]
-  * mdast-util-mdx-jsx 3.2.0 (MIT) [text 31]
-  * mdast-util-mdxjs-esm 2.0.1 (MIT) [text 31]
-  * mdast-util-newline-to-break 2.0.0 (MIT) [text 31]
-  * mdast-util-phrasing 4.1.0 (MIT) [text 31]
-  * mdast-util-to-hast 13.2.1 (MIT) [text 31]
-  * mdast-util-to-markdown 2.1.2 (MIT) [text 31]
-  * mdast-util-to-string 4.0.0 (MIT) [text 31]
-  * media-typer 1.1.1 (MIT) [text 31]
-  * merge-descriptors 2.0.0 (MIT) [text 45]
-  * meriyah 6.1.4 (ISC) [text 106]
+  * mdast-util-find-and-replace 3.0.2 (MIT) [text 32]
+  * mdast-util-from-markdown 2.0.3 (MIT) [text 32]
+  * mdast-util-gfm 3.1.0 (MIT) [text 32]
+  * mdast-util-gfm-autolink-literal 2.0.1 (MIT) [text 32]
+  * mdast-util-gfm-footnote 2.1.0 (MIT) [text 32]
+  * mdast-util-gfm-strikethrough 2.0.0 (MIT) [text 32]
+  * mdast-util-gfm-table 2.0.0 (MIT) [text 32]
+  * mdast-util-gfm-task-list-item 2.0.0 (MIT) [text 32]
+  * mdast-util-mdx-expression 2.0.1 (MIT) [text 32]
+  * mdast-util-mdx-jsx 3.2.0 (MIT) [text 32]
+  * mdast-util-mdxjs-esm 2.0.1 (MIT) [text 32]
+  * mdast-util-newline-to-break 2.0.0 (MIT) [text 32]
+  * mdast-util-phrasing 4.1.0 (MIT) [text 32]
+  * mdast-util-to-hast 13.2.1 (MIT) [text 32]
+  * mdast-util-to-markdown 2.1.2 (MIT) [text 32]
+  * mdast-util-to-string 4.0.0 (MIT) [text 32]
+  * media-typer 1.1.1 (MIT) [text 32]
+  * merge-descriptors 2.0.0 (MIT) [text 46]
+  * meriyah 6.1.4 (ISC) [text 107]
   * mermaid 12.1.0 (MIT) [text 15]
-  * micromark 4.0.2 (MIT) [text 31]
-  * micromark-core-commonmark 2.0.3 (MIT) [text 31]
-  * micromark-extension-gfm 3.0.0 (MIT) [text 31]
-  * micromark-extension-gfm-autolink-literal 2.1.0 (MIT) [text 31]
-  * micromark-extension-gfm-footnote 2.1.0 (MIT) [text 31]
-  * micromark-extension-gfm-strikethrough 2.1.0 (MIT) [text 31]
-  * micromark-extension-gfm-table 2.1.1 (MIT) [text 31]
-  * micromark-extension-gfm-tagfilter 2.0.0 (MIT) [text 31]
-  * micromark-extension-gfm-task-list-item 2.1.0 (MIT) [text 31]
-  * micromark-factory-destination 2.0.1 (MIT) [text 31]
-  * micromark-factory-label 2.0.1 (MIT) [text 31]
-  * micromark-factory-space 2.0.1 (MIT) [text 31]
-  * micromark-factory-title 2.0.1 (MIT) [text 31]
-  * micromark-factory-whitespace 2.0.1 (MIT) [text 31]
-  * micromark-util-character 2.1.1 (MIT) [text 31]
-  * micromark-util-chunked 2.0.1 (MIT) [text 31]
-  * micromark-util-classify-character 2.0.1 (MIT) [text 31]
-  * micromark-util-combine-extensions 2.0.1 (MIT) [text 31]
-  * micromark-util-decode-numeric-character-reference 2.0.2 (MIT) [text 31]
-  * micromark-util-decode-string 2.0.1 (MIT) [text 31]
-  * micromark-util-encode 2.0.1 (MIT) [text 31]
-  * micromark-util-html-tag-name 2.0.1 (MIT) [text 31]
-  * micromark-util-normalize-identifier 2.0.1 (MIT) [text 31]
-  * micromark-util-resolve-all 2.0.1 (MIT) [text 31]
-  * micromark-util-sanitize-uri 2.0.1 (MIT) [text 31]
-  * micromark-util-subtokenize 2.1.0 (MIT) [text 31]
-  * micromark-util-symbol 2.0.1 (MIT) [text 31]
-  * micromark-util-types 2.0.2 (MIT) [text 31]
-  * mime-db 1.54.0 (MIT) [text 31]
-  * mime-types 3.0.2 (MIT) [text 31]
-  * minimatch 10.2.6 (BlueOak-1.0.0) [text 107]
+  * micromark 4.0.2 (MIT) [text 32]
+  * micromark-core-commonmark 2.0.3 (MIT) [text 32]
+  * micromark-extension-gfm 3.0.0 (MIT) [text 32]
+  * micromark-extension-gfm-autolink-literal 2.1.0 (MIT) [text 32]
+  * micromark-extension-gfm-footnote 2.1.0 (MIT) [text 32]
+  * micromark-extension-gfm-strikethrough 2.1.0 (MIT) [text 32]
+  * micromark-extension-gfm-table 2.1.1 (MIT) [text 32]
+  * micromark-extension-gfm-tagfilter 2.0.0 (MIT) [text 32]
+  * micromark-extension-gfm-task-list-item 2.1.0 (MIT) [text 32]
+  * micromark-factory-destination 2.0.1 (MIT) [text 32]
+  * micromark-factory-label 2.0.1 (MIT) [text 32]
+  * micromark-factory-space 2.0.1 (MIT) [text 32]
+  * micromark-factory-title 2.0.1 (MIT) [text 32]
+  * micromark-factory-whitespace 2.0.1 (MIT) [text 32]
+  * micromark-util-character 2.1.1 (MIT) [text 32]
+  * micromark-util-chunked 2.0.1 (MIT) [text 32]
+  * micromark-util-classify-character 2.0.1 (MIT) [text 32]
+  * micromark-util-combine-extensions 2.0.1 (MIT) [text 32]
+  * micromark-util-decode-numeric-character-reference 2.0.2 (MIT) [text 32]
+  * micromark-util-decode-string 2.0.1 (MIT) [text 32]
+  * micromark-util-encode 2.0.1 (MIT) [text 32]
+  * micromark-util-html-tag-name 2.0.1 (MIT) [text 32]
+  * micromark-util-normalize-identifier 2.0.1 (MIT) [text 32]
+  * micromark-util-resolve-all 2.0.1 (MIT) [text 32]
+  * micromark-util-sanitize-uri 2.0.1 (MIT) [text 32]
+  * micromark-util-subtokenize 2.1.0 (MIT) [text 32]
+  * micromark-util-symbol 2.0.1 (MIT) [text 32]
+  * micromark-util-types 2.0.2 (MIT) [text 32]
+  * mime-db 1.54.0 (MIT) [text 32]
+  * mime-types 3.0.2 (MIT) [text 32]
+  * minimatch 10.2.6 (BlueOak-1.0.0) [text 108]
   * mitt 3.0.1 (MIT) [text 1]
   * module-details-from-path 1.0.4 (MIT) [text 15]
-  * monaco-editor 0.52.2 (MIT) [text 108]
+  * monaco-editor 0.52.2 (MIT) [text 109]
   * ms 2.1.3 (MIT) [text 15]
-  * negotiator 1.1.0 (MIT) [text 31]
+  * negotiator 1.1.0 (MIT) [text 32]
   * netmask 2.1.1 (MIT) [text 1]
   * node-addon-api 7.1.1 (MIT) [text 10]
   * node-domexception 1.0.0 (MIT) [text 1]
   * node-fetch 2.7.0 (MIT) [text 15]
   * node-fetch 3.3.2 (MIT) [text 15]
-  * node-pty 1.1.0 (MIT) [text 109]
-  * object-assign 4.1.1 (MIT) [text 37]
+  * node-pty 1.1.0 (MIT) [text 110]
+  * object-assign 4.1.1 (MIT) [text 38]
   * object-inspect 1.13.4 (MIT) [text 1]
   * officeparser 8.0.0 (MIT) [text 1]
-  * on-finished 2.4.2 (MIT) [text 31]
-  * once 1.4.0 (ISC) [text 81]
+  * on-finished 2.4.2 (MIT) [text 32]
+  * once 1.4.0 (ISC) [text 82]
   * openai 6.40.0 (Apache-2.0) [text 5]
   * opencollective-postinstall 2.0.3 (MIT) [text 1]
   * opentype.js 2.0.0 (MIT) [text 14]
-  * option 0.2.4 (BSD-2-Clause) [text 67]
-  * p-retry 4.6.2 (MIT) [text 45]
-  * pac-proxy-agent 7.2.0 (MIT) [text 31]
-  * pac-resolver 7.0.1 (MIT) [text 31]
+  * option 0.2.4 (BSD-2-Clause) [text 68]
+  * p-retry 4.6.2 (MIT) [text 46]
+  * pac-proxy-agent 7.2.0 (MIT) [text 32]
+  * pac-resolver 7.0.1 (MIT) [text 32]
   * package-manager-detector 1.9.0 (MIT) [text 1]
-  * pako 1.0.11 ((MIT AND Zlib)) [text 110]
-  * papaparse 5.7.1 (MIT) [text 14]
-  * parent-module 1.0.1 (MIT) [text 45]
-  * parse-entities 4.0.2 (MIT) [text 31]
-  * parse-json 5.2.0 (MIT) [text 45]
-  * parseurl 1.3.3 (MIT) [text 31]
+  * pako 1.0.11 ((MIT AND Zlib)) [text 111]
+  * papaparse 5.7.2 (MIT) [text 14]
+  * parent-module 1.0.1 (MIT) [text 46]
+  * parse-entities 4.0.2 (MIT) [text 32]
+  * parse-json 5.2.0 (MIT) [text 46]
+  * parseurl 1.3.3 (MIT) [text 32]
   * partial-json 0.1.7 (MIT) [text 1]
   * path-data-parser 0.1.0 (MIT) [text 1]
-  * path-is-absolute 1.0.1 (MIT) [text 37]
-  * path-key 3.1.1 (MIT) [text 45]
-  * path-to-regexp 8.4.2 (MIT) [text 37]
-  * pdfjs-dist 6.2.108 (Apache-2.0) [text 111]
-  * pend 1.2.0 (MIT) [text 112]
-  * picocolors 1.1.1 (ISC) [text 113]
-  * picomatch 4.0.5 (MIT) [text 37]
+  * path-is-absolute 1.0.1 (MIT) [text 38]
+  * path-key 3.1.1 (MIT) [text 46]
+  * path-to-regexp 8.4.2 (MIT) [text 38]
+  * pdfjs-dist 6.2.108 (Apache-2.0) [text 112]
+  * pend 1.2.0 (MIT) [text 113]
+  * picocolors 1.1.1 (ISC) [text 114]
+  * picomatch 4.0.5 (MIT) [text 38]
   * pkce-challenge 5.0.1 (MIT) [text 1]
   * points-on-curve 0.2.0 (MIT) [text 1]
   * points-on-path 0.2.1 (MIT) [text 1]
   * pptx-html 0.3.1 (MIT) [text 1]
   * pptx-ts 5.0.0 (MIT) [text 15]
-  * process-nextick-args 2.0.1 (MIT) [text 114]
-  * progress 2.0.3 (MIT) [text 31]
-  * proper-lockfile 4.1.2 (MIT) [text 37]
-  * property-information 7.2.0 (MIT) [text 31]
-  * protobufjs 7.6.6 (BSD-3-Clause) [text 115]
-  * proxy-addr 2.0.8 (MIT) [text 31]
-  * proxy-agent 6.5.0 (MIT) [text 31]
-  * proxy-agent-negotiate 1.1.0 (MIT) [text 116]
-  * proxy-from-env 1.1.0 (MIT) [text 117]
-  * pump 3.0.4 (MIT) [text 37]
-  * puppeteer 24.31.0 (Apache-2.0) [text 19]
-  * puppeteer-core 24.31.0 (Apache-2.0) [text 19]
-  * qs 6.17.1 (BSD-3-Clause) [text 65]
-  * radix-ui 1.8.1 (MIT) [text 1]
-  * range-parser 1.3.0 (MIT) [text 31]
-  * raw-body 3.0.2 (MIT) [text 37]
+  * process-nextick-args 2.0.1 (MIT) [text 115]
+  * progress 2.0.3 (MIT) [text 32]
+  * proper-lockfile 4.1.2 (MIT) [text 38]
+  * property-information 7.2.0 (MIT) [text 32]
+  * protobufjs 7.6.6 (BSD-3-Clause) [text 116]
+  * proxy-addr 2.0.8 (MIT) [text 32]
+  * proxy-agent 6.5.0 (MIT) [text 32]
+  * proxy-agent-negotiate 1.1.0 (MIT) [text 117]
+  * proxy-from-env 1.1.0 (MIT) [text 118]
+  * pump 3.0.4 (MIT) [text 38]
+  * puppeteer 24.31.0 (Apache-2.0) [text 20]
+  * puppeteer-core 24.31.0 (Apache-2.0) [text 20]
+  * qs 6.17.1 (BSD-3-Clause) [text 66]
+  * radix-ui 1.9.0 (MIT) [text 1]
+  * range-parser 1.3.0 (MIT) [text 32]
+  * raw-body 3.0.2 (MIT) [text 38]
   * react 18.3.1 (MIT) [text 1]
-  * react-day-picker 10.0.2 (MIT) [text 15]
+  * react-day-picker 10.0.3 (MIT) [text 15]
   * react-dom 18.3.1 (MIT) [text 1]
   * react-i18next 17.0.16 (MIT) [text 15]
   * react-is 19.3.1 (MIT) [text 1]
   * react-markdown 10.1.0 (MIT) [text 15]
   * react-redux 9.3.1 (MIT) [text 15]
   * react-remove-scroll 2.7.2 (MIT) [text 1]
-  * react-remove-scroll-bar 2.3.8 (MIT) [text 118]
-  * react-resizable-panels 4.21.0 (MIT) [text 15]
+  * react-remove-scroll-bar 2.3.8 (MIT) [text 119]
+  * react-resizable-panels 4.27.5 (MIT) [text 15]
   * react-style-singleton 2.2.3 (MIT) [text 1]
-  * readable-stream 2.3.8 (MIT) [text 119]
+  * readable-stream 2.3.8 (MIT) [text 120]
   * readdirp 4.1.2 (MIT) [text 1]
-  * recharts 3.8.0 (MIT) [text 15]
+  * recharts 3.11.3 (MIT) [text 15]
   * redux 5.0.1 (MIT) [text 15]
   * redux-thunk 3.1.0 (MIT) [text 15]
   * regenerator-runtime 0.13.11 (MIT) [text 1]
-  * remark-breaks 4.0.0 (MIT) [text 31]
-  * remark-gfm 4.0.1 (MIT) [text 31]
-  * remark-parse 11.0.0 (MIT) [text 33]
-  * remark-rehype 11.1.2 (MIT) [text 31]
-  * remark-stringify 11.0.0 (MIT) [text 33]
-  * require-from-string 2.0.2 (MIT) [text 37]
+  * remark-breaks 4.0.0 (MIT) [text 32]
+  * remark-gfm 4.0.1 (MIT) [text 32]
+  * remark-parse 11.0.0 (MIT) [text 34]
+  * remark-rehype 11.1.2 (MIT) [text 32]
+  * remark-stringify 11.0.0 (MIT) [text 34]
+  * require-from-string 2.0.2 (MIT) [text 38]
   * require-in-the-middle 8.0.1 (MIT) [text 15]
-  * reselect 5.1.1 (MIT) [text 15]
-  * resolve-from 4.0.0 (MIT) [text 45]
-  * retry 0.12.0 (MIT) [text 120]
-  * retry 0.13.1 (MIT) [text 120]
-  * robust-predicates 3.0.3 (Unlicense) [text 77]
+  * reselect 5.2.0 (MIT) [text 15]
+  * resolve-from 4.0.0 (MIT) [text 46]
+  * retry 0.12.0 (MIT) [text 121]
+  * retry 0.13.1 (MIT) [text 121]
+  * robust-predicates 3.0.3 (Unlicense) [text 78]
   * roughjs 4.6.6 (MIT) [text 1]
-  * router 2.3.0 (MIT) [text 31]
-  * rw 1.3.3 (BSD-3-Clause) [text 121]
-  * safe-buffer 5.1.2 (MIT) [text 37]
-  * safe-buffer 5.2.1 (MIT) [text 37]
+  * router 2.3.0 (MIT) [text 32]
+  * rw 1.3.3 (BSD-3-Clause) [text 122]
+  * safe-buffer 5.1.2 (MIT) [text 38]
+  * safe-buffer 5.2.1 (MIT) [text 38]
   * safer-buffer 2.1.2 (MIT) [text 1]
-  * sax 1.6.0 (BlueOak-1.0.0) [text 103]
+  * sax 1.6.0 (BlueOak-1.0.0) [text 104]
   * scheduler 0.23.2 (MIT) [text 1]
   * semifies 1.0.0 (Apache-2.0) [text 5]
-  * semver 7.7.4 (ISC) [text 81]
-  * semver 7.8.5 (ISC) [text 81]
-  * send 1.2.1 (MIT) [text 31]
-  * serve-static 2.2.1 (MIT) [text 31]
-  * setimmediate 1.0.5 (MIT) [text 84]
-  * setprototypeof 1.2.0 (ISC) [text 122]
-  * shebang-command 2.0.0 (MIT) [text 45]
-  * shebang-regex 3.0.0 (MIT) [text 45]
+  * semver 7.7.4 (ISC) [text 82]
+  * semver 7.8.5 (ISC) [text 82]
+  * send 1.2.1 (MIT) [text 32]
+  * serve-static 2.2.1 (MIT) [text 32]
+  * setimmediate 1.0.5 (MIT) [text 85]
+  * setprototypeof 1.2.0 (ISC) [text 123]
+  * shebang-command 2.0.0 (MIT) [text 46]
+  * shebang-regex 3.0.0 (MIT) [text 46]
   * side-channel 1.1.1 (MIT) [text 1]
   * side-channel-list 1.0.1 (MIT) [text 1]
   * side-channel-map 1.0.1 (MIT) [text 1]
   * side-channel-weakmap 1.0.2 (MIT) [text 1]
-  * signal-exit 3.0.7 (ISC) [text 123]
-  * signal-exit 4.1.0 (ISC) [text 123]
-  * simple-git 3.36.0 (MIT) [text 22]
+  * signal-exit 3.0.7 (ISC) [text 124]
+  * signal-exit 4.1.0 (ISC) [text 124]
+  * simple-git 3.36.0 (MIT) [text 23]
   * smart-buffer 4.2.0 (MIT) [text 14]
-  * smol-toml 1.9.1 (BSD-3-Clause) [text 124]
+  * smol-toml 1.9.1 (BSD-3-Clause) [text 125]
   * socks 2.8.10 (MIT) [text 14]
-  * socks-proxy-agent 8.0.5 (MIT) [text 31]
-  * source-map 0.6.1 (BSD-3-Clause) [text 125]
+  * socks-proxy-agent 8.0.5 (MIT) [text 32]
+  * source-map 0.6.1 (BSD-3-Clause) [text 126]
   * source-map-support 0.5.21 (MIT) [text 15]
-  * space-separated-tokens 2.0.2 (MIT) [text 31]
-  * sprintf-js 1.0.3 (BSD-3-Clause) [text 126]
-  * standardwebhooks 1.1.1 (MIT) [text 127]
-  * statuses 2.0.2 (MIT) [text 37]
-  * streamx 2.28.1 (MIT) [text 37]
-  * string_decoder 1.1.1 (MIT) [text 119]
-  * stringify-entities 4.0.4 (MIT) [text 31]
-  * strtok3 10.3.5 (MIT) [text 1]
-  * style-to-js 1.1.21 (MIT) [text 75]
-  * style-to-object 1.0.14 (MIT) [text 75]
+  * space-separated-tokens 2.0.2 (MIT) [text 32]
+  * sprintf-js 1.0.3 (BSD-3-Clause) [text 127]
+  * standardwebhooks 1.1.1 (MIT) [text 128]
+  * statuses 2.0.2 (MIT) [text 38]
+  * streamx 2.28.1 (MIT) [text 38]
+  * string_decoder 1.1.1 (MIT) [text 120]
+  * stringify-entities 4.0.4 (MIT) [text 32]
+  * strtok3 10.10.1 (MIT) [text 1]
+  * style-to-js 1.1.21 (MIT) [text 76]
+  * style-to-object 1.0.14 (MIT) [text 76]
   * stylis 4.4.0 (MIT) [text 1]
   * sucrase 3.35.1 (MIT) [text 15]
-  * supports-color 7.2.0 (MIT) [text 45]
-  * tailwind-merge 3.7.0 (MIT) [text 1]
-  * tar-fs 3.1.3 (MIT) [text 37]
-  * tar-stream 3.2.2 (MIT) [text 37]
+  * supports-color 7.2.0 (MIT) [text 46]
+  * tailwind-merge 3.7.3 (MIT) [text 1]
+  * tar-fs 3.1.3 (MIT) [text 38]
+  * tar-stream 3.2.2 (MIT) [text 38]
   * tesseract.js 7.0.0 (Apache-2.0) [text 6]
   * tesseract.js-core 7.0.0 (Apache-2.0) [text 6]
   * text-decoder 1.2.7 (Apache-2.0) [text 5]
   * tiny-invariant 1.3.3 (MIT) [text 1]
   * tiny-typed-emitter 2.1.0 (MIT) [text 1]
   * tinyexec 1.3.1 (MIT) [text 1]
-  * tldts 7.4.13 (MIT) [text 128]
-  * tldts-core 7.4.13 (MIT) [text 128]
+  * tldts 7.6.9 (MIT) [text 129]
+  * tldts-core 7.6.9 (MIT) [text 129]
   * toidentifier 1.0.1 (MIT) [text 1]
-  * token-types 6.1.2 (MIT) [text 10]
-  * tr46 0.0.3 (MIT) [text 129]
-  * trim-lines 3.0.1 (MIT) [text 31]
-  * trough 2.2.0 (MIT) [text 33]
+  * token-types 6.2.1 (MIT) [text 10]
+  * tr46 0.0.3 (MIT) [text 130]
+  * trim-lines 3.0.1 (MIT) [text 32]
+  * trough 2.2.0 (MIT) [text 34]
   * ts-algebra 2.0.0 (MIT) [text 1]
   * ts-dedent 2.3.0 (MIT) [text 1]
   * ts-interface-checker 0.1.13 (Apache-2.0) [text 6]
-  * tslib 2.8.1 (0BSD) [text 130]
-  * turndown 7.2.4 (MIT) [text 1]
+  * tslib 2.8.1 (0BSD) [text 131]
+  * turndown 7.2.5 (MIT) [text 1]
   * turndown-plugin-gfm 1.0.2 (MIT) [text 1]
-  * type-is 2.1.0 (MIT) [text 31]
-  * typebox 1.3.27 (MIT) [text 131]
-  * typescript 5.9.3 (Apache-2.0) [text 132]
-  * uint8array-extras 1.5.0 (MIT) [text 45]
-  * underscore 1.13.8 (MIT) [text 133]
+  * type-is 2.1.0 (MIT) [text 32]
+  * typebox 1.3.27 (MIT) [text 132]
+  * typescript 5.9.3 (Apache-2.0) [text 133]
+  * uint8array-extras 1.6.0 (MIT) [text 46]
+  * underscore 1.13.8 (MIT) [text 134]
   * undici 8.10.2 (MIT) [text 1]
   * undici-types 6.21.0 (MIT) [text 1]
   * undici-types 8.3.0 (MIT) [text 1]
-  * unified 11.0.5 (MIT) [text 33]
-  * unist-util-is 6.0.1 (MIT) [text 134]
-  * unist-util-position 5.0.0 (MIT) [text 31]
-  * unist-util-stringify-position 4.0.0 (MIT) [text 31]
-  * unist-util-visit 5.1.0 (MIT) [text 31]
-  * unist-util-visit-parents 6.0.2 (MIT) [text 31]
-  * universalify 2.0.1 (MIT) [text 135]
-  * unpipe 1.0.0 (MIT) [text 31]
+  * unified 11.0.5 (MIT) [text 34]
+  * unist-util-is 6.0.1 (MIT) [text 135]
+  * unist-util-position 5.0.0 (MIT) [text 32]
+  * unist-util-stringify-position 4.0.0 (MIT) [text 32]
+  * unist-util-visit 5.1.0 (MIT) [text 32]
+  * unist-util-visit-parents 6.0.2 (MIT) [text 32]
+  * universalify 2.0.1 (MIT) [text 136]
+  * unpipe 1.0.0 (MIT) [text 32]
   * use-callback-ref 1.3.3 (MIT) [text 1]
   * use-sidecar 1.1.3 (MIT) [text 1]
-  * use-sync-external-store 1.6.0 (MIT) [text 1]
-  * util-deprecate 1.0.2 (MIT) [text 136]
+  * use-sync-external-store 1.7.0 (MIT) [text 1]
+  * util-deprecate 1.0.2 (MIT) [text 137]
   * uuid 14.0.2 (MIT) [text 10]
-  * vary 1.1.2 (MIT) [text 31]
-  * vfile 6.0.3 (MIT) [text 33]
-  * vfile-message 4.0.3 (MIT) [text 31]
-  * victory-vendor 37.4.1 (MIT AND ISC AND BSD-3-Clause) [text 137]
+  * vary 1.1.2 (MIT) [text 32]
+  * vfile 6.0.3 (MIT) [text 34]
+  * vfile-message 4.0.3 (MIT) [text 32]
+  * victory-vendor 38.2.0 (MIT AND ISC AND BSD-3-Clause) [text 138]
   * wasm-feature-detect 1.9.0 (Apache-2.0) [text 5]
   * web-streams-polyfill 3.3.3 (MIT) [text 15]
-  * webidl-conversions 3.0.1 (BSD-2-Clause) [text 138]
-  * whatwg-url 5.0.0 (MIT) [text 37]
-  * which 2.0.2 (ISC) [text 81]
-  * wrappy 1.0.2 (ISC) [text 81]
-  * write-file-atomic 6.0.0 (ISC) [text 139]
-  * ws 8.21.0 (MIT) [text 140]
-  * ws 8.22.0 (MIT) [text 140]
-  * xlsx 0.20.3 (Apache-2.0) [text 141]
+  * webidl-conversions 3.0.1 (BSD-2-Clause) [text 139]
+  * whatwg-url 5.0.0 (MIT) [text 38]
+  * which 2.0.2 (ISC) [text 82]
+  * wrappy 1.0.2 (ISC) [text 82]
+  * write-file-atomic 6.0.0 (ISC) [text 140]
+  * ws 8.21.0 (MIT) [text 141]
+  * ws 8.23.3 (MIT) [text 141]
+  * xlsx 0.20.3 (Apache-2.0) [text 142]
   * xlsx-populate 1.21.0 (MIT) [text 15]
-  * xmlbuilder 10.1.1 (MIT) [text 37]
-  * xxhashjs 0.2.2 (MIT) [text 38]
-  * y18n 5.0.8 (ISC) [text 54]
-  * yaml 2.9.0 (ISC) [text 54]
-  * yargs 17.7.3 (MIT) [text 142]
-  * yargs-parser 21.1.1 (ISC) [text 49]
+  * xmlbuilder 10.1.1 (MIT) [text 38]
+  * xxhashjs 0.2.2 (MIT) [text 39]
+  * y18n 5.0.8 (ISC) [text 55]
+  * yaml 2.9.0 (ISC) [text 55]
+  * yaml 2.9.1 (ISC) [text 55]
+  * yargs 17.7.3 (MIT) [text 143]
+  * yargs-parser 21.1.1 (ISC) [text 50]
   * yauzl 2.10.0 (MIT) [text 15]
-  * zlibjs 0.3.1 (MIT) [text 143]
+  * zlibjs 0.3.1 (MIT) [text 144]
   * zod 3.25.76 (MIT) [text 1]
-  * zod-to-json-schema 3.25.2 (ISC) [text 113]
-  * zustand 5.0.14 (MIT) [text 1]
-  * zwitch 2.0.4 (MIT) [text 31]
+  * zod-to-json-schema 3.25.2 (ISC) [text 114]
+  * zustand 5.1.0 (MIT) [text 1]
+  * zwitch 2.0.4 (MIT) [text 32]
 
 ==============================================================================
 RUST CRATES IN AGENT-BROWSER
@@ -5064,337 +5063,337 @@ for every platform it is built for. Where a crate offers a choice of
 licenses, the one with the fewest obligations is taken. Their texts are
 under LICENSE TEXTS.
 
-  - adler2 2.0.1 (0BSD, offered as 0BSD OR MIT OR Apache-2.0) [text 144]
-  - aead 0.5.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - aes 0.8.4 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - aes-gcm 0.10.3 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - aligned 0.4.3 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - adler2 2.0.1 (0BSD, offered as 0BSD OR MIT OR Apache-2.0) [text 145]
+  - aead 0.5.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - aes 0.8.4 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - aes-gcm 0.10.3 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - aligned 0.4.3 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - aligned-vec 0.6.4 (MIT) [text 1]
-  - android_system_properties 0.1.5 (MIT, offered as MIT/Apache-2.0) [text 146]
-  - anyhow 1.0.102 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - arbitrary 1.4.2 (MIT, offered as MIT OR Apache-2.0) [text 147]
+  - android_system_properties 0.1.5 (MIT, offered as MIT/Apache-2.0) [text 147]
+  - anyhow 1.0.102 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - arbitrary 1.4.2 (MIT, offered as MIT OR Apache-2.0) [text 148]
   - arg_enum_proc_macro 0.3.4 (MIT) [text 1]
-  - arrayvec 0.7.6 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - as-slice 0.2.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - async-trait 0.1.89 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - atomic-waker 1.1.2 (MIT, offered as Apache-2.0 OR MIT) [text 148]
-  - autocfg 1.5.0 (MIT, offered as Apache-2.0 OR MIT) [text 145]
+  - arrayvec 0.7.6 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - as-slice 0.2.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - async-trait 0.1.89 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - atomic-waker 1.1.2 (MIT, offered as Apache-2.0 OR MIT) [text 149]
+  - autocfg 1.5.0 (MIT, offered as Apache-2.0 OR MIT) [text 146]
   - av-scenechange 0.14.1 (MIT) [text 1]
-  - av1-grain 0.2.5 (BSD-2-Clause) [text 149]
-  - avif-serialize 0.8.8 (BSD-3-Clause) [text 65]
-  - base64 0.22.1 (MIT, offered as MIT OR Apache-2.0) [text 37]
+  - av1-grain 0.2.5 (BSD-2-Clause) [text 150]
+  - avif-serialize 0.8.8 (BSD-3-Clause) [text 66]
+  - base64 0.22.1 (MIT, offered as MIT OR Apache-2.0) [text 38]
   - bit_field 0.10.3 (MIT, offered as Apache-2.0/MIT) [text 15]
-  - bitflags 2.11.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - bitstream-io 4.9.0 (MIT, offered as MIT/Apache-2.0) [text 145]
-  - block-buffer 0.10.4 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - bitflags 2.11.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - bitstream-io 4.9.0 (MIT, offered as MIT/Apache-2.0) [text 146]
+  - block-buffer 0.10.4 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - built 0.8.0 (MIT) [text 1]
-  - bumpalo 3.20.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - bytemuck 1.25.0 (Zlib, offered as Zlib OR Apache-2.0 OR MIT) [text 150]
-  - byteorder 1.5.0 (Unlicense, offered as Unlicense OR MIT) [text 151]
-  - byteorder-lite 0.1.0 (Unlicense, offered as Unlicense OR MIT) [text 152]
-  - bytes 1.11.1 (MIT) [text 145]
-  - cc 1.2.56 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - cfg_aliases 0.2.1 (MIT) [text 153]
-  - cfg-if 1.0.4 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - chrono 0.4.44 (MIT, offered as MIT OR Apache-2.0) [text 154]
-  - cipher 0.4.4 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - bumpalo 3.20.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - bytemuck 1.25.0 (Zlib, offered as Zlib OR Apache-2.0 OR MIT) [text 151]
+  - byteorder 1.5.0 (Unlicense, offered as Unlicense OR MIT) [text 152]
+  - byteorder-lite 0.1.0 (Unlicense, offered as Unlicense OR MIT) [text 153]
+  - bytes 1.11.1 (MIT) [text 146]
+  - cc 1.2.56 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - cfg_aliases 0.2.1 (MIT) [text 154]
+  - cfg-if 1.0.4 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - chrono 0.4.44 (MIT, offered as MIT OR Apache-2.0) [text 155]
+  - cipher 0.4.4 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - color_quant 1.1.0 (MIT) [text 15]
-  - core-foundation-sys 0.8.7 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - core2 0.4.0 (MIT, offered as Apache-2.0 OR MIT) [text 38]
-  - cpufeatures 0.2.17 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - core-foundation-sys 0.8.7 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - core2 0.4.0 (MIT, offered as Apache-2.0 OR MIT) [text 39]
+  - cpufeatures 0.2.17 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - crc32fast 1.5.0 (MIT, offered as MIT OR Apache-2.0) [text 1]
-  - crossbeam-deque 0.8.6 (MIT, offered as MIT OR Apache-2.0) [text 155]
-  - crossbeam-epoch 0.9.18 (MIT, offered as MIT OR Apache-2.0) [text 155]
-  - crossbeam-utils 0.8.21 (MIT, offered as MIT OR Apache-2.0) [text 155]
+  - crossbeam-deque 0.8.6 (MIT, offered as MIT OR Apache-2.0) [text 156]
+  - crossbeam-epoch 0.9.18 (MIT, offered as MIT OR Apache-2.0) [text 156]
+  - crossbeam-utils 0.8.21 (MIT, offered as MIT OR Apache-2.0) [text 156]
   - crunchy 0.2.4 (MIT) [text 15]
-  - crypto-common 0.1.7 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - ctr 0.9.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - crypto-common 0.1.7 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - ctr 0.9.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - data-encoding 2.10.0 (MIT) [text 15]
-  - deranged 0.5.8 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - digest 0.10.7 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - dirs 5.0.1 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - dirs-sys 0.4.1 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - displaydoc 0.2.5 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - either 1.15.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - deranged 0.5.8 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - digest 0.10.7 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - dirs 5.0.1 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - dirs-sys 0.4.1 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - displaydoc 0.2.5 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - either 1.15.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - equator 0.4.2 (MIT) [text 1]
   - equator-macro 0.4.2 (MIT) [text 1]
-  - equivalent 1.0.2 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - errno 0.3.14 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - exr 1.74.0 (BSD-3-Clause) [text 156]
-  - fastrand 2.4.1 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - fax 0.2.6 (MIT) [text 157]
-  - fax_derive 0.2.0 (MIT) [text 157]
-  - fdeflate 0.3.7 (MIT, offered as MIT OR Apache-2.0) [text 147]
-  - find-msvc-tools 0.1.9 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - flate2 1.1.9 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - foldhash 0.1.5 (Zlib) [text 158]
-  - form_urlencoded 1.2.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - futures-channel 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - futures-core 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - futures-io 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - futures-macro 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - futures-sink 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - futures-task 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - futures-util 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - equivalent 1.0.2 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - errno 0.3.14 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - exr 1.74.0 (BSD-3-Clause) [text 157]
+  - fastrand 2.4.1 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - fax 0.2.6 (MIT) [text 158]
+  - fax_derive 0.2.0 (MIT) [text 158]
+  - fdeflate 0.3.7 (MIT, offered as MIT OR Apache-2.0) [text 148]
+  - find-msvc-tools 0.1.9 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - flate2 1.1.9 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - foldhash 0.1.5 (Zlib) [text 159]
+  - form_urlencoded 1.2.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - futures-channel 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - futures-core 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - futures-io 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - futures-macro 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - futures-sink 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - futures-task 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - futures-util 0.3.32 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - generic-array 0.14.7 (MIT) [text 15]
-  - getrandom 0.2.17 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - getrandom 0.3.4 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - getrandom 0.4.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - ghash 0.5.1 (MIT, offered as Apache-2.0 OR MIT) [text 145]
+  - getrandom 0.2.17 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - getrandom 0.3.4 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - getrandom 0.4.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - ghash 0.5.1 (MIT, offered as Apache-2.0 OR MIT) [text 146]
   - gif 0.14.1 (MIT, offered as MIT OR Apache-2.0) [text 15]
   - half 2.7.1 (MIT, offered as MIT OR Apache-2.0) [text 1]
-  - hashbrown 0.15.5 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - hashbrown 0.16.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - heck 0.5.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - hex 0.4.3 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - hmac 0.12.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - http 1.4.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - http-body 1.0.1 (MIT) [text 145]
-  - http-body-util 0.1.3 (MIT) [text 145]
-  - httparse 1.10.1 (MIT, offered as MIT OR Apache-2.0) [text 29]
-  - hyper 1.8.1 (MIT) [text 29]
-  - hyper-rustls 0.27.7 (MIT, offered as Apache-2.0 OR ISC OR MIT) [text 159]
-  - hyper-util 0.1.20 (MIT) [text 29]
-  - iana-time-zone 0.1.65 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - iana-time-zone-haiku 0.1.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - icu_collections 2.1.1 (Unicode-3.0) [text 160]
-  - icu_locale_core 2.1.1 (Unicode-3.0) [text 160]
-  - icu_normalizer 2.1.1 (Unicode-3.0) [text 160]
-  - icu_normalizer_data 2.1.1 (Unicode-3.0) [text 160]
-  - icu_properties 2.1.2 (Unicode-3.0) [text 160]
-  - icu_properties_data 2.1.2 (Unicode-3.0) [text 160]
-  - icu_provider 2.1.1 (Unicode-3.0) [text 160]
-  - id-arena 2.3.0 (MIT, offered as MIT/Apache-2.0) [text 145]
-  - idna 1.1.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - idna_adapter 1.2.1 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - image 0.25.9 (MIT, offered as MIT OR Apache-2.0) [text 147]
-  - image-webp 0.2.4 (MIT, offered as MIT OR Apache-2.0) [text 147]
-  - imgref 1.12.0 (CC0-1.0, offered as CC0-1.0 OR Apache-2.0) [text 161]
-  - indexmap 2.13.0 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - inout 0.1.4 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - hashbrown 0.15.5 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - hashbrown 0.16.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - heck 0.5.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - hex 0.4.3 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - hmac 0.12.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - http 1.4.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - http-body 1.0.1 (MIT) [text 146]
+  - http-body-util 0.1.3 (MIT) [text 146]
+  - httparse 1.10.1 (MIT, offered as MIT OR Apache-2.0) [text 30]
+  - hyper 1.8.1 (MIT) [text 30]
+  - hyper-rustls 0.27.7 (MIT, offered as Apache-2.0 OR ISC OR MIT) [text 160]
+  - hyper-util 0.1.20 (MIT) [text 30]
+  - iana-time-zone 0.1.65 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - iana-time-zone-haiku 0.1.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - icu_collections 2.1.1 (Unicode-3.0) [text 161]
+  - icu_locale_core 2.1.1 (Unicode-3.0) [text 161]
+  - icu_normalizer 2.1.1 (Unicode-3.0) [text 161]
+  - icu_normalizer_data 2.1.1 (Unicode-3.0) [text 161]
+  - icu_properties 2.1.2 (Unicode-3.0) [text 161]
+  - icu_properties_data 2.1.2 (Unicode-3.0) [text 161]
+  - icu_provider 2.1.1 (Unicode-3.0) [text 161]
+  - id-arena 2.3.0 (MIT, offered as MIT/Apache-2.0) [text 146]
+  - idna 1.1.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - idna_adapter 1.2.1 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - image 0.25.9 (MIT, offered as MIT OR Apache-2.0) [text 148]
+  - image-webp 0.2.4 (MIT, offered as MIT OR Apache-2.0) [text 148]
+  - imgref 1.12.0 (CC0-1.0, offered as CC0-1.0 OR Apache-2.0) [text 162]
+  - indexmap 2.13.0 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - inout 0.1.4 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - interpolate_name 0.2.4 (MIT) [text 1]
   - ipnet 2.12.0 (MIT, offered as MIT OR Apache-2.0) [text 2]
-  - iri-string 0.7.10 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - itertools 0.14.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - itoa 1.0.17 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - jobserver 0.1.34 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - js-sys 0.3.91 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - leb128fmt 0.1.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - lebe 0.5.3 (BSD-3-Clause) [text 162]
-  - libc 0.2.180 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - libfuzzer-sys 0.4.12 (MIT AND NCSA, offered as (MIT OR Apache-2.0) AND NCSA) [text 163]
+  - iri-string 0.7.10 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - itertools 0.14.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - itoa 1.0.17 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - jobserver 0.1.34 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - js-sys 0.3.91 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - leb128fmt 0.1.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - lebe 0.5.3 (BSD-3-Clause) [text 163]
+  - libc 0.2.180 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - libfuzzer-sys 0.4.12 (MIT AND NCSA, offered as (MIT OR Apache-2.0) AND NCSA) [text 164]
   - libredox 0.1.12 (MIT) [text 1]
-  - linux-raw-sys 0.11.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 164]
-  - litemap 0.8.1 (Unicode-3.0) [text 160]
-  - log 0.4.29 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - loop9 0.1.5 (MIT) [text 165]
-  - lru-slab 0.1.2 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 166]
+  - linux-raw-sys 0.11.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 165]
+  - litemap 0.8.1 (Unicode-3.0) [text 161]
+  - log 0.4.29 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - loop9 0.1.5 (MIT) [text 166]
+  - lru-slab 0.1.2 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 167]
   - maybe-rayon 0.1.1 (MIT) [text 1]
-  - memchr 2.7.6 (Unlicense, offered as Unlicense OR MIT) [text 151]
-  - miniz_oxide 0.8.9 (Zlib, offered as MIT OR Zlib OR Apache-2.0) [text 150]
-  - mio 1.1.1 (MIT) [text 29]
-  - moxcms 0.7.11 (BSD-3-Clause, offered as BSD-3-Clause OR Apache-2.0) [text 167]
-  - new_debug_unreachable 1.0.6 (MIT) [text 145]
-  - nom 8.0.0 (MIT) [text 84]
+  - memchr 2.7.6 (Unlicense, offered as Unlicense OR MIT) [text 152]
+  - miniz_oxide 0.8.9 (Zlib, offered as MIT OR Zlib OR Apache-2.0) [text 151]
+  - mio 1.1.1 (MIT) [text 30]
+  - moxcms 0.7.11 (BSD-3-Clause, offered as BSD-3-Clause OR Apache-2.0) [text 168]
+  - new_debug_unreachable 1.0.6 (MIT) [text 146]
+  - nom 8.0.0 (MIT) [text 85]
   - noop_proc_macro 0.3.0 (MIT) [text 1]
-  - num-bigint 0.4.6 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - num-conv 0.2.0 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - num-derive 0.4.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - num-integer 0.1.46 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - num-rational 0.4.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - num-traits 0.2.19 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - once_cell 1.21.3 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - opaque-debug 0.3.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - option-ext 0.2.0 (MPL-2.0) [text 168]
-  - paste 1.0.15 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - pastey 0.1.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - percent-encoding 2.3.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - pin-project-lite 0.2.17 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - pin-utils 0.1.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - png 0.18.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - polyval 0.6.2 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - potential_utf 0.1.4 (Unicode-3.0) [text 160]
-  - powerfmt 0.2.0 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - ppv-lite86 0.2.21 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - prettyplease 0.2.37 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - proc-macro2 1.0.105 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - profiling 1.0.17 (MIT, offered as MIT OR Apache-2.0) [text 157]
-  - profiling-procmacros 1.0.17 (MIT, offered as MIT OR Apache-2.0) [text 157]
-  - pxfm 0.1.28 (BSD-3-Clause, offered as BSD-3-Clause OR Apache-2.0) [text 167]
-  - qoi 0.4.1 (MIT, offered as MIT/Apache-2.0) [text 145]
-  - quick-error 2.0.1 (MIT, offered as MIT/Apache-2.0) [text 38]
+  - num-bigint 0.4.6 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - num-conv 0.2.0 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - num-derive 0.4.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - num-integer 0.1.46 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - num-rational 0.4.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - num-traits 0.2.19 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - once_cell 1.21.3 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - opaque-debug 0.3.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - option-ext 0.2.0 (MPL-2.0) [text 169]
+  - paste 1.0.15 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - pastey 0.1.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - percent-encoding 2.3.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - pin-project-lite 0.2.17 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - pin-utils 0.1.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - png 0.18.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - polyval 0.6.2 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - potential_utf 0.1.4 (Unicode-3.0) [text 161]
+  - powerfmt 0.2.0 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - ppv-lite86 0.2.21 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - prettyplease 0.2.37 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - proc-macro2 1.0.105 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - profiling 1.0.17 (MIT, offered as MIT OR Apache-2.0) [text 158]
+  - profiling-procmacros 1.0.17 (MIT, offered as MIT OR Apache-2.0) [text 158]
+  - pxfm 0.1.28 (BSD-3-Clause, offered as BSD-3-Clause OR Apache-2.0) [text 168]
+  - qoi 0.4.1 (MIT, offered as MIT/Apache-2.0) [text 146]
+  - quick-error 2.0.1 (MIT, offered as MIT/Apache-2.0) [text 39]
   - quinn 0.11.9 (MIT, offered as MIT OR Apache-2.0) [text 2]
   - quinn-proto 0.11.13 (MIT, offered as MIT OR Apache-2.0) [text 2]
   - quinn-udp 0.5.14 (MIT, offered as MIT OR Apache-2.0) [text 2]
-  - quote 1.0.43 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - r-efi 5.3.0 (MIT, offered as MIT OR Apache-2.0 OR LGPL-2.1-or-later) [text 169]
-  - rand 0.8.5 (MIT, offered as MIT OR Apache-2.0) [text 170]
-  - rand 0.9.2 (MIT, offered as MIT OR Apache-2.0) [text 170]
-  - rand_chacha 0.3.1 (MIT, offered as MIT OR Apache-2.0) [text 170]
-  - rand_chacha 0.9.0 (MIT, offered as MIT OR Apache-2.0) [text 170]
-  - rand_core 0.6.4 (MIT, offered as MIT OR Apache-2.0) [text 170]
-  - rand_core 0.9.5 (MIT, offered as MIT OR Apache-2.0) [text 170]
-  - rav1e 0.8.1 (BSD-2-Clause) [text 171]
-  - ravif 0.12.0 (BSD-3-Clause) [text 65]
-  - rayon 1.11.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - rayon-core 1.13.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - quote 1.0.43 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - r-efi 5.3.0 (MIT, offered as MIT OR Apache-2.0 OR LGPL-2.1-or-later) [text 170]
+  - rand 0.8.5 (MIT, offered as MIT OR Apache-2.0) [text 171]
+  - rand 0.9.2 (MIT, offered as MIT OR Apache-2.0) [text 171]
+  - rand_chacha 0.3.1 (MIT, offered as MIT OR Apache-2.0) [text 171]
+  - rand_chacha 0.9.0 (MIT, offered as MIT OR Apache-2.0) [text 171]
+  - rand_core 0.6.4 (MIT, offered as MIT OR Apache-2.0) [text 171]
+  - rand_core 0.9.5 (MIT, offered as MIT OR Apache-2.0) [text 171]
+  - rav1e 0.8.1 (BSD-2-Clause) [text 172]
+  - ravif 0.12.0 (BSD-3-Clause) [text 66]
+  - rayon 1.11.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - rayon-core 1.13.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - redox_users 0.4.6 (MIT) [text 15]
-  - reqwest 0.12.28 (MIT, offered as MIT OR Apache-2.0) [text 29]
+  - reqwest 0.12.28 (MIT, offered as MIT OR Apache-2.0) [text 30]
   - rgb 0.8.53 (MIT) [text 1]
-  - ring 0.17.14 (Apache-2.0 AND ISC) [text 172]
+  - ring 0.17.14 (Apache-2.0 AND ISC) [text 173]
   - rust-embed 8.11.0 (MIT) [text 15]
   - rust-embed-impl 8.11.0 (MIT) [text 15]
   - rust-embed-utils 8.11.0 (MIT) [text 15]
-  - rustc-hash 2.1.1 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - rustix 1.1.3 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 173]
-  - rustls 0.23.37 (MIT, offered as Apache-2.0 OR ISC OR MIT) [text 145]
-  - rustls-pki-types 1.14.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - rustls-webpki 0.103.9 (ISC) [text 174]
-  - rustversion 1.0.22 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - ryu 1.0.23 (BSL-1.0, offered as Apache-2.0 OR BSL-1.0) [text 175]
-  - same-file 1.0.6 (Unlicense, offered as Unlicense/MIT) [text 151]
-  - semver 1.0.27 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - serde 1.0.228 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - serde_core 1.0.228 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - serde_derive 1.0.228 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - serde_json 1.0.149 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - serde_urlencoded 0.7.1 (MIT, offered as MIT/Apache-2.0) [text 145]
-  - sha1 0.10.6 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - sha2 0.10.9 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - shlex 1.3.0 (MIT, offered as MIT OR Apache-2.0) [text 176]
-  - signal-hook-registry 1.4.8 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - simd_helpers 0.1.0 (MIT) [text 157]
+  - rustc-hash 2.1.1 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - rustix 1.1.3 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 174]
+  - rustls 0.23.37 (MIT, offered as Apache-2.0 OR ISC OR MIT) [text 146]
+  - rustls-pki-types 1.14.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - rustls-webpki 0.103.9 (ISC) [text 175]
+  - rustversion 1.0.22 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - ryu 1.0.23 (BSL-1.0, offered as Apache-2.0 OR BSL-1.0) [text 176]
+  - same-file 1.0.6 (Unlicense, offered as Unlicense/MIT) [text 152]
+  - semver 1.0.27 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - serde 1.0.228 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - serde_core 1.0.228 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - serde_derive 1.0.228 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - serde_json 1.0.149 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - serde_urlencoded 0.7.1 (MIT, offered as MIT/Apache-2.0) [text 146]
+  - sha1 0.10.6 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - sha2 0.10.9 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - shlex 1.3.0 (MIT, offered as MIT OR Apache-2.0) [text 177]
+  - signal-hook-registry 1.4.8 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - simd_helpers 0.1.0 (MIT) [text 158]
   - simd-adler32 0.3.8 (MIT) [text 1]
-  - similar 2.7.0 (Apache-2.0) [text 177]
-  - slab 0.4.12 (MIT) [text 145]
-  - smallvec 1.15.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - socket2 0.6.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - stable_deref_trait 1.2.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - subtle 2.6.1 (BSD-3-Clause) [text 178]
-  - syn 2.0.114 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - sync_wrapper 1.0.2 (Apache-2.0) [text 179]
+  - similar 2.7.0 (Apache-2.0) [text 178]
+  - slab 0.4.12 (MIT) [text 146]
+  - smallvec 1.15.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - socket2 0.6.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - stable_deref_trait 1.2.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - subtle 2.6.1 (BSD-3-Clause) [text 179]
+  - syn 2.0.114 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - sync_wrapper 1.0.2 (Apache-2.0) [text 180]
   - synstructure 0.13.2 (MIT) [text 2]
-  - tempfile 3.25.0 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - thiserror 1.0.69 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - thiserror 2.0.18 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - thiserror-impl 1.0.69 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - thiserror-impl 2.0.18 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - tempfile 3.25.0 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - thiserror 1.0.69 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - thiserror 2.0.18 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - thiserror-impl 1.0.69 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - thiserror-impl 2.0.18 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - tiff 0.10.3 (MIT) [text 1]
-  - time 0.3.47 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - time-core 0.1.8 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - time-macros 0.2.27 (MIT, offered as MIT OR Apache-2.0) [text 38]
-  - tinystr 0.8.2 (Unicode-3.0) [text 160]
-  - tinyvec 1.10.0 (Zlib, offered as Zlib OR Apache-2.0 OR MIT) [text 150]
-  - tinyvec_macros 0.1.1 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 180]
+  - time 0.3.47 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - time-core 0.1.8 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - time-macros 0.2.27 (MIT, offered as MIT OR Apache-2.0) [text 39]
+  - tinystr 0.8.2 (Unicode-3.0) [text 161]
+  - tinyvec 1.10.0 (Zlib, offered as Zlib OR Apache-2.0 OR MIT) [text 151]
+  - tinyvec_macros 0.1.1 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 181]
   - tokio 1.49.0 (MIT) [text 1]
   - tokio-macros 2.6.1 (MIT) [text 1]
-  - tokio-rustls 0.26.4 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - tokio-tungstenite 0.24.0 (MIT) [text 29]
+  - tokio-rustls 0.26.4 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - tokio-tungstenite 0.24.0 (MIT) [text 30]
   - tokio-util 0.7.18 (MIT) [text 1]
-  - tower 0.5.3 (MIT) [text 145]
-  - tower-http 0.6.8 (MIT) [text 145]
-  - tower-layer 0.3.3 (MIT) [text 145]
-  - tower-service 0.3.3 (MIT) [text 145]
-  - tracing 0.1.44 (MIT) [text 145]
-  - tracing-core 0.1.36 (MIT) [text 181]
-  - try-lock 0.2.5 (MIT) [text 29]
-  - tungstenite 0.24.0 (MIT, offered as MIT OR Apache-2.0) [text 29]
-  - typed-path 0.12.3 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - typenum 1.19.0 (MIT, offered as MIT OR Apache-2.0) [text 182]
-  - unicode-ident 1.0.22 (MIT AND Unicode-3.0, offered as (MIT OR Apache-2.0) AND Unicode-3.0) [text 183]
-  - unicode-xid 0.2.6 (MIT, offered as MIT OR Apache-2.0) [text 184]
-  - universal-hash 0.5.1 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - untrusted 0.9.0 (ISC) [text 185]
-  - url 2.5.8 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - urlencoding 2.1.3 (MIT) [text 29]
-  - utf-8 0.7.6 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - utf8_iter 1.0.4 (MIT, offered as Apache-2.0 OR MIT) [text 186]
-  - uuid 1.21.0 (MIT, offered as Apache-2.0 OR MIT) [text 145]
-  - v_frame 0.3.9 (BSD-2-Clause) [text 149]
+  - tower 0.5.3 (MIT) [text 146]
+  - tower-http 0.6.8 (MIT) [text 146]
+  - tower-layer 0.3.3 (MIT) [text 146]
+  - tower-service 0.3.3 (MIT) [text 146]
+  - tracing 0.1.44 (MIT) [text 146]
+  - tracing-core 0.1.36 (MIT) [text 182]
+  - try-lock 0.2.5 (MIT) [text 30]
+  - tungstenite 0.24.0 (MIT, offered as MIT OR Apache-2.0) [text 30]
+  - typed-path 0.12.3 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - typenum 1.19.0 (MIT, offered as MIT OR Apache-2.0) [text 183]
+  - unicode-ident 1.0.22 (MIT AND Unicode-3.0, offered as (MIT OR Apache-2.0) AND Unicode-3.0) [text 184]
+  - unicode-xid 0.2.6 (MIT, offered as MIT OR Apache-2.0) [text 185]
+  - universal-hash 0.5.1 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - untrusted 0.9.0 (ISC) [text 186]
+  - url 2.5.8 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - urlencoding 2.1.3 (MIT) [text 30]
+  - utf-8 0.7.6 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - utf8_iter 1.0.4 (MIT, offered as Apache-2.0 OR MIT) [text 187]
+  - uuid 1.21.0 (MIT, offered as Apache-2.0 OR MIT) [text 146]
+  - v_frame 0.3.9 (BSD-2-Clause) [text 150]
   - version_check 0.9.5 (MIT, offered as MIT/Apache-2.0) [text 14]
-  - walkdir 2.5.0 (Unlicense, offered as Unlicense/MIT) [text 151]
-  - want 0.3.1 (MIT) [text 29]
-  - wasi 0.11.1+wasi-snapshot-preview1 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 145]
-  - wasip2 1.0.2+wasi-0.2.9 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 157]
-  - wasip3 0.4.0+wasi-0.3.0-rc-2026-01-06 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 157]
-  - wasm-bindgen 0.2.114 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - wasm-bindgen-futures 0.4.64 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - wasm-bindgen-macro 0.2.114 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - wasm-bindgen-macro-support 0.2.114 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - wasm-bindgen-shared 0.2.114 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - wasm-encoder 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 157]
-  - wasm-metadata 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 157]
-  - wasm-streams 0.4.2 (MIT, offered as MIT OR Apache-2.0) [text 145]
-  - wasmparser 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 157]
-  - web-sys 0.3.91 (MIT, offered as MIT OR Apache-2.0) [text 145]
+  - walkdir 2.5.0 (Unlicense, offered as Unlicense/MIT) [text 152]
+  - want 0.3.1 (MIT) [text 30]
+  - wasi 0.11.1+wasi-snapshot-preview1 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 146]
+  - wasip2 1.0.2+wasi-0.2.9 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 158]
+  - wasip3 0.4.0+wasi-0.3.0-rc-2026-01-06 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 158]
+  - wasm-bindgen 0.2.114 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - wasm-bindgen-futures 0.4.64 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - wasm-bindgen-macro 0.2.114 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - wasm-bindgen-macro-support 0.2.114 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - wasm-bindgen-shared 0.2.114 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - wasm-encoder 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 158]
+  - wasm-metadata 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 158]
+  - wasm-streams 0.4.2 (MIT, offered as MIT OR Apache-2.0) [text 146]
+  - wasmparser 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 158]
+  - web-sys 0.3.91 (MIT, offered as MIT OR Apache-2.0) [text 146]
   - web-time 1.1.0 (MIT, offered as MIT OR Apache-2.0) [text 1]
-  - webpki-roots 0.26.11 (CDLA-Permissive-2.0) [text 187]
-  - webpki-roots 1.0.5 (CDLA-Permissive-2.0) [text 187]
+  - webpki-roots 0.26.11 (CDLA-Permissive-2.0) [text 188]
+  - webpki-roots 1.0.5 (CDLA-Permissive-2.0) [text 188]
   - weezl 0.1.12 (MIT, offered as MIT OR Apache-2.0) [text 15]
-  - winapi-util 0.1.11 (Unlicense, offered as Unlicense OR MIT) [text 151]
-  - windows_aarch64_gnullvm 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_aarch64_gnullvm 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_aarch64_gnullvm 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_aarch64_msvc 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_aarch64_msvc 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_aarch64_msvc 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_i686_gnu 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_i686_gnu 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_i686_gnu 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_i686_gnullvm 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_i686_gnullvm 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_i686_msvc 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_i686_msvc 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_i686_msvc 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_gnu 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_gnu 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_gnu 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_gnullvm 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_gnullvm 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_gnullvm 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_msvc 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_msvc 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows_x86_64_msvc 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-core 0.62.2 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-implement 0.60.2 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-interface 0.59.3 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-link 0.2.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-result 0.4.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-strings 0.5.1 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-sys 0.48.0 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-sys 0.52.0 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-sys 0.60.2 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-sys 0.61.2 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-targets 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-targets 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - windows-targets 0.53.5 (MIT, offered as MIT OR Apache-2.0) [text 27]
-  - wit-bindgen 0.51.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 145]
-  - wit-bindgen-core 0.51.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 145]
-  - wit-bindgen-rust 0.51.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 145]
-  - wit-bindgen-rust-macro 0.51.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 145]
-  - wit-component 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 157]
-  - wit-parser 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 157]
-  - writeable 0.6.2 (Unicode-3.0) [text 160]
+  - winapi-util 0.1.11 (Unlicense, offered as Unlicense OR MIT) [text 152]
+  - windows_aarch64_gnullvm 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_aarch64_gnullvm 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_aarch64_gnullvm 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_aarch64_msvc 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_aarch64_msvc 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_aarch64_msvc 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_i686_gnu 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_i686_gnu 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_i686_gnu 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_i686_gnullvm 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_i686_gnullvm 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_i686_msvc 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_i686_msvc 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_i686_msvc 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_gnu 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_gnu 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_gnu 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_gnullvm 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_gnullvm 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_gnullvm 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_msvc 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_msvc 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows_x86_64_msvc 0.53.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-core 0.62.2 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-implement 0.60.2 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-interface 0.59.3 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-link 0.2.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-result 0.4.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-strings 0.5.1 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-sys 0.48.0 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-sys 0.52.0 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-sys 0.60.2 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-sys 0.61.2 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-targets 0.48.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-targets 0.52.6 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - windows-targets 0.53.5 (MIT, offered as MIT OR Apache-2.0) [text 28]
+  - wit-bindgen 0.51.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 146]
+  - wit-bindgen-core 0.51.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 146]
+  - wit-bindgen-rust 0.51.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 146]
+  - wit-bindgen-rust-macro 0.51.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 146]
+  - wit-component 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 158]
+  - wit-parser 0.244.0 (MIT, offered as Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) [text 158]
+  - writeable 0.6.2 (Unicode-3.0) [text 161]
   - y4m 0.8.0 (MIT) [text 15]
-  - yoke 0.8.1 (Unicode-3.0) [text 160]
-  - yoke-derive 0.8.1 (Unicode-3.0) [text 160]
-  - zerocopy 0.8.40 (MIT, offered as BSD-2-Clause OR Apache-2.0 OR MIT) [text 145]
-  - zerocopy-derive 0.8.40 (MIT, offered as BSD-2-Clause OR Apache-2.0 OR MIT) [text 145]
-  - zerofrom 0.1.6 (Unicode-3.0) [text 160]
-  - zerofrom-derive 0.1.6 (Unicode-3.0) [text 160]
+  - yoke 0.8.1 (Unicode-3.0) [text 161]
+  - yoke-derive 0.8.1 (Unicode-3.0) [text 161]
+  - zerocopy 0.8.40 (MIT, offered as BSD-2-Clause OR Apache-2.0 OR MIT) [text 146]
+  - zerocopy-derive 0.8.40 (MIT, offered as BSD-2-Clause OR Apache-2.0 OR MIT) [text 146]
+  - zerofrom 0.1.6 (Unicode-3.0) [text 161]
+  - zerofrom-derive 0.1.6 (Unicode-3.0) [text 161]
   - zeroize 1.8.2 (MIT, offered as Apache-2.0 OR MIT) [text 1]
-  - zerotrie 0.2.3 (Unicode-3.0) [text 160]
-  - zerovec 0.11.5 (Unicode-3.0) [text 160]
-  - zerovec-derive 0.11.2 (Unicode-3.0) [text 160]
-  - zip 8.2.0 (MIT) [text 188]
-  - zlib-rs 0.6.3 (Zlib) [text 189]
-  - zmij 1.0.12 (MIT) [text 145]
+  - zerotrie 0.2.3 (Unicode-3.0) [text 161]
+  - zerovec 0.11.5 (Unicode-3.0) [text 161]
+  - zerovec-derive 0.11.2 (Unicode-3.0) [text 161]
+  - zip 8.2.0 (MIT) [text 189]
+  - zlib-rs 0.6.3 (Zlib) [text 190]
+  - zmij 1.0.12 (MIT) [text 146]
   - zopfli 0.8.3 (Apache-2.0) [text 5]
-  - zune-core 0.4.12 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 190]
-  - zune-core 0.5.1 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 191]
-  - zune-inflate 0.2.54 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 190]
-  - zune-jpeg 0.4.21 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 190]
-  - zune-jpeg 0.5.12 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 191]
+  - zune-core 0.4.12 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 191]
+  - zune-core 0.5.1 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 192]
+  - zune-inflate 0.2.54 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 191]
+  - zune-jpeg 0.4.21 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 191]
+  - zune-jpeg 0.5.12 (Zlib, offered as MIT OR Apache-2.0 OR Zlib) [text 192]
 
 ==============================================================================
 LICENSE TEXTS
@@ -5481,30 +5480,6 @@ Applies to:
       Copyright (c) 2018 kwsites
   - @modelcontextprotocol/sdk 1.32.2
       Copyright (c) 2024 Anthropic, PBC
-  - @napi-rs/canvas 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-android-arm64 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-darwin-arm64 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-darwin-x64 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-linux-arm-gnueabihf 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-linux-arm64-gnu 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-linux-arm64-musl 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-linux-riscv64-gnu 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-linux-x64-gnu 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-linux-x64-musl 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-win32-arm64-msvc 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
-  - @napi-rs/canvas-win32-x64-msvc 1.0.3
-      Copyright (c) 2020 lynweklm@gmail.com
   - @parcel/watcher 2.6.0
       Copyright (c) 2017-present Devon Govett
   - @parcel/watcher-android-arm64 2.6.0
@@ -5533,119 +5508,117 @@ Applies to:
       Copyright (c) 2017-present Devon Govett
   - @phosphor-icons/react 2.1.10
       Copyright (c) 2020 Phosphor Icons
-  - @radix-ui/number 1.1.3
+  - @radix-ui/react-accessible-icon 1.2.4
       Copyright (c) 2022 WorkOS
-  - @radix-ui/primitive 1.2.0
+  - @radix-ui/react-accordion 1.3.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-accessible-icon 1.2.0
+  - @radix-ui/react-alert-dialog 1.2.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-accordion 1.3.1
+  - @radix-ui/react-arrow 1.1.20
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-alert-dialog 1.2.1
+  - @radix-ui/react-aspect-ratio 1.2.3
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-arrow 1.1.17
+  - @radix-ui/react-avatar 1.3.4
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-aspect-ratio 1.2.0
+  - @radix-ui/react-checkbox 1.4.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-avatar 1.3.1
+  - @radix-ui/react-collapsible 1.2.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-checkbox 1.4.1
+  - @radix-ui/react-collection 1.2.3
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-collapsible 1.2.1
+  - @radix-ui/react-compose-refs 1.1.7
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-collection 1.2.0
+  - @radix-ui/react-context 1.3.2
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-compose-refs 1.1.5
+  - @radix-ui/react-context-menu 2.5.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-context 1.3.0
+  - @radix-ui/react-dialog 1.3.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-context-menu 2.4.1
+  - @radix-ui/react-direction 1.2.2
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-dialog 1.3.1
+  - @radix-ui/react-dismissable-layer 1.2.4
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-direction 1.2.0
+  - @radix-ui/react-dropdown-menu 2.3.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-dismissable-layer 1.2.1
+  - @radix-ui/react-focus-guards 1.2.2
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-dropdown-menu 2.2.1
+  - @radix-ui/react-focus-scope 1.3.4
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-focus-guards 1.2.0
+  - @radix-ui/react-form 0.3.4
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-focus-scope 1.3.1
+  - @radix-ui/react-hover-card 1.3.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-form 0.3.0
+  - @radix-ui/react-id 1.1.7
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-hover-card 1.2.1
+  - @radix-ui/react-label 2.1.20
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-id 1.1.4
+  - @radix-ui/react-menu 2.3.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-label 2.1.17
+  - @radix-ui/react-menubar 1.3.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-menu 2.2.1
+  - @radix-ui/react-navigation-menu 1.4.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-menubar 1.2.1
+  - @radix-ui/react-one-time-password-field 0.2.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-navigation-menu 1.4.1
+  - @radix-ui/react-password-toggle-field 0.2.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-one-time-password-field 0.2.1
+  - @radix-ui/react-popover 1.4.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-password-toggle-field 0.2.1
+  - @radix-ui/react-popper 1.5.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-popover 1.3.1
+  - @radix-ui/react-portal 1.3.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-popper 1.4.0
+  - @radix-ui/react-presence 1.1.14
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-portal 1.2.0
+  - @radix-ui/react-primitive 2.2.3
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-presence 1.1.11
+  - @radix-ui/react-progress 1.2.4
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-primitive 2.2.0
+  - @radix-ui/react-radio-group 1.5.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-progress 1.2.1
+  - @radix-ui/react-roving-focus 1.2.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-radio-group 1.5.1
+  - @radix-ui/react-scroll-area 1.4.4
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-roving-focus 1.2.1
+  - @radix-ui/react-select 2.5.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-scroll-area 1.4.0
+  - @radix-ui/react-separator 1.2.3
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-select 2.4.1
+  - @radix-ui/react-slider 1.7.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-separator 1.2.0
+  - @radix-ui/react-slot 1.5.3
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-slider 1.6.1
+  - @radix-ui/react-switch 1.4.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-slot 1.5.0
+  - @radix-ui/react-tabs 1.2.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-switch 1.4.1
+  - @radix-ui/react-toast 1.3.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-tabs 1.2.1
+  - @radix-ui/react-toggle 1.2.4
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-toast 1.3.1
+  - @radix-ui/react-toggle-group 1.2.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-toggle 1.2.1
+  - @radix-ui/react-toolbar 1.2.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-toggle-group 1.2.1
+  - @radix-ui/react-tooltip 1.5.0
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-toolbar 1.2.1
+  - @radix-ui/react-use-callback-ref 1.1.7
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-tooltip 1.4.1
+  - @radix-ui/react-use-controllable-state 1.3.3
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-use-callback-ref 1.1.5
+  - @radix-ui/react-use-effect-event 0.0.7
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-use-controllable-state 1.3.0
+  - @radix-ui/react-use-is-hydrated 0.1.5
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-use-effect-event 0.0.5
+  - @radix-ui/react-use-layout-effect 1.1.6
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-use-is-hydrated 0.1.3
+  - @radix-ui/react-use-previous 1.1.6
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-use-layout-effect 1.1.4
+  - @radix-ui/react-use-size 1.1.8
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-use-previous 1.1.4
+  - @radix-ui/react-visually-hidden 1.2.16
       Copyright (c) 2022 WorkOS
-  - @radix-ui/react-use-size 1.1.5
-      Copyright (c) 2022 WorkOS
-  - @radix-ui/react-visually-hidden 1.2.13
+  - @radix-ui/utils 0.0.5
       Copyright (c) 2022 WorkOS
   - @reduxjs/toolkit 2.14.0
       Copyright (c) 2018 Mark Erikson
@@ -5656,8 +5629,6 @@ Applies to:
       Copyright (c) 2021 Samuel Gratzl
   - ajv-formats 3.0.1
       Copyright (c) 2020 Evgeny Poberezkin
-  - aria-hidden 1.2.6
-      Copyright (c) 2017 Anton Korzunov
   - buffer-from 1.1.2
       Copyright (c) 2016, 2018 Linus Unnebäck
   - call-bind-apply-helpers 1.0.2
@@ -5692,7 +5663,7 @@ Applies to:
       Copyright (c) 2017 Evgeny Poberezkin
   - fetch-blob 3.2.0
       Copyright (c) 2019 David Frank
-  - fflate 0.8.3
+  - fflate 0.8.4
       Copyright (c) 2026 Arjun Barrett
   - formdata-polyfill 4.0.10
       Copyright (c) 2016 Jimmy Karl Roland Wärting
@@ -5715,9 +5686,7 @@ Applies to:
   - html-parse-stringify 4.0.1
       Copyright (c) 2025 Henrik Joreteg <henrik@joreteg.com>
       Copyright (c) 2026-present i18next (https://github.com/i18next)
-  - immer 10.2.0
-      Copyright (c) 2017 Michel Weststrate
-  - immer 11.2.10
+  - immer 11.2.15
       Copyright (c) 2017 Michel Weststrate
   - jiti 2.7.0
       Copyright (c) Pooya Parsa <pooya@pi0.io>
@@ -5757,7 +5726,7 @@ Applies to:
       Copyright (c) 2020 Preet
   - pptx-html 0.3.1
       Copyright (c) 2026 shbernal
-  - radix-ui 1.8.1
+  - radix-ui 1.9.0
       Copyright (c) 2022 WorkOS
   - react 18.3.1
       Copyright (c) Facebook, Inc. and its affiliates.
@@ -5787,11 +5756,11 @@ Applies to:
       Copyright (c) 2024 Jordan Harband
   - side-channel-weakmap 1.0.2
       Copyright (c) 2019 Jordan Harband
-  - strtok3 10.3.5
+  - strtok3 10.10.1
       Copyright © 2026 Borewit
   - stylis 4.4.0
       Copyright (c) 2016-present Sultan Tarimo
-  - tailwind-merge 3.7.0
+  - tailwind-merge 3.7.3
       Copyright (c) 2021 Dany Castillo
   - tiny-invariant 1.3.3
       Copyright (c) 2019 Alexander Reardon
@@ -5805,7 +5774,7 @@ Applies to:
       Copyright (c) 2020 Thomas Aribart
   - ts-dedent 2.3.0
       Copyright (c) 2018 Tamino Martinius
-  - turndown 7.2.4
+  - turndown 7.2.5
       Copyright (c) 2017 Dom Christie
   - turndown-plugin-gfm 1.0.2
       Copyright (c) 2017 Dom Christie
@@ -5819,11 +5788,11 @@ Applies to:
       Copyright (c) 2017 Anton Korzunov
   - use-sidecar 1.1.3
       Copyright (c) 2017 Anton Korzunov
-  - use-sync-external-store 1.6.0
+  - use-sync-external-store 1.7.0
       Copyright (c) Meta Platforms, Inc. and affiliates.
   - zod 3.25.76
       Copyright (c) 2025 Colin McDonnell
-  - zustand 5.0.14
+  - zustand 5.1.0
       Copyright (c) 2019 Paul Henschel
   - aligned-vec 0.6.4 (Rust crate in agent-browser 0.33.0)
       Copyright (c) 2022 sarah
@@ -6194,7 +6163,7 @@ Applies to:
   - b4a 1.9.0
   - chevrotain 13.2.0
   - chromium-bidi 11.0.0
-  - dompurify 3.4.16 (Offered as MPL-2.0 or Apache-2.0; CoOperate takes Apache-2.0 (decided 2026-12-22).)
+  - dompurify 3.4.17 (Offered as MPL-2.0 or Apache-2.0; CoOperate takes Apache-2.0 (decided 2026-12-22).)
   - events-universal 1.0.1
   - gaxios 7.1.4
   - gaxios 7.3.1
@@ -7149,11 +7118,11 @@ Text 10: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
-  - @borewit/text-codec 0.2.2
+  - @borewit/text-codec 0.2.3
       Copyright © 2025 Borewit
   - node-addon-api 7.1.1
       Copyright (c) 2017 [Node.js API collaborators](https://github.com/nodejs/node-addon-api#collaborators)
-  - token-types 6.1.2
+  - token-types 6.2.1
       Copyright © 2026 Borewit
   - uuid 14.0.2
       Copyright (c) 2010-2020 Robert Kieffer and other contributors
@@ -7258,7 +7227,7 @@ Applies to:
       Copyright (c) 2013 Andrey Sidorov
   - opentype.js 2.0.0
       Copyright (c) 2020 Frederik De Bleser
-  - papaparse 5.7.1
+  - papaparse 5.7.2
       Copyright (c) 2015 Matthew Holt
   - smart-buffer 4.2.0
       Copyright (c) 2013-2017 Josh Glazebrook
@@ -7303,7 +7272,7 @@ Applies to:
       Copyright (c) 2015 David Clark
   - electron-log 5.4.4
       Copyright (c) 2016 Alexey Prokhorov
-  - electron-updater 6.8.9
+  - electron-updater 6.8.11
       Copyright (c) 2015 Loopline Systems
   - eventemitter3 5.0.4
       Copyright (c) 2014 Arnout Kazemier
@@ -7328,7 +7297,7 @@ Applies to:
   - pptx-ts 5.0.0
       Copyright (c) 2015-2022 Brent Ely
       Copyright (c) 2026 shbernal
-  - react-day-picker 10.0.2
+  - react-day-picker 10.0.3
       Copyright (c) 2014-2026 Giampaolo Bellavite <io@gpbl.dev> and contributors
   - react-i18next 17.0.16
       Copyright (c) 2015-present i18next
@@ -7336,9 +7305,9 @@ Applies to:
       Copyright (c) Espen Hovlandsdal
   - react-redux 9.3.1
       Copyright (c) 2015-present Dan Abramov
-  - react-resizable-panels 4.21.0
+  - react-resizable-panels 4.27.5
       Copyright (c) 2018 Brian Vaughn
-  - recharts 3.8.0
+  - recharts 3.11.3
       Copyright (c) 2015-present recharts
   - redux 5.0.1
       Copyright (c) 2015-present Dan Abramov
@@ -7348,7 +7317,7 @@ Applies to:
       Copyright (c) 2016-2019, Thomas Watson Steen
       Copyright (c) 2019-2025, Elasticsearch B.V.
       Copyright (c) 2025+, require-in-the-middle contributors
-  - reselect 5.1.1
+  - reselect 5.2.0
       Copyright (c) 2015-2018 Reselect Contributors
   - source-map-support 0.5.21
       Copyright (c) 2014 Evan Wallace
@@ -7462,7 +7431,101 @@ Applies to:
     limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 18: BSD-3-Clause
+Text 18: MIT
+------------------------------------------------------------------------------
+
+Applies to:
+  - @napi-rs/canvas 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-android-arm64 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-darwin-arm64 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-darwin-x64 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-linux-arm-gnueabihf 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-linux-arm64-gnu 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-linux-arm64-musl 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-linux-riscv64-gnu 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-linux-x64-gnu 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-linux-x64-musl 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-win32-arm64-msvc 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+  - @napi-rs/canvas-win32-x64-msvc 1.2.1
+      Copyright (c) 2020 lynweklm@gmail.com
+      Copyright 2015 The Chromium Authors
+
+    MIT License
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+    ---
+
+    src/svg_doc/broken_image.png is Chromium's broken-image icon
+    (third_party/blink/public/default_100_percent/blink/broken_image.png),
+    used under the Chromium license:
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions are
+    met:
+
+       * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+       * Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following disclaimer
+    in the documentation and/or other materials provided with the
+    distribution.
+       * Neither the name of Google LLC nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+    "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+    LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+    A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+    OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+    SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+    LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+    DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+    THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+Text 19: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -7513,7 +7576,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 19: Apache-2.0
+Text 20: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -7727,7 +7790,7 @@ Applies to:
        limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 20: MIT
+Text 21: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -7776,7 +7839,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 21: MIT
+Text 22: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -7806,7 +7869,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 22: MIT
+Text 23: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -7839,7 +7902,7 @@ Applies to:
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 23: MIT
+Text 24: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -7867,11 +7930,11 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 24: MIT
+Text 25: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
-  - @tokenizer/inflate 0.4.1
+  - @tokenizer/inflate 0.6.1
       Copyright (c) 2024, Borewit
 
     All rights reserved.
@@ -7890,11 +7953,11 @@ Applies to:
     OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 25: MIT
+Text 26: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
-  - @tokenizer/token 0.3.0
+  - @tokenizer/token 1.0.0
       Copyright (c) 2020-2026 Borewit
 
     @tokenizer/token (https://github.com/Borewit/tokenizer-token), LICENSE.txt on the master branch. The 0.3.0 package ships without one.
@@ -7908,7 +7971,7 @@ Applies to:
     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 26: MIT
+Text 27: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -7937,7 +8000,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 27: MIT
+Text 28: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -8123,7 +8186,7 @@ Applies to:
         SOFTWARE
 
 ------------------------------------------------------------------------------
-Text 28: ISC
+Text 29: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -8145,7 +8208,7 @@ Applies to:
     PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 29: MIT
+Text 30: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -8215,7 +8278,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 30: MIT
+Text 31: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -8245,7 +8308,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 31: MIT
+Text 32: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -8537,7 +8600,7 @@ Applies to:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 32: Apache-2.0
+Text 33: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -8745,7 +8808,7 @@ Applies to:
     limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 33: MIT
+Text 34: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -8787,7 +8850,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 34: Python-2.0
+Text 35: Python-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9045,7 +9108,7 @@ Applies to:
     OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 35: MIT
+Text 36: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9072,7 +9135,7 @@ Applies to:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 36: MIT
+Text 37: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9103,7 +9166,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 37: MIT
+Text 38: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9194,7 +9257,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 38: MIT
+Text 39: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9244,7 +9307,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 39: MIT
+Text 40: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9276,7 +9339,7 @@ Applies to:
     OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 40: MIT
+Text 41: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9304,7 +9367,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 41: MIT
+Text 42: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9350,7 +9413,7 @@ Applies to:
     Original Author, when distributed with the Software.
 
 ------------------------------------------------------------------------------
-Text 42: MIT
+Text 43: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9380,7 +9443,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 43: MIT
+Text 44: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9406,7 +9469,7 @@ Applies to:
     ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 44: BSD-3-Clause
+Text 45: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9426,7 +9489,7 @@ Applies to:
     THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 45: MIT
+Text 46: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9442,7 +9505,7 @@ Applies to:
       Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
   - escape-string-regexp 5.0.0
       Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
-  - file-type 22.1.1
+  - file-type 22.3.0
       Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
   - get-east-asian-width 1.6.0
       Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
@@ -9474,7 +9537,7 @@ Applies to:
       Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
   - supports-color 7.2.0
       Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
-  - uint8array-extras 1.5.0
+  - uint8array-extras 1.6.0
       Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
 
     MIT License
@@ -9486,7 +9549,7 @@ Applies to:
     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 46: MIT
+Text 47: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9514,7 +9577,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 47: MIT
+Text 48: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9533,7 +9596,7 @@ Applies to:
     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 48: Apache-2.0
+Text 49: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9730,7 +9793,7 @@ Applies to:
        limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 49: ISC
+Text 50: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9753,7 +9816,7 @@ Applies to:
     ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 50: MIT
+Text 51: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9779,7 +9842,7 @@ Applies to:
     IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 51: MIT
+Text 52: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9806,7 +9869,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 52: MIT
+Text 53: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9869,7 +9932,7 @@ license-update.mjs:
     fs.writeFileSync(path.join(__dirname, 'LICENSE'), license);
 
 ------------------------------------------------------------------------------
-Text 53: MIT
+Text 54: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9897,7 +9960,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 54: ISC
+Text 55: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -9966,6 +10029,8 @@ Applies to:
       Copyright (c) 2015, Contributors
   - yaml 2.9.0
       Copyright Eemeli Aro <eemeli@gmail.com>
+  - yaml 2.9.1
+      Copyright Eemeli Aro <eemeli@gmail.com>
 
     Permission to use, copy, modify, and/or distribute this software for any purpose
     with or without fee is hereby granted, provided that the above copyright notice
@@ -9980,7 +10045,7 @@ Applies to:
     THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 55: BSD-3-Clause
+Text 56: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10024,7 +10089,7 @@ Applies to:
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 56: ISC
+Text 57: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10064,7 +10129,7 @@ Applies to:
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 57: ISC
+Text 58: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10098,7 +10163,7 @@ Applies to:
     specific language governing permissions and limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 58: MIT
+Text 59: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10128,7 +10193,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 59: MIT
+Text 60: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10161,7 +10226,7 @@ Applies to:
     TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 
 ------------------------------------------------------------------------------
-Text 60: MIT
+Text 61: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10187,7 +10252,7 @@ Applies to:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 61: MIT
+Text 62: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10216,7 +10281,7 @@ Applies to:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 62: MIT
+Text 63: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10245,7 +10310,7 @@ Applies to:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 63: MIT
+Text 64: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10276,7 +10341,7 @@ Applies to:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 64: ISC
+Text 65: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10298,7 +10363,7 @@ Applies to:
     THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 65: BSD-3-Clause
+Text 66: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10341,7 +10406,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 66: BSD-2-Clause
+Text 67: BSD-2-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10373,7 +10438,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 67: BSD-2-Clause
+Text 68: BSD-2-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10409,7 +10474,7 @@ Applies to:
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 68: EPL-2.0
+Text 69: EPL-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10681,7 +10746,7 @@ Applies to:
     > You may add additional accurate notices of copyright ownership.
 
 ------------------------------------------------------------------------------
-Text 69: MIT
+Text 70: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10715,7 +10780,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 70: MIT
+Text 71: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10786,7 +10851,7 @@ NOTICE:
     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 71: BSD-2-Clause
+Text 72: BSD-2-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10818,7 +10883,7 @@ Applies to:
     THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 72: BSD-3-Clause
+Text 73: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10850,7 +10915,7 @@ Applies to:
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 73: MIT
+Text 74: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10879,7 +10944,7 @@ Applies to:
     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 74: MIT
+Text 75: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10907,7 +10972,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 75: MIT
+Text 76: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10940,7 +11005,7 @@ Applies to:
     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 76: BSD-2-Clause
+Text 77: BSD-2-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -10971,7 +11036,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 77: Unlicense
+Text 78: Unlicense
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11004,7 +11069,7 @@ Applies to:
     For more information, please refer to <http://unlicense.org>
 
 ------------------------------------------------------------------------------
-Text 78: BSD-3-Clause
+Text 79: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11042,7 +11107,7 @@ Applies to:
     - https://github.com/garycourt/uri-js/graphs/contributors
 
 ------------------------------------------------------------------------------
-Text 79: MIT
+Text 80: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11070,7 +11135,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 80: MIT
+Text 81: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11094,7 +11159,7 @@ Applies to:
      ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 81: ISC
+Text 82: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11130,7 +11195,7 @@ Applies to:
     IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 82: BSD-3-Clause
+Text 83: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11167,7 +11232,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 83: ISC
+Text 84: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11187,7 +11252,7 @@ Applies to:
     PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 84: MIT
+Text 85: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11222,7 +11287,7 @@ Applies to:
     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 85: Apache-2.0
+Text 86: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11242,7 +11307,7 @@ Applies to:
     limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 86: BSD-3-Clause
+Text 87: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11260,11 +11325,13 @@ Applies to:
     THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 87: MIT
+Text 88: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
   - ignore 7.0.8
+      Copyright (c) 2013 Kael Zhang <i@kael.me>, contributors
+  - ignore 7.0.18
       Copyright (c) 2013 Kael Zhang <i@kael.me>, contributors
 
     http://kael.me/
@@ -11289,7 +11356,7 @@ Applies to:
     WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 88: Apache-2.0
+Text 89: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11540,7 +11607,7 @@ NOTICE:
         limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 89: MIT
+Text 90: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11621,7 +11688,7 @@ Applies to:
     """
 
 ------------------------------------------------------------------------------
-Text 90: MIT
+Text 91: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11649,7 +11716,7 @@ Applies to:
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 91: ISC
+Text 92: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11671,7 +11738,7 @@ Applies to:
     PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 92: MIT
+Text 93: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11687,7 +11754,7 @@ Applies to:
     THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 93: MIT
+Text 94: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11714,7 +11781,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 94: MIT
+Text 95: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11742,7 +11809,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 95: MIT
+Text 96: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11774,7 +11841,7 @@ Applies to:
     distributed under the terms of the MIT license above.
 
 ------------------------------------------------------------------------------
-Text 96: BSD-2-Clause
+Text 97: BSD-2-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -11839,11 +11906,11 @@ Applies to:
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 97: MIT
+Text 98: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
-  - jszip 3.10.1 (Offered as MIT or GPL-3.0-or-later; CoOperate takes MIT (decided 2026-12-22).)
+  - jszip 3.10.2 (Offered as MIT or GPL-3.0-or-later; CoOperate takes MIT (decided 2026-12-22).)
       Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
       Copyright (C) 2007 Free Software Foundation, Inc. <http://fsf.org/>
 
@@ -12496,7 +12563,7 @@ Applies to:
                          END OF TERMS AND CONDITIONS
 
 ------------------------------------------------------------------------------
-Text 98: MIT
+Text 99: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12522,7 +12589,7 @@ Applies to:
     ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 99: MIT
+Text 100: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12550,7 +12617,7 @@ Applies to:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 100: MIT
+Text 101: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12579,7 +12646,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 101: MIT
+Text 102: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12593,7 +12660,7 @@ Applies to:
     **THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.**
 
 ------------------------------------------------------------------------------
-Text 102: MIT
+Text 103: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12653,7 +12720,7 @@ Applies to:
     terms above.
 
 ------------------------------------------------------------------------------
-Text 103: BlueOak-1.0.0
+Text 104: BlueOak-1.0.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12717,11 +12784,11 @@ Applies to:
     software or this license, under any kind of legal claim.***
 
 ------------------------------------------------------------------------------
-Text 104: ISC
+Text 105: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
-  - lucide-react 1.72.0
+  - lucide-react 1.94.0
       Copyright (c) 2026 Lucide Icons and Contributors
       Copyright (c) 2013-present Cole Bemis
 
@@ -12766,7 +12833,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 105: MIT
+Text 106: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12821,7 +12888,7 @@ Applies to:
     This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 
 ------------------------------------------------------------------------------
-Text 106: ISC
+Text 107: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12835,7 +12902,7 @@ Applies to:
     THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 107: BlueOak-1.0.0
+Text 108: BlueOak-1.0.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -12897,7 +12964,7 @@ Applies to:
     software or this license, under any kind of legal claim._**
 
 ------------------------------------------------------------------------------
-Text 108: MIT
+Text 109: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -13352,7 +13419,7 @@ ThirdPartyNotices.txt:
     END OF vscode-swift NOTICES AND INFORMATION
 
 ------------------------------------------------------------------------------
-Text 109: MIT
+Text 110: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -13472,7 +13539,7 @@ conpty.txt:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 110: (MIT AND Zlib)
+Text 111: (MIT AND Zlib)
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -13524,7 +13591,7 @@ pako-zlib.txt:
     3. This notice may not be removed or altered from any source distribution.
 
 ------------------------------------------------------------------------------
-Text 111: Apache-2.0
+Text 112: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14320,7 +14387,7 @@ LICENSE:
     http://creativecommons.org/publicdomain/zero/1.0/
 
 ------------------------------------------------------------------------------
-Text 112: MIT
+Text 113: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14350,7 +14417,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 113: ISC
+Text 114: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14374,7 +14441,7 @@ Applies to:
     OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 114: MIT
+Text 115: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14400,7 +14467,7 @@ Applies to:
     SOFTWARE.**
 
 ------------------------------------------------------------------------------
-Text 115: BSD-3-Clause
+Text 116: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14446,7 +14513,7 @@ Applies to:
     support library is itself covered by the above license.
 
 ------------------------------------------------------------------------------
-Text 116: MIT
+Text 117: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14477,7 +14544,7 @@ Applies to:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 117: MIT
+Text 118: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14504,7 +14571,7 @@ Applies to:
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 118: MIT
+Text 119: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14534,7 +14601,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 119: MIT
+Text 120: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14592,7 +14659,7 @@ Applies to:
     """
 
 ------------------------------------------------------------------------------
-Text 120: MIT
+Text 121: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14623,7 +14690,7 @@ Applies to:
      THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 121: BSD-3-Clause
+Text 122: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14657,7 +14724,7 @@ Applies to:
     EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 122: ISC
+Text 123: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14677,7 +14744,7 @@ Applies to:
     CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 123: ISC
+Text 124: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14702,7 +14769,7 @@ Applies to:
     ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 124: BSD-3-Clause
+Text 125: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14733,7 +14800,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 125: BSD-3-Clause
+Text 126: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14768,7 +14835,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 126: BSD-3-Clause
+Text 127: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -14800,7 +14867,7 @@ Applies to:
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 127: MIT
+Text 128: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15009,13 +15076,13 @@ Applies to:
        limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 128: MIT
+Text 129: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
-  - tldts 7.4.13
+  - tldts 7.6.9
       Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
-  - tldts-core 7.4.13
+  - tldts-core 7.6.9
       Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
 
     Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
@@ -15031,7 +15098,7 @@ Applies to:
      WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 129: MIT
+Text 130: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15061,7 +15128,7 @@ Applies to:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 130: 0BSD
+Text 131: 0BSD
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15080,7 +15147,7 @@ Applies to:
     PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 131: MIT
+Text 132: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15110,7 +15177,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 132: Apache-2.0
+Text 133: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15370,7 +15437,7 @@ ThirdPartyNoticeText.txt:
     ------------- End of ThirdPartyNotices ------------------------------------------- */
 
 ------------------------------------------------------------------------------
-Text 133: MIT
+Text 134: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15399,7 +15466,7 @@ Applies to:
     OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 134: MIT
+Text 135: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15428,7 +15495,7 @@ Applies to:
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 135: MIT
+Text 136: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15455,7 +15522,7 @@ Applies to:
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 136: MIT
+Text 137: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15486,11 +15553,11 @@ Applies to:
     OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 137: MIT AND ISC AND BSD-3-Clause
+Text 138: MIT AND ISC AND BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
-  - victory-vendor 37.4.1
+  - victory-vendor 38.2.0
       Copyright (c) 2015-2026 Nearform.
       Copyright (c) 2016-2020 Alexey Svetliakov <https://github.com/asvetliakov>,
       Copyright 2010-2022 Mike Bostock
@@ -15641,7 +15708,7 @@ Applies to:
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 138: BSD-2-Clause
+Text 139: BSD-2-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15661,7 +15728,7 @@ Applies to:
     THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 139: ISC
+Text 140: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15673,7 +15740,7 @@ Applies to:
     THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 140: MIT
+Text 141: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15681,7 +15748,7 @@ Applies to:
       Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
       Copyright (c) 2013 Arnout Kazemier and contributors
       Copyright (c) 2016 Luigi Pinca and contributors
-  - ws 8.22.0
+  - ws 8.23.3
       Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
       Copyright (c) 2013 Arnout Kazemier and contributors
       Copyright (c) 2016 Luigi Pinca and contributors
@@ -15704,7 +15771,7 @@ Applies to:
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 141: Apache-2.0
+Text 142: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15918,7 +15985,7 @@ sheetjs-notice.txt:
     /*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
 
 ------------------------------------------------------------------------------
-Text 142: MIT
+Text 143: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15946,7 +16013,7 @@ Applies to:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 143: MIT
+Text 144: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -15982,7 +16049,7 @@ Applies to:
      */
 
 ------------------------------------------------------------------------------
-Text 144: 0BSD
+Text 145: 0BSD
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16001,7 +16068,7 @@ Applies to:
     OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 145: MIT
+Text 146: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16283,7 +16350,7 @@ Applies to:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 146: MIT
+Text 147: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16327,7 +16394,7 @@ LICENSE-MIT:
     CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 147: MIT
+Text 148: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16364,7 +16431,7 @@ Applies to:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 148: MIT
+Text 149: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16441,7 +16508,7 @@ LICENSE-THIRD-PARTY:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 149: BSD-2-Clause
+Text 150: BSD-2-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16476,7 +16543,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 150: Zlib
+Text 151: Zlib
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16501,7 +16568,7 @@ Applies to:
     3. This notice may not be removed or altered from any source distribution.
 
 ------------------------------------------------------------------------------
-Text 151: Unlicense
+Text 152: Unlicense
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16545,7 +16612,7 @@ UNLICENSE:
     For more information, please refer to <http://unlicense.org/>
 
 ------------------------------------------------------------------------------
-Text 152: Unlicense
+Text 153: Unlicense
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16577,7 +16644,7 @@ Applies to:
     For more information, please refer to <http://unlicense.org/>
 
 ------------------------------------------------------------------------------
-Text 153: MIT
+Text 154: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16624,7 +16691,7 @@ NOTICES.md:
     ---
 
 ------------------------------------------------------------------------------
-Text 154: MIT
+Text 155: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16866,7 +16933,7 @@ Applies to:
     ~~~~
 
 ------------------------------------------------------------------------------
-Text 155: MIT
+Text 156: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16904,7 +16971,7 @@ Applies to:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 156: BSD-3-Clause
+Text 157: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16944,7 +17011,7 @@ Applies to:
     THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 157: MIT
+Text 158: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -16991,7 +17058,7 @@ Applies to:
     USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 158: Zlib
+Text 159: Zlib
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17017,7 +17084,7 @@ Applies to:
     3. This notice may not be removed or altered from any source distribution.
 
 ------------------------------------------------------------------------------
-Text 159: MIT
+Text 160: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17063,7 +17130,7 @@ LICENSE-MIT:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 160: Unicode-3.0
+Text 161: Unicode-3.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17150,7 +17217,7 @@ Applies to:
     ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 ------------------------------------------------------------------------------
-Text 161: CC0-1.0
+Text 162: CC0-1.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17279,7 +17346,7 @@ Applies to:
         this CC0 or use of the Work.
 
 ------------------------------------------------------------------------------
-Text 162: BSD-3-Clause
+Text 163: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17312,7 +17379,7 @@ Applies to:
     USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 163: MIT AND NCSA
+Text 164: MIT AND NCSA
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17624,7 +17691,7 @@ llvm-LICENSE.TXT:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 164: MIT
+Text 165: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17688,7 +17755,7 @@ LICENSE-MIT:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 165: MIT
+Text 166: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17702,7 +17769,7 @@ Applies to:
     THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 166: Zlib
+Text 167: Zlib
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17728,7 +17795,7 @@ Applies to:
     3. This notice may not be removed or altered from any source distribution.
 
 ------------------------------------------------------------------------------
-Text 167: BSD-3-Clause
+Text 168: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -17763,7 +17830,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 168: MPL-2.0
+Text 169: MPL-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -18144,7 +18211,7 @@ Applies to:
       defined by the Mozilla Public License, v. 2.0.
 
 ------------------------------------------------------------------------------
-Text 169: MIT
+Text 170: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -18226,7 +18293,7 @@ Applies to:
             Trevor Gross <tmgross@umich.edu>
 
 ------------------------------------------------------------------------------
-Text 170: MIT
+Text 171: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -18291,7 +18358,7 @@ LICENSE-MIT:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 171: BSD-2-Clause
+Text 172: BSD-2-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -18324,7 +18391,7 @@ Applies to:
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 172: Apache-2.0 AND ISC
+Text 173: Apache-2.0 AND ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -18871,7 +18938,7 @@ third_party/fiat/LICENSE:
     limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 173: MIT
+Text 174: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -18935,7 +19002,7 @@ LICENSE-MIT:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 174: ISC
+Text 175: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -18961,7 +19028,7 @@ Applies to:
     third-party/chromium/LICENSE.
 
 ------------------------------------------------------------------------------
-Text 175: BSL-1.0
+Text 176: BSL-1.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -18992,7 +19059,7 @@ Applies to:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 176: MIT
+Text 177: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19037,7 +19104,7 @@ LICENSE-MIT:
     THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 177: Apache-2.0
+Text 178: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19244,7 +19311,7 @@ Applies to:
     limitations under the License.
 
 ------------------------------------------------------------------------------
-Text 178: BSD-3-Clause
+Text 179: BSD-3-Clause
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19280,7 +19347,7 @@ Applies to:
     SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-Text 179: Apache-2.0
+Text 180: Apache-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19464,7 +19531,7 @@ Applies to:
        END OF TERMS AND CONDITIONS
 
 ------------------------------------------------------------------------------
-Text 180: Zlib
+Text 181: Zlib
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19490,7 +19557,7 @@ Applies to:
     3. This notice may not be removed or altered from any source distribution.
 
 ------------------------------------------------------------------------------
-Text 181: MIT
+Text 182: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19547,7 +19614,7 @@ src/spin/LICENSE:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 182: MIT
+Text 183: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19581,7 +19648,7 @@ LICENSE-MIT:
     SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 183: MIT AND Unicode-3.0
+Text 184: MIT AND Unicode-3.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19655,7 +19722,7 @@ LICENSE-UNICODE:
     authorization of the copyright holder.
 
 ------------------------------------------------------------------------------
-Text 184: MIT
+Text 185: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19699,7 +19766,7 @@ LICENSE-MIT:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 185: ISC
+Text 186: ISC
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19720,7 +19787,7 @@ Applies to:
     // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 186: MIT
+Text 187: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19797,7 +19864,7 @@ LICENSE-MIT:
     DEALINGS IN THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-Text 187: CDLA-Permissive-2.0
+Text 188: CDLA-Permissive-2.0
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19867,7 +19934,7 @@ Applies to:
     insights.
 
 ------------------------------------------------------------------------------
-Text 188: MIT
+Text 189: MIT
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19898,7 +19965,7 @@ Applies to:
     licences; see files named LICENSE.*.txt for details.
 
 ------------------------------------------------------------------------------
-Text 189: Zlib
+Text 190: Zlib
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19924,7 +19991,7 @@ Applies to:
     3. This notice may not be removed or altered from any source distribution.
 
 ------------------------------------------------------------------------------
-Text 190: Zlib
+Text 191: Zlib
 ------------------------------------------------------------------------------
 
 Applies to:
@@ -19948,7 +20015,7 @@ Applies to:
          3. This notice may not be removed or altered from any source distribution.
 
 ------------------------------------------------------------------------------
-Text 191: Zlib
+Text 192: Zlib
 ------------------------------------------------------------------------------
 
 Applies to:
