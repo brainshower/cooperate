@@ -14,7 +14,7 @@
 // window's webContents, mirroring the direct injection sendGuestKeys uses for guests (its sendInputEvent
 // path fires the guest hook). The OS→Electron chord-delivery hop is the isolated-Mac-run item (Test Plan
 // §5.1). A second main window opens the way a person opens one mid-session (Remote Works Like Local
-// REQ-026 AC4, REQ-033): ⌘O, tick a workspace that isn't open, choose "New window", Open. Every main window
+// REQ-026 AC4, REQ-033): ⌘O, tick a workspace that isn't open, Open. Every main window
 // holds a workspace with a folder (INV-09); there is no empty window.
 // Flake hardening (2026-12-08): app.evaluate can be rejected with "Execution context was destroyed, most
 // likely because of a navigation" although nothing navigated — a V8 inspector bug (the awaited promise is
@@ -68,13 +68,12 @@ function guestChord(): GuestKeyEvent[] {
  *  window by the tests that need one. */
 const SECOND_FOLDER = SECOND_FOLDER_NAME
 
-/** The chooser's "New window" choice, as a person makes it mid-session (Remote Works Like
- *  Local REQ-026 AC4): ⌘O over `from`, tick `name`'s row, choose "New window", Open. */
+/** Open a workspace mid-session, which always takes a window of its own (One Workspace per
+ *  Window REQ-001): ⌘O over `from`, tick `name`'s row, Open. */
 async function chooseInNewWindow(from: Page, name: string): Promise<void> {
   const list = chooser(from)
   await from.keyboard.press('ControlOrMeta+o')
   await list.row(name).click()
-  await from.locator('[data-chooser-window-choice]').getByRole('radio', { name: 'New window' }).click()
   await list.openButton.click()
   await expect(list.card).toHaveCount(0)
 }
@@ -276,7 +275,7 @@ test('T-E-008 the held chord shows the sole workspace selected as Current and re
   })
 })
 
-test('T-E-009 a second window holds its own workspace, and choosing the first window\'s workspace from it brings back that workspace\'s original canvas in the first window', {
+test('T-E-009 a second window holds its own workspace, and choosing the first window\'s workspace from it keeps that workspace, with its original canvas, in the first window only', {
   annotation: { type: 'requirement', description: 'REQ-006: When the user opens an existing workspace from another window’s chooser, the app shall show it in its owner window.' },
 }, async () => {
   const { panelId } = await f.editor({ x: 160, y: 140 })
@@ -292,9 +291,6 @@ test('T-E-009 a second window holds its own workspace, and choosing the first wi
   })
 
   await test.step('Choose the first window\'s workspace from the second window', async () => {
-    // The first window moves to another workspace, so its original canvas is hidden.
-    await f.addWorkspaceWithEditor('Other workspace')
-    await expect(editor).toHaveCount(0)
     await secondPage.getByTestId('workspace-open').click()
     await chooser(secondPage).row(path.basename(f.workspace)).click()
     await expect(editor).toBeVisible()
