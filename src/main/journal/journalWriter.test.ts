@@ -245,6 +245,30 @@ test('T-U-24.1.11 flushes info about a second later, and errors, crashes, run.en
   }
 })
 
+test('T-U-24.1.11 a crash recorded while an error is being written is flushed at once too', async () => {
+  // No tick comes to pick the crash up: only its own flush can write it.
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+  const root = await mkdtemp(path.join(tmpdir(), 'journal-crash-'))
+  const folder = path.join(root, 'journal')
+  const writer = new JournalWriter({ userData: root, build, onFailure: () => {} })
+  try {
+    await mkdir(folder)
+    await writer.configure({ ...DEFAULT_OPTIMIZATION_CAPTURE, folder, enabled: true })
+    writer.record({ kind: 'cli.error', data: { method: 'read', code: 'failed', message: 'Synthetic failure', error: { code: 'failed', layer: 'host' } } })
+    // The write has begun, and needs the disk to finish.
+    for (let i = 0; i < 5; i++) await Promise.resolve()
+    writer.record({ kind: 'app.crash', data: { process: 'renderer', reason: 'crashed', exitCode: 1 } })
+    await eventually(async () => {
+      const kinds = (await runLines(folder)).map(event => event.kind)
+      expect(kinds).toStrictEqual(['run.start', 'cli.error', 'app.crash'])
+    })
+  } finally {
+    vi.useRealTimers()
+    await writer.stop('quit')
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 test('T-U-24.1.11 a full buffer drops the oldest debug events first and records the count in a journal.gap', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
   const root = await mkdtemp(path.join(tmpdir(), 'journal-buffer-'))

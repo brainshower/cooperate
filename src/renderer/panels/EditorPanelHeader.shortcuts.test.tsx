@@ -1,7 +1,7 @@
 // Document title controls — shortcut hints on hover and in the folded menu.
 // Test Plan: hotkey-review §4.2
 import { useState } from 'react'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { storedShortcut } from '../../shared/types'
@@ -41,9 +41,10 @@ test.each([
   const tip = await screen.findByRole('tooltip')
   expect(tip.textContent).toBe(label + key)
   act(() => useSettingsStore.setState({ customShortcuts: { [action]: storedShortcut('j', { control: true }) } }))
-  expect(tip.textContent).toBe(label + '⌃J')
+  // The tip appears on a timer, so it may start following the shortcuts just after it is found.
+  await waitFor(() => { expect(tip.textContent).toBe(label + '⌃J') })
   act(() => useSettingsStore.setState({ customShortcuts: { [action]: storedShortcut('') } }))
-  expect(tip.textContent).toBe(label)
+  await waitFor(() => { expect(tip.textContent).toBe(label) })
 })
 
 function NarrowDocument(props: ReturnType<typeof controls>) {
