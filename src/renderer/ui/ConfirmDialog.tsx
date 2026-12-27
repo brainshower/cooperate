@@ -4,7 +4,7 @@ import { useT } from '../i18n'
 import { Modal, btn } from './Modal'
 /** One strong edge over the settings frame: no outer ring. */
 export const CONFIRM_SURFACE = 'rounded-xl bg-surface-1 border border-strong shadow-[0_24px_64px_-12px_var(--shadow-node)]'
-export function ConfirmDialog({ title, children, confirmLabel, onCancel, onConfirm }: { title: string; children: React.ReactNode; confirmLabel: string; onCancel: () => void; onConfirm: () => void }) {
+export function ConfirmDialog({ title, children, confirmLabel, onCancel, onConfirm, primary }: { primary?: boolean; title: string; children: React.ReactNode; confirmLabel: string; onCancel: () => void; onConfirm: () => void }) {
   const t = useT()
   const titleId = useId()
   const { doc } = useHostWindow()
@@ -37,7 +37,7 @@ export function ConfirmDialog({ title, children, confirmLabel, onCancel, onConfi
           className={`${btn.secondary} focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[var(--border-focus)]`}
           onClick={onCancel}
         >{t('common:actions.cancel')}</button>
-        <button data-testid="confirm-action" className={btn.dangerOutline} onClick={onConfirm}>{confirmLabel}</button>
+        <button data-testid="confirm-action" className={primary ? btn.primary : btn.dangerOutline} onClick={onConfirm}>{confirmLabel}</button>
       </div>
     </div>
   </Modal>

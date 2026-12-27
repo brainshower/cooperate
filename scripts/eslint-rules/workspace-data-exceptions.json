@@ -166,6 +166,7 @@
     "src/main/extensionData/testWorkspace.ts": 1,
     "src/main/extensionData/workspaceSources.ts": 1,
     "src/main/extensions/agentExtensions.ts": 2,
+    "src/main/extensions/extensionTransfer.ts": 1,
     "src/main/extensions/catalog.ts": 2,
     "src/main/extensions/download.ts": 2,
     "src/main/extensions/extensionKitServing.ts": 1,
@@ -307,6 +308,7 @@
     "src/main/writeJsonAtomic.ts": 2
   },
   "fsImportReasons": {
+    "src/main/extensions/extensionTransfer.ts": "Only native picker archives and instance-owned installed extension program files. No workspace files.",
     "src/main/runtime/askpassRelay.ts": "The askpass relay's private folder (Remote Works Like Local REQ-015; INV-01): a 0700 temporary folder on this computer holding the helper OpenSSH runs and its socket; no workspace data.",
     "src/main/runtime/computerKey.ts": "This computer's own SSH key (REQ-017): made and read in CoOperate's data folder on this computer, its passphrase sealed by the system's secure storage; no workspace data.",
     "src/main/runtime/knownHosts.ts": "CoOperate's own known-hosts file (REQ-013): the servers this computer trusts, kept in its data folder on this computer; no workspace data.",

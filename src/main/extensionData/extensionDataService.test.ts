@@ -1,7 +1,11 @@
+// Extension data service — workspace data and installed extension IPC
+// Test Plans: extensions §4, extension-import-export §2
+// NO-TRACE: Additional host and workspace integration regressions.
 // The service that wires extension data and the extension commands to the app:
 // real item stores on temp folders, the real installed list and interrupt
 // store; windows, panels and the remote runtime are stand-ins.
 import fs from 'fs'
+import { createExtensionTransfer } from '../extensions/extensionTransfer'
 import fsp from 'fs/promises'
 import os from 'os'
 import path from 'path'
@@ -16,7 +20,7 @@ const world = vi.hoisted(() => ({
 }))
 vi.mock('electron', () => ({
   app: { getPath: (name: string) => name === 'temp' ? os.tmpdir() : world.userData },
-  dialog: { showOpenDialog: vi.fn(async () => ({ canceled: true, filePaths: [] })) },
+  dialog: { showSaveDialog: vi.fn(async () => ({ canceled: true })), showOpenDialog: vi.fn(async () => ({ canceled: true, filePaths: [] })) },
   ipcMain: { handle: (channel: string, handler: (...args: any[]) => unknown) => { world.handlers.set(channel, handler) }, on: (channel: string, listener: (...args: any[]) => unknown) => { world.listeners.set(channel, listener) } },
   nativeTheme: { shouldUseDarkColors: true },
   BrowserWindow: vi.fn(),
@@ -1860,4 +1864,40 @@ describe('T-U-23.4.39 an extension item the agent or the CLI opens', () => {
     expect(layoutOpens.placed).toStrictEqual([])
     expect(world.sent.filter(sent => sent.channel === EXTENSION_OPEN_REQUEST)).toStrictEqual([])
   })
+})
+
+// Requirement: REQ-004: Both native pickers shall use the initiating window and support cancellation.
+it('T-I-18.90.03 native transfer dialogs return cancellation before changing the registry', async () => {
+  const { dialog } = await import('electron')
+  await install(NOTES_MANIFEST)
+  const transfer = world.handlers.get('extension:transfer')!
+  const event = { window: world.window }
+  await expect(transfer(event, { action: 'export', id: 'notes-fixture' })).resolves.toStrictEqual({ kind: 'cancelled' })
+  expect(dialog.showSaveDialog).toHaveBeenCalledWith(world.window, expect.objectContaining({ defaultPath: 'Notes Fixture.cooperate-extension' }))
+  await expect(transfer(event, { action: 'pick' })).resolves.toStrictEqual({ kind: 'cancelled' })
+  expect(dialog.showOpenDialog).toHaveBeenCalledWith(world.window, expect.objectContaining({ properties: ['openFile'] }))
+  expect(registry.installed('notes-fixture')?.version).toBe(1)
+})
+
+// Covers: T-I-18.90.09
+// Requirement: REQ-018: When replacing code from an archive, the app shall upgrade existing workspace items without discarding saved records.
+it('an imported notes upgrade keeps workspace records and their backup', async () => {
+  await install(NOTES_MANIFEST)
+  const board = await newBoard()
+  await runDataHostOperation(chat(), 'add', { item: board.id, kind: 'note', set: { x: 1, y: 2 }, body: 'Keep me' })
+  const dir = path.join(root, 'sender')
+  const sender = createAgentExtensions({ dir })
+  const folder = writeExtensionFolder(path.join(root, 'v2'), NOTES_V2_MANIFEST, { 'upgrade.js': NOTES_UPGRADE })
+  const added = await sender.add(folder, { workspaceId: 'ws', local: true, actorId: null, chat: false })
+  if (typeof added.requestId !== 'string') throw new Error('Expected install request')
+  await sender.answerApproval(added.requestId, 'install')
+  const file = path.join(root, 'transfer.cooperate-extension')
+  await createExtensionTransfer(sender, dir).exportTo('notes-fixture', file)
+  const receiver = createExtensionTransfer(registry, path.join(world.userData, 'extensions'))
+  const review = await receiver.inspect(1, file)
+  if (review.kind !== 'review') throw new Error('Expected review')
+  await receiver.finish(1, review.token, true)
+  await expect(runDataHostOperation(chat(), 'show', { item: board.id })).resolves.toMatchObject({ formatVersion: 2 })
+  await expect(runDataHostOperation(chat(), 'records', { item: board.id })).resolves.toMatchObject({ records: [{ summary: 'Keep me', fields: { due: '2026-12-01' } }] })
+  await expect(runDataHostOperation(chat(), 'backups', { item: board.id })).resolves.toMatchObject({ backups: [expect.anything()] })
 })

@@ -544,3 +544,25 @@ export interface ExtensionLogEntry {
   file?: string
   line?: number
 }
+
+export type ExtensionTransferRequest =
+  | { action: 'export'; id: string }
+  | { action: 'pick' }
+  | { action: 'finish'; token: string; approve: boolean }
+
+export interface ExtensionImportReview {
+  kind: 'review'
+  token: string
+  id: string
+  name: string
+  sourceVersion: number
+  version: number
+  installedVersion?: number
+  access: AccessEntry[]
+  added: AccessEntry[]
+}
+export type ExtensionTransferResult =
+  | ExtensionImportReview
+  | { kind: 'cancelled' | 'exported' | 'unchanged' }
+  | { kind: 'installed'; id: string }
+  | { kind: 'error'; message: string }

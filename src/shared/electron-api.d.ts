@@ -1974,6 +1974,7 @@ export interface ElectronAPI {
    *  and removed. The installed list in Settings shows the ready ones. */
   extensionInstalled(): Promise<import('./extensionData').ExtensionView[]>
   /** The user's Remove (Settings → Extensions). Data stays. */
+  extensionTransfer(request: import('./extensionData').ExtensionTransferRequest): Promise<import('./extensionData').ExtensionTransferResult>
   extensionRemove(extensionId: string): Promise<{ ok: boolean }>
   /** The user's own name, icon and "when to use it" for an extension (Settings → Extensions → Edit → Save).
    *  A field left out stays as it is. A value equal to what the installed version declares, or a blank

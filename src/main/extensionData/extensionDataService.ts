@@ -29,7 +29,7 @@ import { SourceError } from '../sources/fileSafety'
 import {
   CATE_HOST_THEME_SYNC, CONTROL_NUDGE, EXTENSIONS_CHANGED, EXTENSION_APPROVALS, EXTENSION_APPROVAL_ANSWER, EXTENSION_INSTALLED, EXTENSION_ITEM, EXTENSION_ITEMS,
   EXTENSION_SOURCE_FIX, EXTENSION_SOURCE_UNDO, EXTENSION_ITEMS_CHANGED, EXTENSION_ITEM_ACTION, EXTENSION_OPEN_REPLY, EXTENSION_OPEN_REQUEST, EXTENSION_FRAME_TARGET, EXTENSION_PANEL_LOG, EXTENSION_PANEL_RELOAD, EXTENSION_PANEL_RELOAD_REPLY,
-  EXTENSION_EDIT, EXTENSION_REMOVE, EXTENSION_UPGRADE_FAILED, EXTENSION_UPGRADE_FAILURES, EXTENSION_UPGRADE_NOTICE_SHOWN,
+  EXTENSION_EDIT, EXTENSION_TRANSFER, EXTENSION_REMOVE, EXTENSION_UPGRADE_FAILED, EXTENSION_UPGRADE_FAILURES, EXTENSION_UPGRADE_NOTICE_SHOWN,
 } from '../../shared/ipc-channels'
 import { joinWords, singleKindOf } from '../../shared/extensionDeclaration'
 import { EXTENSION_REMOVE_SPELLINGS, SCREENSHOT_PANEL_PREFIX, isScreenshotPanelId } from '../../shared/extensionCommands'
@@ -65,7 +65,10 @@ import { createWorkspaceItems } from './workspaceItems'
 import { ControlNotGiven, type DataCaller, type ExtensionCatalogue, type ItemAgents, type KnownExtension, type WorkspaceItems } from './types'
 import { PROJECT_DIR } from '../../shared/brandFolders'
 import { BRAND } from '../../shared/brand'
-import { englishT } from '../../shared/i18n'
+import { archiveSuffix } from '../extensions/extensionArchive'
+import { createExtensionTransfer, exportFilename } from '../extensions/extensionTransfer'
+import type { ExtensionTransferRequest, ExtensionTransferResult } from '../../shared/extensionData'
+import { englishT, t } from '../../shared/i18n'
 import { cliText } from '../../shared/i18n/cliText'
 import { attachedChatSessionsForPanel } from '../../agent/main/attachedChats'
 import { codingManager } from '../../agent/main/codingManager'
@@ -1526,6 +1529,45 @@ export function registerExtensionDataHandlers(): void {
   }).catch(error => log.warn('[extensions] approvals are not connected to Needs input: %O', error))
 
   ipcMain.handle(EXTENSION_INSTALLED, () => registry.views())
+  const watching = new WeakSet<Electron.WebContents>()
+  const transfer = createExtensionTransfer(registry, path.join(app.getPath('userData'), 'extensions'),
+    path.join(app.getAppPath?.() ?? '', 'dist', 'main', 'extensionArchiveWorker.js'))
+  ipcMain.handle(EXTENSION_TRANSFER, async (event, request: ExtensionTransferRequest): Promise<ExtensionTransferResult> => {
+    const owner = windowFromEvent(event)
+    if (!owner || !request) return { kind: 'cancelled' }
+    const filters = [{ name: t('extensions:transfer.filter'), extensions: [archiveSuffix] }]
+    try {
+      if (request.action === 'export' && typeof request.id === 'string') {
+        const entry = registry.installed(request.id)
+        if (!entry || entry.state !== 'ready') return { kind: 'error', message: t('extensions:transfer.missing') }
+        const defaultPath = exportFilename(registry.name(entry), request.id)
+        const save = await dialog.showSaveDialog(owner, { defaultPath, filters })
+        if (save.canceled || !save.filePath || owner.isDestroyed()) return { kind: 'cancelled' }
+        if (registry.installed(request.id) !== entry) return { kind: 'error', message: t('extensions:transfer.stale') }
+        await transfer.exportTo(request.id, save.filePath)
+        return { kind: 'exported' }
+      }
+      if (request.action === 'pick') {
+        const pick = await dialog.showOpenDialog(owner, { properties: ['openFile'], filters })
+        if (pick.canceled || !pick.filePaths[0]) return { kind: 'cancelled' }
+        const id = owner.webContents.id
+        const result = await transfer.inspect(id, pick.filePaths[0])
+        if (owner.isDestroyed()) transfer.forget(id)
+        else if (result.kind === 'review' && !watching.has(owner.webContents)) {
+          watching.add(owner.webContents)
+          owner.webContents.once('destroyed', () => transfer.forget(id))
+        }
+        return result
+      }
+      if (request.action === 'finish' && typeof request.token === 'string') {
+        return await transfer.finish(owner.webContents.id, request.token, request.approve === true)
+      }
+      return { kind: 'cancelled' }
+    } catch (error) {
+      const fallback = request.action === 'export' ? t('extensions:transfer.save') : t('extensions:transfer.read')
+      return { kind: 'error', message: error instanceof Error && !('code' in error) ? error.message : fallback }
+    }
+  })
   ipcMain.handle(EXTENSION_REMOVE, async (_event, extensionId: unknown) => ({ ok: typeof extensionId === 'string' && await registry.remove(extensionId) }))
   // Only the user edits an extension's name, icon and "when to use it" (REQ-050): this channel has no agent-facing twin.
   ipcMain.handle(EXTENSION_EDIT, (event, request: { extensionId?: unknown; edit?: unknown }) => {
