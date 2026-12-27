@@ -185,7 +185,7 @@
     "@types/turndown": "^5.0.6",
     "@types/ws": "^8.18.2",
     "@types/xxhashjs": "^0.2.4",
-    "@vitejs/plugin-react": "^4.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "3.2.7",
     "@vitest/eslint-plugin": "1.6.27",
     "@vscode/ripgrep": "^1.18.0",
