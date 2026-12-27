@@ -139,6 +139,9 @@ test('T-E-002 a closed chat tab keeps the chat; after a restart its row reopens 
   })
 
   await test.step('Delete… on the chat row removes the record and the transcript', async () => {
+    // The chat list names files inside the workspace relative to its folder.
+    const transcriptFile = path.resolve(workspace, sessionFile)
+    await fs.access(transcriptFile)
     await answerNativeMenus(resumed.app)
     await pickNextMenuItem(resumed.app, 'delete')
     await row.click({ button: 'right' })
@@ -147,6 +150,6 @@ test('T-E-002 a closed chat tab keeps the chat; after a restart its row reopens 
     await resumed.page.getByTestId('confirm-action').click()
     await expect(row).toHaveCount(0)
     await expect.poll(async () => (await savedChat(workspace, chat.chatId)) ? 'kept' : 'deleted').toBe('deleted')
-    await expect.poll(() => fs.access(sessionFile).then(() => 'exists', () => 'gone')).toBe('gone')
+    await expect.poll(() => fs.access(transcriptFile).then(() => 'exists', () => 'gone')).toBe('gone')
   })
 })

@@ -179,7 +179,8 @@ test('T-E-24.1.09 deleting a chat preserves its transcript and events in the jou
     return saved.chats.find(entry => entry.id === chat.chatId)?.sessionFile
   }
   await expect.poll(sessionFile).toBeTruthy()
-  const original = (await sessionFile())!
+  // The chat list names files inside the workspace relative to its folder.
+  const original = path.resolve(app.workspace, (await sessionFile())!)
   const sidecar = '.events.jsonl'
   // Seed a synthetic persisted event alongside the real Pi transcript.
   const sidecarContents = JSON.stringify({ type: 'synthetic-archive-evidence' }) + '\n'

@@ -64,16 +64,17 @@ test('T-E-25.1.01 a quick chat stays out of the sidebar while open and survives 
 
   await test.step('Quit cleanly and reopen the same workspace', async () => {
     await quitCleanly(app)
+    // The chat list names files inside the workspace relative to its folder.
     // Only the asynchronous load sweep can add this sibling to chats.json.
     const orphanId = randomUUID()
-    const orphan = path.join(path.dirname(path.dirname(closed.sessionFile!)), orphanId)
+    const orphan = path.join(path.dirname(path.dirname(path.resolve(workspace, closed.sessionFile!))), orphanId)
     await mkdir(orphan)
     await writeFile(path.join(orphan, 'orphan.jsonl'), '{"type":"session","timestamp":"2026-12-18T00:00:00Z"}\n')
     await launch()
     await expect.poll(async () => (await savedChats()).find(chat => chat.id === orphanId)?.archivedAt).toBeGreaterThan(0)
     const quick = (await savedChats()).find(chat => chat.id === closed.id)
     expect(quick).toMatchObject({ quick:true, archivedAt:expect.any(Number), quickSubject:{ kind:'file',name:'orbit.md' } })
-    expect(await readFile(quick!.sessionFile!, 'utf8')).toContain('The violet orbit lasts a month.')
+    expect(await readFile(path.resolve(workspace, quick!.sessionFile!), 'utf8')).toContain('The violet orbit lasts a month.')
     await expect(page.locator('[data-chat-row="visible"]')).toBeVisible()
     await expect(page.locator('[data-chat-row="' + quick!.id + '"]')).toHaveCount(0)
   })
