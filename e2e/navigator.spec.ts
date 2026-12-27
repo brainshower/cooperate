@@ -13,7 +13,8 @@ import path from 'node:path'
 import type { ElectronApplication } from 'playwright'
 import { launchApp, closeApp, focusHiddenWindow } from './fixtures/electron-app'
 import { dockNavigator } from './fixtures/navigator-app'
-import { chooser } from './fixtures/workspace-chooser'
+import { chooser, windowWorkspaces } from './fixtures/workspace-chooser'
+import { openInNewWindow, openInstead } from './fixtures/workspace-switch'
 import { NAVIGATOR_WINDOW_URL } from '../src/shared/navigator'
 import { makeTestTemp, testTempFolder } from '../src/test/testTempFolder'
 
@@ -75,21 +76,6 @@ async function openSecondMainWindow(app: ElectronApplication, from: Page): Promi
     const page = await opened
     await expect.poll(() => page.evaluate(() => window.__cateE2E?.ready === true).catch(() => false), { timeout: 30_000 }).toBe(true)
     return page
-  }, { box: true })
-}
-
-/** Adds a second workspace (one chat, g1, "Gamma ideas") and opens it once so its trust question is
- *  answered, then goes back to the first. Returns both workspace ids. */
-async function addSecondWorkspace(main: Page, dir: string): Promise<{ home: string; other: string }> {
-  return test.step('add a second workspace and open it once', async () => {
-    await seedChats(dir, [{ id: 'g1', title: 'Gamma ideas' }])
-    const home = await main.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
-    const other = await main.evaluate(folder => window.__cateE2E!.addWorkspace('Second', folder), dir)
-    const selected = main.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
-    await main.getByRole('button', { name: 'Trust and open' }).click({ timeout: 5_000 }).catch(() => undefined)
-    await selected
-    await main.evaluate(id => window.__cateE2E!.selectWorkspace(id), home)
-    return { home, other }
   }, { box: true })
 }
 
@@ -198,50 +184,55 @@ test.describe('Navigator', () => {
     })
   })
 
-  test('T-E-009 a workspace switch in the main window shows in the Navigator, and switching back shows the first workspace again', async () => {
+  test('T-E-009 another workspace opened in the main window shows in the Navigator, and reopening the first shows it again', async () => {
     const launched = await launchApp({ userDataDir: userData, env })
     app = launched.electronApp
     const main = launched.mainWindow
     await openWorkspace(main, workspace)
     const secondDir = await fs.realpath(await fs.mkdtemp(path.join(testTempFolder(), 'navigator-e2e-b-')))
     extra.push(secondDir)
-    const { home, other } = await addSecondWorkspace(main, secondDir)
+    await seedChats(secondDir, [{ id: 'g1', title: 'Gamma ideas' }])
+    const home = await main.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
     await main.locator('[data-nav-pop-out]').click()
     const nav = await navigatorPage(app)
     await expect(nav.locator('[data-chat-row="c1"]')).toBeVisible()
 
-    await test.step('switch the main window to the second workspace', async () => {
-      await main.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
+    await test.step('open the second workspace in the main window', async () => {
+      await openInstead(main, secondDir, { name: 'Second' })
       await expect(currentWorkspaceButton(nav)).toContainText('Second')
       await expect(nav.locator('[data-chat-row="g1"]')).toBeVisible()
       await expect(nav.locator('[data-chat-row="c1"]')).toHaveCount(0)
     })
 
-    await test.step('switch back to the first workspace', async () => {
-      await main.evaluate(id => window.__cateE2E!.selectWorkspace(id), home)
+    await test.step('reopen the first workspace', async () => {
+      await openInstead(main, workspace, { id: home })
       await expect(nav.locator('[data-chat-row="c1"]')).toBeVisible()
       await expect(nav.locator('[data-chat-row="g1"]')).toHaveCount(0)
     })
   })
 
-  test('T-E-010 the Navigator’s workspace list switches the main window’s workspace', {
-    annotation: { type: 'requirement', description: 'REQ-005: When the user selects a row in the Navigator, the main window shall switch to that workspace.' },
+  test('T-E-010 Open in the Navigator lists workspaces in the main window, and the one chosen opens in a window of its own', {
+    annotation: { type: 'requirement', description: 'REQ-018: When the user opens a workspace from the Navigator, the app shall show it in a window of its own and leave the main window on its workspace.' },
   }, async () => {
     const launched = await launchApp({ userDataDir: userData, env })
     app = launched.electronApp
     const main = launched.mainWindow
     await openWorkspace(main, workspace)
-    const secondDir = await fs.realpath(await fs.mkdtemp(path.join(testTempFolder(), 'navigator-e2e-c-')))
-    extra.push(secondDir)
-    const { other } = await addSecondWorkspace(main, secondDir)
+    const home = await main.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
     await main.locator('[data-nav-pop-out]').click()
     const nav = await navigatorPage(app)
     await expect(nav.locator('[data-chat-row="c1"]')).toBeVisible()
 
-    await nav.getByTestId(`workspace-row-${other}`).click()
+    // The copy's start folder, `Workspace`, is in the history and open in no window.
+    const opened = app.waitForEvent('window', page => page.url().includes('type=main'))
+    await nav.getByTestId('workspace-open').click()
+    await chooser(main).row('Workspace').click()
+    await chooser(main).openButton.click()
 
-    await expect.poll(() => main.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(other)
-    await expect(nav.locator('[data-chat-row="g1"]')).toBeVisible()
+    const other = await opened
+    await expect.poll(async () => path.basename((await windowWorkspaces(other)).shown ?? '')).toBe('Workspace')
+    await expect(chooser(main).card).toHaveCount(0)
+    expect(await main.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(home)
   })
 
   test('T-E-011 ⌘B pressed in the Navigator focuses its Search and leaves the docked sidebar shown', async () => {
@@ -264,11 +255,9 @@ test.describe('Navigator', () => {
     app = launched.electronApp
     const first = launched.mainWindow
     await openWorkspace(first, workspace)
-    const second = await openSecondMainWindow(app, first)
-    await second.evaluate(async () => {
-      const harness = window.__cateE2E!
-      await harness.selectWorkspace(harness.addWorkspace('Follow target'))
-    })
+    const target = await fs.realpath(await fs.mkdtemp(path.join(testTempFolder(), 'navigator-e2e-follow-')))
+    extra.push(target)
+    const second = await openInNewWindow(app, first, target)
     await focusHiddenWindow(app, first)
 
     const { nav, original, secondId } = await test.step('pop out and resize the Navigator on the first workspace', async () => {
@@ -292,7 +281,7 @@ test.describe('Navigator', () => {
     const followed = await test.step('focus the second workspace and update the Navigator in place', async () => {
       await focusHiddenWindow(app!, second)
       const followed = await navigatorPage(app!, nav)
-      await expect(currentWorkspaceButton(followed)).toContainText('Follow target')
+      await expect(currentWorkspaceButton(followed)).toContainText(path.basename(target))
       await expect(followed.locator('[data-nav-layout="side"]')).toBeVisible()
       await expect.poll(() => navigatorPages(app!).length).toBe(1)
       expect(await app!.evaluate(({ BrowserWindow }) =>
@@ -306,7 +295,7 @@ test.describe('Navigator', () => {
       await expect(followed.locator('[data-nav-follow]')).toHaveAttribute('aria-checked', 'false')
       await focusHiddenWindow(app!, first)
       expect(await hostId(app!)).toBe(secondId)
-      await expect(currentWorkspaceButton(followed)).toContainText('Follow target')
+      await expect(currentWorkspaceButton(followed)).toContainText(path.basename(target))
     })
 
     await test.step('close the supplying main window and keep the Navigator open', async () => {

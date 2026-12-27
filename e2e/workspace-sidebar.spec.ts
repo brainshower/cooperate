@@ -2,6 +2,7 @@
 // Test Plan: navigation-consolidation §4.1.5
 import { expect } from '@playwright/test'
 import { test } from './fixtures/workspace-navigation-app'
+import { openInNewWindow } from './fixtures/workspace-switch'
 
 test('T-E-047 the workspace actions fit the window and leave the canvas usable', {
   annotation: { type: 'requirement', description: 'REQ-013: The workspace action menu shall dismiss when the user pans on the canvas or hides the sidebar.' },
@@ -32,33 +33,27 @@ test('T-E-047 the workspace actions fit the window and leave the canvas usable',
   await expect(menu).toHaveCount(0)
 })
 
-test('T-E-048 expanded workspace rows remain usable with nine workspaces in both themes', {
-  annotation: { type: 'requirement', description: 'REQ-013: The expanded workspace list shall show the current workspace and allow selection of the other rows.' },
+test('T-E-048 the sidebar shows only its window\'s workspace while another is open, with its actions usable in both themes', {
+  annotation: { type: 'requirement', description: 'REQ-005: The sidebar shall show one workspace header, for the workspace of its window.' },
 }, async ({ navigationApp: { app, page, profile, primary } }) => {
   const win = await app.browserWindow(page)
   await win.evaluate(window => window.setBounds({ width: 1280, height: 720 }))
   expect(await page.evaluate(root => window.__cateE2E!.setWorkspaceRoot(root), primary)).toBe(true)
-  const folders = Array.from({ length: 8 }, (_, index) => profile.folder(`Workspace ${index + 2}`))
-  const { first, last, themes } = await page.evaluate(async roots => {
-    const harness = window.__cateE2E!
-    const first = harness.selectedWorkspaceId()
-    const ids = roots.map((root, index) => harness.addWorkspace(`Workspace ${index + 2}`, root))
-    await harness.selectWorkspace(first)
-    const themes = ['dark', 'light'].map(type => harness.themeIds().find(theme => theme.type === type)!.id)
-    return { first, last: ids.at(-1)!, themes }
-  }, folders)
-  const list = page.getByTestId('workspace-header-list')
-  await expect(list.getByTestId(/^workspace-row-/)).toHaveCount(9)
+  const other = await openInNewWindow(app, page, profile.folder('Other workspace'))
+  const header = page.getByTestId('workspace-header-toggle')
+  await expect(other.getByTestId('workspace-header-toggle')).toContainText('Other workspace')
+  const themes = await page.evaluate(() =>
+    ['dark', 'light'].map(type => window.__cateE2E!.themeIds().find(theme => theme.type === type)!.id))
   for (const theme of themes) {
-    await test.step(`Select the last workspace in ${theme}`, async () => {
+    await test.step(`Open the workspace's actions in ${theme}`, async () => {
       await page.evaluate(id => window.__cateE2E!.setTheme(id), theme)
-      await expect(page.getByTestId(`workspace-row-${first}`)).toHaveAttribute('aria-current', 'true')
-      await expect.poll(() => list.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true)
-      await page.getByTestId(`workspace-row-${last}`).click()
-      await expect(page.getByTestId(`workspace-row-${last}`)).toHaveAttribute('aria-current', 'true')
-      await page.getByTestId(`workspace-row-${first}`).click()
-      await expect(page.getByTestId(`workspace-row-${first}`)).toHaveAttribute('aria-current', 'true')
+      await expect(header).toContainText('Primary workspace')
+      await expect(page.getByTestId('navigation-sidebar')).not.toContainText('Other workspace')
+      await header.click()
+      await expect(page.getByTestId('workspace-actions')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.getByTestId('workspace-actions')).toHaveCount(0)
     })
   }
-  await expect(page.getByTestId(`workspace-row-${first}`)).toHaveAttribute('aria-current', 'true')
+  await expect(header).toBeFocused()
 })

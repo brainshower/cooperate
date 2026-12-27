@@ -15,24 +15,17 @@ test('T-E-050 the collapsed workspace name opens its configuration from the cont
   await expect(page.getByTestId('settings-dialog')).toHaveAttribute('data-settings-screen', 'workspace')
 })
 
-test('T-E-051 keyboard rename on another workspace row can be canceled', {
-  annotation: { type: 'requirement', description: 'REQ-013: When the user cancels inline rename, the sidebar shall keep the name and return focus to its row.' },
+test('T-E-051 keyboard rename on the workspace header can be canceled', {
+  annotation: { type: 'requirement', description: 'REQ-013: When the user cancels inline rename, the sidebar shall keep the name and return focus to the header.' },
 }, async ({ navigationApp: { page } }) => {
-  const { current, other } = await page.evaluate(async () => {
-    const harness = window.__cateE2E!
-    const id = harness.selectedWorkspaceId()
-    const other = harness.addWorkspace('Design Studio')
-    await harness.selectWorkspace(id)
-    return { current: id, other }
-  })
-  const row = page.getByTestId(`workspace-row-${other}`)
-  await row.press('Shift+F10')
+  const header = page.getByTestId('workspace-header-toggle')
+  await header.press('Shift+F10')
   await page.getByTestId('workspace-action-rename').click()
   const field = page.getByTestId('workspace-rename')
   await field.fill('Canceled title')
   await field.press('Escape')
-  await expect(row).toBeFocused()
-  expect(await page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(current)
+  await expect(header).toBeFocused()
+  await expect(header).toHaveAccessibleName('Workspace')
 })
 
 test('T-E-052 the header plus opens the existing workspace chooser', {

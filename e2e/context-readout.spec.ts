@@ -370,20 +370,16 @@ test('T-E-052 a layout loaded in the same session restores a pinned readout in t
   await expect.poll(async () => JSON.parse((await restored.getByTestId('context-readout-json').textContent()) ?? 'null')).toEqual(next.envelope)
 })
 
-test('T-E-053 a pinned readout remounted by a workspace switch shows the capture taken while it was unmounted, and keeps it and later captures when moved to a dock window', async () => {
+test('T-E-053 a pinned readout remounted by a canvas switch shows the capture taken while it was unmounted, and keeps it and later captures when moved to a dock window', async () => {
   const { panelId } = await selectedCardCapture()
   const first = await pressAndCapture(f.page)
   await readout().getByRole('button', { name: 'Pin to canvas' }).click()
   await expect(pinned()).toBeVisible()
   expect(JSON.parse((await pinned().getByTestId('context-readout-json').textContent())!)).toEqual(first.envelope)
-  const home = await f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
+  const home = await f.page.evaluate(() => window.__cateE2E!.activeCanvasPanelId())
 
-  const away = await test.step('the person switches to another workspace and captures there: the pinned panel is unmounted', async () => {
-    // The whole shell remounts on a switch, so the pinned panel is unmounted.
-    const other = await f.page.evaluate(() => window.__cateE2E!.addWorkspace('Elsewhere'))
-    expect(other).not.toBe(home)
-    await f.page.evaluate((id) => window.__cateE2E!.selectWorkspace(id), other)
-    await expect.poll(() => f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(other)
+  const away = await test.step('the person switches to another canvas and captures there: the pinned panel is unmounted', async () => {
+    await f.page.evaluate(() => window.__cateE2E!.createDockCanvas())
     await expect(pinned()).toHaveCount(0)
     await f.page.evaluate(() => window.__cateE2E!.clearPanelFocus())
     const record = await pressAndCapture(f.page)
@@ -394,8 +390,7 @@ test('T-E-053 a pinned readout remounted by a workspace switch shows the capture
 
   await test.step('the person switches back: the pinned readout shows the capture taken while it was away (REQ-028 AC6)', async () => {
     // Not the one it was pinned from.
-    await f.page.evaluate((id) => window.__cateE2E!.selectWorkspace(id), home)
-    await expect.poll(() => f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(home)
+    await f.page.getByTestId(`dock-tab-panel-id-${home}`).click()
     await expect(pinned()).toBeVisible({ timeout: 15_000 })
     await expect.poll(async () => JSON.parse((await pinned().getByTestId('context-readout-json').textContent()) ?? 'null')).toEqual(away.envelope)
     await expect(pinned().getByTestId('context-statement')).not.toHaveAttribute('data-statement', 'no-capture')

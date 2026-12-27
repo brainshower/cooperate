@@ -19,7 +19,7 @@ import http from 'node:http'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { closeApp, launchApp, seedTerminal } from './fixtures/electron-app'
+import { closeApp, launchApp, roomForChat, seedTerminal } from './fixtures/electron-app'
 import { readyTerminal } from './fixtures/workspace-cli-terminal'
 import { EXTRACTION_FIXTURES } from '../src/renderer/lib/browser/extraction/fixtures/corpus'
 import { DEFAULT_SEARCH_PROVIDER } from '../src/shared/search/providers'
@@ -1038,6 +1038,7 @@ test('T-E-24.1.14 a human terminal flags the moment only while capture is enable
 
 test('T-E-24.2.02 an agent asks before reading a journal, also before writing a report from it to the folder it names, and a human’s terminal reads it immediately', async () => {
   test.setTimeout(160_000)
+  await roomForChat(app, page)
   const capture = path.join(workspace, 'recording')
   mkdirSync(capture)
   const synthetic = path.join(workspace, 'journal fixture')

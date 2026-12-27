@@ -6,7 +6,8 @@
 import { test, expect } from '@playwright/test'
 import { launchSwitcherFixture, type SwitcherFixture } from './fixtures/switcher-app'
 import { addAccess, injectOverviews, overview, resource, file, relations, openView, pulsesOf, AGENT_COLORS } from './fixtures/show-related'
-import { writeFileSync } from 'node:fs'
+import { openInstead } from './fixtures/workspace-switch'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 let f: SwitcherFixture
 
@@ -296,17 +297,18 @@ test('T-E-012 chord close fades layers away within 300ms without camera movement
   expect(await viewport()).toEqual(before)
 })
 
-test('T-E-013 / A-E-08 closing a Pi window leaves the mode on and its pulses fade; a workspace switch, a change of canvas and canvas unmount each turn it off', async () => {
+test('T-E-013 / A-E-08 closing a Pi window leaves the mode on and its pulses fade; closing the workspace, a change of canvas and canvas unmount each turn it off', async () => {
   const { a, b, ws } = await seedView(); await turnOn()
   await write(ws, b)
   await expect.poll(async () => (await pulsesOf(f.page)).length).toBe(1)
   await f.page.evaluate(id => window.__cateE2E!.closePanel(id), a.panelId)
   await expect(f.page.locator('[data-relation-pulse]')).toHaveCount(0, { timeout: 1000 })
   expect(await relations(f.page)).not.toBeNull()
-  const other = await f.page.evaluate(() => window.__cateE2E!.addWorkspace('Other'))
-  await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), other)
+  const other = path.join(f.userData, 'other-workspace')
+  mkdirSync(other)
+  await openInstead(f.page, other, { name: 'Other' })
   await expect.poll(() => relations(f.page)).toBeNull()
-  await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), ws)
+  await openInstead(f.page, f.workspace, { id: ws })
   expect(await relations(f.page)).toBeNull()
   await turnOn()
   const canvas = await f.page.evaluate(() => window.__cateE2E!.createCanvasPanel({ x: 700, y: 450 }))

@@ -90,6 +90,8 @@ test('T-E-001 Windows-row and chat-row right-clicks use native menus, and Rename
     await expect.poll(async () => (secondChat = await f.page.evaluate(id => window.__cateE2E!.activeCateAgentChatId(id), secondPanel) ?? '')).not.toBe('')
     const secondActor = `cate-agent:${workspaceId}:cate-direct:${secondChat}`
     await expect.poll(() => f.page.evaluate(async ({ workspaceId, secondActor }) => (await window.electronAPI.actorList(workspaceId)).some(actor => actor.id === secondActor), { workspaceId, secondActor }), { timeout: E2E_TIMEOUT_30000_MS }).toBe(true)
+    // The overview can list the agent a moment after the actor list does.
+    await expect.poll(() => agentName(secondActor)).toBeTruthy()
     const secondName = await agentName(secondActor)
     // Rename from the Windows row's menu, then type in the row's inline field.
     const windowRow = f.page.getByTestId('window-row-' + String(secondPanel))

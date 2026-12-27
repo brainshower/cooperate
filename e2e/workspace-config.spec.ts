@@ -7,6 +7,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { launchApp, closeApp, seedTerminal, type LaunchResult } from './fixtures/electron-app'
 import { readyTerminal } from './fixtures/workspace-cli-terminal'
+import { openInstead } from './fixtures/workspace-switch'
 import { makeTestTemp } from '../src/test/testTempFolder'
 
 // T-E-012 renames the workspace folder, so it runs in its own app.
@@ -212,14 +213,15 @@ test('T-E-014 two workspaces keep their own outside images; a nested canvas '
     await chooseImage(alphaId, path.join(pictures, 'alpha.png'))
     await expect.poll(() => savedImage(alpha)).toMatch(/canvas-backgrounds/)
     const alphaCopy = (await savedImage(alpha))!
-    const betaId = await openFolder(page, beta, 'Beta')
+    await page.evaluate(() => window.__cateE2E!.closeSettings())
+    const betaId = await openInstead(page, beta, { name: 'Beta' })
     await chooseImage(betaId, path.join(pictures, 'beta.png'))
     await expect.poll(() => savedImage(beta)).toMatch(/canvas-backgrounds/)
     const betaCopy = (await savedImage(beta))!
     expect(betaCopy).not.toBe(alphaCopy)
     // Changing Alpha's image leaves Beta's copy in place.
     await page.evaluate(() => window.__cateE2E!.closeSettings())
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), alphaId)
+    await openInstead(page, alpha, { id: alphaId })
     await chooseImage(alphaId, path.join(pictures, 'later.png'))
     await expect.poll(() => savedImage(alpha)).not.toBe(alphaCopy)
     expect(await fs.readFile(betaCopy)).toEqual(images.beta)
@@ -245,7 +247,7 @@ test('T-E-014 two workspaces keep their own outside images; a nested canvas '
     await expect.poll(() => imageLayers(page, images.later, `[data-canvas-panel-id="${inPlace}"]`)).toBe(1)
     expect(await imageLayers(page, images.beta, `[data-canvas-panel-id="${inPlace}"]`)).toBe(0)
     // Beta's own canvas draws Beta's image.
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), betaId)
+    await openInstead(page, beta, { id: betaId })
     await expect.poll(() => imageLayers(page, images.beta, '[data-canvas-panel-id]')).toBeGreaterThan(0)
   } finally { await closeWithFolders(app) }
 })

@@ -15,6 +15,7 @@ import { windowStack, windowTab } from './fixtures/window-tabs'
 import { launchApp, closeApp } from './fixtures/electron-app'
 import { focusPanel, installFauxResponder, openFauxGate, overviewOf, startPiPanel, writeRole } from './fixtures/faux-pi'
 import { answerNativeMenus, menuIds, menusShown, pickNextMenuItem } from './fixtures/nativeMenu'
+import { chooser } from './fixtures/workspace-chooser'
 
 const env = { PI_OFFLINE: '1' }
 const row = (page: Page, chatId: string) => page.locator(`[data-chat-row="${chatId}"]`)
@@ -141,7 +142,8 @@ test.describe('sidebar feature parity', () => {
       await field.fill('Alpha, renamed')
       await field.press('Enter')
       await expect(page.getByTestId('chat-row-a')).toContainText('Alpha, renamed')
-      await expect(page.getByTestId('transient-notice')).toHaveCount(0)
+      // The seeded folder is an older workspace, so its upgrade may be announced; renaming announces nothing.
+      await expect(page.getByTestId('transient-notice').filter({ hasNotText: 'Workspace upgraded' })).toHaveCount(0)
       expect(menuIds((await menusShown(launched.electronApp))[0])).toStrictEqual(['open-canvas', 'open-tab', 'rename', 'Change color', 'pin', 'make-private', 'spawn', 'archive', 'delete'])
     })
 
@@ -251,14 +253,12 @@ test.describe('sidebar feature parity', () => {
       .toHaveAttribute('data-question-slideout', new RegExp(moved))
   })
 
-  test('T-E-027 workspace rows switch directly and their actions rename, recolor, copy and close', {
+  test('T-E-027 the workspace header\'s actions rename, recolor, copy and close its workspace', {
     annotation: [
-      { type: 'requirement', description: 'REQ-013: When the user selects a workspace row, the sidebar shall switch to that workspace.' },
-      { type: 'requirement', description: 'REQ-013: When the user chooses a workspace context action, the sidebar shall apply it to the named workspace.' }
+      { type: 'requirement', description: 'REQ-013: When the user chooses a workspace context action, the sidebar shall apply it to the named workspace.' },
+      { type: 'requirement', description: 'REQ-006: When the user closes the window\'s only workspace, the app shall show the picker.' }
     ],
   }, async () => {
-    const other = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'cate-parity-b-')))
-    extra.push(other)
     const launched = await launchApp({ userDataDir: userData, env })
     const electron = launched.electronApp
     app = electron
@@ -266,55 +266,51 @@ test.describe('sidebar feature parity', () => {
     await openWorkspace(page, workspace)
     await answerNativeMenus(electron)
     const first = await page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
-    const second = await page.evaluate(root => window.__cateE2E!.addWorkspace('Beta', root), other)
-    const rowOf = (id: string) => page.getByTestId(`workspace-row-${id}`)
+    const header = page.getByTestId('workspace-header-toggle')
     const actions = page.getByTestId('workspace-actions')
     const action = (id: string) => page.getByTestId(`workspace-action-${id}`)
 
-    await test.step('Choosing the other workspace switches the current row', async () => {
-      await rowOf(first).click()
-      await rowOf(second).click()
-      await expect(rowOf(second)).toHaveAttribute('aria-current', 'true')
-    })
-
-    await test.step('Rename and Change color act on the first workspace without switching', async () => {
-      await rowOf(first).click({ button: 'right' })
+    await test.step('Rename and Change color act on the workspace', async () => {
+      await header.click({ button: 'right' })
       await action('rename').click()
       const field = page.getByTestId('workspace-rename')
       await field.fill('Alpha')
       await field.press('Enter')
-      await expect(rowOf(first)).toContainText('Alpha')
+      await expect(header).toContainText('Alpha')
       const color = '#3b82f6'
       await pickNextMenuItem(electron, `color:${color}`)
-      await rowOf(first).click({ button: 'right' })
+      await header.click({ button: 'right' })
       await action('color').click()
       await expect.poll(() => page.evaluate(id => window.__cateE2E!.workspaceList().find(w => w.id === id)?.color, first)).toBe(color)
-      await expect(rowOf(second)).toHaveAttribute('aria-current', 'true')
     })
 
     await test.step('Copy working directory puts the current folder on the clipboard', async () => {
-      await rowOf(second).click({ button: 'right' })
+      await header.click({ button: 'right' })
       await action('copy-cwd').click()
-      await expect.poll(() => electron.evaluate(({ clipboard }) => clipboard.readText())).toBe(other)
+      await expect.poll(() => electron.evaluate(({ clipboard }) => clipboard.readText())).toBe(workspace)
     })
 
-    await test.step('Escape closes the menu and returns focus to its row', async () => {
-      await rowOf(second).click({ button: 'right' })
+    await test.step('Escape closes the menu and returns focus to the header', async () => {
+      await header.click({ button: 'right' })
       await expect(actions).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(actions).toHaveCount(0)
-      await expect(rowOf(second)).toBeFocused()
+      await expect(header).toBeFocused()
     })
 
-    await test.step('Close workspace removes its row, and Close all windows closes the remaining workspace’s terminal', async () => {
-      await rowOf(second).click({ button: 'right' })
-      await action('close').click()
-      await expect.poll(() => page.evaluate(() => window.__cateE2E!.workspaceList().map(w => w.id))).toEqual([first])
+    await test.step('Close all windows closes the workspace’s terminal', async () => {
       await page.evaluate(() => window.__cateE2E!.createTerminal({ x: 300, y: 200 }))
       await expect.poll(() => page.evaluate(() => window.__cateE2E!.panelTypes().filter(type => type === 'terminal').length)).toBe(1)
       await currentWorkspaceButton(page).click({ button: 'right' })
       await action('close-windows').click()
       await expect.poll(() => page.evaluate(() => window.__cateE2E!.panelTypes().filter(type => type === 'terminal').length)).toBe(0)
+    })
+
+    await test.step('Close workspace leaves the picker', async () => {
+      await header.click({ button: 'right' })
+      await action('close').click()
+      await expect(chooser(page).card).toBeVisible()
+      await expect.poll(() => page.evaluate(() => window.__cateE2E!.workspaceList().map(w => w.id))).toEqual([])
     })
   })
 
@@ -669,13 +665,11 @@ test.describe('sidebar feature parity', () => {
     await expect(branches.nth(1)).toContainText('beta-main')
   })
 
-  test('T-E-038 keyboard only: from ⌘B reach a chat and open it, pin it with ⇧F10, open a file, stage it, and switch workspace', {
+  test('T-E-038 keyboard only: from ⌘B reach a chat and open it, pin it with ⇧F10, open a file, stage it, and open another workspace', {
     annotation: { type: 'requirement', description: 'REQ-019: When the user navigates by keyboard, the sidebar shall make chat, file, change and workspace actions available.' },
   }, async () => {
     await seedChats(workspace, [{ id: 'k', title: 'Keyboard chat', lastMessageAt: 10 }])
     await fs.writeFile(path.join(workspace, 'keys.md'), '# Keys\n')
-    const other = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'cate-parity-keys-')))
-    extra.push(other)
     const launched = await launchApp({ userDataDir: userData, env })
     const electron = launched.electronApp
     app = electron
@@ -683,9 +677,6 @@ test.describe('sidebar feature parity', () => {
     await openWorkspace(page, workspace)
     await answerNativeMenus(electron)
     await openFauxGate({ app: electron, page, workspace, userData })
-    const first = await page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
-    const second = await page.evaluate(root => window.__cateE2E!.addWorkspace('Keys', root), other)
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), first)
     const search = page.locator('[data-nav-search]')
     const filesToggle = page.locator('[data-nav-section-toggle="files"]')
     const changesToggle = page.locator('[data-nav-section-toggle="changes"]')
@@ -749,15 +740,28 @@ test.describe('sidebar feature parity', () => {
       await expect.poll(() => execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: workspace }).toString().trim(), { timeout: 15_000 }).toContain('keys.md')
     })
 
-    await test.step('Shift-Tab to the workspace section and use the keyboard to switch to the other row', async () => {
+    await test.step('Shift-Tab to the workspace header: Return opens its actions, and Escape returns to it', async () => {
       await tabTo(page, '[data-nav-workspaces-toggle]', { back: true })
       const toggle = page.getByTestId('workspace-header-toggle')
-      // The section starts expanded with two workspaces in this window.
-      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-      await page.keyboard.press('ArrowDown')
-      await page.keyboard.press('ArrowDown')
       await page.keyboard.press('Enter')
-      await expect(page.getByTestId(`workspace-row-${second}`)).toHaveAttribute('aria-current', 'true')
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      await expect(page.getByTestId('workspace-action-configuration')).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(toggle).toBeFocused()
+    })
+
+    await test.step('Tab to Open and Return shows the picker; a workspace ticked and opened there gets a window of its own', async () => {
+      await tabTo(page, '[data-nav-open-workspace]')
+      await page.keyboard.press('Enter')
+      await expect(chooser(page).card).toBeVisible()
+      // The copy's start folder, `Workspace`, is in the history and open in no window.
+      const opened = electron.waitForEvent('window', window => window.url().includes('type=main'))
+      await chooser(page).row('Workspace').focus()
+      await page.keyboard.press('Space')
+      await chooser(page).openButton.focus()
+      await page.keyboard.press('Enter')
+      await expect((await opened).getByTestId('workspace-header-toggle')).toContainText('Workspace')
+      await expect(page.getByTestId('workspace-header-toggle')).toContainText(path.basename(workspace))
     })
   })
 })

@@ -7,23 +7,20 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import {launchApp,closeApp,seedTerminal} from './fixtures/electron-app'
 import {readyTerminal} from './fixtures/workspace-cli-terminal'
+import { openInNewWindow } from './fixtures/workspace-switch'
 import { makeTestTemp } from '../src/test/testTempFolder'
 
-test('T-E-018 non-current workspace menu configures its workspace without switching', {
-  annotation: { type: 'requirement', description: 'REQ-030: When the user chooses configuration from another workspace’s menu, settings shall open for that workspace without switching.' },
-}, async ({ navigationApp: { page } }) => {
-  const { current, other } = await page.evaluate(async () => {
-    const harness = window.__cateE2E!
-    const current = harness.selectedWorkspaceId()
-    const other = harness.addWorkspace('Other settings workspace')
-    await harness.selectWorkspace(current)
-    return { current, other }
-  })
-  await page.getByTestId(`workspace-row-${other}`).click({ button: 'right' })
+test('T-E-018 the workspace menu configures its own window\'s workspace while another is open', {
+  annotation: { type: 'requirement', description: 'REQ-030: When the user chooses configuration from a workspace’s menu, settings shall open for that workspace.' },
+}, async ({ navigationApp: { app, page, profile } }) => {
+  const current = await page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
+  const other = await openInNewWindow(app, page, profile.folder('Other settings workspace'))
+  await expect(other.getByTestId('workspace-header-toggle')).toContainText('Other settings workspace')
+  await page.getByTestId('workspace-header-toggle').click({ button: 'right' })
   await page.getByTestId('workspace-action-configuration').click()
   const settings = page.getByRole('dialog')
   await expect(settings).toContainText('Workspace Configuration:')
-  await expect(settings).toContainText('Other settings workspace')
+  await expect(settings).not.toContainText('Other settings workspace')
   await expect(page.getByTestId('workspace-actions')).toHaveCount(0)
   expect(await page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())).toBe(current)
 })

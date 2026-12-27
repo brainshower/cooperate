@@ -6,14 +6,11 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { Page } from 'playwright'
 import { launchApp, closeApp } from './fixtures/electron-app'
+import { openInstead } from './fixtures/workspace-switch'
 import { makeTestTemp } from '../src/test/testTempFolder'
 
-/** Give the selected workspace (or a new one called `name`) a folder, through the trust prompt. */
-async function openFolder(page: Page, root: string, name?: string): Promise<string> {
-  if (name) {
-    const id = await page.evaluate(name => window.__cateE2E!.addWorkspace(name), name)
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), id)
-  }
+/** Give the window's workspace a folder, through the trust prompt. */
+async function openFolder(page: Page, root: string): Promise<string> {
   const opening = page.evaluate(root => window.__cateE2E!.setWorkspaceRoot(root), root)
   await page.getByRole('button', { name: 'Trust and open', exact: true }).click({ timeout: 10000 }).catch(() => {})
   expect(await opening).toBe(true)
@@ -38,8 +35,6 @@ test('T-E-016 build/ excluded in one workspace hides it from that workspace\'s t
       .toMatchObject({ phase: 'connected' })
     // Both workspaces are local, so they share the one local runtime.
     const alphaId = await openFolder(page, alpha)
-    const betaId = await openFolder(page, beta, 'Beta')
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), alphaId)
 
     const files = page.locator('[data-nav-section-body="files"]')
     const showFiles = () => page.evaluate(() => {
@@ -77,14 +72,14 @@ test('T-E-016 build/ excluded in one workspace hides it from that workspace\'s t
     expect(await searchHits(alphaId, 'buildneedle')).toEqual([])
 
     // Beta keeps the built-in list, so it still shows build/.
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), betaId)
+    const betaId = await openInstead(page, beta, { name: 'Beta' })
     await showFiles()
     await expect(files.locator(`[data-filepath="${beta}/build"]`)).toBeVisible({ timeout: 20000 })
     await expect.poll(() => searchHits(betaId, 'buildneedle'), { timeout: 30000 })
       .toEqual([path.join(beta, 'build/output.txt')])
 
     // Restore defaults in Alpha: build/ is shown and searched again.
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), alphaId)
+    await openInstead(page, alpha, { id: alphaId })
     await openFilesSection()
     await page.getByRole('button', { name: 'Restore defaults', exact: true }).click()
     await expect.poll(excluded).not.toContain('build')

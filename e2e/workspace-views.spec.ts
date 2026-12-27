@@ -177,6 +177,8 @@ test('T-E-23.4.309 reopening a session restores sibling views on separate canvas
   await chooser(page).row('Research').click()
   await chooser(page).openButton.click()
   await expect.poll(() => windowWorkspaces(page)).toMatchObject({ shown: root })
+  // The window names its workspace before its first canvas is active.
+  await expect.poll(() => canvas(page)).not.toBeNull()
   const a = await canvas(page)
   await page.keyboard.press('ControlOrMeta+Shift+n')
   await expect.poll(() => canvas(page)).not.toBe(a)

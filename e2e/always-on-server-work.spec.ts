@@ -68,7 +68,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { createServer } from 'node:net'
 import path from 'node:path'
 import type { Page } from 'playwright'
-import { focusHiddenWindow, seedTerminal, waitForFirstPaint } from './fixtures/electron-app'
+import { focusHiddenWindow, roomForChat, seedTerminal, waitForFirstPaint } from './fixtures/electron-app'
 import { cate, readyActorTerminal, readyTerminal, runInCateTerminal } from './fixtures/workspace-cli-terminal'
 import { frame } from './fixtures/extensions'
 import { installServerFixture, nodeFoldersUnder, SERVER_FIXTURE_ID } from './fixtures/server-extensions'
@@ -1432,6 +1432,7 @@ test('T-E-23.3.21 a chat draft typed on the joining copy is still there after co
 test('T-E-23.3.03 a model changed on the joining copy shows in the server copy\'s picker, and the next answer is labelled with it on both copies, also after a reload', async ({ serverPair }) => {
   test.setTimeout(240_000)
   const { server, joining } = serverPair
+  for (const copy of [server, joining]) await roomForChat(copy.app, copy.page)
   const { workspace, chat } = await chatStartedAtServer(serverPair)
   const panel = (page: Page) => page.locator(`[data-panel-host="${chat.panelId}"]`)
   // The composer's model button: its name starts with the model's name.
@@ -1503,6 +1504,7 @@ const KEPT = new RegExp(`^${OPENAI_MODEL}\\b`)
 test('T-E-23.3.07 a joined chat on a model whose key the server copy no longer has keeps that model and shows the server-key row, asking no model server; once the key is saved there again, the next message is answered on that model', async ({ serverPair }) => {
   test.setTimeout(180_000)
   const { server, joining } = serverPair
+  for (const copy of [server, joining]) await roomForChat(copy.app, copy.page)
   const workspace = path.join(server.root, 'workspace')
   const lab = await startFakeOpenAi()
   const keyed = await startFakeOpenAi()
@@ -1688,6 +1690,7 @@ const SECOND_ROW = new RegExp(`^${SECOND}\\b`)
 test('T-E-23.3.08 a model added to the server\'s provider from the joining copy is in an open chat\'s menu on both copies; removed, it is gone from both, and the chat on it keeps it with the "no longer available" banner and Pick model, no thread row, asking no model', async ({ serverPair }) => {
   test.setTimeout(240_000)
   const { server, joining } = serverPair
+  for (const copy of [server, joining]) await roomForChat(copy.app, copy.page)
   const workspace = path.join(server.root, 'workspace')
   const lab = await startFakeOpenAi()
   let workspaceId = ''
