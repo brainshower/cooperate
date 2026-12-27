@@ -699,11 +699,25 @@ export function installE2EHarness(): void {
     useAppStore.getState().ensureCenterCanvas(wsId)
   }
 
+  // A window holds one workspace: a test copy's start folder closes first, as a
+  // person closes a workspace before opening another from the picker.
+  const closeStartFolder = (): boolean => {
+    const app = useAppStore.getState()
+    if (!isStartWorkspace(app.selectedWorkspaceId)) return false
+    app.removeWorkspace(app.selectedWorkspaceId, true)
+    return true
+  }
+
   const addWorkspace = (name?: string, rootPath?: string, id?: string): string => {
-    return useAppStore.getState().addWorkspace(name, rootPath, id)
+    const closed = closeStartFolder()
+    const added = useAppStore.getState().addWorkspace(name, rootPath, id)
+    // Nothing is chosen yet, as at the picker: choosing it loads its layout and gives it a canvas.
+    if (closed) useAppStore.setState({ selectedWorkspaceId: '' })
+    return added
   }
 
   const selectWorkspace = async (id: string): Promise<void> => {
+    if (id !== useAppStore.getState().selectedWorkspaceId && closeStartFolder()) await awaitWorkspaceSync()
     await useAppStore.getState().selectWorkspace(id)
   }
 
@@ -902,14 +916,8 @@ export function installE2EHarness(): void {
   const connectRemoteTarget = async (args: { target: string; remotePath: string; keyPath?: string }): Promise<{ workspaceId: string; ok: boolean }> => {
     const spec = connectSpecForTarget(args)
     const app = useAppStore.getState()
-    // A window holds one workspace: a test copy's start folder closes first, as a
-    // person closes a workspace before joining another from the picker.
-    if (isStartWorkspace(app.selectedWorkspaceId)) {
-      app.removeWorkspace(app.selectedWorkspaceId, true)
-      await awaitWorkspaceSync()
-    }
-    const here = app.getWorkspace(useAppStore.getState().selectedWorkspaceId)
-    const workspaceId = here && !here.rootPath ? here.id : app.addWorkspace()
+    const here = app.getWorkspace(app.selectedWorkspaceId)
+    const workspaceId = here && !here.rootPath ? here.id : addWorkspace()
     await awaitWorkspaceSync()
     await app.selectWorkspace(workspaceId)
     return { workspaceId, ok: await app.connectRemoteWorkspace(workspaceId, spec) }

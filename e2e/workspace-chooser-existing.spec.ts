@@ -99,9 +99,15 @@ test('T-E-23.4.92 mid-session opening joins an unlisted workspace on the selecte
     await expect(page.getByTestId('chooser-folder')).toHaveText(folder)
   })
 
-  await page.getByTestId('chooser-create').click()
-  await page.getByTestId('workspace-trust-open').click()
-  await expect(page.getByTestId(/^workspace-row-/).filter({ hasText: 'Field notes' })).toHaveAttribute('aria-current', 'true', { timeout: joinTimeout })
+  const opened = await test.step('Open it in a window of its own and trust it', async () => {
+    const window = joining.app.waitForEvent('window', { predicate: candidate => candidate.url().includes('type=main'), timeout: joinTimeout })
+    await page.getByTestId('chooser-create').click()
+    const next = await window
+    await next.getByTestId('workspace-trust-open').click()
+    return next
+  })
+  await expect(opened.getByTestId('workspace-header-toggle')).toContainText('Field notes', { timeout: joinTimeout })
+  await expect(page.getByTestId('workspace-header-toggle')).not.toContainText('Field notes')
   await expect.poll(() => page.evaluate(async () => (await window.electronAPI.chooserData()).history
     .filter(row => row.connection?.kind === 'server').map(row => row.connection?.serverFolder ?? row.connection?.remotePath)), { timeout: joinTimeout }).toContain(folder)
   expect(JSON.parse(readFileSync(path.join(folder, marker), 'utf8')).name).toBe('Field notes')

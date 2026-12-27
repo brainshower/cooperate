@@ -25,6 +25,12 @@ export function mayAutofocusPanel(store: FocusStore | null): boolean {
   return !store || suspended.get(store) !== store.getState().focusEpoch
 }
 
+/** A person moved to another window or tab by keyboard: let go of the text field they
+ *  left, or it keeps the keyboard and what they type goes on into it. */
+export function releaseTextFocus(): void {
+  if (isTextSurfaceFocused()) (document.activeElement as HTMLElement).blur()
+}
+
 /** Monaco is asynchronous; each retry must still honor the person's latest focus. */
 export function scheduleEditorFocus(
   store: FocusStore | null,

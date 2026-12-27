@@ -6,6 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.1.0-dev.58] - 2026-12-26
+
+Private Mac build: one workspace per window, workspaces that can move between computers, and canvas tabs that close without losing anything.
+
+An existing workspace is upgraded to a new format the first time it opens, and the originals are kept in its `.cooperate/recovery/v1` folder. Earlier builds do not read the new format properly: update every computer that opens a workspace before opening it with this build.
+
+### Added
+
+- Open an existing workspace, here or on a server, from the workspace picker.
+- Open the same workspace in more than one window, each with its own front tab.
+- Full width for an agent chat, in its View menu.
+- Quick Chat shows agent result cards and extension update controls, and its floating window resizes from any edge.
+
+### Changed
+
+- Each window holds one workspace. Closing the last one returns to the picker, and a session saved with several workspaces in a window reopens them in separate windows.
+- Workspace files use paths relative to their folder, so a workspace can be moved, copied or shared through Git. A new workspace lets Git include its conversations; an existing one asks first.
+- Closing a canvas tab keeps the canvas, its windows and its agents; it can be opened again.
+- Fit to contents works the same for windows and sections.
+- The sidebar's stacked sections scroll together.
+- New canvas chats are taller, and timeline shading fits each prompt.
+- Finished temporary agent boards are archived, keeping what people added to them.
+- Quit is always last in the CoOperate menu.
+
+### Fixed
+
+- Typing stays in the draft being written when other panels update, and moves to the window or tab chosen with Ctrl+Tab or next tab.
+- Close Window closes the focused window on the right canvas.
+- Files an agent makes are listed in the order it made them.
+- A damaged saved file no longer stops the rest of its workspace from opening.
+
 ## [0.1.0-dev.57] - 2026-12-23
 
 Private Mac build, built from the public repository as it will be published.
