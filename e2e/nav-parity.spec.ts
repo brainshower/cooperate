@@ -126,6 +126,9 @@ test.describe('sidebar feature parity', () => {
       { id: 'b', title: 'Beta notes', lastMessageAt: 20 },
       { id: 'c', title: 'Gamma scratch', lastMessageAt: 10 },
     ])
+    // The Git question was answered before ("keep"): asked at the relaunch, it holds macOS until someone answers.
+    await fs.mkdir(path.join(workspace, '.cooperate/recovery'))
+    await fs.writeFile(path.join(workspace, '.cooperate/recovery/keep-ignore'), '1')
     let launched = await launchApp({ userDataDir: userData, env })
     app = launched.electronApp
     let page = launched.mainWindow
