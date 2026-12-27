@@ -743,12 +743,12 @@ test.describe('sidebar feature parity', () => {
       await expect.poll(() => execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: workspace }).toString().trim(), { timeout: 15_000 }).toContain('keys.md')
     })
 
-    await test.step('Shift-Tab to the workspace header: Return opens its actions, and Escape returns to it', async () => {
+    await test.step('Shift-Tab to the workspace header: Return lists open workspaces, and Escape returns to it', async () => {
       await tabTo(page, '[data-nav-workspaces-toggle]', { back: true })
       const toggle = page.getByTestId('workspace-header-toggle')
       await page.keyboard.press('Enter')
       await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-      await expect(page.getByTestId('workspace-action-configuration')).toBeFocused()
+      await expect(page.getByTestId('workspace-switch-row')).toBeFocused()
       await page.keyboard.press('Escape')
       await expect(toggle).toBeFocused()
     })

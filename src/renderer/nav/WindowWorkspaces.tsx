@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { CaretDown, Pause, Plus } from '@phosphor-icons/react'
+import { CaretDown, Check, Pause, Plus } from '@phosphor-icons/react'
 import type { WorkspaceState } from '../../shared/types'
 import { openChooserStep } from '../chooser/chooserStore'
 import { useT } from '../i18n'
 import { ownsMainWorkspace } from '../lib/workspace/mainWorkspaceOwnership'
 import { useHostWindow } from '../lib/hostWindow'
+import ContextMenu from '../shared/ContextMenu'
 import { RuntimeDot } from '../sidebar/RuntimeDot'
 import { workspaceTitle } from '../sidebar/workspaceSidebarData'
 import { useAppStore } from '../stores/appStore'
@@ -54,10 +55,47 @@ function Activity({ id }: { id: string }) {
 }
 
 const button = 'grid h-[26px] w-[26px] flex-none place-items-center rounded-[6px] text-secondary hover:bg-hover'
-const headerClass = 'flex min-w-0 flex-1 items-center gap-[7px] rounded-[7px] px-[5px] py-[7px] text-[13px] font-semibold'
-type MenuTarget = { id: string; trigger: HTMLButtonElement; anchor: DOMRect }
+const headerClass = 'flex min-w-0 items-center gap-[7px] rounded-[7px] px-[5px] py-[7px] text-[13px] font-semibold'
+type MenuTarget = { kind: 'list' | 'actions'; id: string; trigger: HTMLButtonElement; anchor: DOMRect }
 
-export function WindowWorkspaces({ workspace, hidden = false, corner }: {
+function OpenWorkspaces({ menu, navigator, onClose }: {
+  menu: MenuTarget
+  navigator: boolean
+  onClose: () => void
+}) {
+  const t = useT()
+  const workspaces = useAppStore(state => state.workspaces)
+  const { left, bottom } = menu.anchor
+  return (
+    <ContextMenu x={left} y={bottom + 3} label={t('workspace:sidebar.nav.switcher.workspaces')} onClose={onClose}>
+      <div data-nav-rows className="w-[min(260px,calc(100vw-40px))] overflow-y-auto"
+        style={{ maxHeight: `calc(100vh - ${bottom + 24}px)` }}
+        onKeyDown={event => { if (event.key === 'Tab') onClose() }}>
+        {workspaces.map(item => {
+          const current = item.id === menu.id
+          const title = workspaceTitle(item)
+          return (
+            <button key={item.id} type="button" role="menuitemradio" aria-checked={current}
+              data-testid="workspace-switch-row" data-nav-row autoFocus={current} tabIndex={-1}
+              className="w-full gap-[7px] outline-none" title={title}
+              onKeyDown={moveRowFocus}
+              onClick={() => {
+                onClose()
+                if (navigator) void window.electronAPI.navigatorSelectWorkspace(item.id)
+                else if (!current) void useAppStore.getState().selectWorkspace(item.id)
+              }}>
+              <WorkspaceBadge name={title} color={item.color} />
+              <span className="flex-1 truncate">{title}</span>
+              {current && <Check size={14} aria-hidden />}
+            </button>
+          )
+        })}
+      </div>
+    </ContextMenu>
+  )
+}
+
+export function WindowWorkspaces({ workspace, navigator, hidden = false, corner }: {
   workspace?: WorkspaceState
   navigator: boolean
   hidden?: boolean
@@ -65,7 +103,7 @@ export function WindowWorkspaces({ workspace, hidden = false, corner }: {
 }) {
   const t = useT()
   const { win } = useHostWindow()
-  const section = useRef<HTMLElement>(null)
+  const nameButton = useRef<HTMLButtonElement>(null)
   const [menu, setMenu] = useState<MenuTarget | null>(null)
   const [renaming, setRenaming] = useState<string | null>(null)
   const name = workspace ? workspaceTitle(workspace) : ''
@@ -78,7 +116,7 @@ export function WindowWorkspaces({ workspace, hidden = false, corner }: {
     event.preventDefault()
     event.stopPropagation()
     const trigger = event.currentTarget
-    setMenu({ id: target.id, trigger, anchor: trigger.getBoundingClientRect() })
+    setMenu({ kind: 'actions', id: target.id, trigger, anchor: (nameButton.current ?? trigger).getBoundingClientRect() })
   }
   const menuKeys = (event: KeyboardEvent<HTMLButtonElement>, target?: WorkspaceState) => {
     if (target && (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey))) openMenu(event, target)
@@ -87,31 +125,38 @@ export function WindowWorkspaces({ workspace, hidden = false, corner }: {
   const renameField = (target: WorkspaceState) => <RenameField key={target.id} workspace={target} onDone={restoreFocus => {
     setRenaming(null)
     if (!restoreFocus) return
-    win.requestAnimationFrame(() => {
-      const trigger = section.current?.querySelector<HTMLButtonElement>('[data-nav-workspaces-toggle]')
-      trigger?.focus()
-    })
+    win.requestAnimationFrame(() => nameButton.current?.focus())
   }} />
   return (
-    <section ref={section} aria-label={name} className="flex-none text-primary px-[10px] pt-[6px]">
+    <section aria-label={name} className="flex-none text-primary px-[10px] pt-[6px]">
       <div className="flex items-center gap-[3px] rounded-[7px]" style={workspace?.color ? { background: `color-mix(in srgb, ${workspace.color} 22%, transparent)` } : undefined}>
         {workspace && (renaming === workspace.id ? (
-          <div className={headerClass}>
+          <div className={`${headerClass} flex-1`}>
             <WorkspaceBadge name={name} color={workspace.color} />
             {renameField(workspace)}
           </div>
         ) : (
-          <button type="button" data-nav-workspaces-toggle data-nav-workspace-id={workspace.id} aria-current="true" data-testid="workspace-header-toggle"
-            aria-label={name} aria-haspopup="menu" aria-expanded={!!menu}
-            className={`${headerClass} hover:bg-hover`}
-            onContextMenu={event => openMenu(event, workspace)}
-            onKeyDown={event => menuKeys(event, workspace)}
-            onClick={event => openMenu(event, workspace)}>
-            <WorkspaceBadge name={name} color={workspace.color} />
-            <span className="truncate">{name}</span>
-            <Activity id={workspace.id} />
-            <CaretDown size={12} className="flex-none" />
-          </button>
+          <>
+            <button ref={nameButton} type="button" data-nav-workspaces-toggle data-nav-workspace-id={workspace.id}
+              aria-current="true" data-testid="workspace-header-toggle"
+              aria-label={name} aria-haspopup="menu" aria-expanded={menu?.kind === 'list'}
+              className={`${headerClass} hover:bg-hover`}
+              onContextMenu={event => openMenu(event, workspace)}
+              onKeyDown={event => menuKeys(event, workspace)}
+              onClick={event => {
+                const trigger = event.currentTarget
+                setMenu({ kind: 'list', id: workspace.id, trigger, anchor: trigger.getBoundingClientRect() })
+              }}>
+              <WorkspaceBadge name={name} color={workspace.color} />
+              <span className="truncate">{name}</span>
+              <Activity id={workspace.id} />
+            </button>
+            <button type="button" data-testid="workspace-actions-toggle" aria-haspopup="menu"
+              aria-label={t('workspace:sidebar.nav.switcher.actions')} aria-expanded={menu?.kind === 'actions'}
+              className={`${button} mr-auto`} onClick={event => openMenu(event, workspace)}>
+              <CaretDown size={12} />
+            </button>
+          </>
         ))}
         {workspace && <RuntimeDot workspace={workspace} />}
         <Tooltip action="openWorkspace" label={t('common:actions.openWorkspace')}>
@@ -120,7 +165,13 @@ export function WindowWorkspaces({ workspace, hidden = false, corner }: {
         </Tooltip>
         {corner}
       </div>
-      {!hidden && menu && menuWorkspace && workspace?.id === menu.id && ownsMainWorkspace(menu.id) && (
+      {!hidden && menu?.kind === 'list' && workspace?.id === menu.id && (
+        <OpenWorkspaces menu={menu} navigator={navigator} onClose={() => {
+          setMenu(null)
+          menu.trigger.focus()
+        }} />
+      )}
+      {!hidden && menu?.kind === 'actions' && menuWorkspace && workspace?.id === menu.id && ownsMainWorkspace(menu.id) && (
         <WorkspaceActionsMenu key={menu.id} workspace={menuWorkspace} anchor={menu.anchor}
           onRename={() => setRenaming(menu.id)}
           onClose={restoreFocus => {

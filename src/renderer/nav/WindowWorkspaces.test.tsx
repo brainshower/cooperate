@@ -106,3 +106,69 @@ test('T-U-028 an empty workspace header has no workspace context menu', async ()
 
   expect(screen.queryByRole('menuitem', { name: /^Workspace Configuration/ })).not.toBeInTheDocument()
 })
+
+// Requirement: Clicking the workspace name shall list even a single open workspace.
+test('T-I-3.1.91 the sole workspace is checked and Escape returns to the name', async () => {
+  useAppStore.setState({ workspaces: [product], selectedWorkspaceId: product.id })
+  const user = userEvent.setup()
+  render(<Header />)
+  const name = screen.getByRole('button', { name: product.name })
+
+  await user.click(name)
+  expect(screen.getByRole('menuitemradio', { name: product.name, checked: true })).toHaveFocus()
+  await user.keyboard('{Escape}')
+
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(name).toHaveFocus()
+})
+
+// Requirement: Choosing another open workspace shall activate its existing window.
+test('T-I-3.1.92 keyboard selection forwards to the other workspace without replacing the current one', async () => {
+  const activate = vi.fn<Window['electronAPI']['workspaceActivate']>().mockResolvedValue('forwarded')
+  window.electronAPI.workspaceActivate = activate
+  useAppStore.setState({ workspaces: [product, studio], selectedWorkspaceId: product.id })
+  const user = userEvent.setup()
+  render(<Header />)
+
+  await user.click(screen.getByRole('button', { name: product.name }))
+  await user.keyboard('{ArrowDown}')
+  expect(screen.getByRole('menuitemradio', { name: studio.name, checked: false })).toHaveFocus()
+  await user.keyboard('{Enter}')
+
+  expect(activate).toHaveBeenCalledExactlyOnceWith(studio.id)
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(useAppStore.getState().selectedWorkspaceId).toBe(product.id)
+})
+
+// Requirement: The caret shall open actions only for the current workspace.
+test('T-I-3.1.93 the caret replaces the list with current workspace actions', async () => {
+  useAppStore.setState({ workspaces: [product, studio], selectedWorkspaceId: product.id })
+  const user = userEvent.setup()
+  render(<Header />)
+  await user.click(screen.getByRole('button', { name: product.name }))
+  await user.click(screen.getByRole('button', { name: 'Workspace actions' }))
+
+  expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('menuitem', { name: /^Workspace Configuration/ }))
+  expect(useUIStore.getState().settingsTarget).toStrictEqual({ screen: 'workspace', workspaceId: product.id })
+})
+
+// Requirement: A detached Navigator shall route picks through its current host.
+test('T-I-3.1.94 the Navigator dismisses outside clicks and routes a workspace pick through Follow', async () => {
+  const select = vi.fn<Window['electronAPI']['navigatorSelectWorkspace']>().mockResolvedValue(undefined)
+  window.electronAPI.navigatorSelectWorkspace = select
+  useAppStore.setState({ workspaces: [product, studio], selectedWorkspaceId: product.id })
+  const user = userEvent.setup()
+  render(<WindowWorkspaces workspace={product} navigator />)
+  const name = screen.getByRole('button', { name: product.name })
+
+  await user.click(name)
+  expect(screen.getByRole('menu', { name: 'Workspaces' })).toBeVisible()
+  await user.click(document.body)
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(select).not.toHaveBeenCalled()
+  await user.click(name)
+  await user.click(screen.getByRole('menuitemradio', { name: studio.name }))
+
+  expect(select).toHaveBeenCalledExactlyOnceWith(studio.id)
+})

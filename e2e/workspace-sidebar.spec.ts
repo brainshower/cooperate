@@ -33,8 +33,12 @@ test('T-E-047 the workspace actions fit the window and leave the canvas usable',
   await expect(menu).toHaveCount(0)
 })
 
-test('T-E-048 the sidebar shows only its window\'s workspace while another is open, with its actions usable in both themes', {
-  annotation: { type: 'requirement', description: 'REQ-005: The sidebar shall show one workspace header, for the workspace of its window.' },
+test('T-E-048 the name switches windows and the caret opens current workspace actions in both themes', {
+  annotation: [
+    { type: 'requirement', description: 'REQ-005: The sidebar shall show one workspace header, for the workspace of its window.' },
+    { type: 'requirement', description: 'REQ-013: The caret shall open actions for the current workspace.' },
+    { type: 'requirement', description: 'REQ-006: When the user chooses another workspace from the name dropdown, the app shall activate its existing window.' },
+  ],
 }, async ({ navigationApp: { app, page, profile, primary } }) => {
   const win = await app.browserWindow(page)
   await win.evaluate(window => window.setBounds({ width: 1280, height: 720 }))
@@ -42,6 +46,8 @@ test('T-E-048 the sidebar shows only its window\'s workspace while another is op
   const other = await openInNewWindow(app, page, profile.folder('Other workspace'))
   const header = page.getByTestId('workspace-header-toggle')
   await expect(other.getByTestId('workspace-header-toggle')).toContainText('Other workspace')
+  const caret = page.getByTestId('workspace-actions-toggle')
+  await expect(caret).toBeVisible()
   const themes = await page.evaluate(() =>
     ['dark', 'light'].map(type => window.__cateE2E!.themeIds().find(theme => theme.type === type)!.id))
   for (const theme of themes) {
@@ -49,11 +55,26 @@ test('T-E-048 the sidebar shows only its window\'s workspace while another is op
       await page.evaluate(id => window.__cateE2E!.setTheme(id), theme)
       await expect(header).toContainText('Primary workspace')
       await expect(page.getByTestId('navigation-sidebar')).not.toContainText('Other workspace')
-      await header.click()
+      await caret.click()
       await expect(page.getByTestId('workspace-actions')).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(page.getByTestId('workspace-actions')).toHaveCount(0)
     })
   }
-  await expect(header).toBeFocused()
+  await expect(caret).toBeFocused()
+
+  const activation = await other.evaluateHandle(() => {
+    const current = window.__cateE2E!.selectedWorkspaceId()
+    const received: string[] = []
+    window.electronAPI.onWorkspaceSelect(id => received.push(id))
+    return { current, received }
+  })
+  await header.click()
+  const rows = page.getByTestId('workspace-switch-row')
+  await expect(rows).toHaveCount(2)
+  await rows.filter({ hasText: 'Other workspace' }).click()
+  await expect.poll(() => activation.evaluate(({ current, received }) => received.includes(current))).toBe(true)
+  await expect(rows).toHaveCount(0)
+  await expect(header).toContainText('Primary workspace')
+  await expect(other.getByTestId('workspace-header-toggle')).toContainText('Other workspace')
 })
