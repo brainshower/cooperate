@@ -34,7 +34,8 @@ import { useNavigatorStore } from './nav/navigatorStore'
 import { NavSidebar } from './nav/NavSidebar'
 import { PanelHost } from './panels/PanelHost'
 import { RuntimeLockOverlay } from './ui/RuntimeLockOverlay'
-import WindowChrome from './shells/WindowChrome'
+import WindowChrome, { SettingsHost } from './shells/WindowChrome'
+import { KeepRunningSetup } from './shells/KeepRunningSetup'
 import { PostUpdateFeedbackDialog } from './dialogs/PostUpdateFeedbackDialog'
 import { UpdateReadyDialog } from './dialogs/UpdateReadyDialog'
 import { SleepOfferHost } from './dialogs/SleepOffer'
@@ -539,6 +540,7 @@ function MainApp() {
   const screen = !currentWorkspace ? (
     <div className="h-screen w-screen bg-canvas-bg">
       <WorkspaceTrustDialog />
+      <SettingsHost />
     </div>
   ) : (
     <div className="h-screen w-screen flex flex-col bg-canvas-bg">
@@ -620,6 +622,7 @@ function MainApp() {
     <>
       <CanvasStoreProvider store={activeCanvasStore}>{screen}</CanvasStoreProvider>
       <ChooserHost />
+      <KeepRunningSetup />
       <NavigatorHost ready={!initializing} />
       <WindowSwitcher />
     </>

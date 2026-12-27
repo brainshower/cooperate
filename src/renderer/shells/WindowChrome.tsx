@@ -26,22 +26,21 @@ import { ToolCreationDialog } from '../dialogs/ToolCreationDialog'
 import { ManageBoardsDialog } from '../dialogs/ManageBoardsDialog'
 import { ExtensionItemDialogs } from '../extensions/ExtensionItemDialogs'
 
-export default function WindowChrome(): React.JSX.Element {
-  const showCommandPalette = useUIStore((s) => s.showCommandPalette)
+/** Global Settings, also mounted alone while no workspace is open (at the chooser). */
+export function SettingsHost(): React.JSX.Element | null {
   const showSettings = useUIStore((s) => s.showSettings)
   const settingsTarget = useUIStore((s) => s.settingsTarget)
-  const closeSettings = useUIStore((s) => s.closeSettings)
+  if (!showSettings) return null
+  return <SettingsDialog isOpen={showSettings} onClose={() => useUIStore.getState().closeSettings()} target={settingsTarget ?? undefined} />
+}
+
+export default function WindowChrome(): React.JSX.Element {
+  const showCommandPalette = useUIStore((s) => s.showCommandPalette)
 
   return (
     <>
       {showCommandPalette && <CommandPalette />}
-      {showSettings && (
-        <SettingsDialog
-          isOpen={showSettings}
-          onClose={closeSettings}
-          target={settingsTarget ?? undefined}
-        />
-      )}
+      <SettingsHost />
       <SavedLayoutsDialog />
       <ToolCreationDialog />
       <ManageBoardsDialog />

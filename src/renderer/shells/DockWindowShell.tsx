@@ -34,6 +34,7 @@ import WindowControls from './WindowControls'
 import { useTrackedLoad } from '../lib/loading/loadQueue'
 import { useWindowRuntime } from '../lib/hooks/useWindowRuntime'
 import WindowChrome from './WindowChrome'
+import { KeepRunningSetup } from './KeepRunningSetup'
 import { TRAFFIC_LIGHTS_WIDTH } from './MacWindowChrome'
 import { useWindowFullscreen } from '../lib/useWindowFullscreen'
 
@@ -479,6 +480,7 @@ export default function DockWindowShell({ workspaceId: initialWorkspaceId }: Doc
           </div>
         )}
         <WindowChrome />
+        <KeepRunningSetup />
         <SearchOverlayHost workspaceId={wsId} routePinsToMain />
         <ContextReadoutHost workspaceId={wsId} routePinsToMain />
         <TransientNoticeHost />

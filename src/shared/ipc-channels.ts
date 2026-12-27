@@ -243,6 +243,9 @@ export const OPEN_EXTERNAL_URL = 'open:externalUrl'
 
 
 // Menu actions (main -> renderer)
+export const MENU_KEEP_RUNNING_SETUP = 'menu:keepRunningSetup'
+/** Renderer -> main: whether this window was opened to show that explanation. */
+export const MENU_KEEP_RUNNING_SETUP_WANTED = 'menu:keepRunningSetupWanted'
 export const MENU_OPEN_SETTINGS = 'menu:openSettings'
 /** Generic menu-action dispatch — main sends a MenuActionId and the focused
  *  renderer runs the matching handler (via useShortcuts). */

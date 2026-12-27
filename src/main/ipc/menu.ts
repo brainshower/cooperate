@@ -4,8 +4,8 @@
 // =============================================================================
 
 import { nativeImage, Menu, ipcMain, type MenuItemConstructorOptions } from 'electron'
-import { MENU_SHOW_CONTEXT, MENU_GET_BAR_ITEMS, MENU_POPUP_BAR_ITEM } from '../../shared/ipc-channels'
-import { getMenuBarLabels, popupMenuBarItem } from '../menu'
+import { MENU_SHOW_CONTEXT, MENU_GET_BAR_ITEMS, MENU_KEEP_RUNNING_SETUP_WANTED, MENU_POPUP_BAR_ITEM } from '../../shared/ipc-channels'
+import { getMenuBarLabels, popupMenuBarItem, takeKeepRunningSetup } from '../menu'
 import { windowForPopup, windowFromEvent } from '../windowRegistry'
 
 import type { NativeContextMenuItem } from '../../shared/electron-api'
@@ -93,6 +93,11 @@ export function registerHandlers(): void {
   // top-level labels; clicking one pops the live application menu's matching
   // native submenu — so menu.ts stays the single source of truth.
   ipcMain.handle(MENU_GET_BAR_ITEMS, () => getMenuBarLabels())
+
+  ipcMain.handle(MENU_KEEP_RUNNING_SETUP_WANTED, (event) => {
+    const win = windowFromEvent(event)
+    return !!win && takeKeepRunningSetup(win.id)
+  })
 
   ipcMain.handle(
     MENU_POPUP_BAR_ITEM,
