@@ -1,3 +1,4 @@
+import { storeReference, resolveReference } from '../shared/workspaceReference'
 import { englishT } from '../shared/i18n'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -103,9 +104,12 @@ function localStore(root: string): JsonStateFile<WorkspaceConfigFile> {
 }
 /** Synchronous consumer view; remote roots are loaded on open/connect. */
 export function getWorkspaceConfig(root: string): ResolvedWorkspaceConfig {
-  return resolveWorkspaceConfig(
+  const config = resolveWorkspaceConfig(
     root && isLocalLocator(root) ? localStore(root).get() : (cached.get(root) ?? { version: 1 })
   )
+  const image = config.appearance.backgroundImage
+  if (image && root && !image.startsWith('builtin:')) config.appearance.backgroundImage = resolveReference(root, image) ?? ''
+  return config
 }
 export async function loadWorkspaceConfig(root: string): Promise<ResolvedWorkspaceConfig> {
   if (isLocalLocator(root)) {
@@ -130,7 +134,7 @@ export async function loadWorkspaceConfig(root: string): Promise<ResolvedWorkspa
     }
   }
   cached.set(root, value)
-  const config = resolveWorkspaceConfig(value)
+  const config = getWorkspaceConfig(root)
   forwardExclusions(root, config)
   return config
 }
@@ -138,6 +142,8 @@ export async function saveWorkspaceConfig(root: string, value: WorkspaceConfigFi
   const config = normalizeWorkspaceConfig(value)
   if (JSON.stringify(getWorkspaceConfig(root)) === JSON.stringify(resolveWorkspaceConfig(config)))
     return
+  const image = config.appearance?.backgroundImage
+  if (config.appearance && image && !image.startsWith('builtin:')) config.appearance.backgroundImage = storeReference(root, image)
   if (isLocalLocator(root)) localStore(root).setSync(config)
   else {
     const { runtime, path: hostRoot } = workspaceFileRuntime(root)

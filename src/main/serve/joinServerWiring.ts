@@ -18,7 +18,7 @@ import { removeSearchKey, storeSearchKey, subscribeSearchKeyChanges } from '../s
 import log from '../logger'
 import { LOCAL_RUNTIME_ID } from '../../shared/runtimeLocator'
 import { runtimes } from '../runtime/runtimeManager'
-import { ensureWorkspaceForFolder, getWorkspaceInfo, refuseFolderHeldElsewhere } from '../workspaceManager'
+import { resumeWorkspaceAfterTrust, ensureWorkspaceForFolder, getWorkspaceInfo, refuseFolderHeldElsewhere } from '../workspaceManager'
 import { broadcastToAll, getActiveMainWindow } from '../windowRegistry'
 import { installedExtensions } from '../extensions/installedExtensions'
 import { extensionManager } from '../extensions/ExtensionManager'
@@ -132,7 +132,11 @@ const served: ServedDeps = {
   // so its own window opening the folder later asks nothing.
   trust: {
     isTrusted: rootPath => isProjectTrusted(rootPath),
-    trust: rootPath => { setProjectTrusted(rootPath, true); broadcastToAll(PROJECT_TRUST_CHANGED) },
+    trust: async rootPath => {
+      setProjectTrusted(rootPath, true)
+      await resumeWorkspaceAfterTrust(rootPath)
+      broadcastToAll(PROJECT_TRUST_CHANGED)
+    },
   },
   // The saved layouts: this app's one list, for every screen (REQ-022 AC1, Parked 27 A).
   savedLayouts: savedLayoutsHere,

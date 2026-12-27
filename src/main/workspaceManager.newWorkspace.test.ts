@@ -210,3 +210,16 @@ describe('T-U-23.4.13 a workspace is made with its .cooperate folder at once (RE
     expect(opened).toStrictEqual([folder])
   })
 })
+
+// Requirement: REQ-010: A live owner shall prevent startup writes from another instance.
+it('T-I-958 does not seed skills into a locked folder', async () => {
+  const { acquireProjectLock } = await import('./projectLock')
+  const { seedCateCliSkill } = await import('../skills/main/seedWorkspaceCliSkill')
+  const folder = path.join(base, 'owned')
+  await mkdir(path.join(folder, PROJECT_DIR), { recursive: true })
+  await writeFile(savedIn(folder), '{"version":1,"name":"Saved","color":"blue"}')
+  vi.mocked(acquireProjectLock).mockReturnValueOnce(false)
+  vi.mocked(seedCateCliSkill).mockClear()
+  await invoke(WORKSPACE_CREATE, { rootPath: folder })
+  expect(seedCateCliSkill).not.toHaveBeenCalled()
+})

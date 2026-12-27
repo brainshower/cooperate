@@ -1,3 +1,5 @@
+// Remote workspace storage and format compatibility
+// Test Plan: workspace-portability §2
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { promises as fs } from 'fs'
 import path from 'path'
@@ -138,4 +140,23 @@ describe('project state — remote (cooperate-runtime://) routing', () => {
   it('returns null when the remote repo has no .cooperate/ yet', async () => {
     await expect(load(LOCATOR)).resolves.toBeNull()
   })
+})
+
+// Requirement: REQ-009: When the server format is newer, restore shall refuse the layout before writing.
+it('T-I-950 checks compatibility on the remote runtime before restore', async () => {
+  const dir = path.join(hostRoot, 'remote/proj', TEST_PROJECT_DIR)
+  await fs.mkdir(dir, { recursive: true })
+  await fs.writeFile(path.join(dir, 'format.json'), '{"formatVersion":99}')
+  await fs.writeFile(path.join(dir, 'workspace.json'), JSON.stringify(makeWorkspace([])))
+  await expect(load(LOCATOR)).rejects.toThrow(/99/)
+  expect(fileWrites).toStrictEqual([])
+})
+
+// Requirement: REQ-009: When a remote folder changes to a newer format, the app shall refuse autosave.
+it('T-I-959 refuses a queued save after the host changes format', async () => {
+  const dir = path.join(hostRoot, 'remote/proj', TEST_PROJECT_DIR)
+  await fs.mkdir(dir, { recursive: true })
+  await fs.writeFile(path.join(dir, 'format.json'), '{"formatVersion":99}')
+  await expect(save(LOCATOR, makeWorkspace([makeNode('a')]), makeSession())).rejects.toThrow(/99/)
+  expect(fileWrites).toStrictEqual([])
 })
