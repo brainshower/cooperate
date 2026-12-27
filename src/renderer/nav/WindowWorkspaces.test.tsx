@@ -172,3 +172,40 @@ test('T-I-3.1.94 the Navigator dismisses outside clicks and routes a workspace p
 
   expect(select).toHaveBeenCalledExactlyOnceWith(studio.id)
 })
+
+// Covers: T-I-3.1.91, T-I-3.1.93
+// Requirement: REQ-013: When the user clicks a header button whose menu is open, the sidebar shall close that menu and open it again on the next click.
+test.each([
+  { button: product.name, menu: 'Workspaces' },
+  { button: 'Workspace actions', menu: product.name },
+])('clicking "$button" again closes its menu', async ({ button, menu }) => {
+  useAppStore.setState({ workspaces: [product, studio], selectedWorkspaceId: product.id })
+  const user = userEvent.setup()
+  render(<Header />)
+  const trigger = screen.getByRole('button', { name: button })
+
+  await user.click(trigger)
+  expect(screen.getByRole('menu', { name: menu })).toBeVisible()
+  await user.click(trigger)
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  await user.click(trigger)
+  expect(screen.getByRole('menu', { name: menu })).toBeVisible()
+})
+
+// Covers: T-I-3.1.91
+// Requirement: REQ-013: After a menu is dismissed with a click elsewhere, the next click on its button shall open it.
+test('a menu dismissed elsewhere opens again on the next click or key press', async () => {
+  useAppStore.setState({ workspaces: [product, studio], selectedWorkspaceId: product.id })
+  const user = userEvent.setup()
+  render(<Header />)
+  const name = screen.getByRole('button', { name: product.name })
+
+  await user.click(name)
+  await user.click(document.body)
+  await user.click(name)
+  expect(screen.getByRole('menu', { name: 'Workspaces' })).toBeVisible()
+  await user.click(document.body)
+  name.focus()
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('menu', { name: 'Workspaces' })).toBeVisible()
+})

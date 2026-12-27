@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { CaretDown, Check, Pause, Plus } from '@phosphor-icons/react'
 import type { WorkspaceState } from '../../shared/types'
 import { openChooserStep } from '../chooser/chooserStore'
@@ -110,6 +110,15 @@ export function WindowWorkspaces({ workspace, navigator, hidden = false, corner 
   const open = t('workspace:sidebar.nav.switcher.openWorkspace')
   const menuWorkspace = useAppStore(state => state.workspaces.find(item => item.id === menu?.id))
   useEffect(() => { setMenu(null); setRenaming(null) }, [workspace?.id, hidden])
+  // Pressing outside a menu closes it before the click arrives, so a button's own click
+  // would open its menu again. The window sees the press first and notes what was open.
+  const openAtPress = useRef<MenuTarget['kind'] | null>(null)
+  useEffect(() => {
+    const press = () => { openAtPress.current = menu?.kind ?? null }
+    win.addEventListener('pointerdown', press, true)
+    return () => win.removeEventListener('pointerdown', press, true)
+  }, [menu, win])
+  const clickCloses = (event: MouseEvent, kind: MenuTarget['kind']) => event.detail > 0 && openAtPress.current === kind
 
   const openMenu = (event: React.SyntheticEvent<HTMLButtonElement>, target: WorkspaceState) => {
     if (!ownsMainWorkspace(target.id)) return
@@ -144,6 +153,7 @@ export function WindowWorkspaces({ workspace, navigator, hidden = false, corner 
               onContextMenu={event => openMenu(event, workspace)}
               onKeyDown={event => menuKeys(event, workspace)}
               onClick={event => {
+                if (clickCloses(event, 'list')) return
                 const trigger = event.currentTarget
                 setMenu({ kind: 'list', id: workspace.id, trigger, anchor: trigger.getBoundingClientRect() })
               }}>
@@ -153,7 +163,7 @@ export function WindowWorkspaces({ workspace, navigator, hidden = false, corner 
             </button>
             <button type="button" data-testid="workspace-actions-toggle" aria-haspopup="menu"
               aria-label={t('workspace:sidebar.nav.switcher.actions')} aria-expanded={menu?.kind === 'actions'}
-              className={`${button} mr-auto`} onClick={event => openMenu(event, workspace)}>
+              className={`${button} mr-auto`} onClick={event => { if (!clickCloses(event, 'actions')) openMenu(event, workspace) }}>
               <CaretDown size={12} />
             </button>
           </>
