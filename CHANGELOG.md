@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.1.0-dev.60] - 2026-12-27
+
+Private Mac build: extensions can be moved between computers in one file, and the workspace name in the sidebar opens the list of open workspaces again.
+
+### Added
+
+- Export an installed extension to a `.cooperate-extension` file and import it on another computer, from Global Settings. Import shows the extension's name, version and requested access before anything is installed.
+
+### Changed
+
+- The workspace name in the sidebar opens a list of the open workspaces. The caret beside it opens the actions for the current one.
+- "Quit and Keep Server Running" stays in the app menu when incoming connections are off, and explains how to turn them on.
+- Electron 41.10.7 and other library updates.
+
+### Fixed
+
+- Global Settings opens from the menu while the workspace picker is showing.
+
 ## [0.1.0-dev.59] - 2026-12-27
 
 Private Mac build: chats stay with their windows when a workspace is closed and reopened, and links to moved workspace files are repaired.
