@@ -8,7 +8,13 @@ export const limits = { compressed: 64 << 20, expanded: 128 << 20, count: 10_000
 export type ArchiveFile = [string, Uint8Array]
 export type ArchiveJob = { action: 'pack'; files: ArchiveFile[] } | { action: 'unpack'; bytes: Uint8Array }
 export type ArchiveError = 'invalid' | 'portable' | 'limit' | 'unsupported'
-function fail(reason: ArchiveError): never { throw new Error(reason) }
+export class ArchiveFailure extends Error {
+  constructor(reason: ArchiveError, readonly file = '') { super(reason) }
+}
+function fail(reason: ArchiveError, file?: string): never { throw new ArchiveFailure(reason, file) }
+
+// Development files that hold no secrets. Any other dotfile, such as .env, stops the transfer.
+const DOTFILES = /^\.(keep|gitkeep|gitignore|gitattributes|npmignore|editorconfig|nvmrc|node-version|(prettier|eslint)(ignore|rc(\.(json|ya?ml|js|cjs|mjs))?))$/
 
 function checkFiles(files: ArchiveFile[], max: typeof limits) {
   if (!files.length) fail('invalid')
@@ -22,9 +28,8 @@ function checkFiles(files: ArchiveFile[], max: typeof limits) {
     for (const [i, part] of parts.entries()) {
       if (!part || part === '.' || part === '..' || Buffer.byteLength(part) > 255) fail('invalid')
       const directory = i < parts.length - 1
-      // Extensions use .keep files to preserve otherwise empty sample directories.
-      const placeholder = !directory && part === '.keep'
-      if (!placeholder && part.startsWith('.') && (parts[0] !== 'node_modules' || /^\.(env|npmrc|git|ssh)\b/i.test(part))) fail('portable')
+      const allowed = !directory && DOTFILES.test(part)
+      if (!allowed && part.startsWith('.') && (parts[0] !== 'node_modules' || /^\.(env|npmrc|git|ssh)\b/i.test(part))) fail('portable', name)
       if (i && parts[0] !== 'node_modules' && part === 'node_modules') fail('invalid')
       prefix += '/' + part
       const key = prefix.normalize('NFC').toLowerCase()
@@ -34,7 +39,7 @@ function checkFiles(files: ArchiveFile[], max: typeof limits) {
     }
     const magic = Buffer.from(bytes.buffer, bytes.byteOffset, Math.min(bytes.length, 4)).toString('hex')
     if (/\.(node|dll|dylib|exe|so(?:\.\d+)*)$/i.test(name) ||
-      ['7f454c46', 'cffaedfe', 'cefaedfe', 'feedfacf', 'feedface', 'cafebabe'].includes(magic)) fail('portable')
+      ['7f454c46', 'cffaedfe', 'cefaedfe', 'feedfacf', 'feedface', 'cafebabe'].includes(magic)) fail('portable', name)
   }
 }
 

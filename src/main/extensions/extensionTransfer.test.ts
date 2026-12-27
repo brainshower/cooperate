@@ -252,3 +252,105 @@ test('T-I-18.90.14 an empty records directory survives export and installation o
   const installed = target.registry.codeFolder(target.registry.installed(id)!)
   expect(fs.readFileSync(path.join(installed, marker), 'utf8')).toBe('')
 })
+
+async function installed(folder: string) {
+  const sender = instance('A')
+  const added = await sender.registry.add(folder, { workspaceId: 'ws', local: true, actorId: null, chat: false })
+  if (typeof added.requestId !== 'string') throw new Error(JSON.stringify(added))
+  await sender.registry.answerApproval(added.requestId, 'install')
+  return sender
+}
+const SERVER_FILES = { 'server.js': 'require("x")', 'node_modules/x/cli.js': 'cli', 'node_modules/x/package.json': '{"version":"1.0.0"}' }
+function linkCommand(folder: string, modules = 'node_modules') {
+  fs.mkdirSync(path.join(folder, modules, '.bin'), { recursive: true })
+  fs.symlinkSync('../x/cli.js', path.join(folder, modules, '.bin/x'))
+}
+
+// Covers: T-I-18.90.01
+// Requirement: REQ-008: Export shall keep the development dotfiles that are part of the installed code.
+test('development dotfiles survive export, so the copy is the same code', async () => {
+  const sender = await installed(writeExtensionFolder(path.join(root, 'sender'), NOTES_MANIFEST, { '.gitignore': 'dist', 'assets/.gitattributes': '* text' }))
+  await sender.transfer.exportTo(id, file)
+  await accept()
+  expect(target.registry.installed(id)?.fingerprint).toBe(sender.registry.installed(id)?.fingerprint)
+})
+// Covers: T-I-18.90.01
+// Requirement: REQ-008: When a file cannot be transferred, export shall name it and write no archive.
+test.each(['.env', 'assets/.secret', 'lib/addon.node'])('names %s when it stops an export', async name => {
+  const sender = await installed(writeExtensionFolder(path.join(root, 'sender'), NOTES_MANIFEST, { [name]: 'x' }))
+  await expect(sender.transfer.exportTo(id, file)).rejects.toThrow(`“${name}”`)
+  expect(fs.existsSync(file)).toBe(false)
+})
+// Covers: T-I-18.90.05
+// Requirement: REQ-011: Export shall leave out the command links npm generates and keep the packages they lead to.
+test('server dependencies with generated command links export without the links', async () => {
+  const folder = writeExtensionFolder(path.join(root, 'sender'), SERVER_MANIFEST, { ...SERVER_FILES, 'node_modules/y/node_modules/x/cli.js': 'nested' })
+  linkCommand(folder)
+  linkCommand(folder, 'node_modules/y/node_modules')
+  const sender = await installed(folder)
+  await sender.transfer.exportTo(SERVER_MANIFEST.id, file)
+  await accept()
+  const modules = path.join(target.registry.codeFolder(target.registry.installed(SERVER_MANIFEST.id)!), 'node_modules')
+  expect(fs.readFileSync(path.join(modules, 'x/cli.js'), 'utf8')).toBe('cli')
+  expect(fs.existsSync(path.join(modules, '.bin'))).toBe(false)
+})
+// Covers: T-I-18.90.05
+// Requirement: REQ-011: When the server may start through a generated command link, export shall refuse and name the link.
+test.each(['npx x', 'npm start', 'node node_modules/.bin/x'])('refuses to drop the links a server started with "%s" may need', async command => {
+  const folder = writeExtensionFolder(path.join(root, 'sender'), { ...SERVER_MANIFEST, server: { command } }, SERVER_FILES)
+  linkCommand(folder)
+  const sender = await installed(folder)
+  await expect(sender.transfer.exportTo(SERVER_MANIFEST.id, file)).rejects.toThrow('“node_modules/.bin/x”')
+})
+// Covers: T-I-18.90.05
+// Requirement: REQ-011: When a package is a link, export shall refuse and name it.
+test('names a linked package that stops an export', async () => {
+  const folder = writeExtensionFolder(path.join(root, 'sender'), SERVER_MANIFEST, SERVER_FILES)
+  fs.symlinkSync('x', path.join(folder, 'node_modules/alias'))
+  const sender = await installed(folder)
+  await expect(sender.transfer.exportTo(SERVER_MANIFEST.id, file)).rejects.toThrow('“node_modules/alias”')
+})
+
+const imports = () => fs.readdirSync(path.join(root, 'B/imports'))
+// Covers: T-I-18.90.09
+// Requirement: REQ-018: A replacement shall remove the previous import's unchanged source folder.
+test('successive imports keep one source folder', async () => {
+  for (const name of ['One', 'Two', 'Three']) {
+    fixture({ ...NOTES_MANIFEST, name })
+    await accept()
+  }
+  expect(imports()).toStrictEqual([path.basename(target.registry.installed(id)!.source)])
+})
+// Covers: T-I-18.90.09
+// Requirement: REQ-018: Importing again after a Remove shall leave one source folder.
+test('an import after Remove replaces the source folder that was kept', async () => {
+  fixture()
+  await accept()
+  await target.registry.remove(id)
+  await accept()
+  expect(imports()).toStrictEqual([path.basename(target.registry.installed(id)!.source)])
+})
+// Covers: T-I-18.90.09
+// Requirement: REQ-018: A replacement shall keep a source folder that holds changes not yet installed.
+test.each(['manifest.json', 'index.html', '.git/HEAD', 'node_modules/x/index.js'])('keeps an earlier import whose %s was changed since', async name => {
+  fixture()
+  await accept()
+  const { source, installedAt } = target.registry.installed(id)!
+  // Some file systems stamp changes a few milliseconds behind the clock.
+  await vi.waitFor(() => { expect(Date.now()).toBeGreaterThan(Date.parse(installedAt) + 20) })
+  fs.mkdirSync(path.dirname(path.join(source, name)), { recursive: true })
+  fs.writeFileSync(path.join(source, name), 'unfinished work')
+  fixture({ ...NOTES_MANIFEST, name: 'Two' })
+  await accept()
+  expect(fs.readFileSync(path.join(source, name), 'utf8')).toBe('unfinished work')
+})
+// Covers: T-I-18.90.09
+// Requirement: REQ-018: A replacement shall never remove a source folder outside the app's own imports.
+test('keeps the folder an extension was built in', async () => {
+  const folder = writeExtensionFolder(path.join(root, 'built'), NOTES_MANIFEST)
+  const added = await target.registry.add(folder, { workspaceId: 'ws', local: true, actorId: null, chat: false })
+  await target.registry.answerApproval(String('requestId' in added ? added.requestId : ''), 'install')
+  fixture({ ...NOTES_MANIFEST, name: 'Two' })
+  await accept()
+  expect(fs.existsSync(path.join(folder, 'manifest.json'))).toBe(true)
+})

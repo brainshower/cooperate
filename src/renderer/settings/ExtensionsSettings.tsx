@@ -116,7 +116,7 @@ function ExtensionsHere({ actions }: { actions?: HTMLElement | null }) {
       className={notice.error ? 'text-status-failed' : 'text-secondary'}>{notice.text}</p>}
     {extensions.map(extension => <ExtensionEntry key={extension.id} extension={extension} busy={busy}
       onExport={button => void run({ action: 'export', id: extension.id }, button)} onRemove={() => setRemoving(extension)} />)}
-    {review && <ConfirmDialog primary
+    {review && <ConfirmDialog variant="primary"
       title={review.installedVersion ? t('settings:extensions.transfer.replaceTitle') : t('settings:extensions.transfer.title')}
       confirmLabel={review.installedVersion ? t('settings:extensions.transfer.replace') : t('settings:extensions.transfer.confirm')}
       onCancel={() => void run({ action: 'finish', token: review.token, approve: false })}

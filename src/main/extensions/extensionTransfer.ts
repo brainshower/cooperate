@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { Worker } from 'node:worker_threads'
-import { addedAccess } from '../../shared/extensionDeclaration'
+import { addedAccess, MANIFEST_FILE } from '../../shared/extensionDeclaration'
 import type { ExtensionImportReview, InstalledExtension } from '../../shared/extensionData'
 import { t } from '../../shared/i18n'
 import type { AgentExtensions } from './agentExtensions'
-import { archiveSuffix, decode, limits, pack, type ArchiveFile, type ArchiveJob } from './extensionArchive'
+import { ArchiveFailure, archiveSuffix, decode, limits, pack, type ArchiveFile, type ArchiveJob } from './extensionArchive'
 import { fingerprintFolder } from './extensionVersion'
 
 export function exportFilename(name: string, id: string) {
@@ -14,11 +14,11 @@ export function exportFilename(name: string, id: string) {
   return ([...base].slice(0, 55).join('') || id) + '.' + archiveSuffix
 }
 
-function archiveError(code: string) {
+function archiveError(code: string, file = '') {
   switch (code) {
     case 'limit': return new Error(t('extensions:transfer.limit'))
     case 'unsupported': return new Error(t('extensions:transfer.unsupported'))
-    case 'portable': return new Error(t('extensions:transfer.portable'))
+    case 'portable': return new Error(t('extensions:transfer.portable', { file }))
     default: return new Error(t('extensions:transfer.invalid'))
   }
 }
@@ -26,11 +26,11 @@ function archiveError(code: string) {
 async function archive(job: ArchiveJob, script?: string): Promise<Uint8Array | ArchiveFile[]> {
   if (!script) {
     try { return job.action === 'pack' ? pack(job.files) : decode(job.bytes) }
-    catch (error) { throw archiveError((error as Error).message) }
+    catch (error) { throw archiveError((error as Error).message, error instanceof ArchiveFailure ? error.file : '') }
   }
   return new Promise((resolve, reject) => {
     const thread = new Worker(script, { workerData: job, resourceLimits: { maxOldGenerationSizeMb: 768 } })
-    thread.once('message', result => result.error ? reject(archiveError(result.error)) : resolve(result))
+    thread.once('message', result => result.error ? reject(archiveError(result.error, result.file)) : resolve(result))
     thread.once('error', () => reject(archiveError('invalid')))
     thread.once('exit', () => reject(archiveError('invalid')))
   })
@@ -48,18 +48,22 @@ async function readBounded(file: string, max: number) {
   } finally { await handle.close() }
 }
 
-async function collect(folder: string, server: boolean) {
+async function collect(folder: string, server?: { command: string }) {
+  // npm links each package's commands in .bin. A server started with plain `node <file>` doesn't
+  // need them; one started through npx, a package script or .bin might, so its links stop the export.
+  const skipCommandLinks = !!server && /^\s*node\s/.test(server.command) && !server.command.includes('.bin')
   const files: ArchiveFile[] = []
   let remaining = limits.expanded
   async function visit(relative: string) {
     for (const entry of await fs.readdir(path.join(folder, relative), { withFileTypes: true })) {
       const name = relative ? relative + '/' + entry.name : entry.name
       if (name === 'node_modules' && !server) continue
+      if (skipCommandLinks && entry.name === '.bin' && path.basename(relative) === 'node_modules') continue
       if (entry.isDirectory()) {
         if (Buffer.byteLength(name) > limits.path || name.split('/').length >= 64) throw archiveError('limit')
         await visit(name)
       } else {
-        if (!entry.isFile()) throw archiveError('portable')
+        if (!entry.isFile()) throw archiveError('portable', name)
         if (files.length >= limits.count) throw archiveError('limit')
         const bytes = await readBounded(path.join(folder, name), remaining)
         remaining -= bytes.length
@@ -97,6 +101,7 @@ interface Pending {
 export function createExtensionTransfer(registry: AgentExtensions, dir: string, workerScript?: string) {
   const pending = new Map<number, Pending>()
   const staging = path.join(dir, 'transfer-staging')
+  const imports = path.join(dir, 'imports')
   let cleanup: Promise<void> | undefined
 
   function forget(owner: number) {
@@ -137,16 +142,30 @@ export function createExtensionTransfer(registry: AgentExtensions, dir: string, 
     } finally { await fs.rm(folder, { recursive: true, force: true }) }
   }
 
+  /** True when an entry's source folder is one of our imports and nobody worked in it since:
+   *  an agent may have edited it without installing the result yet. */
+  async function isUntouchedImport(entry: InstalledExtension) {
+    if (path.dirname(entry.source) !== imports || await fingerprintFolder(entry.source) !== entry.fingerprint) return false
+    const installedAt = Date.parse(entry.replacedAt ?? entry.installedAt)
+    // The fingerprint leaves out dot-folders and node_modules. Installing writes the manifest's version.
+    for (const name of await fs.readdir(entry.source, { recursive: true })) {
+      if (name !== MANIFEST_FILE && Math.floor((await fs.lstat(path.join(entry.source, name))).ctimeMs) > installedAt) return false
+    }
+    return true
+  }
+
   async function finish(owner: number, token: string, approve: boolean) {
     const item = pending.get(owner)
     if (!item || item.review.token !== token) throw new Error(t('extensions:transfer.stale'))
     forget(owner)
     if (!approve) return { kind: 'cancelled' } as const
     // Recreate only the bytes held in main. Neither the picked file nor a mutable preview folder is trusted.
-    const source = await materialize(path.join(dir, 'imports'), item.files)
+    const source = await materialize(imports, item.files)
     const { id, version } = item.review
     try {
       await registry.importReviewed(source, id, item.previous, version)
+      // The import is in place: failing to clear the one before it only leaves a folder behind.
+      try { if (item.previous && await isUntouchedImport(item.previous)) await fs.rm(item.previous.source, { recursive: true, force: true }) } catch { /* kept */ }
       return { kind: 'installed', id } as const
     } finally {
       if (registry.entry(id)?.source !== source) await fs.rm(source, { recursive: true, force: true })
@@ -161,7 +180,7 @@ export function createExtensionTransfer(registry: AgentExtensions, dir: string, 
     const parent = await fs.realpath(path.dirname(destination))
     const managed = await fs.realpath(dir)
     if (parent === managed || parent.startsWith(managed + path.sep)) throw new Error(t('extensions:transfer.save'))
-    const files = await collect(folder, !!entry.declaration.server)
+    const files = await collect(folder, entry.declaration.server)
     const bytes = await archive({ action: 'pack', files }, workerScript) as Uint8Array
     const temporary = path.join(parent, '.' + randomUUID())
     try {
