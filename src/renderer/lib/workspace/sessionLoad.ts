@@ -85,11 +85,25 @@ async function loadFromProjectFiles(owned?: WorkspaceInfo[], roots?: string[]): 
       if (!projectState?.workspace) continue
 
       const snapshot = projectFilesToSnapshot(projectState.workspace, projectState.session, rootPath)
-      const workspaceId = owned?.find(ws => ws.rootPath === rootPath)?.id ?? snapshot.workspaceId
+      const registered = owned?.find(ws => ws.rootPath === rootPath)?.id
+      // A filesystem copy also copied the original tab's session ID. Scope live
+      // bindings independently before sidebar deduplication or chooser restore.
+      const id = registered ?? snapshot.workspaceId
+      const duplicate = id && snapshots.some(other => other.workspaceId === id && other.rootPath !== rootPath)
+      const workspaceId = duplicate ? crypto.randomUUID() : id
+      const windows = dockWindowsFromSession(projectState.session)
+      if (workspaceId) {
+        for (const dock of windows) dock.workspaceId = workspaceId
+        for (const panels of [snapshot.panels, ...windows.map(dock => dock.panels)]) {
+          for (const panel of Object.values(panels ?? {})) {
+            if (panel.search) panel.search = { ...panel.search, workspaceId }
+          }
+        }
+      }
       snapshots.push({ ...snapshot, workspaceId })
 
       // Detached dock windows for this project.
-      dockWindowsByRoot.set(rootPath, dockWindowsFromSession(projectState.session))
+      dockWindowsByRoot.set(rootPath, windows)
     } catch (err) {
       log.warn('[session] Failed to load project state for %s: %s', rootPath, err)
     }

@@ -1,12 +1,14 @@
+// Skill installation — materialized bundles and manifest paths
+// NO-TRACE: workspace skill installation and portable manifest behavior
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SkillEntry } from '../../shared/skills'
 
-const resolve = vi.hoisted(() => vi.fn())
-vi.mock('electron', () => ({ app: { getPath: () => '/tmp' } }))
-vi.mock('../../main/logger', () => ({
-  default: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
-}))
-vi.mock('../../main/runtime/runtimeManager', () => ({ runtimes: { resolve } }))
+const resolve = vi.hoisted(() => vi.fn<() => ReturnType<typeof makeRuntime>>())
+vi.mock(import('electron'), () => ({ app: { getPath: () => '/tmp' } }) as never)
+vi.mock(import('../../main/logger'), () => ({
+  default: { warn: vi.fn<() => void>(), info: vi.fn<() => void>(), error: vi.fn<() => void>() },
+}) as never)
+vi.mock(import('../../main/runtime/runtimeManager'), () => ({ runtimes: { resolve } }) as never)
 
 import { writeSkillToWorkspace } from './skillsInstaller'
 import { BRAND } from '../../shared/brand'
@@ -94,7 +96,7 @@ describe('skillsInstaller workspace manifest', () => {
     ).toContain('body')
     expect(manifest().skills).toHaveLength(1)
     expect(norm(manifest().skills[0].path)).toBe(
-      `${WS}/${TEST_PROJECT_DIR}/${TEST_AGENT_DIR}/skills/demo-skill/SKILL.md`,
+      `${TEST_PROJECT_DIR}/${TEST_AGENT_DIR}/skills/demo-skill/SKILL.md`,
     )
   })
 
@@ -149,7 +151,7 @@ describe('skillsInstaller workspace manifest', () => {
       expect.objectContaining({
         skillId: entry().id,
         targetId: 'codex',
-        path: `${WS}/.codex/skills/demo-skill/SKILL.md`,
+        path: '.codex/skills/demo-skill/SKILL.md',
       }),
     ])
     expect(manifest().seeded).toStrictEqual([`cate/cooperate-cli:${TEST_AGENT_DIR}`])

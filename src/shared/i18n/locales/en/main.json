@@ -1,4 +1,20 @@
 {
+  "workspaceFormat": {
+    "invalidTranscript": "Check the saved transcript path for chat {{id}} before reopening.",
+    "check": "Check workspace files",
+    "references": "Missing, inaccessible or incompatible paths include {{paths}}. Restore missing files or update their links.",
+    "unresolved": "Workspace upgraded to format {{version}}. Workspace references to check: {{unresolved}}",
+    "upgraded": "Workspace upgraded to format {{version}}",
+    "backup": "Backup in {{recovery}}",
+    "conflict": "A workspace file changed during the upgrade. Check the recovery copies in {{recovery}} before retrying.",
+    "unsupported": "This workspace uses unsupported format {{version}}. Update {{appName}} before opening it.",
+    "invalid": "The workspace upgrade could not be verified. Check the folder and retry.",
+    "git": "Include persistent workspace content in Git?",
+    "detail": "The new rules allow Git to track chats, skills, boards, recordings and other workspace content in {{root}}. Review files before committing. Parent rules still apply. Nothing will be staged.",
+    "adopt": "Adopt new defaults",
+    "keep": "Keep existing rules",
+    "review": "Review changes"
+  },
   "runtimeFile": {
     "binaryFile": "Unsupported binary file",
     "editorSizeLimit": "File exceeds editor size limit",

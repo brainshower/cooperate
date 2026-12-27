@@ -482,6 +482,41 @@ describe.skipIf(!ENABLED)('the join channel over the real sshd (Always-On Server
     await vi.waitFor(() => expect(server!.screens()).toHaveLength(0), { timeout: 10_000 })
   }, 60_000)
 
+  // Requirement: REQ-008: The owner shall migrate once and share portable data with joining clients.
+  it('T-I-955 reads a migrated workspace over a system SSH bridge', async () => {
+    const { prepareWorkspaceFormat } = await import('../workspaceFormat')
+    const { PROJECT_DIR, PROJECT_AGENT_DIR } = await import('../../shared/brandFolders')
+    const destination = join(folder, 'moved workspace')
+    const root = join(destination, PROJECT_DIR)
+    const session = PROJECT_AGENT_DIR + '/sessions/--old--/first.jsonl'
+    await mkdir(join(destination, PROJECT_AGENT_DIR, 'sessions', '--old--'), { recursive: true })
+    await writeFile(join(destination, session), '{"type":"session","id":"first"}\n')
+    await writeFile(join(root, 'workspace.json'), JSON.stringify({ version: 1, name: 'Moved', color: '' }))
+    await writeFile(join(root, 'chats.json'), JSON.stringify({ chats: [{ id: 'chat', sessionFile: '/old/' + session }] }))
+    const owner = manager!.resolve('local')
+    await prepareWorkspaceFormat(owner.file, destination, 'test')
+    const ssh = sshChannel(shellQuote(join(serveRoot, 'bridge')))
+    try {
+      const joined = await joinOverChannel(ssh.channel, { folder, screen: { name: 'reader', kind: 'computer' }, runtimeId: 'srv_ssh' }, { timeoutMs: 20_000 })
+      const rpc = new RuntimeRpcClient(line => joined.channel.write(line))
+      joined.channel.onData(chunk => rpc.handleChunk(chunk))
+      joined.channel.onClose(() => rpc.dispose())
+      await rpc.ready
+      const remote = new RemoteRuntime('srv_ssh', rpc)
+      const marker = JSON.parse(await remote.file.readFile(join(root, 'format.json')))
+      const chats = JSON.parse(await remote.file.readFile(join(root, 'chats.json')))
+      expect(marker.migrations).toMatchObject([{ from: 1, to: 2 }])
+      expect(chats.chats[0].sessionFile).toBe(session)
+      expect(JSON.parse(await remote.file.readFile(join(destination, chats.chats[0].sessionFile))).id).toBe('first')
+      expect(launches).toBe(1)
+      rpc.dispose()
+    } finally {
+      ssh.channel.kill()
+      await ssh.exit
+      await rm(destination, { recursive: true, force: true })
+    }
+  }, 60_000)
+
   it('T-I-24.1.07 real SSH carries a Bash failure and its verified CLI tool-call link', async () => {
     const remote = join(fixture!.remoteHome, 'capture-fixture')
     const journal = join(fixture!.root, 'capture-journal')

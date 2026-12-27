@@ -15,6 +15,7 @@ import { t } from '../shared/i18n'
 import { deleteTimeline, loadTimeline, subscribeTimelines } from './chatTimeline'
 import { PROJECT_CHAT_ARCHIVE, PROJECT_CHAT_READS, PROJECT_TIMELINE_CHANGED, PROJECT_TIMELINE_LOAD, PROJECT_CHATS_LOAD, PROJECT_CHATS_SAVE, PROJECT_CHATS_WATCHED_GET, PROJECT_CHATS_WATCHED_SET } from '../shared/ipc-channels'
 import type { CateAgentModelRef, Chat, ConnectionMethod, ProjectChatsFile, VoiceChatRecord, WorkerIdentity } from '../shared/types'
+import { resolveReference, storeReference } from '../shared/workspaceReference'
 import { carryUnknownFields, listById, parseExisting, sameField, struct, type StructShape } from './carryUnknownFields'
 import { isPlainObject } from './jsonUtils'
 import { cutChatMetadata } from '../shared/chatHistory'
@@ -209,6 +210,38 @@ function normalizeWatched(parsed: unknown, chats: Chat[]): string | undefined {
 }
 
 /** Coerce a parsed chats file into a clean Chat[] (shared local/remote). */
+function restoredChats(root: string, parsed: unknown): Chat[] {
+  const chats = normalizeChatsFile(parsed)
+  const available = chats.filter(chat => !chat.sessionFile || resolveReference(root, chat.sessionFile))
+  if (chats.length && !available.length) throw new Error(t('main:workspaceFormat.invalidTranscript', { id: chats[0].id }))
+  return available.map(chat => chatReferences(chat, root, 'load'))
+}
+
+function chatReferences(chat: Chat, root: string, mode: 'save' | 'load'): Chat {
+  const convert = mode === 'save' ? storeReference : resolveReference
+  const result = { ...chat }
+  if (chat.sessionFile) {
+    result.sessionFile = convert(root, chat.sessionFile)
+    if (!result.sessionFile) throw new Error(t('main:workspaceFormat.invalidTranscript', { id: chat.id }))
+  }
+  const made = chat.quickOutcome?.made
+  if (made?.kind === 'file' && chat.quickOutcome && (mode === 'save' || made.id.startsWith('./'))) {
+    let id = convert(root, mode === 'load' ? made.id.slice(2) : made.id)
+    if (mode === 'save' && id !== made.id) id = './' + id
+    if (id) result.quickOutcome = { ...chat.quickOutcome, made: { ...made, id } }
+  }
+  if (chat.quickSubject?.kind === 'file') {
+    // A joined screen can supply a plain relative subject ID. Keep its
+    // identity distinct from a path that must expand back to a locator.
+    const original = chat.quickSubject.id
+    if (mode === 'load' && !original.startsWith('./')) return result
+    let id = convert(root, mode === 'load' ? original.slice(2) : original)
+    if (mode === 'save' && id !== original) id = './' + id
+    result.quickSubject = id ? { ...chat.quickSubject, id } : undefined
+  }
+  return result
+}
+
 function normalizeChatsFile(parsed: unknown): Chat[] {
   const o = parsed as Partial<ProjectChatsFile> | null
   if (!o || !Array.isArray(o.chats)) return []
@@ -244,17 +277,18 @@ async function loadChatsRemote(rootPath: string): Promise<Chat[]> {
     raw = null // absent — no chats yet; the first new chat creates the file
   }
   if (!raw) { readRemoteRoots.add(rootPath); return [] }
+  let parsed: unknown
   try {
-    const parsed = JSON.parse(raw)
-    const chats = normalizeChatsFile(parsed)
-    if (!pendingWatch.has(rootPath)) watchedByRoot.set(rootPath, normalizeWatched(parsed, chats))
-    readRemoteRoots.add(rootPath)
-    return chats
+    parsed = JSON.parse(raw)
   } catch {
     log.warn('[projectChatsStore] corrupt remote %s; starting empty', file)
     readRemoteRoots.add(rootPath)
     return []
   }
+  const chats = restoredChats(rootPath, parsed)
+  if (!pendingWatch.has(rootPath)) watchedByRoot.set(rootPath, normalizeWatched(parsed, chats))
+  readRemoteRoots.add(rootPath)
+  return chats
 }
 
 async function saveChatList(rootPath: string, chats: Chat[]): Promise<void> {
@@ -289,7 +323,16 @@ async function saveChatList(rootPath: string, chats: Chat[]): Promise<void> {
 function chatsFile(rootPath: string, chats: Chat[], lastWritten: string | null): ProjectChatsFile {
   const existing = parseExisting(lastWritten)
   const watched = pendingWatch.has(rootPath) ? watchedByRoot.get(rootPath) : normalizeWatched(existing, chats)
-  const file: ProjectChatsFile = { version: 1, chats, ...(watched && chats.some(chat => chat.id === watched) ? { watchedChatId: watched } : {}) }
+  const stored = chats.map(chat => chatReferences(chat, rootPath, 'save'))
+  // A window cannot delete an unavailable record it never received. Retain
+  // its exact fields and position until the owner repairs the stored link.
+  if (isPlainObject(existing) && Array.isArray(existing.chats)) {
+    existing.chats.forEach((row, index) => {
+      if (typeof row?.sessionFile === 'string' && row.sessionFile && !resolveReference(rootPath, row.sessionFile) &&
+          !stored.some(chat => chat.id === row.id)) stored.splice(index, 0, row)
+    })
+  }
+  const file: ProjectChatsFile = { version: 1, chats: stored, ...(watched && chats.some(chat => chat.id === watched) ? { watchedChatId: watched } : {}) }
   // The renderer's chats hold unknown fields from an earlier load; the file's are newer.
   return carryUnknownFields(file, existing, CHATS_FILE_SHAPE, { fileWins: true })
 }
@@ -326,7 +369,7 @@ export async function loadChats(rootPath: string, deriveInterrupted = true): Pro
     log.warn('[projectChatsStore] corrupt %s%s; starting empty', file, backup ? `, backed up to ${backup}` : '')
     return []
   }
-  const chats = await withLastMessageAt(normalizeChatsFile(parsed), runtime.file)
+  const chats = await withLastMessageAt(restoredChats(rootPath, parsed), runtime.file)
   if (!pendingWatch.has(rootPath)) watchedByRoot.set(rootPath, normalizeWatched(parsed, chats))
   return deriveInterrupted && interruptedDeriver ? interruptedDeriver(rootPath, chats) : chats
 }

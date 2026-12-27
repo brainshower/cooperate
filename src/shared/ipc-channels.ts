@@ -179,6 +179,7 @@ export const PROJECT_STATE_SAVE = 'project:stateSave'     // renderer -> main
 export const PROJECT_STATE_LOAD = 'project:stateLoad'     // renderer -> main
 // Fired when a project's workspace.json is found to differ on disk from what
 // Cate last wrote (edited externally) — or back in sync after a reload.
+export const WORKSPACE_UPGRADED = 'project:upgraded'
 export const WORKSPACE_EXTERNAL_EDIT = 'project:externalEdit' // main -> renderer
 // Renderer tells main the user declined the reload prompt — resume saving so
 // the current in-app layout overwrites the external edit.

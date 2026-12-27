@@ -22,7 +22,7 @@ export function createWorkspaceMapStore({ workspaceId, workspacePath, clock = Da
   const maps = new Map<string, MapStore>(); const operationMutex = new KeyedLock()
   const listeners = new Set<(map: MapRecord) => void>()
   function storageClass(folder: string) { return storageClassAt(registryRoot, folder) }
-  function record(store: MapStore): MapRecord { return { ...store.read().map, path: path.relative(workspacePath, store.folder), class: storageClass(store.folder) } }
+  function record(store: MapStore): MapRecord { return { ...store.read().map, path: path.relative(workspacePath, store.folder).split(path.sep).join('/'), class: storageClass(store.folder) } }
   async function resolvePath(input: string) {
     if (!input || typeof input !== 'string') badArgs('A folder path is required')
     const folder = path.resolve(workspacePath, input)
