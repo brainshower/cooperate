@@ -71,7 +71,9 @@ test('T-E-040 quitting and relaunching restores a Pi conversation and continues 
   const saved = JSON.parse(await fs.readFile(path.join(workspace, '.cooperate/chats.json'), 'utf8'))
   const sessionFile: string = saved.chats.find((row: { id: string }) => row.id === chat.chatId)?.sessionFile ?? ''
   expect(sessionFile).not.toBe('')
-  const before = await fs.readFile(sessionFile, 'utf8')
+  // The chat list names files inside the workspace relative to its folder.
+  const transcriptFile = path.resolve(workspace, sessionFile)
+  const before = await fs.readFile(transcriptFile, 'utf8')
   expect(before).toContain('Remember the restart conversation')
   expect(before).toContain('Saved before quitting.')
 
@@ -96,7 +98,7 @@ test('T-E-040 quitting and relaunching restores a Pi conversation and continues 
     await expect(view.getByTestId('pi-transcript')).toContainText('Continued with the earlier conversation.', { timeout: E2E_TIMEOUT_45000_MS })
     const resumedChats = JSON.parse(await fs.readFile(path.join(workspace, '.cooperate/chats.json'), 'utf8'))
     expect(resumedChats.chats.find((row: { id: string }) => row.id === chat.chatId).sessionFile).toBe(sessionFile)
-    const after = await fs.readFile(sessionFile, 'utf8')
+    const after = await fs.readFile(transcriptFile, 'utf8')
     expect(after.startsWith(before)).toBe(true)
     expect(after).toContain('Continue the earlier conversation')
   })
