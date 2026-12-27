@@ -164,7 +164,7 @@ test(
       await windowTab(page, panel).click()
       await expect(transcript()).toContainText('Saved question ' + i)
     }
-    expect(saved().map((chat: { hostPanelId: string }) => chat.hostPanelId)).toEqual(panels)
+    expect(saved().map((chat: { hostPanelId: string }) => chat.hostPanelId)).toStrictEqual(panels)
   },
 )
 
