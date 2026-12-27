@@ -6,4 +6,4 @@
 // matching runtime tarballs (see runtimeArtifacts.ts).
 // =============================================================================
 
-export const RUNTIME_VERSION = '0.1.0-dev.57'
+export const RUNTIME_VERSION = '0.1.0-dev.58'
