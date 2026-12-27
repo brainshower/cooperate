@@ -442,6 +442,7 @@ import {
   EXTENSION_SERVER_RESTART,
   EXTENSIONS_CHANGED,
   EXTENSION_INSTALLED,
+  EXTENSION_TRANSFER,
   EXTENSION_REMOVE,
   EXTENSION_EDIT,
   EXTENSION_APPROVALS,
@@ -1707,6 +1708,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // Installed extensions and their items (Extensions stage 3)
   extensionInstalled: () => ipcRenderer.invoke(EXTENSION_INSTALLED),
+  extensionTransfer: makeInvoker<'extensionTransfer'>(EXTENSION_TRANSFER),
   extensionRemove: (extensionId: string) => ipcRenderer.invoke(EXTENSION_REMOVE, extensionId),
   extensionEdit: (extensionId: string, edit: { name?: string; icon?: string | null; whenToUse?: string }) => ipcRenderer.invoke(EXTENSION_EDIT, { extensionId, edit }),
   extensionApprovals: () => ipcRenderer.invoke(EXTENSION_APPROVALS),

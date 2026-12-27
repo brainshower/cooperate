@@ -1,6 +1,7 @@
-// Settings → Extensions (Extensions REQ-048, Build Spec C-16): the installed
+// Settings → Extensions — installed extensions and transfer
+// Extensions REQ-048, Build Spec C-16. The installed
 // list with Remove…, the empty screen, and nothing left of the catalog.
-// Test Plan: extensions §4.8.1
+// Test Plans: extensions §4.8.1, extension-import-export §1
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -87,10 +88,10 @@ describe('Settings → Extensions: the installed list (REQ-048.1, .2, .6)', () =
     expect(host.querySelector('[data-extensions-empty]')).toBeNull()
   })
 
-  it('T-U-121 an entry\'s controls are Edit and Remove…', () => {
+  it('T-U-121 an entry\'s controls are Edit, Export… and Remove…', () => {
     useExtensionsStore.setState({ installed: [extension()] })
     mount()
-    expect([...entry('sticky-board').querySelectorAll('button')].map(button => button.textContent)).toStrictEqual(['Edit', 'Remove…'])
+    expect([...entry('sticky-board').querySelectorAll('button')].map(button => button.textContent)).toStrictEqual(['Edit', 'Export…', 'Remove…'])
   })
 
   it('T-U-121 nothing installed: the intro without its last sentence, and the empty line', () => {
@@ -169,7 +170,7 @@ describe('Settings → Extensions: what is gone (REQ-048.3, .5)', () => {
       entries: [{ manifest: { id: 'acme.other', name: 'Other', panels: [{ id: 'main', label: 'Other' }] }, enabled: false, source: 'catalog', rootDir: '', installed: false, description: '' }] as never })
     mount()
     expect(host.querySelector('input, select, textarea, [role="switch"], [role="checkbox"], [role="searchbox"]')).toBeNull()
-    expect([...host.querySelectorAll('button')].map(button => button.textContent)).toStrictEqual(['Edit', 'Remove…', 'Edit', 'Remove…'])
+    expect([...host.querySelectorAll('button')].map(button => button.textContent)).toStrictEqual(['Import…', 'Edit', 'Export…', 'Remove…', 'Edit', 'Remove…'])
     expect([...host.querySelectorAll('[data-anchor]')].map(node => node.getAttribute('data-anchor'))).toStrictEqual(['extensions'])
     // A catalog entry that was never enabled is not an installed extension.
     expect(host.textContent).not.toContain('Other')
@@ -217,4 +218,55 @@ describe('Settings → Extensions: what is gone (REQ-048.3, .5)', () => {
     await act(async () => [...document.querySelector('[data-confirm-dialog]')!.querySelectorAll('button')].find(button => button.textContent === 'Remove')!.click())
     expect(entries()).toHaveLength(1)
   })
+})
+
+// Requirement: REQ-002: Ready cards shall export only the chosen extension.
+it('T-U-18.90.01 import works with no extensions and export identifies its own card', async () => {
+  api.extensionTransfer = vi.fn(async () => ({ kind: 'exported' }))
+  mount()
+  expect(host.querySelector('[data-testid="extension-import"]')).toBeEnabled()
+  act(() => useExtensionsStore.setState({ installed: [extension(), readingList, extension({ id: 'busy', state: 'checking' })] }))
+  expect(host.querySelectorAll('[data-testid="extension-export"]')).toHaveLength(2)
+  await act(async () => { entry('reading-list').querySelector<HTMLButtonElement>('[data-testid="extension-export"]')!.click() })
+  expect(api.extensionTransfer).toHaveBeenCalledExactlyOnceWith({ action: 'export', id: 'reading-list' })
+})
+// Requirement: REQ-003: Joined lists shall have no import or export controls.
+it('T-U-18.90.02 transfer actions follow the active list', async () => {
+  const { setServedSettings } = await import('../stores/settingsStore')
+  api.servedListsGet = vi.fn(async () => ({ reachable: true, extensions: [], externalTools: [] }))
+  useExtensionsStore.setState({ installed: [readingList] })
+  try {
+    setServedSettings({ workspaceId: 'ws', serverId: 'srv', serverName: 'Here', values: {}, overrides: {}, reachable: true })
+    await act(async () => { root.render(<ExtensionsSettings />) })
+    expect(host.querySelectorAll('[data-testid^="extension-"]')).toHaveLength(0)
+    await act(async () => { setServedSettings(null) })
+    expect(host.querySelector('[data-testid="extension-import"]')).toBeEnabled()
+  } finally { act(() => setServedSettings(null)) }
+})
+// Requirement: REQ-013: The review shall name both versions, declared access and the trust decision.
+it('T-U-18.90.08 a replacement shows its proposed version and extra access with Cancel focused', async () => {
+  api.extensionTransfer = vi.fn(async () => ({ kind: 'review', name: 'Example', token: 'one', id: 'example', installedVersion: 2, version: 3, sourceVersion: 7, access, added: access }))
+  mount()
+  await act(async () => { host.querySelector<HTMLButtonElement>('[data-testid="extension-import"]')!.click() })
+  const dialog = document.querySelector('[data-confirm-dialog]')!
+  expect(dialog).toHaveTextContent('Example')
+  expect(dialog).toHaveTextContent(/version 7/i)
+  expect(dialog).toHaveTextContent(/version 3/i)
+  expect(dialog).toHaveTextContent(/version 2/i)
+  expect(dialog).toHaveTextContent(/read files/i)
+  expect(dialog).toHaveTextContent(/trust/)
+  expect(dialog.querySelector('[data-testid="confirm-cancel"]')).toHaveFocus()
+})
+// Requirement: REQ-006: A pending picker shall block repeated submissions and restore focus on failure.
+it('T-U-18.90.09 an error allows a focused retry', async () => {
+  let finish!: () => void
+  api.extensionTransfer = vi.fn(() => new Promise(resolve => { finish = () => resolve({ kind: 'error', message: 'Try again' }) }))
+  mount()
+  const open = host.querySelector<HTMLButtonElement>('[data-testid="extension-import"]')!
+  act(() => { open.click(); open.click() })
+  expect(api.extensionTransfer).toHaveBeenCalledOnce()
+  await act(async () => { finish() })
+  expect(open).toBeEnabled()
+  expect(open).toHaveFocus()
+  expect(host).toHaveTextContent('Try again')
 })

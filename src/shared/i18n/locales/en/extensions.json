@@ -1,4 +1,16 @@
 {
+  "transfer": {
+    "filter": "Extension archive",
+    "invalid": "This file isn’t a valid extension archive. Choose a file created with Export.",
+    "limit": "This extension is too large to transfer.",
+    "unsupported": "This archive uses an unsupported format. Export it again with a compatible version.",
+    "portable": "“{{file}}” can’t be transferred: it’s a link, a native program or an unsupported file. Export a self-contained, portable version.",
+    "stale": "The extension changed or this review expired. Please select the file again.",
+    "save": "Couldn’t save the extension. Check the destination and try again.",
+    "read": "Couldn’t import the extension. Check the file and try again.",
+    "missing": "The installed extension files are unavailable. Restore them and try again.",
+    "legacy": "This older extension has no portable installation. Only extensions built by the agent can be exported."
+  },
   "runtimeExtraction": {
     "absoluteEntry": "unsafe tar entry (absolute path): {{path}}",
     "traversal": "unsafe tar entry (path traversal): {{path}}",

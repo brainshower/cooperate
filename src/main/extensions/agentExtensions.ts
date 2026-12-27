@@ -31,7 +31,7 @@ import {
 import { refusal, type ApprovalState, type DataRefusal, type ExtensionAddResult, type ExtensionApproval, type ExtensionChange, type ExtensionView, type InstalledExtension, type StoredApproval } from '../../shared/extensionData'
 import type { ExtensionManifest } from '../../shared/extensions'
 import { approvalFor } from './approvalRules'
-import { englishT } from '../../shared/i18n'
+import { englishT, t } from '../../shared/i18n'
 import { copyCode, copyDependencies, decideVersion, dependenciesFingerprint, fingerprintFolder, olderCopy, writeManifestVersion, type VersionDecision } from './extensionVersion'
 
 export type { ApprovalState, StoredApproval, ExtensionChange }
@@ -277,7 +277,7 @@ export function createAgentExtensions(options: AgentExtensionsOptions) {
   // Checking a folder (REQ-006)
   // ---------------------------------------------------------------------------
 
-  async function checkFolder(folder: string): Promise<FolderCheck | DataRefusal> {
+  async function checkFolder(folder: string, inspectOnly = false): Promise<FolderCheck | DataRefusal> {
     let stat: fsSync.Stats
     try { stat = await fs.stat(folder) } catch { return refusal('bad-args', englishT('extensions:installation.folderMissing', { folder: String(tilde(folder)) })) }
     if (!stat.isDirectory()) return refusal('bad-args', englishT('extensions:installation.notFolder', { folder: String(tilde(folder)) }))
@@ -293,7 +293,7 @@ export function createAgentExtensions(options: AgentExtensionsOptions) {
     const inside = (relative: string) => path.join(folder, relative)
     const upgrade = (parsed.value as { data?: { upgrade?: unknown } } | null)?.data?.upgrade
     let exportsUpgrade: boolean | undefined
-    if (typeof upgrade === 'string' && options.upgradeExports) {
+    if (!inspectOnly && typeof upgrade === 'string' && options.upgradeExports) {
       try { exportsUpgrade = await options.upgradeExports(await fs.readFile(inside(upgrade), 'utf8')) } catch { exportsUpgrade = undefined }
     }
     const realFolder = fsSync.realpathSync(folder)
@@ -312,6 +312,8 @@ export function createAgentExtensions(options: AgentExtensionsOptions) {
     try { fingerprint = await fingerprintFolder(folder) }
     catch (error) { problems.push({ file: path.relative(folder, (error as NodeJS.ErrnoException).path ?? folder) || '.', message: englishT('extensions:installation.manifestUnreadable') }) }
     if (!declaration || problems.length > 0) return invalid(problems)
+    // Inspecting a file from another computer must never execute examples, connectors or upgrade modules.
+    if (inspectOnly) return { declaration, fingerprint, manifestVersion: (parsed.value as { version?: unknown }).version }
     if (Object.values(declaration.sources ?? {}).some(s => s.kind !== 'mcp' && s.connector)) {
       try {
         const { proveCustomSources } = await import('../sources/customProof')
@@ -350,7 +352,7 @@ export function createAgentExtensions(options: AgentExtensionsOptions) {
 
   /** Put the checked code in place under `version`. Refused, with nothing changed, when the
    *  folder no longer holds the code that was checked. */
-  async function install(check: FolderCheck, source: string, version: number, approver: { chat: string | null; actorId: string | null; workspaceId: string }, changeNotes?: StoredApproval['changeNotes']): Promise<InstalledExtension | DataRefusal> {
+  async function install(check: FolderCheck, source: string, version: number, approver: { chat: string | null; actorId: string | null; workspaceId: string | null }, changeNotes?: StoredApproval['changeNotes']): Promise<InstalledExtension | DataRefusal> {
     const previous = entry(check.declaration.id)
     const wasInstalled = !!previous && !previous.removedAt
     const at = now().toISOString()
@@ -391,6 +393,21 @@ export function createAgentExtensions(options: AgentExtensionsOptions) {
     // A replace retries items whose upgrade failed, and upgrades the rest when the format rose (REQ-034.2, REQ-035.4).
     await Promise.resolve(options.upgradeItems?.(next.id)).catch(error => logger.error('Extension data upgrade failed to start', error))
     return next
+  }
+
+  /** A Settings review represents a single snapshot of the destination, including removals. */
+  async function importReviewed(source: string, id: string, previous: InstalledExtension | undefined, version: number) {
+    return installs.run(id, async () => {
+      const stale = () => new Error(t('extensions:transfer.stale'))
+      if (entry(id) !== previous) throw stale()
+      const check = await checkFolder(source)
+      if ('ok' in check) throw new Error(check.message)
+      if (check.declaration.id !== id) throw stale()
+      const decision = await decide(check, source)
+      if (decision.kind !== 'install' || decision.version !== version || entry(id) !== previous) throw stale()
+      const result = await install(check, source, version, { chat: null, actorId: null, workspaceId: null })
+      if ('ok' in result) throw new Error(result.message)
+    })
   }
 
   /** Put the installed number back in the manifest of a folder whose code is unchanged. The code is
@@ -683,7 +700,7 @@ export function createAgentExtensions(options: AgentExtensionsOptions) {
   }
 
   return {
-    reopenRequest, load, entry, installed, codeFolder, ensureCode, filesMissing, find, visibleTo, view, listRow, manifestOf, add, answerApproval, noteOpened, noteReloaded, noteReloadFailed, noteChatSettled, remove, edit, adoptLegacy, checkFolder,
+    decide, importReviewed, accessOf, reopenRequest, load, entry, installed, codeFolder, ensureCode, filesMissing, find, visibleTo, view, listRow, manifestOf, add, answerApproval, noteOpened, noteReloaded, noteReloadFailed, noteChatSettled, remove, edit, adoptLegacy, checkFolder,
     name: nameOf, whenToUse: whenToUseOf,
     /** Everything kept, also what was removed. */
     all: (): InstalledExtension[] => Object.values(entries()),

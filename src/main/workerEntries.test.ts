@@ -1,3 +1,6 @@
+// Worker scripts — what each one loads
+// NO-TRACE: A build rule for every worker entry, with no plan case.
+
 // The scripts the app runs in worker threads. A worker of the packaged app can't load Electron
 // (a source checkout can: node_modules has a package by that name), so nothing a worker loads
 // may ask for it, or for the log, which does.
@@ -7,7 +10,7 @@ import { buildSync } from 'esbuild'
 import { expect, test } from 'vitest'
 
 /** Every worker script of the build, by its entry in electron.vite.config.ts. */
-const WORKERS = ['src/main/pptx/pptxWorker.ts', 'src/main/sources/sourceParseWorker.ts', 'src/main/sources/sourceWriteWorker.ts', 'src/main/journal/journalSourceMapWorker.ts']
+const WORKERS = ['src/main/extensions/extensionArchiveWorker.ts', 'src/main/pptx/pptxWorker.ts', 'src/main/sources/sourceParseWorker.ts', 'src/main/sources/sourceWriteWorker.ts', 'src/main/journal/journalSourceMapWorker.ts']
 
 function packagesLoadedBy(entry: string): string[] {
   const { metafile } = buildSync({ entryPoints: [resolve(entry)], bundle: true, write: false, metafile: true, packages: 'external', platform: 'node', format: 'cjs', logLevel: 'error' })
