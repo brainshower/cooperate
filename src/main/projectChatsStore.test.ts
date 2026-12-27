@@ -703,3 +703,28 @@ test('T-U-977 selecting a watched chat cannot undo recovery after reopening',asy
   await saveWatchedChatId(root,null)
   expect((await loadChats(root))[0].sessionFile).toBe(path.join(root,'after.jsonl'))
 })
+
+async function reopenAfterRepair() {
+  const previous = path.join(root, 'before.jsonl')
+  await saveChats(root, [{ id: 'owner', title: 'Topic', createdAt: 1, updatedAt: 2, sessionFile: previous }])
+  const file = path.join(root, BRAND.pinned.projectDirName, 'chats.json')
+  const record = JSON.parse(await fs.readFile(file, 'utf8'))
+  record.chats[0].sessionFile = 'after.jsonl'
+  await fs.writeFile(file, JSON.stringify(record))
+  await loadChats(root)
+  return previous
+}
+
+// Requirement: REQ-015 AC2: Quit must retain session repairs made since the last save.
+test('T-U-978 marking a chat at quit retains the recovered path', async () => {
+  await reopenAfterRepair()
+  await markChatsAtQuit(root, chats => chats.map(chat => ({ ...chat, updatedAt: 3 })))
+  expect((await loadChats(root))[0]).toMatchObject({ updatedAt: 3, sessionFile: path.join(root, 'after.jsonl') })
+})
+
+// Requirement: REQ-015 AC2: Reject edits to a session that has been replaced.
+test('T-U-979 a cut based on the old path cannot replace recovered history', async () => {
+  const previous = await reopenAfterRepair()
+  await expect(replaceProjectChatHistory(root, 'owner', previous, path.join(root, 'cut.jsonl'))).resolves.toBe(false)
+  expect((await loadChats(root))[0].sessionFile).toBe(path.join(root, 'after.jsonl'))
+})
