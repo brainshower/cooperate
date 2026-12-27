@@ -16,10 +16,10 @@
 // A ceiling only ever goes down: migrate strings, then --update.
 // =============================================================================
 
-import { ESLint } from 'eslint'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ceilingsEslint, LITERAL_RULE, MESSAGE_RULE } from './i18nCeilingsLint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const update = process.argv.includes('--update')
@@ -32,13 +32,13 @@ function folderOf(file) {
 const fileOf = (file) => path.relative(root, file).split(path.sep).join('/')
 
 const METERS = [
-  { rule: 'i18next/no-literal-string', file: 'i18n-literal-ceilings.json', group: 'folders', keyOf: folderOf,
+  { rule: LITERAL_RULE, file: 'i18n-literal-ceilings.json', group: 'folders', keyOf: folderOf,
     lint: ['src/renderer', 'src/agent/renderer'] },
-  { rule: 'messages/no-hardcoded-message', file: 'i18n-message-ceilings.json', group: 'files', keyOf: fileOf,
+  { rule: MESSAGE_RULE, file: 'i18n-message-ceilings.json', group: 'files', keyOf: fileOf,
     lint: ['src/main', 'src/shared', 'src/cli', 'src/preload', 'src/runtime', 'src/skills/main', 'src/agent', 'src/renderer'] },
 ]
 
-const eslint = new ESLint({ cwd: root })
+const eslint = ceilingsEslint(root)
 const results = await eslint.lintFiles([...new Set(METERS.flatMap((meter) => meter.lint))])
 
 let failed = false
