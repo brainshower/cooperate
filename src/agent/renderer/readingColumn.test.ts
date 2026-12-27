@@ -37,8 +37,8 @@ test('T-U-26.1.04 offers only distinct widths', () => {
   }
 })
 
-test.each([360, 1200])('Full width removes the side space for replies, wide content and the composer at %ipx', available => {
-  expect(readingColumn(available, 20, 'full')).toMatchObject({
-    side: 0, column: available, composer: available, fills: available,
+test.each([[360, 16, 320], [1200, 20, 1150]])('Full width keeps replies edge to edge and insets the composer at %ipx', (available, fontSize, composer) => {
+  expect(readingColumn(available, fontSize, 'full')).toMatchObject({
+    side: 0, column: available, composer, fills: available,
   })
 })

@@ -18,10 +18,11 @@ export function readingColumn(available: number, fontSize: number, width: ChatVi
     if (choice === 'wide') return fills > em.medium * fontSize
     return true
   })
+  const maxComposer = Math.max(0, available - 40 * scale)
   if (width === 'full') {
-    return { column: available, composer: available, fills: available, side: 0, offered }
+    return { column: available, composer: maxComposer, fills: available, side: 0, offered }
   }
   const column = Math.min(em[width] * fontSize, fills)
-  const composer = Math.max(column, Math.min(320 * scale, Math.max(0, available - 40 * scale)))
+  const composer = Math.max(column, Math.min(320 * scale, maxComposer))
   return { column, composer, fills, side, offered }
 }
