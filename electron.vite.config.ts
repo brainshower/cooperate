@@ -77,6 +77,7 @@ export default defineConfig({
           index: resolve(__dirname, 'src/main/index.ts'),
           // PPTX Presentations REQ-002: the deck worker, a worker_threads entry beside index.js.
           pptxWorker: resolve(__dirname, 'src/main/pptx/pptxWorker.ts'),
+          extensionArchiveWorker: resolve(__dirname, 'src/main/extensions/extensionArchiveWorker.ts'),
           // The parse worker: large connected sources are parsed off the main thread.
           sourceParseWorker: resolve(__dirname, 'src/main/sources/sourceParseWorker.ts'),
           // The write worker: connected xlsx, CSV and Markdown-folder sources are written off the main thread.

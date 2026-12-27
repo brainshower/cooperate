@@ -167,14 +167,11 @@ async function applySettingSideEffect(key: keyof AppSettings, value: unknown): P
     rebuildApplicationMenu()
   }
   // The server switch (Always-On Server REQ-029): joined screens let go and the
-  // keep-awake hold re-read at once (index.ts listens), and the app menu's
-  // second quit shown or hidden.
+  // keep-awake hold re-read at once (index.ts listens).
   if (key === 'acceptConnections') {
     try {
       const { serveSwitchChanged } = await import('./serve/serveSwitch')
       serveSwitchChanged()
-      const { rebuildApplicationMenu } = await import('./menu')
-      rebuildApplicationMenu()
     } catch (err) {
       log.warn('Server switch change failed: %O', err)
     }

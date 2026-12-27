@@ -161,6 +161,8 @@ import {
   CONTROL_NUDGE,
   BOOT_SNAPSHOT_WRITE,
   APP_OPEN_PATH,
+  MENU_KEEP_RUNNING_SETUP,
+  MENU_KEEP_RUNNING_SETUP_WANTED,
   MENU_OPEN_SETTINGS,
   MENU_TRIGGER_ACTION,
   MENU_LOAD_LAYOUT,
@@ -440,6 +442,7 @@ import {
   EXTENSION_SERVER_RESTART,
   EXTENSIONS_CHANGED,
   EXTENSION_INSTALLED,
+  EXTENSION_TRANSFER,
   EXTENSION_REMOVE,
   EXTENSION_EDIT,
   EXTENSION_APPROVALS,
@@ -1591,6 +1594,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return ipcRenderer.invoke(MENU_POPUP_BAR_ITEM, { index, x, y })
   },
 
+  onKeepRunningSetup(callback: () => void): () => void {
+    return createIpcListener(MENU_KEEP_RUNNING_SETUP, callback)
+  },
+  keepRunningSetupWanted(): Promise<boolean> {
+    return ipcRenderer.invoke(MENU_KEEP_RUNNING_SETUP_WANTED)
+  },
   onMenuOpenSettings(callback: () => void): () => void {
     return createIpcListener(MENU_OPEN_SETTINGS, callback)
   },
@@ -1699,6 +1708,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // Installed extensions and their items (Extensions stage 3)
   extensionInstalled: () => ipcRenderer.invoke(EXTENSION_INSTALLED),
+  extensionTransfer: makeInvoker<'extensionTransfer'>(EXTENSION_TRANSFER),
   extensionRemove: (extensionId: string) => ipcRenderer.invoke(EXTENSION_REMOVE, extensionId),
   extensionEdit: (extensionId: string, edit: { name?: string; icon?: string | null; whenToUse?: string }) => ipcRenderer.invoke(EXTENSION_EDIT, { extensionId, edit }),
   extensionApprovals: () => ipcRenderer.invoke(EXTENSION_APPROVALS),

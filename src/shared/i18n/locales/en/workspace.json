@@ -180,6 +180,7 @@
         "colorFailed": "Couldn't change this agent's color. Try again."
       },
       "switcher": {
+        "actions": "Workspace actions",
         "workspaces": "Workspaces",
         "newWorkspace": "New workspace…",
         "openWorkspace": "Open workspace…",

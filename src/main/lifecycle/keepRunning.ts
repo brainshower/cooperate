@@ -18,9 +18,7 @@ import { getWindowType, listDockWindowIds, listWindows } from '../windowRegistry
 import { enterKeepRunningMode } from '../serve/serveState'
 import { servingAllowed } from '../serve/serveSwitch'
 
-/** Whether "Quit and Keep Server Running" is offered (the app menu item, the quit
- *  confirm's third button): only while "Let other computers connect" is on
- *  (REQ-009 AC8), and for the confirm only with a window open (Build Spec C-8). */
+/** Offer the third quit confirmation button only with connections on and a window open. */
 export function keepRunningOffered(state: { servingOn: boolean; windowsOpen?: boolean }): boolean {
   return state.servingOn && state.windowsOpen !== false
 }
@@ -99,7 +97,7 @@ export async function closeWindowsKeepRunning(): Promise<void> {
  *  mode and the windows close. It never shows the quit confirm: nothing stops. */
 export async function quitKeepRunning(): Promise<void> {
   if (closing) return
-  // Not offered while the switch is off (REQ-009 AC8): a stale menu click quits nothing.
+  // A stale quit confirmation must not close windows after connections are turned off.
   if (!servingAllowed()) return
   try {
     await steps.beforeWindowsClose()

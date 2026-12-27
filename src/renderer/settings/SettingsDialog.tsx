@@ -69,6 +69,7 @@ export interface SettingsDialogProps {
   target?: SettingsTarget
 }
 export function SettingsDialog({ isOpen, onClose, target }: SettingsDialogProps) {
+  const [extensionActions, setExtensionActions] = useState<HTMLDivElement | null>(null)
   const attention = useSettingsAttention()
   const t = useT()
   const { doc, win } = useHostWindow()
@@ -332,6 +333,7 @@ export function SettingsDialog({ isOpen, onClose, target }: SettingsDialogProps)
                 {screen === 'global' && <SideMark keys={SECTION_SIDES[id]} />}
                 {screen === 'global' && (id === 'extensions' || id === 'external-tools') && <ServedListsMark />}
               </h2>
+              {screen === 'global' && id === 'extensions' && <div ref={setExtensionActions} />}
               {screen === 'global' && id === 'keyboard-shortcuts' && <ShortcutResetButton />}
             </div>
             <p className="settings-section-intro">
@@ -395,7 +397,8 @@ export function SettingsDialog({ isOpen, onClose, target }: SettingsDialogProps)
             <SettingsWorkspaceContext.Provider
               value={workspace ? { id: workspace.id, name: workspace.name } : undefined}
             >
-              {id === 'keyboard-shortcuts' ? <ShortcutSettings /> : <Component />}
+              {id === 'extensions' ? <ExtensionsSettings actions={extensionActions} /> :
+                id === 'keyboard-shortcuts' ? <ShortcutSettings /> : <Component />}
             </SettingsWorkspaceContext.Provider>
           ) : (
             <SettingsFeedbackContext.Provider value={failure}>

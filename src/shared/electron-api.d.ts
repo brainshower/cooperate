@@ -1608,6 +1608,9 @@ export interface ElectronAPI {
   // Menu actions (main -> renderer)
   // ---------------------------------------------------------------------------
 
+  onKeepRunningSetup(callback: () => void): () => void
+  /** True once, in the window opened to show the keep-running explanation. */
+  keepRunningSetupWanted(): Promise<boolean>
   onMenuOpenSettings(callback: () => void): () => void
 
   /** Subscribe to native menu action dispatches (File, Edit, etc.). */
@@ -1973,6 +1976,8 @@ export interface ElectronAPI {
   /** Every extension CoOperate keeps: installed (ready or still being checked)
    *  and removed. The installed list in Settings shows the ready ones. */
   extensionInstalled(): Promise<import('./extensionData').ExtensionView[]>
+  /** Export, or pick, review and import an extension archive (Settings → Extensions). */
+  extensionTransfer(request: import('./extensionData').ExtensionTransferRequest): Promise<import('./extensionData').ExtensionTransferResult>
   /** The user's Remove (Settings → Extensions). Data stays. */
   extensionRemove(extensionId: string): Promise<{ ok: boolean }>
   /** The user's own name, icon and "when to use it" for an extension (Settings → Extensions → Edit → Save).

@@ -214,6 +214,23 @@
     "aiSignInIntro": "If the AI needs an account, for example to read a page behind a login, you can sign in inside one of its pages. That sign-in stays in the AI's browser, and the AI can use it from then on, until you remove it here. To share your own sign-ins with one page instead, click its <strong>Agent</strong> label to switch it to <strong>Signed in</strong>."
   },
   "extensions": {
+    "transfer": {
+      "open": "Import…",
+      "export": "Export…",
+      "title": "Import extension?",
+      "replaceTitle": "Replace extension?",
+      "confirm": "Import",
+      "replace": "Replace",
+      "version": "Version {{version}}",
+      "source": "The archive contains version {{version}}.",
+      "previous": "This will replace version {{version}}. Your workspace data stays here.",
+      "extra": "Additional access",
+      "trust": "Only import extensions from sources you trust.",
+      "exported": "Exported extension.",
+      "installed": "Imported extension.",
+      "unchanged": "This extension is already installed.",
+      "failed": "Couldn’t complete the transfer. Try again."
+    },
     "introMore": "To get a new one or change one, ask the agent in any chat.",
     "version": "Version {{version}}",
     "remove": "Remove…",

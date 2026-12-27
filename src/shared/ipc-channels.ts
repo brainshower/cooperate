@@ -243,6 +243,9 @@ export const OPEN_EXTERNAL_URL = 'open:externalUrl'
 
 
 // Menu actions (main -> renderer)
+export const MENU_KEEP_RUNNING_SETUP = 'menu:keepRunningSetup'
+/** Renderer -> main: whether this window was opened to show that explanation. */
+export const MENU_KEEP_RUNNING_SETUP_WANTED = 'menu:keepRunningSetupWanted'
 export const MENU_OPEN_SETTINGS = 'menu:openSettings'
 /** Generic menu-action dispatch — main sends a MenuActionId and the focused
  *  renderer runs the matching handler (via useShortcuts). */
@@ -635,6 +638,7 @@ export const EXTENSION_SERVER_RESTART = 'extension:serverRestart' // renderer ->
 export const EXTENSIONS_CHANGED = 'extension:changed'          // main -> renderer (broadcast)
 // Installed extensions and their items (Extensions stage 3)
 export const EXTENSION_INSTALLED = 'extension:installed'       // renderer -> main: every kept extension, as views
+export const EXTENSION_TRANSFER = 'extension:transfer'
 export const EXTENSION_REMOVE = 'extension:remove'             // renderer -> main: the user's Remove
 export const EXTENSION_EDIT = 'extension:edit'                 // renderer -> main: the user's own name, icon and "when to use it" (Settings → Edit → Save)
 export const EXTENSION_APPROVALS = 'extension:approvals'       // renderer -> main: install/replace requests and how each ended

@@ -47,7 +47,7 @@ export function ServedExtensionsList({ server, answer }: { server: string; answe
   return <div data-anchor="extensions" data-served-list="extensions" className="flex flex-col gap-[18px]">
     <ChangeAt server={server} />
     {!answer ? null : !answer.reachable ? <Unreachable server={server} /> : <>
-      {answer.extensions.map(extension => <div key={extension.id} data-served-extension={extension.id} className="flex flex-col gap-1">
+      {answer.extensions.map(extension => <div key={extension.id} data-served-extension={extension.id} data-testid="served-extension" className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <strong className="text-[13px] text-primary">{extension.name}</strong>
           <button type="button" disabled className="ml-auto text-[12px] text-[var(--text-muted)] disabled:opacity-50">{t('settings:extensions.remove')}</button>

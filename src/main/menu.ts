@@ -7,7 +7,7 @@ import { BRAND } from '../shared/brand'
 import { t } from '../shared/i18n'
 import { shortcutLabel } from '../shared/i18n/labels'
 import { BrowserWindow, Menu, shell, app, webContents } from 'electron'
-import { MENU_OPEN_SETTINGS, MENU_TRIGGER_ACTION, MENU_LOAD_LAYOUT, BROWSER_SHORTCUT } from '../shared/ipc-channels'
+import { MENU_KEEP_RUNNING_SETUP, MENU_OPEN_SETTINGS, MENU_TRIGGER_ACTION, MENU_LOAD_LAYOUT, BROWSER_SHORTCUT } from '../shared/ipc-channels'
 import {
   detectShortcutPlatform,
   resolveShortcuts,
@@ -29,7 +29,7 @@ import { getNavSidebar } from './workspaceStateStore'
 import { routePdfPagesZoom } from './windows/pdfPagesWindow'
 import { RELEASE_SERVICES_ENABLED } from '../shared/localBuild'
 import { openWindowSwitcherFromMenu } from './windows/windowSwitcher'
-import { keepRunningOffered, quitKeepRunning } from './lifecycle/keepRunning'
+import { quitKeepRunning } from './lifecycle/keepRunning'
 import { servingAllowed } from './serve/serveSwitch'
 import { FIXED_MENU_KEYS, type FixedMenuKey } from '../shared/watchingShortcuts'
 
@@ -231,6 +231,25 @@ export function setWorkspaceMenuEnabled(enabled: boolean): void {
   }
 }
 
+function handleKeepRunningMenu(): void {
+  if (servingAllowed()) {
+    void quitKeepRunning()
+    return
+  }
+  const win = getFocusedWindow() ?? getActiveMainWindow()
+  if (win) sendToWindow(win.id, MENU_KEEP_RUNNING_SETUP)
+  else setupWindowId = newMainWindowFn?.().id
+}
+
+// The window opened to explain setup. It asks once its dialogs are ready: a message
+// sent while it loads could arrive before anything listens.
+let setupWindowId: number | undefined
+export function takeKeepRunningSetup(windowId: number): boolean {
+  if (setupWindowId !== windowId) return false
+  setupWindowId = undefined
+  return true
+}
+
 export function buildApplicationMenu(): void {
   followFlagKey()
   // Hidden sections are app-wide (sidebar.json); the View menu shows them ticked.
@@ -274,11 +293,7 @@ export function buildApplicationMenu(): void {
         { type: 'separator' },
         // The keep-running option (Always-On Server REQ-009, Build Spec C-7): closes the
         // windows; the app and its work keep running. No shortcut on purpose.
-        // Not offered while "Let other computers connect" is off (REQ-009 AC8); the
-        // menu is rebuilt when the switch changes (store.ts).
-        ...(keepRunningOffered({ servingOn: servingAllowed() })
-          ? [{ id: 'quit-keep-running', label: t('main:menu.app.quitKeepRunning'), click: () => { void quitKeepRunning() } }]
-          : []),
+        { id: 'quit-keep-running', label: t('main:menu.app.quitKeepRunning'), click: handleKeepRunningMenu },
         { role: 'quit' },
       ],
     },
