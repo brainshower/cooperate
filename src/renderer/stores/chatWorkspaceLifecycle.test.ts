@@ -36,7 +36,7 @@ function hosts() {
 }
 const expected = ['panel0', 'panel1', 'panel2']
 beforeEach(async ({ task }) => {
-  root = (task.name.startsWith('T-I-97') ? 'runtime://server/' : '/') + task.id
+  root = (task.name.startsWith('T-I-97') ? 'cooperate-runtime://server/' : '/') + task.id
   disk = Array.from({ length: 44 }, (_, i) => ({
     id: 'id' + i,
     title: 'Topic ' + i,

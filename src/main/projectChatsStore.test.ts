@@ -654,3 +654,16 @@ test('T-I-25.2.04 archives and restores a family from the workspace and a joined
     await undoThenRestore(true)
   } finally { screen.release?.() }
 })
+
+// Requirement: REQ-015 AC3: A refused window save shall not become the source of the next watched-chat update.
+test('T-U-963 changing the watched chat after a failed read keeps the saved host', async () => {
+  const remote = 'cooperate-runtime://srv_watch/home/dev/kept'
+  const original = { id: 'held', hostPanelId: 'agent', title: 'Saved', createdAt: 1, updatedAt: 2 }
+  await loadChats(remote)
+  await saveChats(remote, [original])
+  readFailure = new Error('offline')
+  await expect(saveChats(remote, [{ ...original, hostPanelId: undefined }], {})).rejects.toThrow('offline')
+  readFailure = null
+  await saveWatchedChatId(remote, null)
+  expect((await loadChats(remote))[0].hostPanelId).toBe('agent')
+})

@@ -286,7 +286,8 @@ test(
     await continued()
     history(0)
     await restart()
-    await page.evaluate(() => window.__cateE2E!.openChat('story0', true))
+    await expect(windowTab(page, 'first')).toBeVisible()
+    await page.getByTestId('chat-row-story0').click()
     await expect(transcript()).toContainText('Saved question 0')
     expect(saved()).toHaveLength(4)
   },

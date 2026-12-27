@@ -567,3 +567,31 @@ test('T-I-999 Recovery blocked by denied write', async () => {
   expect(await read()).toEqual(rows)
   expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'chat', title: 'Travel' }))
 })
+
+// Requirement: REQ-016 AC5: The owner shall not assign a single transcript to competing claimants.
+test('T-U-964 competing saved pointers are ambiguous', async () => {
+  await candidate()
+  const data = {chats:[chat,{...chat,id:'another'}]}
+  await put(registry,data)
+  await check()
+  expect(await read()).toEqual(data)
+})
+
+// Requirement: REQ-016 AC6: An empty session header shall not replace missing written history.
+test('T-U-965 a matching header alone does not prove saved messages are available',async()=>{
+  await put(moved,header)
+  await check()
+  expect(await read()).toEqual(rows)
+})
+
+// Requirement: REQ-018 AC2: A missing bundle shall not take over a different registered bundle.
+test('T-U-966 a matching skill that is already assigned is left alone',async()=>{
+  const index=PROJECT_DIR+'/skills.json'
+  const config={skills:[{skillId:'one',path:'skills/one/SKILL.md'},{skillId:'two',path:'skills/two/SKILL.md'}]}
+  await put(index,config)
+  for(const skill of config.skills)await put(skill.path,'same text')
+  await check()
+  await fs.rm(file('skills/one'),{recursive:true})
+  await check()
+  expect(await read(index)).toEqual(config)
+})
