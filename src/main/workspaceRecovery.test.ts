@@ -571,27 +571,94 @@ test('T-I-999 Recovery blocked by denied write', async () => {
 // Requirement: REQ-016 AC5: The owner shall not assign a single transcript to competing claimants.
 test('T-U-964 competing saved pointers are ambiguous', async () => {
   await candidate()
-  const data = {chats:[chat,{...chat,id:'another'}]}
-  await put(registry,data)
+  const data = { chats: [chat, { ...chat, id: 'another' }] }
+  await put(registry, data)
   await check()
   expect(await read()).toEqual(data)
 })
 
 // Requirement: REQ-016 AC6: An empty session header shall not replace missing written history.
-test('T-U-965 a matching header alone does not prove saved messages are available',async()=>{
-  await put(moved,header)
+test('T-U-965 a matching header alone does not prove saved messages are available', async () => {
+  await put(moved, header)
   await check()
   expect(await read()).toEqual(rows)
 })
 
 // Requirement: REQ-018 AC2: A missing bundle shall not take over a different registered bundle.
-test('T-U-966 a matching skill that is already assigned is left alone',async()=>{
-  const index=PROJECT_DIR+'/skills.json'
-  const config={skills:[{skillId:'one',path:'skills/one/SKILL.md'},{skillId:'two',path:'skills/two/SKILL.md'}]}
-  await put(index,config)
-  for(const skill of config.skills)await put(skill.path,'same text')
+test('T-U-966 a matching skill that is already assigned is left alone', async () => {
+  const index = PROJECT_DIR + '/skills.json'
+  const config = {
+    skills: [
+      { skillId: 'one', path: 'skills/one/SKILL.md' },
+      { skillId: 'two', path: 'skills/two/SKILL.md' },
+    ],
+  }
+  await put(index, config)
+  for (const skill of config.skills) await put(skill.path, 'same text')
   await check()
-  await fs.rm(file('skills/one'),{recursive:true})
+  await fs.rm(file('skills/one'), { recursive: true })
   await check()
   expect(await read(index)).toEqual(config)
+})
+
+async function missingCSV(duplicate: boolean) {
+  const index = PROJECT_DIR + '/sources/registry.json'
+  const { createHash } = await import('node:crypto')
+  const text = 'year,value\n2025,12\n'
+  const original = {
+    id: 'source',
+    relativePath: 'data/old.csv',
+    fingerprint: createHash('sha256').update(text).digest('hex'),
+    owners: ['owner'],
+  }
+  await put(index, [original])
+  await chatFiles.writeFile(file('data/new.csv'), text)
+  if (duplicate) await chatFiles.writeFile(file('data/other.csv'), text)
+  await check()
+  expect(await read(index)).toEqual([{ ...original, relativePath: duplicate ? 'data/old.csv' : 'data/new.csv' }])
+}
+
+// Requirement: REQ-018 AC1: A renamed linked source shall be recovered by fingerprint.
+test('T-U-967 a unique renamed source keeps its owner', async () => {
+  await missingCSV(false)
+})
+// Requirement: REQ-018 AC2: Multiple identical replacements shall not be guessed.
+test('T-U-968 ambiguous copies of a linked source remain unassigned', async () => {
+  await missingCSV(true)
+})
+// Requirement: REQ-020 AC3: An unavailable working directory shall identify its panel.
+test('T-U-972 a missing working directory names its terminal', async () => {
+  await put(PROJECT_DIR + '/workspace.json', {
+    panels: { shell: { type: 'terminal', title: 'Build', workingDirectory: 'absent' } },
+  })
+  await check()
+  expect(report.findings).toContainEqual(expect.objectContaining({ kind: 'directory', title: 'Build', path: 'absent' }))
+})
+
+// Requirement: REQ-018 AC8: Inspection shall not probe external skill directories.
+test('T-U-973 external skill paths stay outside automatic recovery', async () => {
+  const skill = path.join(base, 'other', 'SKILL.md')
+  await chatFiles.writeFile(skill, 'private')
+  await put(PROJECT_DIR + '/skills.json', { skills: [{ skillId: 'other', path: skill }] })
+  await check()
+  expect(outside).toBe(false)
+})
+// Requirement: REQ-016 AC8: A linked recovery directory shall not receive any backups.
+test('T-U-974 symlink outside the recovery directory blocks repair', async () => {
+  const external = path.join(base, 'external')
+  await fs.mkdir(external)
+  await fs.symlink(external, file(PROJECT_DIR + '/recovery'), 'junction')
+  await candidate()
+  await check()
+  expect(await fs.readdir(external)).toEqual([])
+  expect(await read()).toEqual(rows)
+})
+// Requirement: REQ-016 AC6: Invalid candidate messages shall not replace a missing session.
+test('T-U-975 malformed messages cannot establish recoverable history', async () => {
+  await chatFiles.writeFile(
+    file(moved),
+    JSON.stringify(header) + '\n' + JSON.stringify({ type: 'message', message: { role: 'user' } }),
+  )
+  await check()
+  expect(await read()).toEqual(rows)
 })

@@ -390,3 +390,13 @@ test('T-U-940 Continue unknown ID', async () => {
   expect(rows).toHaveLength(44)
   expect(next).toBeUndefined()
 })
+
+// Requirement: REQ-015 AC4: A new conversation shall be merged with the first read before closure.
+test('T-U-971 creating before first read and closing keeps the new and the old chats', async () => {
+  useChatsStore.setState({ loadedRoots: {}, chatsByRoot: {} })
+  const added = chats().createChat(root, 'Keep')
+  close()
+  await vi.waitFor(() => expect(remove).toHaveBeenCalled())
+  expect(disk).toHaveLength(45)
+  expect(disk.at(-1)?.id).toBe(added.id)
+})

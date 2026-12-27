@@ -667,3 +667,26 @@ test('T-U-963 changing the watched chat after a failed read keeps the saved host
   await saveWatchedChatId(remote, null)
   expect((await loadChats(remote))[0].hostPanelId).toBe('agent')
 })
+
+// Requirement: REQ-015 AC6: A transient read refusal shall protect the stored list.
+test('T-U-969 the final registry read fails before a write',async()=>{
+  const remote='cooperate-runtime://srv_fault/home/dev/read'
+  const file='/home/dev/read/'+BRAND.pinned.projectDirName+'/chats.json'
+  const content=JSON.stringify({version:1,chats:[{id:'a',title:'Alpha',createdAt:1,updatedAt:1}]})
+  hostFiles.set(file,content)
+  await loadChats(remote)
+  try{
+    readFailure=new Error('offline')
+    await expect(saveChats(remote,[])).rejects.toThrow()
+  }finally{readFailure=null}
+  expect(hostFiles.get(file)).toBe(content)
+})
+// Requirement: REQ-015 AC6: A parse failure shall not authorize an empty replacement.
+test('T-U-970 retain a corrupt remote registry for recovery',async()=>{
+  const remote='cooperate-runtime://srv_fault/home/dev/broken'
+  const file='/home/dev/broken/'+BRAND.pinned.projectDirName+'/chats.json'
+  hostFiles.set(file,'{')
+  await loadChats(remote)
+  await expect(saveChats(remote,[])).rejects.toThrow()
+  expect(hostFiles.get(file)).toBe('{')
+})
