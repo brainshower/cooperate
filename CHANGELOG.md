@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.1.0-dev.59] - 2026-12-27
+
+Private Mac build: chats stay with their windows when a workspace is closed and reopened, and links to moved workspace files are repaired.
+
+### Added
+
+- Workspace Settings lists saved links that could not be found, with a Check again button.
+- A chat whose saved history is missing can be continued in a new chat linked to the original.
+
+### Changed
+
+- When a chat, board, map, artifact, skill or source has moved inside its workspace, its link is repaired when the match is certain. A copy of the changed list is kept in `.cooperate/recovery`.
+
+### Fixed
+
+- Closing and reopening a workspace keeps each chat in its window.
+- A damaged chat list is copied before it is replaced.
+- A browser page shown on a joined screen no longer stays on an old picture.
+- A crash is saved to the journal at once, even while another error is being saved.
+- The prompt box in a Full width agent chat lines up with the chat.
+
 ## [0.1.0-dev.58] - 2026-12-26
 
 Private Mac build: one workspace per window, workspaces that can move between computers, and canvas tabs that close without losing anything.
