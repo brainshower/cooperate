@@ -20,11 +20,12 @@
 // uses node `fs` (listed in scripts/eslint-rules/workspace-data-exceptions.json).
 // =============================================================================
 
-import { access, constants, lstat, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { access, constants, lstat, mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { PROJECT_DIR } from '../../shared/brandFolders'
-import { ensureCateGitignore } from '../projectStateGitignore'
+import { version } from '../../../package.json'
+import { newFormat, portableIgnore, checkFormat, readOptional } from '../workspaceFormat'
 
 export type FolderRefusal =
   /** The folder can't be read by this account (not an empty list, AC3). */
@@ -74,6 +75,21 @@ export function homeFolder(home: () => string = os.homedir): string {
   return home()
 }
 
+// A transferred metadata directory may still link to the original. Check
+// before reading its layout, taking a lock or initializing a blank folder.
+export async function containedStateFolder(folder: string): Promise<boolean> {
+  const state = path.join(folder, PROJECT_DIR)
+  try {
+    if (!(await lstat(state)).isSymbolicLink()) return true
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'ENOENT'
+  }
+  try {
+    const relative = path.relative(await realpath(folder), await realpath(state))
+    return !!relative && !path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep)
+  } catch { return false }
+}
+
 /** Whether `folder` itself holds a saved workspace (only that folder, AC5). */
 export async function holdsWorkspace(folder: string): Promise<boolean> {
   try {
@@ -91,6 +107,7 @@ export async function checkFolder(folder: string, { forOpening = false } = {}): 
   } catch (error) {
     return { ok: false, reason: refusalOf(error) === 'not-found' ? 'not-found' : 'cant-open' }
   }
+  if (!await containedStateFolder(folder)) return { ok: false, reason: 'cant-open' }
   // A listing's badge is best effort. Only confirmed absence permits creation.
   const marker = path.join(folder, PROJECT_DIR, WORKSPACE_FILE)
   try {
@@ -177,10 +194,13 @@ export function newWorkspaceFile(name: string): string {
 export async function makeWorkspaceFolder(folder: string, name = path.basename(folder)): Promise<FolderAnswer<{ made: boolean }>> {
   const found = await checkFolder(folder)
   if (!found.ok) return found
+  const state = path.join(folder, PROJECT_DIR, 'format.json')
+  const existing = checkFormat(await readOptional({ readFile: file => readFile(file, 'utf8') }, state))
   if (found.hasWorkspace) return { ok: true, made: false }
   const dir = path.join(folder, PROJECT_DIR)
+  let created
   try {
-    await mkdir(dir, { recursive: true })
+    created = await mkdir(dir, { recursive: true })
     // `wx`: a workspace saved meanwhile by another copy is kept as it is.
     await writeFile(path.join(dir, WORKSPACE_FILE), newWorkspaceFile(name || folder), { flag: 'wx' })
   } catch (error) {
@@ -188,6 +208,12 @@ export async function makeWorkspaceFolder(folder: string, name = path.basename(f
     const reason = refusalOf(error)
     return { ok: false, reason: reason === 'not-found' ? 'not-found' : 'cant-write' }
   }
-  await ensureCateGitignore(dir)
+  if (!created) return { ok: true, made: true }
+  if (!existing) {
+    await writeFile(state, JSON.stringify(newFormat(version), null, 2) + '\n', { flag: 'wx' })
+      .catch(error => { if (error.code !== 'EEXIST') throw error })
+  }
+  await writeFile(path.join(dir, '.gitignore'), portableIgnore, { flag: 'wx' })
+    .catch(error => { if (error.code !== 'EEXIST') throw error })
   return { ok: true, made: true }
 }

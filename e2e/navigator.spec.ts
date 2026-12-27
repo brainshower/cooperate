@@ -63,14 +63,13 @@ async function quitCleanly(running: ElectronApplication): Promise<void> {
 /** A second main window, opened the way a person opens one mid-session (Remote Works Like
  *  Local REQ-026 AC4, REQ-033 — there is no New Window): ⌘O in `from`, tick the copy's
  *  start folder (`Workspace`, left in the history once `openWorkspace` gave the window its
- *  own root), choose "New window", Open. Every main window holds a workspace with a folder. */
+ *  own root), Open. Every main window holds a workspace with a folder. */
 async function openSecondMainWindow(app: ElectronApplication, from: Page): Promise<Page> {
   return test.step('open the start folder in a new window from the chooser', async () => {
     const list = chooser(from)
     const opened = app.waitForEvent('window', page => page.url().includes('type=main'))
     await from.keyboard.press('ControlOrMeta+o')
     await list.row('Workspace').click()
-    await from.locator('[data-chooser-window-choice]').getByRole('radio', { name: 'New window' }).click()
     await list.openButton.click()
     await expect(list.card).toHaveCount(0)
     const page = await opened

@@ -1,13 +1,6 @@
-// =============================================================================
-// One .gitignore for the whole .cooperate/ dir.
-//
-// Only workspace.json is meant to be shared/committed; everything else under
-// .cooperate/ is machine-local — session.json, the *.tmp/*.bak atomic-write scratch
-// files, the cate-agent dir (sessions + the auth.json copy), and worktrees. A
-// single ignore-all-but-workspace rule covers all of it, so the subsystems that
-// create .cooperate/ (project state, agent dir, worktrees) all funnel through here
-// instead of dropping their own per-dir .gitignore.
-// =============================================================================
+// Existing workspaces and standalone subsystems keep the original conservative
+// rules. Creation installs the portable policy first. The upgrade prompt only
+// recognizes this exact generated text and never rewrites a custom file.
 
 import fsp from 'fs/promises'
 import path from 'path'

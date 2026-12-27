@@ -146,17 +146,21 @@ export async function listSessions(cwd: string, access: WorkspaceFileAccess): Pr
   try { runtime = withFileAccess(runtimes.resolve(runtimeId), access) }
   catch (err) { log.warn('[sessionFiles] resolve runtime failed: %O', err); return [] }
 
-  const dir = hostSessionsDir(runtimeId, hostCwd)
-  // FileHost.readDir returns [] for a missing dir (it swallows readdir errors),
-  // so the "pi never ran here" case lands as an empty list.
-  const nodes = await runtime.file.readDir(dir, access)
-  const files = nodes
-    .filter((n) => !n.isDirectory && n.name.endsWith('.jsonl') && !n.name.endsWith(chatEventsSuffix))
-    .map((n) => hostJoin(runtimeId, dir, n.name))
+  const dirs = new Set([hostSessionsDir(runtimeId, hostCwd)])
+  const parent = hostJoin(runtimeId, hostCwd, PROJECT_DIR, AGENT_DIR, 'sessions')
+  // Pi uses the encoded original cwd. Discover previous homes without
+  // walking the private, per-profile attached chat tree.
+  for (const node of await runtime.file.readDir(parent, access)) {
+    if (node.isDirectory && /^--[^/\\]*--$/.test(node.name)) dirs.add(hostJoin(runtimeId, parent, node.name))
+  }
   const entries: CodingSessionListEntry[] = []
-  for (const f of files) {
-    const s = await summarizeFile(runtime, f, access)
-    if (s) entries.push(s)
+  for (const dir of dirs) {
+    const nodes = await runtime.file.readDir(dir, access)
+    for (const node of nodes) {
+      if (node.isDirectory || !node.name.endsWith('.jsonl') || node.name.endsWith(chatEventsSuffix)) continue
+      const entry = await summarizeFile(runtime, hostJoin(runtimeId, dir, node.name), access)
+      if (entry) entries.push({ ...entry, cwd: hostCwd })
+    }
   }
   entries.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))
   return entries

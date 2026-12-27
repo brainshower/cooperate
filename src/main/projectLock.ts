@@ -16,8 +16,8 @@ import { PROJECT_DIR } from '../shared/brandFolders'
 // So we drop a .cooperate/workspace.lock holding the owning pid when a project opens
 // here. A second Cate that finds a *live* owner won't autosave that project.
 // The pid lets us recover from a crash: a leftover lock whose pid is gone is
-// reclaimed instead of bricking the project read-only. Advisory only — if the
-// file can't be written we fail open and behave as the owner.
+// reclaimed. A transferred lock can have a live PID but belongs to a different
+// state directory. Failure to publish the lock never establishes ownership.
 // ---------------------------------------------------------------------------
 
 const heldRoots = new Set<string>()
@@ -36,25 +36,48 @@ function isProcessAlive(pid: number): boolean {
   }
 }
 
+function directoryIdentity(file: string): string {
+  const { dev, ino } = fs.statSync(path.dirname(file), { bigint: true })
+  return dev + '/' + ino
+}
+
 function ownerPid(file: string): number | null {
   try {
-    const pid = JSON.parse(fs.readFileSync(file, 'utf-8'))?.pid
+    if (fs.lstatSync(file).isSymbolicLink()) return null
+    const owner = JSON.parse(fs.readFileSync(file, 'utf-8'))
+    if (owner?.directory && owner.directory !== directoryIdentity(file)) return null
+    const pid = owner?.pid
     return typeof pid === 'number' ? pid : null
   } catch {
     return null // missing or corrupt
   }
 }
 
-/** Take this project's lock. Returns false only if a live instance holds it. */
+// Reserve the pathname exclusively. A competing writer cannot overwrite a
+// lock between the ownership check and creation. Never follow a lock symlink.
 export function acquireProjectLock(rootPath: string): boolean {
   const file = lockPath(rootPath)
-  const pid = ownerPid(file)
-  if (pid !== null && pid !== process.pid && isProcessAlive(pid)) return false
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true })
-    fs.writeFileSync(file, JSON.stringify({ pid: process.pid }))
+    const relative = path.relative(fs.realpathSync(rootPath), fs.realpathSync(path.dirname(file)))
+    if (!relative || path.isAbsolute(relative) || relative === '..' || relative.startsWith('..' + path.sep)) return false
+    const directory = directoryIdentity(file)
+    if (fs.existsSync(file)) {
+      const pid = ownerPid(file)
+      if (pid === process.pid) {
+        heldRoots.add(rootPath)
+        return true
+      }
+      if (pid !== null && isProcessAlive(pid)) return false
+      // A just-created lock may still be receiving its owner record.
+      const info = fs.lstatSync(file)
+      if (info.isSymbolicLink() || (info.size === 0 && Date.now() - info.mtimeMs < 5000)) return false
+      fs.unlinkSync(file)
+    }
+    fs.writeFileSync(file, JSON.stringify({ pid: process.pid, directory }), { flag: 'wx' })
   } catch (err) {
-    log.warn('projectLock: could not write lock for %s, proceeding unlocked: %O', rootPath, err)
+    log.warn('projectLock: could not acquire lock for %s: %O', rootPath, err)
+    return false
   }
   heldRoots.add(rootPath)
   return true
