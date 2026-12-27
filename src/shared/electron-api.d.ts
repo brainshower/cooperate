@@ -1609,6 +1609,8 @@ export interface ElectronAPI {
   // ---------------------------------------------------------------------------
 
   onKeepRunningSetup(callback: () => void): () => void
+  /** True once, in the window opened to show the keep-running explanation. */
+  keepRunningSetupWanted(): Promise<boolean>
   onMenuOpenSettings(callback: () => void): () => void
 
   /** Subscribe to native menu action dispatches (File, Edit, etc.). */

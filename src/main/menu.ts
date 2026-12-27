@@ -238,6 +238,16 @@ function handleKeepRunningMenu(): void {
   }
   const win = getFocusedWindow() ?? getActiveMainWindow()
   if (win) sendToWindow(win.id, MENU_KEEP_RUNNING_SETUP)
+  else setupWindowId = newMainWindowFn?.().id
+}
+
+// The window opened to explain setup. It asks once its dialogs are ready: a message
+// sent while it loads could arrive before anything listens.
+let setupWindowId: number | undefined
+export function takeKeepRunningSetup(windowId: number): boolean {
+  if (setupWindowId !== windowId) return false
+  setupWindowId = undefined
+  return true
 }
 
 export function buildApplicationMenu(): void {

@@ -29,7 +29,7 @@ import { getFocusedWindow, sendToWindow, windowForRenderer } from './windowRegis
 import { MENU_TRIGGER_ACTION } from '../shared/ipc-channels'
 import { Menu, webContents } from 'electron'
 import { getSetting } from './settingsFile'
-import { buildApplicationMenu, setMenuListsArtifacts } from './menu'
+import { buildApplicationMenu, setMenuListsArtifacts, setNewMainWindowFn, takeKeepRunningSetup } from './menu'
 import { resetServeSwitchForTests, setServeSwitchReader } from './serve/serveSwitch'
 import { noteServedCaptureRead, resetServedFlagKeyForTests } from './journal/servedFlagKey'
 
@@ -421,6 +421,28 @@ test('T-I-23.2.55 keeps the command before Quit and checks the current switch wh
     on = false
     command.click!({} as Electron.MenuItem, undefined, {} as Electron.KeyboardEvent)
     expect(sendToWindow).toHaveBeenCalledExactlyOnceWith(2, 'menu:keepRunningSetup')
+  } finally {
+    resetServeSwitchForTests()
+  }
+})
+
+// Covers: T-I-23.2.55
+// Requirement: REQ-009: When connections are off and no window is open, the keep-running command shall open one window that explains setup once.
+test('opens a window for the setup explanation when none is open', () => {
+  vi.mocked(getFocusedWindow).mockReturnValue(undefined)
+  vi.mocked(sendToWindow).mockClear()
+  const open = vi.fn<() => Electron.BrowserWindow>(() => ({ id: 7 }) as Electron.BrowserWindow)
+  setNewMainWindowFn(open)
+  setServeSwitchReader(() => false)
+  try {
+    buildApplicationMenu()
+    const command = (lastTemplate()[0].submenu as Item[]).find(item => item.id === 'quit-keep-running')!
+    command.click!({} as Electron.MenuItem, undefined, {} as Electron.KeyboardEvent)
+
+    expect(open).toHaveBeenCalledOnce()
+    expect(takeKeepRunningSetup(2)).toBe(false)
+    expect(takeKeepRunningSetup(7)).toBe(true)
+    expect(takeKeepRunningSetup(7)).toBe(false)
   } finally {
     resetServeSwitchForTests()
   }

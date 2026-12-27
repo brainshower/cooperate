@@ -227,8 +227,8 @@
       "preferences": "Global Settings…",
       "allowConnections": "Allow other computers to connect",
       "allowConnectionsDetail": "To keep the server running after you close your windows, allow connections on this computer.",
-      "allowConnectionsStep": "In Settings → General, turn on “{{setting}}”.",
-      "openSettings": "Open Settings",
+      "allowConnectionsStep": "In Global Settings → General, turn on “{{setting}}”.",
+      "openSettings": "Open Global Settings",
       "quitKeepRunning": "Quit and Keep Server Running"
     },
     "file": {
