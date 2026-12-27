@@ -121,26 +121,26 @@
     },
     {
       "name": "Electron and Chromium",
-      "version": "41.10.3",
+      "version": "41.10.7",
       "license": "MIT (Electron); Chromium's components under their own licenses",
       "source": "https://github.com/electron/electron",
       "ships": "the app itself",
       "note": "Their texts ship with the app as LICENSE.electron.txt and LICENSES.chromium.html: in the app's Resources folder on macOS, beside the program on Linux and Windows.",
       "versionFrom": {
         "package": "electron",
-        "version": "41.10.3"
+        "version": "41.10.7"
       },
       "files": []
     },
     {
       "name": "Squirrel.Mac",
-      "version": "the copy in Electron 41.10.3",
+      "version": "the copy in Electron 41.10.7",
       "license": "MIT",
       "source": "https://github.com/Squirrel/Squirrel.Mac",
       "ships": "the macOS app (Frameworks/Squirrel.framework)",
       "versionFrom": {
         "package": "electron",
-        "version": "41.10.3"
+        "version": "41.10.7"
       },
       "files": [
         "resources/licenses/squirrel-mac.txt"
@@ -148,13 +148,13 @@
     },
     {
       "name": "Mantle",
-      "version": "the copy in Electron 41.10.3",
+      "version": "the copy in Electron 41.10.7",
       "license": "MIT",
       "source": "https://github.com/Mantle/Mantle",
       "ships": "the macOS app (Frameworks/Mantle.framework)",
       "versionFrom": {
         "package": "electron",
-        "version": "41.10.3"
+        "version": "41.10.7"
       },
       "files": [
         "resources/licenses/mantle.txt"
@@ -162,13 +162,13 @@
     },
     {
       "name": "ReactiveObjC",
-      "version": "the copy in Electron 41.10.3",
+      "version": "the copy in Electron 41.10.7",
       "license": "MIT",
       "source": "https://github.com/ReactiveCocoa/ReactiveObjC",
       "ships": "the macOS app (Frameworks/ReactiveObjC.framework)",
       "versionFrom": {
         "package": "electron",
-        "version": "41.10.3"
+        "version": "41.10.7"
       },
       "files": [
         "resources/licenses/reactiveobjc.txt"

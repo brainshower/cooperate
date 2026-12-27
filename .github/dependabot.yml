@@ -20,3 +20,23 @@ updates:
       # Electron's major versions are moved by hand: each one changes Chromium and Node.
       - dependency-name: electron
         update-types: ['version-update:semver-major']
+      # 1.6.28 and later need TypeScript 6, and npm install fails on the version used here.
+      - dependency-name: '@vitest/eslint-plugin'
+        versions: ['>=1.6.28']
+      # The editor imports Monaco's internal modules, which move between minor versions.
+      - dependency-name: monaco-editor
+        update-types: ['version-update:semver-minor']
+      # These are released with a matching @xterm/xterm: move them together, by hand.
+      - dependency-name: '@xterm/*'
+        update-types: ['version-update:semver-minor']
+      # A new version also needs its license texts refreshed (npm run licenses:agent-browser).
+      - dependency-name: agent-browser
+      # 8.9 numbers slides and places their notes itself, which src/runtime/extract/pptxOrder.ts
+      # also does: the two together put reordered slides in the wrong order.
+      - dependency-name: officeparser
+        update-types: ['version-update:semver-minor']
+      # 1.13.1 brings argparse 3 (PSF-2.0), which needs a license decision before it ships.
+      - dependency-name: mammoth
+        versions: ['>=1.13.1']
+      # The runtime ships the one copy that officeparser pins: move it with officeparser.
+      - dependency-name: pdfjs-dist
