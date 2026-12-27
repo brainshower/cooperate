@@ -159,10 +159,16 @@ describe('unit/requirement', () => {
 describe('the project config for vitest/prefer-import-in-mock', () => {
   // A partial mock's factory doesn't match the module's type once the path is import('…'), so
   // --fix must leave the call alone; the warning stays for the reviewer to convert it by hand.
-  // The real config, with type information, takes several seconds to load.
+  // The real config, without type information: this rule doesn't use it, and loading it for the
+  // whole project takes about 2 GB, which timed the test out on small CI machines.
   it('flags a string-path vi.mock but leaves it for the reviewer under --fix', { timeout: 60_000 }, async () => {
     const { ESLint } = await import('eslint')
-    const eslint = new ESLint({ cwd: process.cwd(), fix: true, ruleFilter: ({ ruleId }) => ruleId === 'vitest/prefer-import-in-mock' })
+    const eslint = new ESLint({
+      cwd: process.cwd(),
+      fix: true,
+      overrideConfig: { languageOptions: { parserOptions: { projectService: false } } },
+      ruleFilter: ({ ruleId }) => ruleId === 'vitest/prefer-import-in-mock',
+    })
     const code = "import { vi } from 'vitest'\nvi.mock('./store', () => ({ load: () => 1 }))\n"
     const [result] = await eslint.lintText(code, { filePath: 'src/shared/agentErrorMessage.test.ts' })
     expect(result.output).toBeUndefined()
