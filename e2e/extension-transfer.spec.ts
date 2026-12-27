@@ -7,7 +7,7 @@ import { type Page } from '@playwright/test'
 import { test, expect } from './fixtures/server-pair'
 import { connectLoopback } from './fixtures/remote-connection'
 import { installServerFixture } from './fixtures/server-extensions'
-import { cateJson, installFixture, launchExtensionFixture, newPanel, panelLoaded, type ExtensionFixture } from './fixtures/extensions'
+import { cateJson, installFixture, installFromTerminal, launchExtensionFixture, newPanel, panelLoaded, writeFixtureExtension, type ExtensionFixture } from './fixtures/extensions'
 import { NOTES_MANIFEST } from '../src/shared/__fixtures__/declarations'
 
 const TWO_PROFILES_TIMEOUT = 180_000
@@ -43,7 +43,11 @@ test.describe('local transfer', () => {
     const sender = await launchExtensionFixture()
     try {
       await installFixture(sender, 'notes-fixture')
-      await installFixture(sender, 'dashboard-fixture')
+      const dashboard = writeFixtureExtension(sender.home, 'dashboard-fixture')
+      const records = path.join(dashboard, 'sample', 'records')
+      mkdirSync(records, { recursive: true })
+      writeFileSync(path.join(records, '.keep'), '')
+      await installFromTerminal(sender, dashboard)
       await pick(sender, file)
       await settings(sender.page)
       await sender.page.getByTestId('extension-card').filter({ hasText: /^Dashboard Fixture/ }).getByTestId('extension-export').click()

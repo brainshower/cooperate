@@ -21,12 +21,14 @@ function checkFiles(files: ArchiveFile[], max: typeof limits) {
     let prefix = ''
     for (const [i, part] of parts.entries()) {
       if (!part || part === '.' || part === '..' || Buffer.byteLength(part) > 255) fail('invalid')
-      if (part.startsWith('.') && (parts[0] !== 'node_modules' || /^\.(env|npmrc|git|ssh)\b/i.test(part))) fail('portable')
+      const directory = i < parts.length - 1
+      // Extensions use .keep files to preserve otherwise empty sample directories.
+      const placeholder = !directory && part === '.keep'
+      if (!placeholder && part.startsWith('.') && (parts[0] !== 'node_modules' || /^\.(env|npmrc|git|ssh)\b/i.test(part))) fail('portable')
       if (i && parts[0] !== 'node_modules' && part === 'node_modules') fail('invalid')
       prefix += '/' + part
       const key = prefix.normalize('NFC').toLowerCase()
       const previous = paths.get(key)
-      const directory = i < parts.length - 1
       if (previous && (!directory || previous !== prefix + '/')) fail('invalid')
       paths.set(key, directory ? prefix + '/' : prefix)
     }
