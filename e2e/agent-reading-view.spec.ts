@@ -115,11 +115,20 @@ test('T-E-26.1.02 reopening a chat keeps Wide and Shown, and a narrow window off
     await full.click()
     await expect(full).toBeChecked()
     await f.page.keyboard.press('Escape')
+    const composerGaps = () => reopened.getByTestId('chat-composer-input').evaluate(input => {
+      const box = input.closest('[data-question-composer]')!.getBoundingClientRect()
+      const area = input.closest('[data-reading-area]')!
+      const bounds = area.getBoundingClientRect()
+      const scale = bounds.width / area.clientWidth
+      return [Math.round((box.left - bounds.left) / scale), Math.round((bounds.right - box.right) / scale)]
+    })
     const width = () => reopened.getByTestId('pi-transcript').evaluate(el => el.clientWidth)
     await expect.poll(() => measure(reopened)).toStrictEqual({width:await width(),centred:true})
+    await expect.poll(composerGaps).toStrictEqual([20, 20])
     await resize(id,1000)
     await expect.poll(width).toBeGreaterThan(980)
     await expect.poll(() => measure(reopened)).toStrictEqual({width:await width(),centred:true})
+    await expect.poll(composerGaps).toStrictEqual([20, 20])
   })
 })
 
