@@ -67,7 +67,7 @@ describe('T-I-23.4.32 going to an open workspace', () => {
     useChooserStore.getState().show('mid-session')
     await goToOpen(row('/work/there'), 'mid-session')
     expect(useChooserStore.getState().mode).toBeNull()
-    expect(workspacesOpen).toHaveBeenCalledWith({ entries: [{ kind: 'history', rootPath: '/work/there' }], target: 'this-window' })
+    expect(workspacesOpen).toHaveBeenCalledWith({ entries: [{ kind: 'history', rootPath: '/work/there' }], target: 'new-window' })
     expect(selectWorkspace).not.toHaveBeenCalled()
   })
 

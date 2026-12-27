@@ -7,10 +7,10 @@
   "copyrightHolder": "Planorama Labs",
   "themePackAuthor": "CoOperate theme pack",
   "links": {
-    "repo": "https://github.com/planoramadesign/cooperate",
-    "issues": "https://github.com/planoramadesign/cooperate/issues",
-    "changelog": "https://github.com/planoramadesign/cooperate/blob/main/CHANGELOG.md",
-    "themeGuide": "https://github.com/planoramadesign/cooperate/blob/main/resources/skills/{{brand.pinned.skillPrefix}}theme/SKILL.md"
+    "repo": "https://github.com/brainshower/cooperate",
+    "issues": "https://github.com/brainshower/cooperate/issues",
+    "changelog": "https://github.com/brainshower/cooperate/blob/main/CHANGELOG.md",
+    "themeGuide": "https://github.com/brainshower/cooperate/blob/main/resources/skills/{{brand.pinned.skillPrefix}}theme/SKILL.md"
   },
   "sentryReleasePrefix": "cate",
   "services": {},

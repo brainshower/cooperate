@@ -503,7 +503,7 @@ export function createJoinServer(opts: JoinServerOptions): JoinServer {
         if (ask.ask === 'home') { reply({ ok: true, value: folders.homeFolder() }); return }
         if (!ask.folder) { reply({ ok: false, reason: 'malformed' }); return }
         const answer = ask.ask === 'folders' ? await folders.listFolders(ask.folder)
-          : ask.ask === 'check-folder' ? await folders.checkFolder(ask.folder)
+          : ask.ask === 'check-folder' ? await folders.checkFolder(ask.folder, { forOpening: true })
           : ask.ask === 'make-folder' ? await folders.makeFolder(ask.folder, ask.name)
           : await folders.makeWorkspaceFolder(ask.folder)
         if (!answer.ok) { reply({ ok: false, reason: answer.reason }); return }

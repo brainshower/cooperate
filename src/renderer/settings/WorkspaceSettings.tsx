@@ -1,3 +1,4 @@
+import { WorkspaceDiagnostics } from './WorkspaceDiagnostics'
 import { WorkspaceExternalTools } from './WorkspaceExternalTools'
 import { SettingsNotice } from './SettingsNotice'
 import { Trans } from 'react-i18next'
@@ -951,6 +952,7 @@ export function WorkspaceAbout({
   )
   return (
     <div data-anchor="workspace-description">
+      <WorkspaceDiagnostics key={workspaceId} workspaceId={workspaceId} />
       {snapshot?.override && (
         <div className="mb-[22px]">
           <SettingsNotice

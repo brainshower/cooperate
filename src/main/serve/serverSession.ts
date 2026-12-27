@@ -16,7 +16,7 @@
 import { LineSplitter } from '../../runtime/jsonl'
 import { englishT } from '../../shared/i18n'
 import type { RuntimeChannel } from '../runtime/transports/transport'
-import { COMPUTER_KEYS_FEATURE, FOLDERS_FEATURE, WORKSPACE_LIST_FEATURE } from './joinContract'
+import { COMPUTER_KEYS_FEATURE, FOLDERS_FEATURE, WORKSPACE_CHECK_FEATURE, WORKSPACE_LIST_FEATURE } from './joinContract'
 import {
   COMPUTER_KEY_ASKS, parseJoinAnswer, parseJoinAnswerToAsk, parseJoinHello, WORKSPACE_LIST_ASKS,
   type JoinAnswerReason, type JoinAskFrame, type JoinAskName, type JoinHelloFrame,
@@ -47,7 +47,7 @@ export class ServerSessionError extends Error {
 export interface ServerSession {
   readonly hello: JoinHelloFrame
   /** The server offers the list (`workspace-list`) or the folders (`folders`). */
-  supports(feature: typeof WORKSPACE_LIST_FEATURE | typeof FOLDERS_FEATURE | typeof COMPUTER_KEYS_FEATURE): boolean
+  supports(feature: typeof WORKSPACE_LIST_FEATURE | typeof FOLDERS_FEATURE | typeof WORKSPACE_CHECK_FEATURE | typeof COMPUTER_KEYS_FEATURE): boolean
   /** The server's workspaces, most recently opened first (REQ-008 AC2). */
   workspaces(): Promise<ServerWorkspaceEntry[]>
   /** Take an entry off the server's list (REQ-008 AC4); false when it was gone already. */
@@ -57,7 +57,7 @@ export interface ServerSession {
   /** A folder's folders (REQ-009 AC2). */
   folders(folder: string): Promise<{ folders: ServerFolder[]; truncated: boolean }>
   /** Whether `folder` is there and holds a workspace (REQ-009 AC5). */
-  checkFolder(folder: string): Promise<{ hasWorkspace: boolean }>
+  checkFolder(folder: string): Promise<{ hasWorkspace: boolean; workspaceName?: string }>
   /** Make a folder (REQ-009 AC4); its path. */
   makeFolder(parent: string, name: string): Promise<string>
   /** Make a workspace in `folder` on the server, its `.cooperate` folder written
@@ -184,7 +184,7 @@ export function openServerSession(raw: RuntimeChannel, opts: ServerSessionOption
       async checkFolder(folder) {
         const value = await ask('check-folder', { folder }, hello)
         if (!isRecord(value) || typeof value.hasWorkspace !== 'boolean') throw malformed()
-        return { hasWorkspace: value.hasWorkspace }
+        return { hasWorkspace: value.hasWorkspace, ...(typeof value.workspaceName === 'string' && value.workspaceName ? { workspaceName: value.workspaceName } : {}) }
       },
       async makeFolder(parent, name) {
         const value = await ask('make-folder', { folder: parent, name }, hello)

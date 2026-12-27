@@ -39,7 +39,8 @@ function savedChatFileExists(root: string): boolean {
   try {
     const list = JSON.parse(readFileSync(path.join(root, BRAND.pinned.projectDirName, 'chats.json'), 'utf8')) as { chats: Array<{ sessionFile?: string }> }
     const file = list.chats[0]?.sessionFile
-    return !!file && existsSync(file)
+    // The chat list names files inside the workspace relative to its folder.
+    return !!file && existsSync(path.resolve(root, file))
   } catch { return false }
 }
 

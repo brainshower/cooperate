@@ -56,7 +56,7 @@ test.beforeEach(async () => {
   chatId = seeded.chatId
   pi = page.locator(`[data-node-id="${seeded.nodeId}"]`)
   transcript = pi.locator('[data-pi-transcript]')
-  const second = await page.evaluate(content => window.__cateE2E!.seedCateAgentChat({ x: 760, y: 40 }, content), messages)
+  const second = await page.evaluate(content => window.__cateE2E!.seedCateAgentChat({ x: 820, y: 40 }, content), messages)
   other = page.locator(`[data-node-id="${second.nodeId}"]`)
   await bringNodeIntoView(page, seeded.nodeId, { x: 380, y: 180 })
   await expect(transcript).toBeVisible()

@@ -23,7 +23,7 @@ import { makeTestTemp } from '../src/test/testTempFolder'
 /** The upstream project's hosts (REQ-020.4, INV-07). */
 const UPSTREAM = /(^|[/.@"])cero-ai\.com|github\.com\/0-AI-UG\b|raw\.githubusercontent\.com\/0-AI-UG\b/i
 /** The fork's repository, where Help's links must go (REQ-021.1). */
-const FORK = /^https:\/\/github\.com\/planoramadesign\/cooperate(\/|$)/
+const FORK = /^https:\/\/github\.com\/brainshower\/cooperate(\/|$)/
 const fill = (text: string) => text.replace(/\{\{appName\}\}/g, BRAND.name)
 
 let app: ElectronApplication

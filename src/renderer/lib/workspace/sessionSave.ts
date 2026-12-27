@@ -4,10 +4,10 @@
 // periodic autosave doesn't rewrite identical files.
 // =============================================================================
 
+import { completeDock } from './canvasTabs'
 import log from '../logger'
 import { useAppStore } from '../../stores/appStore'
 import {
-  getWorkspaceDockSnapshot,
   getWorkspaceCanvasPanelIds,
   captureCanvasPanel,
 } from './canvasAccess'
@@ -60,7 +60,7 @@ export function noteCanvasWindows(workspaceId: string, rootPath: string, onCanva
   return last.emptied
 }
 
-export async function saveSession(): Promise<void> {
+export async function saveSession({ closing = false } = {}): Promise<void> {
   await awaitWorkspaceSync()
   // A live layout's changes go to its model first, as intents (Always-On Server REQ-019).
   flushLiveLayouts()
@@ -85,7 +85,7 @@ export async function saveSession(): Promise<void> {
 
     // Dock layout from the workspace's OWN dock store if activated, else its
     // last-saved snapshot. The center-zone canvas panel is the primary canvas.
-    const dockSnapshot = getWorkspaceDockSnapshot(workspace.id)
+    const dockSnapshot = completeDock(workspace)
 
     // Geometry for EVERY canvas (primary + secondary alike), keyed by canvas
     // panel id. The live per-canvas store is the source of truth; each node's
@@ -164,6 +164,7 @@ export async function saveSession(): Promise<void> {
       ...(workspace.nameIsDefault !== undefined ? { workspaceNameIsDefault: workspace.nameIsDefault } : {}),
       rootPath: workspace.rootPath || null,
       dockState: dockSnapshot,
+      closedCanvasIds: workspace.closedCanvasIds?.filter(id => panels?.[id]?.type === 'canvas'),
       panels,
       // Geometry for every canvas, keyed by canvas panel id (incl. the primary).
       canvases,
@@ -181,7 +182,10 @@ export async function saveSession(): Promise<void> {
   // Workspaces with no folder have no file: the app keeps them in memory for a
   // window opened later in this run (Always-On Server REQ-009 AC7).
   await window.electronAPI.sessionKeepFolderless?.(snapshots.filter(snapshot => !snapshot.rootPath))
-    .catch((err: unknown) => log.warn('[session] Keeping workspaces with no folder failed: %s', err))
+    .catch((err: unknown) => {
+      if (closing) throw err
+      log.warn('[session] Keeping workspaces with no folder failed: %s', err)
+    })
 
   // Capture detached dock-window snapshots for inclusion in .cooperate/session.json
   let dockWindows: DetachedDockWindowSnapshot[] | undefined
@@ -191,6 +195,7 @@ export async function saveSession(): Promise<void> {
       dockWindows = dwList
     }
   } catch (err) {
+    if (closing) throw err
     log.warn('[session] Dock window listing failed:', err)
   }
 
@@ -220,6 +225,7 @@ export async function saveSession(): Promise<void> {
     await window.electronAPI.workspaceSnapshotsSave(serverSnapshots)
       .then(() => { lastServerSnapshotsSerialized = serverSerialized })
       .catch((err) => {
+        if (closing) throw err
         log.warn('[session] Saving server workspaces\' layouts failed: %s', err)
       })
   }
@@ -262,7 +268,7 @@ export async function saveSession(): Promise<void> {
       await projectStateSavesInFlight.get(snapshot.rootPath)
     }
     if (lastSerializedByRoot.get(snapshot.rootPath) === serialized) continue
-    if ((projectStateSaveFailuresByRoot.get(snapshot.rootPath) ?? 0) >= MAX_PROJECT_STATE_SAVE_FAILURES) continue
+    if (!closing && (projectStateSaveFailuresByRoot.get(snapshot.rootPath) ?? 0) >= MAX_PROJECT_STATE_SAVE_FAILURES) continue
 
     const write = window.electronAPI.projectStateSave(snapshot.rootPath, wsFile, sessFile)
       .then(() => {
@@ -270,6 +276,7 @@ export async function saveSession(): Promise<void> {
         projectStateSaveFailuresByRoot.delete(snapshot.rootPath!)
       })
       .catch((err) => {
+        if (closing) throw err
         const failures = (projectStateSaveFailuresByRoot.get(snapshot.rootPath!) ?? 0) + 1
         projectStateSaveFailuresByRoot.set(snapshot.rootPath!, failures)
         log.warn('[session] Project state save failed for %s: %s', snapshot.rootPath, err)
@@ -291,6 +298,7 @@ export async function saveSession(): Promise<void> {
     await window.electronAPI.sidebarSessionSet(sidebarSession)
       .then(() => { lastSidebarSessionSerialized = sidebarSerialized })
       .catch((err) => {
+        if (closing) throw err
         log.warn('[session] Sidebar session save failed: %s', err)
       })
   }

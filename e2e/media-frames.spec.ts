@@ -275,7 +275,8 @@ test('T-E-025 a reopened chat still shows the frame it sent, and the thumbnail s
       const saved = JSON.parse(await fs.readFile(path.join(app.workspace, '.cooperate/chats.json'), 'utf8')) as { chats: Array<{ id: string; sessionFile?: string }> }
       return (sessionFile = saved.chats.find(chat => chat.id === chatId)?.sessionFile ?? '')
     }).not.toBe('')
-    const session = await fs.readFile(sessionFile, 'utf8')
+    // The chat list names files inside the workspace relative to its folder.
+    const session = await fs.readFile(path.resolve(app.workspace, sessionFile), 'utf8')
     expect(session).toContain('"type":"image"')
     expect(session).not.toContain('Image omitted')
   })

@@ -179,6 +179,7 @@ export const PROJECT_STATE_SAVE = 'project:stateSave'     // renderer -> main
 export const PROJECT_STATE_LOAD = 'project:stateLoad'     // renderer -> main
 // Fired when a project's workspace.json is found to differ on disk from what
 // Cate last wrote (edited externally) — or back in sync after a reload.
+export const WORKSPACE_UPGRADED = 'project:upgraded'
 export const WORKSPACE_EXTERNAL_EDIT = 'project:externalEdit' // main -> renderer
 // Renderer tells main the user declined the reload prompt — resume saving so
 // the current in-app layout overwrites the external edit.
@@ -563,6 +564,10 @@ export const AUTH_DELETE = 'auth:delete'
 // Workspace management (main process is source of truth)
 export const WORKSPACE_CREATE = 'workspace:create'
 export const WORKSPACE_UPDATE = 'workspace:update'
+export const WORKSPACE_VIEW_EVENT = 'workspace:view-event'
+export const WORKSPACE_VIEW = 'workspace:view'
+export const WORKSPACE_VIEW_CLOSE = 'workspace:view-close'
+export const WORKSPACE_VIEW_ANSWER = 'workspace:view-answer'
 export const WORKSPACE_REMOVE = 'workspace:remove'
 export const WORKSPACE_CHANGED = 'workspace:changed' // main -> renderer (broadcast)
 export const WORKSPACE_WINDOW_SESSION = 'workspace:windowSession'
@@ -782,6 +787,7 @@ export const WORKSPACE_CONFIG_GET = 'workspace-config:get'
 export const WORKSPACE_CONFIG_CHANGE = 'workspace-config:change'
 export const WORKSPACE_CONFIG_CHANGED = 'workspace-config:changed'
 
+export const WORKSPACE_DIAGNOSTICS = 'workspace:diagnostics'
 export const WORKSPACE_ABOUT_GET = 'workspace-about:get'
 export const WORKSPACE_ABOUT_SET = 'workspace-about:set'
 export const WORKSPACE_ABOUT_OPEN = 'workspace-about:open'

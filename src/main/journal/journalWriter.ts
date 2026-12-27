@@ -94,6 +94,8 @@ export class JournalWriter {
   private failures = new Set<Parameters<JournalOptions['onFailure']>[0]>()
   private stateDirty = false
   private flushScheduled = false
+  /** An at-once flush is queued and hasn't begun: it will write what is recorded until then. */
+  private urgentQueued = false
   private missedBuffer = 0
   private missedBufferFrom?: string
   private lastPruneDay?: string
@@ -360,11 +362,12 @@ export class JournalWriter {
   }
 
   private scheduleFlush() {
-    if (this.flushScheduled) return
-    this.flushScheduled = true
-    void this.enqueue(async () => {
-      try { await this.writePending() }
-      finally { this.flushScheduled = false }
+    if (this.urgentQueued) return
+    this.urgentQueued = true
+    void this.enqueue(() => {
+      // Cleared before the write takes its events: one recorded after that needs a flush of its own.
+      this.urgentQueued = false
+      return this.writePending()
     })
   }
 

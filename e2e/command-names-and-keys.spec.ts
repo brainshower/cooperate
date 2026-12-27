@@ -64,17 +64,17 @@ test('T-E-27B.1.01 the canvas, New Tab menu and Keyboard Shortcuts use the same 
       .toContainEqual(expect.objectContaining({ label: 'New Document' }))
   })
 
-  await test.step('Find the same names and Close Window in Keyboard Shortcuts', async () => {
+  await test.step('Find the same names and Close Panel in Keyboard Shortcuts', async () => {
     await openShortcuts(page)
     await expect(page.getByTestId('shortcut-newEditor')).toContainText('New Document')
     await expect(page.getByTestId('shortcut-newAgent')).toContainText('New Agent Chat')
-    await expect(page.getByTestId('shortcut-closePanel')).toContainText('Close Window')
+    await expect(page.getByTestId('shortcut-closePanel')).toContainText('Close Panel')
     await expect(page.getByTestId('shortcut-zoomToFit')).toContainText('Zoom to Fit All Windows')
   })
 })
 
 test('T-E-27B.3.01 the canvas menu shows default keys for new windows, zoom and fitting a section', {
-  annotation: { type: 'requirement', description: 'REQ-013: When a section is selected, the canvas menu shall show the default keys for creation, Zoom to Fit All Windows and Fit Section to Contents.' },
+  annotation: { type: 'requirement', description: 'REQ-013: When a section is selected, the canvas menu shall show the default keys for creation, Zoom to Fit All Windows and Fit to contents.' },
 }, async ({ copy: { app, page } }) => {
   await test.step('Create a section containing one window', async () => {
     const node = await seedTerminal(page, { x: 120, y: 220 })
@@ -95,15 +95,15 @@ test('T-E-27B.3.01 the canvas menu shows default keys for new windows, zoom and 
       expect.objectContaining({ label: 'New Agent Chat', accelerator: accelerator('Shift+A') }),
       expect.objectContaining({ label: 'New Canvas', accelerator: accelerator('Shift+N') }),
       expect.objectContaining({ label: 'Zoom to Fit All Windows', accelerator: accelerator('1') }),
-      expect.objectContaining({ label: 'Fit Section to Contents', accelerator: accelerator('Shift+G') }),
+      expect.objectContaining({ label: 'Fit to contents', accelerator: accelerator('4') }),
     ]))
   })
 })
 
-test('T-E-27B.3.02 the window menu shows a changed Close Window key immediately', {
-  annotation: { type: 'requirement', description: 'REQ-013: When Close Window is rebound in Settings, the window menu shall show the new key without restarting.' },
+test('T-E-27B.3.02 the window menu shows a changed Close Panel key immediately', {
+  annotation: { type: 'requirement', description: 'REQ-013: When Close Panel is rebound in Settings, the window menu shall show the new key without restarting.' },
 }, async ({ copy: { app, page } }) => {
-  await test.step('Rebind Close Window while a split window is open', async () => {
+  await test.step('Rebind Close Panel while a split window is open', async () => {
     const node = await seedTerminal(page)
     await page.evaluate(id => window.__cateE2E!.splitNodeWithBrowser(id, 'about:blank'), node)
     await openShortcuts(page)
@@ -118,7 +118,7 @@ test('T-E-27B.3.02 the window menu shows a changed Close Window key immediately'
   await test.step('Right-click the window grab strip', async () => {
     await page.getByTestId('window-grab-strip').click({ button: 'right', position: { x: 20, y: 8 } })
     await expect.poll(async () => (await menusShown(app))[0]).toContainEqual(
-      expect.objectContaining({ label: 'Close Window', accelerator: accelerator('Shift+Y') }),
+      expect.objectContaining({ label: 'Close Panel', accelerator: accelerator('Shift+Y') }),
     )
   })
 })

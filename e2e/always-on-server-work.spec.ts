@@ -68,7 +68,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { createServer } from 'node:net'
 import path from 'node:path'
 import type { Page } from 'playwright'
-import { focusHiddenWindow, seedTerminal, waitForFirstPaint } from './fixtures/electron-app'
+import { focusHiddenWindow, roomForChat, seedTerminal, waitForFirstPaint } from './fixtures/electron-app'
 import { cate, readyActorTerminal, readyTerminal, runInCateTerminal } from './fixtures/workspace-cli-terminal'
 import { frame } from './fixtures/extensions'
 import { installServerFixture, nodeFoldersUnder, SERVER_FIXTURE_ID } from './fixtures/server-extensions'
@@ -93,7 +93,12 @@ const linesIn = (file: string) => {
 
 const phaseOf = (page: Page, workspaceId: string) => page.evaluate(id => window.__cateE2E!.runtimePhase(id), workspaceId)
 
-test('T-E-23.2.10 Quit and Keep Server Running closes the windows while the app, its back end and a running command carry on, and the joining copy works on; Open brings the workspace back', async ({ serverPair }) => {
+test('T-E-23.2.10 Quit and Keep Server Running closes the windows while the app, its back end and a running command carry on, and the joining copy works on; Open brings the workspace back', {
+  annotation: [
+    { type: 'requirement', description: 'REQ-009: The app menu shall end with Quit and Keep Server Running followed by Quit when sharing is on.' },
+    { type: 'requirement', description: 'REQ-009: The keep-running option shall close the windows while work continues for connected computers and remains available on reopen.' },
+  ],
+}, async ({ serverPair }) => {
   test.setTimeout(180_000)
   const { server, joining } = serverPair
   const workspace = path.join(server.root, 'workspace')
@@ -123,6 +128,11 @@ test('T-E-23.2.10 Quit and Keep Server Running closes the windows while the app,
 
   await test.step('Quit and Keep Server Running closes the windows at once: the offer, answered, isn\'t shown again', async () => {
     expect(await windowCount(server)).toBe(1)
+    const lastItems = await server.app.evaluate(({ Menu }) => {
+      const items = Menu.getApplicationMenu()?.getMenuItemById('app')?.submenu?.items
+      return items?.filter(item => item.visible).slice(-2).map(item => item.id || item.role)
+    })
+    expect(lastItems).toStrictEqual(['quit-keep-running', 'quit'])
     await chooseQuitAndKeepRunning(server)
     expect(await server.app.evaluate(() => (globalThis as { __cateE2E?: { sleepOffer?: { showing(): number; changes(): number } } }).__cateE2E!.sleepOffer!.showing())).toBe(0)
     // Nothing changed the computer's sleep setting (the stub counts changes).
@@ -1270,13 +1280,15 @@ test('T-E-23.2.55 Spawn workers on the joining copy in a joined workspace offers
   }
 })
 
-test('T-E-23.2.45 a joined workspace whose server isn\'t signed in to the default subscription shows "Sign the server in" in the chat, not this computer\'s sign-in', async ({ serverPair }) => {
-  test.setTimeout(120_000)
+test('T-E-23.2.45 a joined workspace whose server isn\'t signed in to the default subscription shows "Sign the server in" in the chat, not this computer\'s sign-in', {
+  annotation: { type: 'requirement', description: 'REQ-012: When a joined workspace uses the server’s default subscription model and the server has no sign-in for it, the chat shall show the “Sign the server in” action.' },
+}, async ({ serverPair }) => {
   const { server, joining } = serverPair
   const workspace = path.join(server.root, 'workspace')
+  const signInNoticeTimeout = 30_000
 
-  await test.step('neither copy is signed in; the joining copy\'s default model is a Claude subscription model; it joins', async () => {
-    await otherDefault(joining)
+  await test.step('neither copy is signed in; the server has a Claude subscription model as its default; the joining copy joins', async () => {
+    await otherDefault(server)
     await openWorkspaceFolder(server, workspace)
     await connectLoopback(joining.page, workspace)
     await server.page.getByRole('button', { name: 'Leave it as it is' }).click()
@@ -1284,10 +1296,9 @@ test('T-E-23.2.45 a joined workspace whose server isn\'t signed in to the defaul
 
   await test.step('a new chat says the server isn\'t signed in, with Sign the server in', async () => {
     const panelId = await joining.page.evaluate(at => window.__cateE2E!.createCateAgentPanel(at), { x: 260, y: 120 })
-    const surface = joining.page.locator(`[data-panel-host="${panelId}"]`)
-    const row = surface.locator('[data-server-sign-in]')
-    await expect(row).toContainText(fill(agent.modelFailure.serverNotSignedIn, { server: SERVER_LABEL, subscription: 'Claude' }), { timeout: 30_000 })
-    await expect(row.getByRole('button', { name: agent.modelFailure.signInServer })).toBeVisible()
+    const surface = joining.page.getByTestId(`panel-host-${panelId}`)
+    await expect(surface).toContainText(fill(agent.modelFailure.serverNotSignedIn, { server: SERVER_LABEL, subscription: 'Claude' }), { timeout: signInNoticeTimeout })
+    await expect(surface.getByRole('button', { name: agent.modelFailure.signInServer })).toBeVisible()
     await expect(surface).not.toContainText(englishT('context:providers.readiness.noProvider'))
   })
 })
@@ -1421,6 +1432,7 @@ test('T-E-23.3.21 a chat draft typed on the joining copy is still there after co
 test('T-E-23.3.03 a model changed on the joining copy shows in the server copy\'s picker, and the next answer is labelled with it on both copies, also after a reload', async ({ serverPair }) => {
   test.setTimeout(240_000)
   const { server, joining } = serverPair
+  for (const copy of [server, joining]) await roomForChat(copy.app, copy.page)
   const { workspace, chat } = await chatStartedAtServer(serverPair)
   const panel = (page: Page) => page.locator(`[data-panel-host="${chat.panelId}"]`)
   // The composer's model button: its name starts with the model's name.
@@ -1492,6 +1504,7 @@ const KEPT = new RegExp(`^${OPENAI_MODEL}\\b`)
 test('T-E-23.3.07 a joined chat on a model whose key the server copy no longer has keeps that model and shows the server-key row, asking no model server; once the key is saved there again, the next message is answered on that model', async ({ serverPair }) => {
   test.setTimeout(180_000)
   const { server, joining } = serverPair
+  for (const copy of [server, joining]) await roomForChat(copy.app, copy.page)
   const workspace = path.join(server.root, 'workspace')
   const lab = await startFakeOpenAi()
   const keyed = await startFakeOpenAi()
@@ -1677,6 +1690,7 @@ const SECOND_ROW = new RegExp(`^${SECOND}\\b`)
 test('T-E-23.3.08 a model added to the server\'s provider from the joining copy is in an open chat\'s menu on both copies; removed, it is gone from both, and the chat on it keeps it with the "no longer available" banner and Pick model, no thread row, asking no model', async ({ serverPair }) => {
   test.setTimeout(240_000)
   const { server, joining } = serverPair
+  for (const copy of [server, joining]) await roomForChat(copy.app, copy.page)
   const workspace = path.join(server.root, 'workspace')
   const lab = await startFakeOpenAi()
   let workspaceId = ''

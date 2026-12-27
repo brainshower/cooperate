@@ -203,7 +203,9 @@ const operations = {
     const columns = definitions.map((definition, order) => ({ ...definition, id: slugify(definition.name), order }))
     if (new Set(columns.map((entry) => entry.id)).size !== columns.length) badArgs('Column names must have distinct ids')
     const description = cleanDescription(args.description)
-    const at = now(store); const config: BoardConfig = { id: `brd_${randomBytes(3).toString('hex')}`, name: args.name, slug, owner: caller.actor.id, created_by: caller.actor.id, created_at: at, updated_at: at, archived_at: null, visibility: args.visibility ?? (store.storageClass(folder) === 'scratch' ? 'private' : 'workspace'), visibility_explicit: args.visibility !== undefined, participants: [], stalled_after_minutes: 5, long_running_after_minutes: 60, columns, ...(description ? { description } : {}) }
+    const at = now(store); const config: BoardConfig = {
+      ...(args.temporary && caller.actor.kind === 'agent' && store.storageClass(folder) === 'scratch' ? { temporary: true } : {}),
+      id: `brd_${randomBytes(3).toString('hex')}`, name: args.name, slug, owner: caller.actor.id, created_by: caller.actor.id, created_at: at, updated_at: at, archived_at: null, visibility: args.visibility ?? (store.storageClass(folder) === 'scratch' ? 'private' : 'workspace'), visibility_explicit: args.visibility !== undefined, participants: [], stalled_after_minutes: 5, long_running_after_minutes: 60, columns, ...(description ? { description } : {}) }
     await writeTextAtomic(path.join(folder, 'board.yaml'), stringify(config, { lineWidth: 0 }))
     await appendHistory(folder, event(caller, 'board-created'), store.clock)
     const board = await store.register(folder); return success(store, board)
@@ -404,6 +406,7 @@ const operations = {
       if (args.longRunningAfter !== undefined) fields.long_running_after_minutes = args.longRunningAfter
       if (args.visibility !== undefined) { fields.visibility = args.visibility; fields.visibility_explicit = true }
       if (args.unarchive) fields.archived_at = null
+      if (args.keep || args.unarchive) fields.temporary = false
       const description = args.description === undefined ? undefined : cleanDescription(args.description)
       if (args.description !== undefined) fields.description = description
       await board.writeBoard((current) => { const next = { ...current, ...fields }; if (args.description !== undefined && !description) delete next.description; return next }, event(caller, 'board-settings-changed', { fields: Object.keys(fields) })); return success(store, board)
@@ -487,7 +490,7 @@ const required: Record<BoardOperation, string[]> = {
   create: ['name'], open: ['path'], list: [], show: ['board'], add: ['board', 'title'], edit: ['card'], move: [], reorder: ['card', 'position'], assign: ['card', 'actor'], comment: ['card', 'text'], uncomment: ['card', 'index'], link: ['card'], unlink: ['card'], setBlocked: ['card', 'blockedOn'], archive: ['card'], restore: ['card'], delete: ['card'], next: ['board'], relocate: ['board', 'path'], invite: ['board', 'actor'], remove: ['board', 'actor'], join: ['board', 'narrative'], rename: ['board', 'name'], columnAdd: ['board', 'name'], columnRename: ['board', 'column', 'name'], columnRemove: ['board', 'column'], columnReorder: ['board', 'columns'], settings: ['board'], archiveBoard: ['board'], deleteBoard: ['board'], readCard: ['card'], history: ['board'], changes: ['board'], release: ['board'], seen: ['board', 'id'],
 }
 const allowed: Record<BoardOperation, string[]> = {
-  create: ['name', 'columns', 'template', 'at', 'visibility', 'description'], open: ['path'], list: ['archived'], show: ['board', 'column'], add: ['board', 'title', 'column', 'assign', 'position', 'description'], edit: ['card', 'title', 'description'], move: ['card', 'cards', 'column', 'position'], reorder: ['card', 'position'], assign: ['card', 'actor'], comment: ['card', 'text'], uncomment: ['card', 'index', 'timestamp', 'author', 'text'], link: ['card', 'blocks', 'waitsFor'], unlink: ['card', 'blocks', 'waitsFor'], setBlocked: ['card', 'blockedOn'], archive: ['card'], restore: ['card'], delete: ['card'], next: ['board', 'column'], relocate: ['board', 'path', 'visibility'], invite: ['board', 'actor'], remove: ['board', 'actor'], join: ['board', 'narrative'], rename: ['board', 'name'], columnAdd: ['board', 'name', 'after', 'wip', 'terminal'], columnRename: ['board', 'column', 'name'], columnRemove: ['board', 'column'], columnReorder: ['board', 'columns'], settings: ['board', 'stalledAfter', 'longRunningAfter', 'visibility', 'unarchive', 'description'], archiveBoard: ['board'], deleteBoard: ['board'], readCard: ['card'], history: ['board', 'since', 'until'], changes: ['board', 'since', 'limit'], release: ['board', 'note', 'role', 'model'], seen: ['board', 'id'],
+  create: ['name', 'columns', 'template', 'at', 'visibility', 'description', 'temporary'], open: ['path'], list: ['archived'], show: ['board', 'column'], add: ['board', 'title', 'column', 'assign', 'position', 'description'], edit: ['card', 'title', 'description'], move: ['card', 'cards', 'column', 'position'], reorder: ['card', 'position'], assign: ['card', 'actor'], comment: ['card', 'text'], uncomment: ['card', 'index', 'timestamp', 'author', 'text'], link: ['card', 'blocks', 'waitsFor'], unlink: ['card', 'blocks', 'waitsFor'], setBlocked: ['card', 'blockedOn'], archive: ['card'], restore: ['card'], delete: ['card'], next: ['board', 'column'], relocate: ['board', 'path', 'visibility'], invite: ['board', 'actor'], remove: ['board', 'actor'], join: ['board', 'narrative'], rename: ['board', 'name'], columnAdd: ['board', 'name', 'after', 'wip', 'terminal'], columnRename: ['board', 'column', 'name'], columnRemove: ['board', 'column'], columnReorder: ['board', 'columns'], settings: ['board', 'stalledAfter', 'longRunningAfter', 'visibility', 'unarchive', 'description', 'keep'], archiveBoard: ['board'], deleteBoard: ['board'], readCard: ['card'], history: ['board', 'since', 'until'], changes: ['board', 'since', 'limit'], release: ['board', 'note', 'role', 'model'], seen: ['board', 'id'],
 }
 export function validateBoardOperation(operation: BoardOperation, input: unknown): asserts input is BoardOperationMap[BoardOperation] {
   if (!Object.hasOwn(operations, operation)) badArgs(`Unknown board operation ${String(operation)}`)
@@ -500,7 +503,7 @@ export function validateBoardOperation(operation: BoardOperation, input: unknown
     if (key === 'index') { if (!Number.isSafeInteger(value) || (value as number) < 0) badArgs('index must be a non-negative integer'); continue }
     if (['columns', 'cards'].includes(key)) { if (!Array.isArray(value) || value.some((item) => typeof item !== 'string' || !item.trim()) || !value.length) badArgs(`${key} must be a string array`); continue }
     if (['stalledAfter', 'longRunningAfter', 'wip', 'limit'].includes(key)) { if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) badArgs({ key: 'boards:errors.args.positiveInteger', params: { name: key } }); continue }
-    if (['archived', 'unarchive', 'terminal'].includes(key)) { if (typeof value !== 'boolean') badArgs(`${key} must be boolean`); continue }
+    if (['archived', 'unarchive', 'terminal', 'temporary', 'keep'].includes(key)) { if (typeof value !== 'boolean') badArgs(`${key} must be boolean`); continue }
     if (key === 'position') { validatePosition(value); continue }
     if (key === 'blockedOn') { if (!validBlockedOn(value)) badArgs('blockedOn must be human, a full actor id, external, or null'); continue }
     if (key === 'actor' && operation === 'assign' && value === null) continue
@@ -512,6 +515,39 @@ export function validateBoardOperation(operation: BoardOperation, input: unknown
   if (operation === 'move') validateMoveSelection(args, 'card', 'cards', 'column')
   if ((operation === 'link' || operation === 'unlink') && Boolean(args.blocks) === Boolean(args.waitsFor)) badArgs('Supply exactly one of blocks or waitsFor')
 }
+// A card write and the resulting decision to keep its board must finish together
+// before the owner's automatic archive can check the same board.
+const contribution = new Set(['add', 'edit', 'move', 'reorder', 'assign', 'comment', 'uncomment', 'link', 'unlink',
+  'setBlocked', 'archive', 'restore', 'delete', 'next', 'rename', 'columnAdd', 'columnReorder', 'columnRename',
+  'columnRemove', 'settings', 'invite', 'remove', 'relocate', 'release'])
+
+async function keepBoard(board: BoardStore, caller: BoardCaller) {
+  await board.writeBoard(current => ({ ...current, temporary: false }),
+    event(caller, 'board-settings-changed', { fields: ['temporary'] }))
+}
+
+export function unfinishedBoard({ board, cards }: ReturnType<BoardStore['read']>) {
+  const terminal = new Set(board.columns.filter(column => column.terminal).map(column => column.id))
+  return cards.some(card => !card.archived_at && (!terminal.has(card.status) || !!card.blocked_on))
+}
+
+export async function finishTemporaryBoard(caller: BoardCaller, store: WorkspaceBoardStore, id: string,
+  busy: () => boolean, delivered = false) {
+  return store.operationMutex.run(`lifetime:${id}`, async () => {
+    const found = store.resolveBoard(id)
+    const state = found.read()
+    const board = state.board
+    if (board.id !== id || board.temporary !== true || board.archived_at) return
+    if (delivered) {
+      if (canRead(caller, board)) await keepBoard(found, caller)
+      return
+    }
+    if (board.owner !== caller.actor.id || board.created_by !== caller.actor.id || store.storageClass(found.folder) !== 'scratch'
+      || unfinishedBoard(state) || busy()) return
+    await operations.archiveBoard(caller, store, { board: id })
+  })
+}
+
 type Operations = typeof operations
 export const boardOps = Object.fromEntries(Object.entries(operations).map(([operation, run]) => [operation, async (caller: BoardCaller, store: WorkspaceBoardStore, args: unknown) => {
   if (!caller?.actor?.id || !caller.sessionKey) throw new BoardError('no-actor', englishT('boards:operations.actorMissing'))
@@ -520,7 +556,22 @@ export const boardOps = Object.fromEntries(Object.entries(operations).map(([oper
   const resolved = { ...(args as Record<string, unknown>) }
   for (const field of ['card', 'blocks', 'waitsFor']) if (typeof resolved[field] === 'string' && !/^crd_[0-9a-f]{6}$/.test(resolved[field] as string)) resolved[field] = store.resolveCardRecord(resolved[field] as string, board => canRead(caller, board)).id
   if (Array.isArray(resolved.cards)) resolved.cards = resolved.cards.map(reference => store.resolveCardRecord(reference as string, board => canRead(caller, board)).id)
-  return (run as (caller: BoardCaller, store: WorkspaceBoardStore, args: unknown) => Promise<unknown>)(caller, store, resolved)
+  const perform = () => (run as (caller: BoardCaller, store: WorkspaceBoardStore, args: unknown) => Promise<unknown>)(caller, store, resolved)
+  if (!contribution.has(operation)) return perform()
+  const card = Array.isArray(resolved.cards) ? resolved.cards[0] : resolved.card
+  const target = typeof card === 'string' ? store.resolveCard(card)
+    : resolveBoardFor(caller, store, String(resolved.board), typeof resolved.column === 'string' ? resolved.column : undefined)
+  const config = target.read().board
+  if (config.temporary !== true) return perform()
+  return store.operationMutex.run(`lifetime:${config.id}`, async () => {
+    const result = await perform()
+    if (operation === 'next' && !(result as { card?: unknown }).card) return result
+    if (caller.actor.kind !== 'human' && operation !== 'relocate' && operation !== 'release') return result
+    const found = store.resolveBoard(config.id)
+    if (found.read().board.temporary) await keepBoard(found, caller)
+    if (result && typeof result === 'object' && 'board' in result && 'ok' in result) result.board = store.record(found)
+    return result
+  })
 }])) as Operations
 export async function executeBoardOperation<K extends BoardOperation>(caller: BoardCaller, store: WorkspaceBoardStore, operation: K, args: BoardOperationMap[K], options: { forDisplay?: boolean } = {}) {
   try {

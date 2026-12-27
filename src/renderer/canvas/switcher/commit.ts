@@ -17,6 +17,7 @@ import { peekCanvasStoreForPanel } from '../../stores/canvasStore'
 import { getNodeDockLayout } from '../../lib/workspace/canvasAccess'
 import { getOrCreateNodeDockStore } from '../../panels/nodeDockRegistry'
 import { setActivePanel } from '../../lib/activePanel'
+import { releaseTextFocus } from '../../lib/editor/editorFocus'
 
 export interface CommitEnv {
   canvas: Pick<CanvasStore, 'focusNode' | 'touchItem' | 'zoomToSelection' | 'setNodeDockLayout'>
@@ -37,6 +38,7 @@ export function commitEnvFor(canvasPanelId: string): CommitEnv | null {
 
 /** Commit to `item`: activate its window and tab, front it, then zoom. */
 export function commitToItem(item: SwitcherItem, env: CommitEnv): void {
+  releaseTextFocus()
   env.canvas.focusNode(item.nodeId)
   const dock = env.dockStoreFor(item.nodeId)
   if (dock) {

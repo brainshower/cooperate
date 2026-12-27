@@ -1,3 +1,5 @@
+// Reading column — text and composer widths across window sizes
+// NO-TRACE: Full width is a per-chat option added after the reading view plan.
 // Test Plan: agent-ui-redesign §5.2
 import { expect, test } from 'vitest'
 import { readingColumn, conversationWidth } from './readingColumn'
@@ -30,7 +32,13 @@ test('T-U-26.1.03 keeps the composer inside the side space on small screens', ()
 })
 
 test('T-U-26.1.04 offers only distinct widths', () => {
-  for (const [available, count] of [[360,0],[584,0],[585,2],[650,2],[680,2],[681,3],[808,3]]) {
-    expect(readingColumn(available, 16, 'medium').offered).toStrictEqual(widths.slice(0,count))
+  for (const [available, count] of [[360,1],[584,1],[585,2],[650,2],[680,2],[681,3],[808,3]]) {
+    expect(readingColumn(available, 16, 'medium').offered).toStrictEqual([...widths.slice(0,count), 'full'])
   }
+})
+
+test.each([[360, 16, 320], [1200, 20, 1150]])('Full width keeps replies edge to edge and insets the composer at %ipx', (available, fontSize, composer) => {
+  expect(readingColumn(available, fontSize, 'full')).toMatchObject({
+    side: 0, column: available, composer, fills: available,
+  })
 })

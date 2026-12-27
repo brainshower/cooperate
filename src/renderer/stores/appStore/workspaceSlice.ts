@@ -2,6 +2,7 @@
 // App Store — workspace lifecycle slice (add/select/remove/rename/reorder etc.)
 // =============================================================================
 
+import { retireChatList } from '../chatsStore'
 import log from '../../lib/logger'
 import { ALL_ZONES } from '../../../shared/types'
 import type { AppSet, AppGet, AppStoreActions } from './types'
@@ -298,7 +299,7 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       // These accumulate when session restore or dock resets leave stale
       // canvas entries behind — the sidebar would then show phantom canvases.
       const orphanedCanvasIds = Object.values(ws.panels)
-        .filter((p) => p.type === 'canvas' && !allDockPanelIds.has(p.id))
+        .filter((p) => p.type === 'canvas' && !allDockPanelIds.has(p.id) && !ws.closedCanvasIds?.includes(p.id))
         .map((p) => p.id)
 
       if (orphanedCanvasIds.length > 0) {
@@ -331,12 +332,12 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       const center = dockStore.getState().zones.center
       const centerPanelIds = new Set<string>()
       if (center.layout) walk(center.layout, centerPanelIds)
-      if (centerPanelIds.size === 0 && mode !== 'live') {
+      if (centerPanelIds.size === 0 && mode !== 'live' && !ws.closedCanvasIds?.some(id => ws.panels[id]?.type === 'canvas')) {
         get().createCanvas(workspaceId)
       }
     },
 
-    removeWorkspace(id, _userClose = false, leaveWork = false) {
+    removeWorkspace(id, userClose = false, leaveWork = false, removedInMain = false) {
       if (!ownsMainWorkspace(id)) return
       releaseStartWorkspace(id)
       // A workspace joined to a server app (its identity recorded at the join) is
@@ -353,7 +354,8 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       // workspace this computer only joined is left, as on quit: the server's
       // terminals and chats go on (Always-On Server REQ-006 AC8).
       if (leaveWork) terminalRegistry.releaseWorkspace(id)
-      get().closeAllPanels(id, leaveWork ? new Set(Object.keys(get().workspaces.find((w) => w.id === id)?.panels ?? {})) : undefined)
+      const root = get().getWorkspace(id)?.rootPath
+      get().closeAllPanels(id, leaveWork ? new Set(Object.keys(get().workspaces.find((w) => w.id === id)?.panels ?? {})) : undefined, 'workspace')
       // Drop the workspace's isolated stores so they can't linger or be reused.
       // Read the canvas panels AFTER closeAllPanels (it mints a fresh center
       // canvas) so the minted store is released too.
@@ -373,6 +375,7 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
         const next = state.selectedWorkspaceId === id
           ? remaining.find(w => ownsMainWorkspace(w.id))?.id
           : state.selectedWorkspaceId
+        if (!next && userClose) return { workspaces: remaining, selectedWorkspaceId: '' }
         if (!next) {
           const fresh = createDefaultWorkspace()
           ownMainWorkspace(fresh.id)
@@ -399,7 +402,8 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       }
 
       // Sync to main process
-      syncRemoveFromMain(id)
+      const drain = root && !get().workspaces.some(ws => ws.rootPath === root) ? retireChatList(root) : undefined
+      if (!removedInMain) syncRemoveFromMain(id, drain)
     },
 
     async switchWorkspaceByOffset(offset) {

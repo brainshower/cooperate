@@ -27,6 +27,8 @@ import type { AgentOverview, AgentStatus } from '../../shared/agentOverview'
 import { useAppStore } from '../stores/appStore'
 import { useServerUpdateStore } from '../stores/serverUpdateStore'
 import { workspaceRuntime } from './workspace/workspaceRuntime'
+import { awaitWorkspaceSync } from './workspace/workspaceSync'
+import { isStartWorkspace } from './workspace/startWorkspace'
 import { connectSpecForTarget } from './sshTarget'
 import { holdRejoinReopen } from '../panels/BrowserPicture'
 import { defaultSwitcherEnv, useSwitcherStore } from '../canvas/switcher/switcherStore'
@@ -241,6 +243,9 @@ declare global {
       addWorkspace(name?: string, rootPath?: string, id?: string): string
       /** Close a workspace as the person does (its panels, then the workspace; forgotten from recents). */
       removeWorkspace(id: string): void
+      /** Close the window's workspace with its layout saved, as File > Close Workspace
+       *  does, and leave the window empty. A joined workspace's work stays on its server. */
+      closeWorkspace(): Promise<void>
       workspaceList(): Array<{ id: string; name: string; color: string; rootPath: string }>
       /** A workspace's saved connection (a server's identity and addresses, Always-On Server REQ-004). */
       workspaceConnection(id: string): import('../../shared/types').RuntimeConnection | null
@@ -697,11 +702,36 @@ export function installE2EHarness(): void {
     useAppStore.getState().ensureCenterCanvas(wsId)
   }
 
+  // A window holds one workspace: a test copy's start folder closes first, as a
+  // person closes a workspace before opening another from the picker.
+  const closeStartFolder = (): boolean => {
+    const app = useAppStore.getState()
+    if (!isStartWorkspace(app.selectedWorkspaceId)) return false
+    app.removeWorkspace(app.selectedWorkspaceId, true)
+    return true
+  }
+
+  const closeWorkspace = async (): Promise<void> => {
+    const id = useAppStore.getState().selectedWorkspaceId
+    if (!id) return
+    const { saveSession } = await import('./workspace/sessionSave')
+    const { isJoinedWorkspace } = await import('./closePanelWithConfirm')
+    await saveSession()
+    useAppStore.getState().removeWorkspace(id, true, await isJoinedWorkspace(id))
+    await awaitWorkspaceSync()
+  }
+
   const addWorkspace = (name?: string, rootPath?: string, id?: string): string => {
-    return useAppStore.getState().addWorkspace(name, rootPath, id)
+    closeStartFolder()
+    const empty = !useAppStore.getState().selectedWorkspaceId
+    const added = useAppStore.getState().addWorkspace(name, rootPath, id)
+    // Nothing is chosen yet, as at the picker: choosing it loads its layout and gives it a canvas.
+    if (empty) useAppStore.setState({ selectedWorkspaceId: '' })
+    return added
   }
 
   const selectWorkspace = async (id: string): Promise<void> => {
+    if (id !== useAppStore.getState().selectedWorkspaceId && closeStartFolder()) await awaitWorkspaceSync()
     await useAppStore.getState().selectWorkspace(id)
   }
 
@@ -900,7 +930,11 @@ export function installE2EHarness(): void {
   const connectRemoteTarget = async (args: { target: string; remotePath: string; keyPath?: string }): Promise<{ workspaceId: string; ok: boolean }> => {
     const spec = connectSpecForTarget(args)
     const app = useAppStore.getState()
-    const workspaceId = app.addWorkspace()
+    const here = app.getWorkspace(app.selectedWorkspaceId)
+    // A window holds one workspace: the one here closes first.
+    if (here?.rootPath && !isStartWorkspace(here.id)) await closeWorkspace()
+    const workspaceId = here && !here.rootPath ? here.id : addWorkspace()
+    await awaitWorkspaceSync()
     await app.selectWorkspace(workspaceId)
     return { workspaceId, ok: await app.connectRemoteWorkspace(workspaceId, spec) }
   }
@@ -1387,6 +1421,7 @@ export function installE2EHarness(): void {
     showCanvas,
     addWorkspace,
     removeWorkspace: (id: string) => useAppStore.getState().removeWorkspace(id, true),
+    closeWorkspace,
     setNavigatorPoppedOut: (poppedOut: boolean) => (poppedOut ? useNavigatorStore.getState().popOut() : useNavigatorStore.getState().dockBack()),
     createDockCanvas: () => useAppStore.getState().createCanvas(useAppStore.getState().selectedWorkspaceId, undefined, { target: 'dock', zone: 'center' }),
     createDockEditor: (zone: 'left' | 'right' | 'bottom' | 'center' = 'center') => useAppStore.getState().createEditor(useAppStore.getState().selectedWorkspaceId, undefined, undefined, { target: 'dock', zone }),

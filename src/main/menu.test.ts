@@ -195,7 +195,7 @@ describe('Phase 13 menus', () => {
     const go = submenuOf('Go')
     expect(visibleLabels(go)).toStrictEqual([
       'Next Window', 'Previous Window', 'Next Tab', 'Previous Tab', 'Back to the Canvas',
-      'Previous Workspace in This Window', 'Next Workspace in This Window',
+      'Previous Canvas', 'Next Canvas',
     ])
     expect(visibleLabels(go)).not.toContain('Next Panel')
     expect(visibleLabels(go)).not.toContain('Previous Panel')
@@ -381,8 +381,8 @@ test('T-U-20.1.41 Help → Documentation and Report Issue open the fork\'s pages
     ;(item!.click as () => void)()
     return vi.mocked(shell.openExternal).mock.calls.map(call => call[0])
   }
-  expect(click(' Documentation')).toStrictEqual(['https://github.com/planoramadesign/cooperate'])
-  expect(click('Report Issue...')).toStrictEqual(['https://github.com/planoramadesign/cooperate/issues'])
+  expect(click(' Documentation')).toStrictEqual(['https://github.com/brainshower/cooperate'])
+  expect(click('Report Issue...')).toStrictEqual(['https://github.com/brainshower/cooperate/issues'])
   expect(items.filter(item => item.label?.startsWith('Check for Updates'))).toStrictEqual([])
 })
 
@@ -400,20 +400,21 @@ test('Help → Third-Party Licenses sits right after Report Issue and opens the 
 // T-U-23.2.30 — the app menu has no Quit and Keep Server Running while "Let other
 // computers connect" is off; it comes back when the menu is rebuilt with it on
 // (Always-On Server REQ-009 AC8; Build Spec C-7).
+// Requirement: REQ-009: Quit shall always be last, immediately after the keep-running option when offered.
 describe('T-U-23.2.30 the app menu and the server switch', () => {
-  it('off: removed, not disabled; on: right after Quit', () => {
+  it('keeps Quit last and offers keeping the server running just above it only when sharing is on', () => {
     ;(getSetting as unknown as { mockReturnValue: (v: unknown) => void }).mockReturnValue({})
     const appItems = () => (lastTemplate()[0].submenu ?? []) as Item[]
     try {
       setServeSwitchReader(() => false)
       buildApplicationMenu()
       expect(appItems().find(item => item.id === 'quit-keep-running')).toBeUndefined()
-      expect(appItems().some(item => item.role === 'quit')).toBe(true)
+      expect(appItems().at(-1)?.role).toBe('quit')
       setServeSwitchReader(() => true)
       buildApplicationMenu()
       const items = appItems()
-      const quit = items.findIndex(item => item.role === 'quit')
-      expect(items[quit + 1]?.id).toBe('quit-keep-running')
+      expect(items.at(-2)?.id).toBe('quit-keep-running')
+      expect(items.at(-1)?.role).toBe('quit')
     } finally {
       resetServeSwitchForTests()
     }
@@ -421,14 +422,15 @@ describe('T-U-23.2.30 the app menu and the server switch', () => {
 })
 
 describe('T-U-23.4.28 the File and Window menus (Remote Works Like Local REQ-033 AC1, AC2; Build Spec C-47)', () => {
-  it('File starts with New Workspace… (⌘N) and Open Workspace… (⌘O) then a separator; New Window, Open Folder and New File are gone from File and Window; New Document stays', () => {
+  it('File starts with New Workspace… (⌘N) and Open Workspace… (⌘O) then Close Workspace and a separator; New Window, Open Folder and New File are gone from File and Window; New Document stays', () => {
     ;(getSetting as unknown as { mockReturnValue: (v: unknown) => void }).mockReturnValue({})
     buildApplicationMenu()
     const file = submenuOf('File')
     const primary = process.platform === 'darwin' ? 'Cmd' : 'Ctrl'
-    expect(file.slice(0, 3).map(item => item.type === 'separator' ? '—' : [item.label, item.accelerator])).toStrictEqual([
+    expect(file.slice(0, 4).map(item => item.type === 'separator' ? '—' : [item.label, item.accelerator])).toStrictEqual([
       ['New Workspace…', `${primary}+N`],
       ['Open Workspace…', `${primary}+O`],
+      ['Close Workspace', undefined],
       '—',
     ])
     const labels = [...visibleLabels(file), ...visibleLabels(submenuOf('Window'))]
@@ -538,7 +540,7 @@ test('T-I-27A.4.01 changes the visible zoom accelerator without relaunching', ()
 
 // Requirement: REQ-008 AC2. The Window menu shall show the current switcher key and drop it when unbound.
 test('T-U-27A.8.03 workspace switcher menu key follows the current binding', () => {
-  const item = () => submenuOf('Window')[0]
+  const item = () => submenuOf('Window').find(row => row.label?.startsWith('Switch Workspace Across'))!
   const platform = process.platform
   try {
     buildApplicationMenu()
@@ -584,7 +586,7 @@ test.each(['darwin', 'linux'] as const)('T-U-27B.3.05 application menus use curr
       'newWorkspace', 'openWorkspace', 'newEditor', 'newTerminal', 'newBrowser', 'newAgent', 'newCanvas', 'saveFile', 'closePanel',
       'undo', 'redo', 'toggleSearch', 'commandPalette', 'toggleSidebar', 'toggleFileExplorer', 'toggleMinimap', 'showRelated',
       'zoomIn', 'zoomOut', 'zoomReset', 'interfaceBigger', 'interfaceSmaller', 'interfaceReset', 'zoomToFit', 'zoomToSelection',
-      'focusNext', 'focusPrevious', 'nextTab', 'previousTab', 'releaseToCanvas', 'previousWorkspace', 'nextWorkspace',
+      'focusNext', 'focusPrevious', 'nextTab', 'previousTab', 'releaseToCanvas', 'previousCanvas', 'nextCanvas',
       'switchWorkspaceWindow', 'shortcutHelp',
     ] as const
     const special: Partial<Record<keyof typeof keys, string>> = {

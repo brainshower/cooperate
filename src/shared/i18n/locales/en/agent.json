@@ -127,11 +127,11 @@
     "widthLabel": "Width",
     "detailsHelp": "Steps, timings, model and usage for this chat.",
     "widthHelp": "How wide the text runs in this chat.",
-    "noWide": "Wide needs a wider window. Until then, the text fills the window.",
-    "none": "This window is too narrow for a width choice. The text fills the window.",
+    "noWide": "Wide needs a wider window.",
+    "noMedium": "Medium and Wide need a wider window.",
     "footer": "New chats start with your default from Global Settings.",
     "details": { "hidden": "Hidden", "shown": "Shown" },
-    "width": { "narrow": "Narrow", "medium": "Medium", "wide": "Wide" }
+    "width": { "narrow": "Narrow", "medium": "Medium", "wide": "Wide", "full": "Full width" }
   },
   "replySourceNotes": {
     "closedSource": "Source: closed or deleted. Use the quoted text only.",
@@ -398,6 +398,7 @@
     "reason": {
       "deliverable": "deliverable",
       "holdsDeliverable": "holds a deliverable",
+      "keptBoard": "board kept",
       "unfinishedCards": "unfinished cards",
       "notOwnBoard": "not your board"
     }
@@ -490,6 +491,9 @@
     "notices": {
       "compacted": "Context compacted.",
       "transcriptLoadFailed": "Could not load this saved conversation. Retry to load its history.",
+      "continuation": "Continuation of {{title}}",
+      "missingHistory": "Your original conversation is saved. Continue in a linked chat without the missing history.",
+      "continueMissing": "Continue conversation",
       "historyRetry": "Saved history could not be loaded. Retry this conversation.",
       "startRetry": "The agent could not start. Retry this conversation.",
       "sendFailedRetry": "Send failed. Please try again.",

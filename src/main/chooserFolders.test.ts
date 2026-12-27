@@ -1,11 +1,12 @@
 // The New workspace step's folder asks — Phase 23.4 (Remote Works Like Local REQ-028 AC3, AC4, AC6; INV-05)
-// Test Plan: remote-works-like-local §4.5.8
-import { describe, expect, it, vi } from 'vitest'
+// Test Plans: remote-works-like-local §4.5.8, open-existing-workspace §1
+import { describe, expect, it, test, vi } from 'vitest'
 
-vi.mock('electron', () => ({ ipcMain: { handle: vi.fn() } }))
-vi.mock('./logger', () => ({ default: { info: vi.fn(), warn: vi.fn() } }))
-vi.mock('./runtime/sshSecretStore', () => ({ serverRecordById: vi.fn() }))
-vi.mock('./ipc/connectionSteps', () => ({ askServer: vi.fn() }))
+// These IPC and credential boundaries are unused by the pre-join request handler.
+vi.mock(import('electron'), () => ({}))
+vi.mock(import('./logger'), () => ({}))
+vi.mock(import('./runtime/sshSecretStore'), () => ({}))
+vi.mock(import('./ipc/connectionSteps'), () => ({}))
 
 import { answerFolderAsk, asFolderAsk, folderRefusal } from './chooserFolders'
 import { ServerSessionError, type ServerSession } from './serve/serverSession'
@@ -13,16 +14,18 @@ import { ServerSessionError, type ServerSession } from './serve/serverSession'
 function session(overrides: Partial<ServerSession> = {}, folders = true): ServerSession {
   return {
     supports: () => folders,
-    home: vi.fn(async () => '/home/sam'),
-    folders: vi.fn(async () => ({ folders: [{ name: 'site', path: '/home/sam/site', hasWorkspace: true }], truncated: false })),
-    checkFolder: vi.fn(async () => ({ hasWorkspace: false })),
-    makeFolder: vi.fn(async (parent: string, name: string) => `${parent}/${name}`),
-    makeWorkspace: vi.fn(async () => ({ made: true })),
+    home: vi.fn<ServerSession['home']>(async () => '/home/sam'),
+    folders: vi.fn<ServerSession['folders']>(async () => ({ folders: [{ name: 'site', path: '/home/sam/site', hasWorkspace: true }], truncated: false })),
+    checkFolder: vi.fn<ServerSession['checkFolder']>(async () => ({ hasWorkspace: false })),
+    makeFolder: vi.fn<ServerSession['makeFolder']>(async (parent: string, name: string) => `${parent}/${name}`),
+    makeWorkspace: vi.fn<ServerSession['makeWorkspace']>(async () => ({ made: true })),
     ...overrides,
   } as unknown as ServerSession
 }
 
-describe('T-I-23.4.24 a server\'s folders asked before joining', () => {
+// Covers: T-I-23.4.24
+// Requirement: REQ-028: When browsing server folders, the chooser shall handle supported folder requests and report invalid, failed or unsupported requests.
+describe('a server\'s folders asked before joining', () => {
   it('home, list, New Folder and making the workspace come back as answers', async () => {
     await expect(answerFolderAsk(session(), { op: 'home' })).resolves.toStrictEqual({ ok: true, home: '/home/sam' })
     await expect(answerFolderAsk(session(), { op: 'list', folder: '/home/sam' })).resolves.toStrictEqual({ ok: true, folders: [{ name: 'site', path: '/home/sam/site', hasWorkspace: true }] })
@@ -31,9 +34,9 @@ describe('T-I-23.4.24 a server\'s folders asked before joining', () => {
   })
 
   it('the server\'s refusal is said as its reason, not as "can\'t reach"; a dropped connection is "can\'t reach"', async () => {
-    const refusing = session({ makeFolder: vi.fn(async () => { throw new ServerSessionError('exists') }) })
+    const refusing = session({ makeFolder: vi.fn<ServerSession['makeFolder']>(async () => { throw new ServerSessionError('exists') }) })
     await expect(answerFolderAsk(refusing, { op: 'make-folder', parent: '/home/sam', name: 'site' })).resolves.toStrictEqual({ ok: false, reason: 'exists' })
-    const dropped = session({ folders: vi.fn(async () => { throw new ServerSessionError('closed') }) })
+    const dropped = session({ folders: vi.fn<ServerSession['folders']>(async () => { throw new ServerSessionError('closed') }) })
     await expect(answerFolderAsk(dropped, { op: 'list', folder: '/home/sam' })).resolves.toStrictEqual({ ok: false, reason: 'unreachable' })
     expect(folderRefusal(new Error('anything'))).toBe('unreachable')
     expect(folderRefusal(new ServerSessionError('cant-open'))).toBe('cant-open')
@@ -53,4 +56,15 @@ describe('T-I-23.4.24 a server\'s folders asked before joining', () => {
     expect(asFolderAsk({ op: 'remove', folder: '/srv' })).toBeNull()
     expect(asFolderAsk(null)).toBeNull()
   })
+})
+
+// Requirement: REQ-005: When safe folder verification is unavailable, the chooser shall reject both legacy results and accept verified absence only from capable servers.
+test('T-I-23.4.98 only servers supporting verified folder checks can authorize opening or creation', async () => {
+  const legacy = session({
+    supports: feature => feature === 'folders',
+    checkFolder: async folder => ({ hasWorkspace: folder === '/saved' }),
+  })
+  await expect(answerFolderAsk(legacy, { op: 'check', folder: '/saved' })).resolves.toStrictEqual({ ok: false, reason: 'older' })
+  await expect(answerFolderAsk(legacy, { op: 'check', folder: '/other' })).resolves.toStrictEqual({ ok: false, reason: 'older' })
+  await expect(answerFolderAsk(session(), { op: 'check', folder: '/other' })).resolves.toStrictEqual({ ok: true, hasWorkspace: false })
 })

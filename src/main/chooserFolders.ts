@@ -17,7 +17,7 @@ import log from './logger'
 import { CHOOSER_LOCAL_FOLDER, CHOOSER_MAKE_LOCAL_WORKSPACE, CHOOSER_SERVER_FOLDERS } from '../shared/ipc-channels'
 import type { FolderAskRefusal, ServerFolderAnswer, ServerFolderAsk } from '../shared/workspaceChooser'
 import { checkFolder, makeWorkspaceFolder } from './serve/serverFolders'
-import { FOLDERS_FEATURE } from './serve/joinContract'
+import { FOLDERS_FEATURE, WORKSPACE_CHECK_FEATURE } from './serve/joinContract'
 import { ServerSessionError, type ServerSession } from './serve/serverSession'
 import { serverRecordById } from './runtime/sshSecretStore'
 import { askServer } from './ipc/connectionSteps'
@@ -40,7 +40,10 @@ export async function answerFolderAsk(session: ServerSession, ask: ServerFolderA
     switch (ask.op) {
       case 'home': return { ok: true, home: await session.home() }
       case 'list': return { ok: true, folders: (await session.folders(ask.folder)).folders }
-      case 'check': return { ok: true, ...(await session.checkFolder(ask.folder)) }
+      case 'check': {
+        if (!session.supports(WORKSPACE_CHECK_FEATURE)) return { ok: false, reason: 'older' }
+        return { ok: true, ...await session.checkFolder(ask.folder) }
+      }
       case 'make-folder': return { ok: true, path: await session.makeFolder(ask.parent, ask.name) }
       case 'make-workspace': return { ok: true, ...(await session.makeWorkspace(ask.folder)) }
     }
@@ -62,7 +65,7 @@ export function asFolderAsk(raw: unknown): ServerFolderAsk | null {
 export function registerChooserFolderHandlers(): void {
   ipcMain.handle(CHOOSER_LOCAL_FOLDER, async (_event, folder: unknown) => {
     if (typeof folder !== 'string' || !folder) return { ok: false, reason: 'not-found' }
-    return checkFolder(folder)
+    return checkFolder(folder, { forOpening: true })
   })
   ipcMain.handle(CHOOSER_MAKE_LOCAL_WORKSPACE, async (_event, folder: unknown) => {
     if (typeof folder !== 'string' || !folder) return { ok: false, reason: 'not-found' }

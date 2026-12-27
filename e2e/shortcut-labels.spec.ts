@@ -53,6 +53,6 @@ test('T-E-002 the native View and Go menus carry the current labels in Phase 13 
   ])
   expect(menus.go).toEqual([
     'Next Window', 'Previous Window', 'Next Tab', 'Previous Tab', 'Back to the Canvas',
-    'Previous Workspace in This Window', 'Next Workspace in This Window',
+    'Previous Canvas', 'Next Canvas',
   ])
 })

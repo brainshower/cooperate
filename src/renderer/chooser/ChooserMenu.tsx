@@ -88,7 +88,7 @@ export function ChooserMenu({
     <div
       ref={menuRef}
       role="menu"
-      data-chooser-menu={use}
+      data-chooser-menu={use} data-testid={`chooser-popup-${use}`}
       className="fixed z-[100020] rounded-[9px] border border-strong bg-surface-2 p-[5px] text-primary shadow-[0_14px_34px_var(--shadow-node)]"
       style={{ width, left: place?.left ?? -9999, top: place?.top ?? -9999 }}
       // A portal still passes React events to its trigger's row and list: they stop here.
@@ -117,6 +117,7 @@ export function ChooserMenu({
         <Fragment key={item.key}>
         {item.separatorBefore && <div role="separator" className="mx-[4px] my-[5px] h-px bg-[var(--border-subtle)]" />}
         <div
+          data-testid={use === 'where' ? 'chooser-where-item' : 'chooser-menu-item'}
           role={hasCheck ? 'menuitemradio' : 'menuitem'}
           {...(hasCheck ? { 'aria-checked': !!item.current } : {})}
           tabIndex={index === highlight ? 0 : -1}

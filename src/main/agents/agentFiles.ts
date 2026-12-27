@@ -37,6 +37,14 @@ export function createAgentFileRecorder(history: ReturnType<typeof createAgentHi
   const finishingGenerations = new Set<number>()
   let preparedRoot: string | undefined
   let preparedRuntime: Runtime | undefined
+  // Lookups run one at a time, so a slow one cannot list its file after files used later.
+  let lastLookup: Promise<unknown> = Promise.resolve()
+  function lookUpArtifact(actorId: string, file: string, tool: string) {
+    if (!artifactAccess) return undefined
+    const lookup = lastLookup.then(() => artifactAccess(actorId, file, tool))
+    lastLookup = lookup.catch(() => {})
+    return lookup
+  }
   const activeBash = new Map<string, Map<string, { first: string; last: string }>>()
   function prepare(root: string, runtime: Runtime) {
     if (disposed || draining || preparedRoot === root && preparedRuntime === runtime) return
@@ -65,7 +73,7 @@ export function createAgentFileRecorder(history: ReturnType<typeof createAgentHi
         // Capture local existence before any permission await lets a fast tool
         // create the file; otherwise a new file is recorded as an edit.
         const localExisted = !observation && runtime.id === LOCAL_RUNTIME_ID ? existsSync(file) : undefined
-        const finishArtifact = await artifactAccess?.(actorId, file, tool)
+        const finishArtifact = await lookUpArtifact(actorId, file, tool)
         if (disposed || startedIn !== generation) { finishArtifact?.(); return }
         if (isOverviewInternalFile(file)) { if (finishArtifact) calls.set(key, finishArtifact); return }
         // Pi supplies the exact pre-execution observation from its tool host.

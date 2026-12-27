@@ -231,11 +231,11 @@ test('T-U-27C.3.06 zoom has a stable direct order', () => {
 })
 
 // Requirement: REQ-018 AC2. Related shall show the remaining zoom and paired arrangement commands.
-test('T-U-27C.4.02 displays the three related zoom actions in order with keys', () => {
+test('T-U-27C.4.02 displays the two related zoom actions in order with keys', () => {
   setup()
   search('zoom')
-  expect(related()).toStrictEqual(['fitToContents','tidyUp','fitSection'])
-  expect(screen.getAllByTestId('palette-related').map(item => within(item).getByTestId('palette-key').textContent)).toStrictEqual(['⌘4','⌘G','⇧⌘G'])
+  expect(related()).toStrictEqual(['fitToContents','tidyUp'])
+  expect(screen.getAllByTestId('palette-related').map(item => within(item).getByTestId('palette-key').textContent)).toStrictEqual(['⌘4','⌘G'])
 })
 
 // Requirement: REQ-018 AC4. Tab and workspace searches shall cover their families.
@@ -244,7 +244,7 @@ test('T-U-27C.4.03 fills the windows and workspace families', () => {
   search('tab')
   expect([...commands(),...related()]).toStrictEqual(expect.arrayContaining(['nextTab','previousTab','focusNext','focusPrevious']))
   search('workspace')
-  expect([...commands(),...related()]).toStrictEqual(expect.arrayContaining(['newWorkspace','openWorkspace','nextWorkspace','previousWorkspace','switchWorkspaceWindow','closeWindow']))
+  expect([...commands(),...related()]).toStrictEqual(expect.arrayContaining(['newWorkspace','openWorkspace','nextCanvas','previousCanvas','switchWorkspaceWindow','closeWindow']))
 })
 
 // Requirement: REQ-018 AC1, AC5. Related shall omit duplicates and unavailable commands.
@@ -282,8 +282,12 @@ test('T-U-27C.4.06 searches across voice commands and settings', () => {
 // Requirement: REQ-018 AC2. Fit and arrange search words shall omit zoom.
 test('T-U-27C.4.07 keeps fit and tidy in Related', () => {
   setup()
-  const aliases = ['fitToContents','tidyUp','fitSection'].map(id => i18n.getResource('en','common','commandAliases.' + id))
-  expect(aliases).toStrictEqual([expect.any(String), expect.any(String), expect.any(String)])
+  const aliases = ['fitToContents','tidyUp'].map(id => i18n.getResource('en','common','commandAliases.' + id))
+  expect(aliases).toStrictEqual([expect.any(String), expect.any(String)])
+  search('Fit section to contents')
+  expect(commands()).toStrictEqual(['fitToContents'])
+  search('Fit window to contents')
+  expect(commands()).toStrictEqual(['fitToContents'])
   expect(aliases.join(' ')).not.toMatch(/\bzoom/i)
 })
 

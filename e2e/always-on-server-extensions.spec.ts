@@ -515,15 +515,24 @@ async function installAskedAtServer({ server, joining }: { server: PairCopy; joi
   }, { box: true })
 }
 
-test('T-E-23.3.04 the joining copy in control presses Install on the server\'s request: it installs on the server copy only, and both cards show ready with Show me and Manage; Show me opens the server\'s extension there', async ({ serverPair }) => {
-  test.setTimeout(240_000)
+test('T-E-23.3.04 the joining copy in control presses Install on the server\'s request: it installs on the server copy only, and both cards show ready with Show me and Manage; Show me opens the server\'s extension there', {
+  annotation: [
+    { type: 'requirement', description: 'REQ-003: When the joining copy in control approves an install request from the server, the extension shall be installed on the server only.' },
+    { type: 'requirement', description: 'REQ-003: When the install completes, the app shall show the ready card with Show me and Manage on both copies.' },
+    { type: 'requirement', description: 'REQ-003: When a user presses Show me on the joining copy, the app shall open the server’s extension in the joined workspace.' },
+  ],
+}, async ({ serverPair }) => {
+  const installJourneyTimeout = 240_000
+  const pendingCardTimeout = 15_000
+  const serverUpdateTimeout = 30_000
+  test.setTimeout(installJourneyTimeout)
   const { server, joining } = serverPair
   const { workspace, chat, surface, card, press } = await installAskedAtServer(serverPair)
   const serverCard = installCard(server.page, 'notes-fixture')
   const buttons = (shown: typeof card) => shown.getByRole('button')
 
   await test.step('the joining copy\'s card is the server\'s request: Install and Not now', async () => {
-    await expect(card).toHaveAttribute('data-install-card-state', 'install', { timeout: 15_000 })
+    await expect(card).toHaveAttribute('data-install-card-state', 'install', { timeout: pendingCardTimeout })
     await expect(buttons(card)).toHaveText([extensionsText.card.install, extensionsText.card.notNow])
   })
 
@@ -531,33 +540,33 @@ test('T-E-23.3.04 the joining copy in control presses Install on the server\'s r
     await strip(joining).getByRole('button', { name: 'Take control' }).click()
     await expect(strip(joining)).toHaveCount(0)
     await press(extensionsText.card.install)
-    await expect.poll(() => ownInstalled(server), { message: 'installed on the server copy', timeout: 30_000 }).toContain('notes-fixture')
+    await expect.poll(() => ownInstalled(server), { message: 'installed on the server copy', timeout: serverUpdateTimeout }).toContain('notes-fixture')
     expect(await ownInstalled(joining), 'nothing installed on the joining copy').not.toContain('notes-fixture')
   })
 
   await test.step('both cards follow: ready, with Show me and Manage', async () => {
-    for (const shown of [card, serverCard]) await expect(shown).toHaveCount(0, { timeout: 30_000 })
+    for (const shown of [card, serverCard]) await expect(shown).toHaveCount(0, { timeout: serverUpdateTimeout })
     await setChatDetails(joining.page, 'Shown', surface)
     // The server copy follows the same chat view while it watches.
     for (const shown of [card, serverCard]) {
-      await expect(shown).toHaveAttribute('data-install-card-state', 'ready', { timeout: 30_000 })
+      await expect(shown).toHaveAttribute('data-install-card-state', 'ready', { timeout: serverUpdateTimeout })
       await expect(buttons(shown)).toHaveText([extensionsText.card.showMe, extensionsText.card.manage])
     }
   })
 
   await test.step('Show me on the joining copy opens the server\'s extension in the joined workspace, at the board its agent made', async () => {
-    // Arrange: the chat's agent makes a board, on the server copy; any panel it opened is closed again.
+    // Wait for the agent's panel to reach the joining copy before closing it from there.
     const turns = await turnsDone(surface).count()
     await focusPanel(asChat(joining, workspace), chat.panelId)
     await send(surface, script([{ name: 'data_new', args: { extension: 'notes-fixture', name: 'Vendor renewal' } }]))
-    await expect(turnsDone(surface)).toHaveCount(turns + 1, { timeout: 30_000 })
-    for (const copy of [server, joining]) await closePanels(copy.page, ...await extensionPanels(copy.page))
-    const before = await extensionPanels(joining.page)
-    expect(before, 'no extension panel open on the joining copy').toEqual([])
+    await expect(turnsDone(surface)).toHaveCount(turns + 1, { timeout: serverUpdateTimeout })
+    const created = await newPanel(joining.page, [])
+    await closePanels(joining.page, created)
+    await expect.poll(() => extensionPanels(joining.page), { message: 'the agent-opened panel is closed' }).toStrictEqual([])
 
     await press(extensionsText.card.showMe)
-    const shown = await newPanel(joining.page, before)
-    await expect(frame(joining.page, shown)).toHaveAttribute('data-extension-mode', 'content', { timeout: 30_000 })
+    const shown = await newPanel(joining.page, [])
+    await expect(frame(joining.page, shown)).toHaveAttribute('data-extension-mode', 'content', { timeout: serverUpdateTimeout })
     await expect(frame(joining.page, shown)).toHaveAttribute('aria-label', 'Vendor renewal')
     expect(await ownInstalled(joining), 'still not installed on the joining copy').not.toContain('notes-fixture')
   })

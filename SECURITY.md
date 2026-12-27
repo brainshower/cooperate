@@ -6,7 +6,7 @@ We take security bugs in CoOperate seriously. Thank you for taking the time to r
 
 ## Reporting a vulnerability
 
-Use GitHub's private reporting: open the repository's **Security** tab and choose ["Report a vulnerability"](https://github.com/planoramadesign/cooperate/security/advisories/new). Only the maintainers can see the report.
+Use GitHub's private reporting: open the repository's **Security** tab and choose ["Report a vulnerability"](https://github.com/brainshower/cooperate/security/advisories/new). Only the maintainers can see the report.
 
 Please include what you can of:
 

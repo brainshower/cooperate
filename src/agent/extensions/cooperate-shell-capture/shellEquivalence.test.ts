@@ -13,7 +13,9 @@ const cases = [
   { name: 'nonzero', command: 'printf failed; exit 7', expected: 'Command exited with code 7', exitCode: 7, outcome: 'failure' },
   { name: 'signal', command: 'kill -TERM $$', expected: 'Command exited with code 143', exitCode: 143, outcome: 'failure' },
   { name: 'timeout', command: 'sleep 6', timeout: 1, expected: 'Command timed out', exitCode: null, outcome: 'timeout' },
-  { name: 'abort', command: 'printf ready; sleep 6', expected: 'ready\n\nCommand aborted', exitCode: null, outcome: 'aborted' },
+  // exec: stopping kills the whole process group at once, and if sleep died before its
+  // shell, bash would print "Killed: 9" into the output of one run but not the other.
+  { name: 'abort', command: 'printf ready; exec sleep 6', expected: 'ready\n\nCommand aborted', exitCode: null, outcome: 'aborted' },
   { name: 'truncation', command: "awk 'BEGIN {for(i=0;i<2500;i++)print i}'", expected: '2499', exitCode: 0, outcome: 'success' },
 ]
 

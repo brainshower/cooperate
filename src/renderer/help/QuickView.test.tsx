@@ -318,12 +318,14 @@ test.each(['darwin','linux'])('T-U-27D.5.01 shows all current keys on %s', platf
 test('T-U-27D.5.02 updates changed and cleared keys without reopening', () => {
   mount()
   group('Moving around')
+  expect(keys('Fit to contents')).toStrictEqual(['⌘4'])
+  expect(labels()).not.toContain('Fit section to contents')
   act(() => useSettingsStore.setState({ customShortcuts: {
-    zoomToFit: storedShortcut('p', { command: true }), zoomIn: storedShortcut(''), zoomReset: storedShortcut(''), fitSection: { ...storedShortcut(''), platform: 'darwin' },
+    zoomToFit: storedShortcut('p', { command: true }), zoomIn: storedShortcut(''), zoomReset: storedShortcut(''), fitToContents: storedShortcut(''),
   } }))
   expect(keys('Zoom to fit all windows')).toStrictEqual(['⌘P'])
   expect(keys('Zoom in, out, 100%')).toStrictEqual(['⌘−'])
-  expect(labels()).not.toContain('Fit section to contents')
+  expect(labels()).not.toContain('Fit to contents')
 })
 
 // Requirement: REQ-026 AC3. Gestures shall expand into the four individual bindings when one changes.
@@ -376,7 +378,7 @@ const pairs = [
   ['Finding and viewing','Bigger, smaller, 100% interface','interfaceBigger'],
   ['Windows and tabs','Next, previous window','focusNext'],
   ['Windows and tabs','Next, previous tab','nextTab'],
-  ['Windows and tabs','Next, previous workspace','nextWorkspace'],
+  ['Windows and tabs','Next, previous canvas','nextCanvas'],
 ] as const
 
 // Requirement: REQ-027 AC3. Each pair shall select the first named command.
@@ -500,12 +502,12 @@ test('T-I-27D.1.04 permits canvas navigation outside help', () => {
 
 // Requirement: REQ-012 AC1. Help shall use the common modifier order and omit disabled labels.
 test('T-U-27B.2.07 Mac help orders Force Reload and hides disabled keys', () => {
-  useSettingsStore.setState({ customShortcuts: { fitSection: { ...storedShortcut(''), platform: 'darwin' } } })
+  useSettingsStore.setState({ customShortcuts: { fitToContents: storedShortcut('') } })
   mount()
   group('Browser')
   expect(keys('Reload, hard reload the page')).toContain('⇧⌘R')
   group('Moving around')
-  expect(labels()).not.toContain('Fit section to contents')
+  expect(labels()).not.toContain('Fit to contents')
 })
 
 // Requirement: REQ-012. Help shall show current window and tab keys.

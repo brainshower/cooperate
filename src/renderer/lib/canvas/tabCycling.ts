@@ -1,5 +1,6 @@
 // Next and Previous Tab cycle within the active window's physical tab stack.
 
+import { releaseTextFocus } from '../editor/editorFocus'
 import { useAppStore } from '../../stores/appStore'
 import { getActivePanelId, setActivePanel } from '../activePanel'
 import { panelStack } from '../workspace/panelStack'
@@ -33,9 +34,11 @@ export function cycleTab(direction: TabDirection, env: TabCyclingEnv): 'dockTab'
 
 export function cycleActiveTab(direction: TabDirection): 'dockTab' | 'none' {
   const workspaceId = useAppStore.getState().selectedWorkspaceId
-  return cycleTab(direction, {
+  const moved = cycleTab(direction, {
     activePanelId: getActivePanelId,
     stackFor: panelId => panelStack(workspaceId, panelId),
     setActivePanel,
   })
+  if (moved === 'dockTab') releaseTextFocus()
+  return moved
 }

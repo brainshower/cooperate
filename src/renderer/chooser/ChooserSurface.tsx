@@ -38,17 +38,16 @@ function failedEntry(entry: OpenEntry, failure: OpenFailure): boolean {
  *  couldn't be opened is said, once each (REQ-032). A server that wants its sign-in
  *  again gets it, as a step of the chooser, and then those workspaces open (REQ-030 AC1). */
 export async function openChosen(request: ChooserOpenRequest, mode: ChooserMode = 'mid-session'): Promise<void> {
-  const openMode = request.target === 'this-window' ? 'add' : 'empty'
   const result = await window.electronAPI.workspacesOpen(request)
   const signIn = result.failures.filter(needsSignIn)
   const others = result.failures.filter(failure => !needsSignIn(failure))
   if (others.length) useCantOpenStore.getState().add(others)
-  if (result.plan) await openPlan(result.plan, openMode)
+  if (result.plan) await openPlan(result.plan)
   const first = signIn[0]
   if (!first?.recordId) return
   // Each server's sign-in in turn: opening them again asks the next one.
   const entries = request.entries.filter(entry => signIn.some(failure => failedEntry(entry, failure)))
-  const atLaunch = mode === 'launch' && !useAppStore.getState().workspaces.length
+  const atLaunch = mode === 'launch' && !useAppStore.getState().selectedWorkspaceId
   useChooserStore.getState().requestSignIn({
     start: { recordId: first.recordId },
     server: first.server ?? first.name,
@@ -64,7 +63,7 @@ export function openFromChooser(request: ChooserOpenRequest, mode: ChooserMode):
   useChooserStore.getState().hide()
   return openChosen(request, mode).catch(error => log.warn('[chooser] could not open: %O', error)).finally(() => {
     if (mode !== 'launch') return
-    if (useAppStore.getState().workspaces.length) window.electronAPI.chooserLaunchShowing?.(false)
+    if (useAppStore.getState().selectedWorkspaceId) window.electronAPI.chooserLaunchShowing?.(false)
     else if (!useChooserStore.getState().mode) useChooserStore.getState().show('launch')
   })
 }
@@ -81,7 +80,7 @@ export async function goToOpen(row: ChooserRowModel, mode: ChooserMode): Promise
     await app.selectWorkspace(here.id).catch(error => log.warn('[chooser] could not show an open workspace: %O', error))
     return
   }
-  await openChosen({ entries: [row.entry], target: mode === 'launch' ? 'launch' : 'this-window' }, mode)
+  await openChosen({ entries: [row.entry], target: mode === 'launch' ? 'launch' : 'new-window' }, mode)
     .catch(error => log.warn('[chooser] could not go to an open workspace: %O', error))
   if (mode !== 'launch') return
   if (useAppStore.getState().workspaces.some(ws => ownsMainWorkspace(ws.id))) window.electronAPI.chooserLaunchShowing?.(false)
@@ -101,6 +100,7 @@ export function ChooserSurface({ mode }: { mode: ChooserMode }) {
 
   const signIn = useChooserStore(state => state.signIn)
   const addFrom = useChooserStore(state => state.addFrom)
+  const openingExisting = useChooserStore(state => state.openingExisting)
   const newServer = useChooserStore(state => state.newServer)
   const live = useRef(true)
   const retry = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -209,24 +209,25 @@ export function ChooserSurface({ mode }: { mode: ChooserMode }) {
     else if (mode === 'launch') setStep('list')
     else hide()
   }, [mode, setStep, hide])
-  // The step's workspace opens where the list's would: at launch into this window, else as the window choice says.
+  // The step's workspace opens where the list's would: at launch into this window, otherwise in a new window.
   const onOpenNew = useCallback((entry: OpenEntry) => {
-    onOpen({ entries: [entry], target: mode === 'launch' ? 'launch' : useChooserStore.getState().target })
+    onOpen({ entries: [entry], target: mode === 'launch' ? 'launch' : 'new-window' })
   }, [mode, onOpen])
   // Back from the step: to the list, or mid-session, opened straight at the step (⌘N), the chooser closes.
   const [openedAtStep] = useState(() => useChooserStore.getState().step === 'new-workspace')
   const onStepBack = useCallback(() => {
-    if (mode === 'mid-session' && openedAtStep) hide()
+    if (mode === 'mid-session' && openedAtStep && !openingExisting) hide()
     else setStep('list')
-  }, [mode, openedAtStep, hide, setStep])
+  }, [mode, openedAtStep, openingExisting, hide, setStep])
   const colorOf = useCallback((rootPath: string) => useAppStore.getState().workspaces.find(ws => ws.rootPath === rootPath)?.color, [])
 
   if (!data) return mode === 'launch' ? <div className="fixed inset-0 z-[100000] bg-canvas-bg" /> : null
 
   const firstLaunch = mode === 'launch' && step === 'list' && chooserGroups(data, mode).length === 0
-  const list = step === 'new-workspace' ? (
+  const panel = step === 'new-workspace' ? (
     <NewWorkspaceStep
-      key={newServer ?? ''}
+      key={String(openingExisting) + (newServer ?? '')}
+      existing={openingExisting}
       mode={mode}
       servers={data.servers}
       initialServer={newServer}
@@ -245,8 +246,11 @@ export function ChooserSurface({ mode }: { mode: ChooserMode }) {
       onConnected={onSignedIn}
       onCancel={onSignInCancelled}
     />
-  ) : (
+  ) : null
+  const list = <>
+    {panel}
     <ChooserList
+      suspended={step !== 'list'}
       data={data}
       mode={mode}
       colorOf={colorOf}
@@ -258,7 +262,7 @@ export function ChooserSurface({ mode }: { mode: ChooserMode }) {
       onClose={close}
       onForgotten={() => { void reload() }}
     />
-  )
+  </>
 
   if (mode === 'launch') {
     return (

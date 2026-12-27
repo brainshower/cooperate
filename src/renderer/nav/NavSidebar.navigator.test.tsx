@@ -23,7 +23,7 @@ import { useChatsStore } from '../stores/chatsStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { HostWindowContext } from '../lib/hostWindow'
 import { NavSidebar } from './NavSidebar'
-import { useNavStore } from './navStore'
+import { flushNavSave, useNavStore } from './navStore'
 import { useNavigatorStore } from './navigatorStore'
 
 ;(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -73,6 +73,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   act(() => root.unmount())
+  flushNavSave() // A delayed save must not outlive the test.
   host.remove()
   vi.restoreAllMocks()
   useAppStore.setState(appInitial, true)

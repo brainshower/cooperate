@@ -183,6 +183,7 @@ export interface ServedCodingAgents {
 export interface ServedDeps {
   capture?: typeof servedCapture
   loadChatReads?(root: string, id: string): Promise<unknown>
+  diagnostics?(root: string, recheck: boolean): Promise<unknown>
   loadTimeline?(root: string, id: string): Promise<unknown>
   onTimelineChanged?(listener: (root: string, id: string) => void): () => void
   chats: ServedChatDriver
@@ -276,7 +277,7 @@ export interface ServedDeps {
 export interface ServedTrust {
   isTrusted(rootPath: string): boolean
   /** The person trusted the folder from a screen: saved here, as from this app's own window. */
-  trust(rootPath: string): void
+  trust(rootPath: string): void | Promise<void>
 }
 
 /** How long a screen not in control waits for a chat it shows to start elsewhere. */
@@ -415,7 +416,7 @@ export function createScreenServices(screen: JoinedScreen & { requestedFolder?: 
   async function trustService(trust: ServedTrust, method: string): Promise<boolean> {
     const { rootPath } = await here()
     if (method === 'get') return trust.isTrusted(rootPath)
-    if (method === 'trust') { trust.trust(rootPath); return true }
+    if (method === 'trust') { await trust.trust(rootPath); return true }
     throw new ServeRefusal('unknown', englishT('main:runtimeRpc.unknownMethod', { method: `trust.${method}` }))
   }
 
@@ -438,6 +439,7 @@ export function createScreenServices(screen: JoinedScreen & { requestedFolder?: 
   }
 
   async function chat(method: string, args: unknown[]): Promise<unknown> {
+    if (method === 'diagnostics') return deps.diagnostics?.((await here()).rootPath, args[0] === true && mayChange())
     if (method === 'reads' && typeof args[0] === 'string') return deps.loadChatReads?.((await here()).rootPath, args[0]) ?? []
     if (method === 'timeline' && typeof args[0] === 'string') return deps.loadTimeline?.((await here()).rootPath,args[0])
     if (method === 'create') {

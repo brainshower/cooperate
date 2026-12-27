@@ -1,3 +1,4 @@
+import { revealPanel } from '../lib/workspace/panelReveal'
 import { ChatCircle, FileText, Globe, MagnifyingGlass, Question } from '@phosphor-icons/react'
 import { shortcutKeysLabel } from '../../shared/i18n/labels'
 import { useT } from '../i18n'
@@ -16,11 +17,9 @@ const actions = [
 export function StartCard({ workspaceId }: { workspaceId?: string }) {
   const t = useT()
   const shortcuts = useResolvedShortcuts()
-  const empty = useAppStore(state => {
-    const workspace = state.workspaces.find(ws => ws.id === (workspaceId ?? state.selectedWorkspaceId))
-    return workspace && Object.values(workspace.panels).every(panel => panel.type === 'canvas')
-  })
-  if (!empty) return null
+  const workspace = useAppStore(state => state.workspaces.find(ws => ws.id === (workspaceId ?? state.selectedWorkspaceId)))
+  const closed = workspace?.closedCanvasIds?.filter(id => workspace.panels[id]?.type === 'canvas') ?? []
+  if (!workspace || (!closed.length && Object.values(workspace.panels).some(panel => panel.type !== 'canvas'))) return null
 
   // Let runAction apply watching permissions per command, as in the palette.
   return (
@@ -35,6 +34,14 @@ export function StartCard({ workspaceId }: { workspaceId?: string }) {
         <Question size={18} role="img" aria-label={t('common:startCard.help')} />
         <h2 className="font-semibold">{t('common:startCard.title')}</h2>
       </header>
+      {closed.length > 0 && <div className="max-h-36 overflow-y-auto">
+        {closed.map(id => (
+          <button key={id} type="button" className="mx-3 block w-[calc(100%-1.5rem)] truncate rounded-lg px-2 py-2 text-left hover:bg-hover"
+            onClick={() => void revealPanel(workspace.id, id)}>
+            {t('common:startCard.reopenCanvas', { name: workspace.panels[id].title })}
+          </button>
+        ))}
+      </div>}
       {actions.map(([action, Icon]) => (
         <button
           key={action}

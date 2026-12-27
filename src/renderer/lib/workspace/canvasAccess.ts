@@ -62,7 +62,7 @@ export function getActiveCanvasPanelId(): string | null {
  *  switched away from keeps its store registered, so the registry alone
  *  isn't enough. */
 function isWorkspaceCanvas(workspaceId: string, panelId: string): boolean {
-  if (!peekCanvasStoreForPanel(panelId)) return false
+  if (!peekCanvasStoreForPanel(panelId) || useAppStore.getState().workspaces.find(w => w.id === workspaceId)?.closedCanvasIds?.includes(panelId)) return false
   return !useAppStore.getState().workspaces.some((ws) => ws.id !== workspaceId && ws.panels[panelId])
 }
 
@@ -292,7 +292,7 @@ function computeWorkspaceCanvasPanelId(workspaceId: string): string | null {
     }
   }
 
-  const fallback = Object.values(ws.panels).find((panel) => panel.type === 'canvas')
+  const fallback = Object.values(ws.panels).find((panel) => panel.type === 'canvas' && !ws.closedCanvasIds?.includes(panel.id))
   return fallback?.id ?? null
 }
 
@@ -316,7 +316,7 @@ export function getWorkspaceCanvasPanelIds(workspaceId: string): string[] {
 export function useSelectedWorkspaceHasCanvas(): boolean {
   return useAppStore((s) => {
     const ws = s.workspaces.find((w) => w.id === s.selectedWorkspaceId)
-    return !!ws && Object.values(ws.panels).some((p) => p.type === 'canvas')
+    return !!ws && Object.values(ws.panels).some((p) => p.type === 'canvas' && !ws.closedCanvasIds?.includes(p.id))
   })
 }
 

@@ -33,8 +33,7 @@ import {
 } from '@phosphor-icons/react'
 import type { CodingMessage, RetryState } from './codingStore'
 import { MessageRow, ThreadPanelContext } from './ChatMessageRow'
-import { answerLinks } from './AnswerLinks'
-import { useChatReads } from './SourcesFold'
+import { answerLinks, useAnswerData } from './AnswerLinks'
 import { highlightChatRow, JUMP_HIGHLIGHT_MS } from './chatJump'
 import { flashWords, ReplySelectionToolbar, useReplyMarks } from './ReplyThreadMarks'
 import { CHAT_JUMP_WAIT_MS, findChatRow, pendingChatJump, settleChatJump, subscribeChatJumps } from './chatJumpRequests'
@@ -43,11 +42,9 @@ import { Tooltip } from '../../renderer/ui/Tooltip'
 import { groupCanvasActivities, groupFileActivities, groupWorkRuns, RUN_BREAKING_TOOLS, type ActivityEntry } from './activityGrouping'
 import { installCardResult, useInstallCardLists } from './ExtensionInstallCard'
 import { opensIntoReadyCard } from './ExtensionItemLinkCard'
-import { buildCanvasIndex } from './canvasActivity'
 import { CanvasGroup, CanvasIndexContext, CanvasToolCard } from './ChatCanvasCard'
 import { WorkRun } from './WorkRun'
 import { AgentReadsContext } from './SearchParts'
-import { agentReads } from './searchActivity'
 import { ThinkingBlock } from './ChatMessageRow'
 import { ORCHESTRATION_TOOL_NAMES } from './ChatOrchestrationToolCard'
 import { FileActivityGroup } from './FileActivityGroup'
@@ -630,11 +627,7 @@ export function ChatThread({ details, jumpChatId, messages, running, historyAnch
     }
     return gaps
   }, [messages])
-  const reads = useMemo(() => agentReads(messages), [messages])
-  const canvasIndex = useMemo(() => buildCanvasIndex(messages), [messages])
-  const hasReads = messages.some(m => m.type === 'tool' && ['read', 'workspace_read', 'workspace_outline', 'pptx_outline',
-    'media_transcript', 'browser_read', 'browser_search'].includes(m.name))
-  const records = useChatReads(rootPath, jumpChatId, running, hasReads)
+  const { reads, canvasIndex, records } = useAnswerData(messages, rootPath, jumpChatId, running)
   const links = useMemo(() => answerLinks(messages, records, rootPath, canvasIndex), [messages, records, rootPath, canvasIndex])
   const current = hidden && running ? messages.slice(lastUserIndex + 1).findLast(m => m.type==='tool' && (m.status==='running'||m.status==='pending')) : undefined
   const live = current?.type==='tool' ? stepWording(current,canvasIndex,true) : undefined
@@ -733,7 +726,7 @@ export function ChatThread({ details, jumpChatId, messages, running, historyAnch
       data-pi-transcript
       className={`flex-1 overflow-y-auto px-4 py-4 min-h-0${contentClassName ? ` ${contentClassName}` : ''}`} data-testid="pi-transcript"
     >
-      <div ref={contentRef} data-reading-column className="space-y-3">
+      <div ref={contentRef} data-reading-column data-testid="agent-reading-column" className="space-y-3">
       <ReadingAnchor details={details} content={contentRef}>
       <TimelineShading {...timeline} turns={rowTurns}>{rows}</TimelineShading>
       </ReadingAnchor>

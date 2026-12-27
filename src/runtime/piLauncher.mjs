@@ -6,7 +6,7 @@ import process from 'node:process'
 import console from 'node:console'
 import { takeOverStdout, writeRawStdout } from './core/output-guard.js'
 import { createCredentialBridge, createChildCredentialRelay, childCredentialStore } from './cooperate-credentials.mjs'
-import { ModelRuntime, SettingsManager, createAgentSessionRuntime, createAgentSessionServices, createAgentSessionFromServices, runRpcMode, runPrintMode } from './index.js'
+import { ModelRuntime, SessionManager, SettingsManager, createAgentSessionRuntime, createAgentSessionServices, createAgentSessionFromServices, runRpcMode, runPrintMode } from './index.js'
 import { parseArgs } from './cli/args.js'
 import { createSessionManager } from './main.js'
 import { resolveCliModel, resolveModelScope } from './core/model-resolver.js'
@@ -58,7 +58,11 @@ async function main() {
   applyHttpProxySettings(bootstrap.getGlobalSettings().httpProxy)
   configureHttpDispatcher()
   const sessionDir = parsed.sessionDir ?? process.env.PI_SESSION_DIR ?? bootstrap.getSessionDir()
-  const sessionManager = await createSessionManager(parsed, initialCwd, sessionDir, bootstrap)
+  // CoOperate already validated the selected workspace or worktree. Pi's
+  // historical session header can still name another, writable checkout.
+  const sessionManager = parsed.session && path.isAbsolute(parsed.session) && !parsed.noSession
+    ? SessionManager.open(parsed.session, sessionDir, initialCwd)
+    : await createSessionManager(parsed, initialCwd, sessionDir, bootstrap)
   if (parsed.name) sessionManager.appendSessionInfo(parsed.name)
   const trustStore = new ProjectTrustStore(agentDir)
   const paths = items => items?.map(item => path.resolve(initialCwd, item))

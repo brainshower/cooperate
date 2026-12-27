@@ -409,3 +409,13 @@ test.each([['ArrowLeft', '←'], ['ArrowRight', '→']])('T-I-27A.6.05 Mac termi
     vi.unstubAllGlobals()
   }
 })
+
+// Requirement: REQ-014 Sibling views shall identify their own active canvas.
+it('T-U-23.4.305 switcher distinguishes sibling views by active tab', () => {
+  members.mockImplementation(() => [{ id: 'alpha', name: 'Alpha', rootPath: '/alpha', color: '' }])
+  setWindowSwitcherLabel(a.id, { workspaceId: 'alpha', tab: 'Planning' })
+  setWindowSwitcherLabel(b.id, { workspaceId: 'alpha', tab: 'Research' })
+  press()
+  show()
+  expect(view()?.rows.map(row => row.name)).toStrictEqual(['Alpha · Planning', 'Alpha · Research'])
+})

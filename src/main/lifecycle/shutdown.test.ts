@@ -56,7 +56,7 @@ vi.mock('../windowRegistry', () => ({
   listWindows: () => quitState.mainWindow ? [quitState.mainWindow, ...otherWindows] : [],
 }))
 vi.mock('../windowPanels', () => ({ getWindowPanels: () => [] }))
-vi.mock('../dockWindowFlush', () => ({ flushDockWindowsBeforeQuit: () => Promise.resolve() }))
+vi.mock('../dockWindowFlush', () => ({ flushDockWindowsBeforeQuit: ({ windowIds }: { windowIds: number[] }) => Promise.resolve(new Set(windowIds)) }))
 vi.mock('../ipc/terminal', () => ({ flushAllLoggers: () => {}, killAllTerminals: () => {} }))
 vi.mock('../ipc/shell', () => ({ getRunningTerminals: () => [] }))
 vi.mock('../settingsFile', () => ({ getSetting: () => false, flushPendingWritesSync: () => {} }))
@@ -427,17 +427,16 @@ describe('unsent artifact changes at quit', () => {
   })
 })
 
-// Always-On Server REQ-009 AC5 (T-U-23.2.11, the wiring): window-all-closed quits as
-// today unless the app serves a joined screen or is in keep-running mode.
+// Requirement: REQ-008 Closing every window shall keep the application available.
 describe('closing every window', () => {
-  it('quits when the app neither serves nor keeps running, and keeps it otherwise', async () => {
+  // Requirement: REQ-008 When all windows close, the application shall keep running.
+  it('T-U-23.4.306 keeps the application available whether or not it serves', async () => {
     const serveState = await import('../serve/serveState')
-const unsentChanges = await import('../artifacts/artifactUnsentChanges')
     serveState.resetServeStateForTests()
     registerLifecycleHandlers()
     quitCall.mockClear()
     lifecycleHandlers.get('window-all-closed')!()
-    expect(quitCall).toHaveBeenCalledOnce()
+    expect(quitCall).not.toHaveBeenCalled()
     quitCall.mockClear()
     serveState.setServedScreenCount(1)
     lifecycleHandlers.get('window-all-closed')!()

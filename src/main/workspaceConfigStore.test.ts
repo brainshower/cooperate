@@ -330,3 +330,15 @@ test('T-U-21a.3.12 writes the off-list in the local workspace configuration and 
     workspaceId: 'first', config: expect.objectContaining({ externalTools: { off: ['brave', 'sample'] } }),
   }))
 })
+
+// Requirement: REQ-007: A wallpaper in a transferred folder shall follow it without changing a built-in identifier.
+test('T-I-942 reopens custom and built-in wallpapers in an independent copy', async () => {
+  const copy = path.join(root, 'copy')
+  state.workspaces.set('second', { id: 'second', rootPath: copy })
+  await change('appearance', { backgroundImage: path.join(root, 'wall.jpg') })
+  fs.cpSync(path.join(root, TEST_PROJECT_DIR), path.join(copy, TEST_PROJECT_DIR), { recursive: true })
+  expect.soft(getWorkspaceConfig(copy).appearance.backgroundImage).toBe(path.join(copy, 'wall.jpg'))
+  await change('appearance', { backgroundImage: 'builtin:sky' }, 'second')
+  expect(getWorkspaceConfig(copy).appearance.backgroundImage).toBe('builtin:sky')
+  expect(getWorkspaceConfig(root).appearance.backgroundImage).toBe(path.join(root, 'wall.jpg'))
+})

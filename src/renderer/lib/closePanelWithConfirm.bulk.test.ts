@@ -402,10 +402,10 @@ describe('artifact viewers with unsent changes', () => {
     setUnsentViewer('viewer', unsentViewer('viewer'))
     const confirmCloseCanvas = vi.fn(async () => 'delete')
     ;(window.electronAPI as unknown as Record<string, unknown>).confirmCloseCanvas = confirmCloseCanvas
-    const cancelled = await answering([false], () => closePanelWithConfirm('art-canvas', 'canvas-a'))
+    const cancelled = await answering([false], () => closePanelWithConfirm('art-canvas', 'canvas-a', { deleteCanvas: true }))
     expect(cancelled).toStrictEqual({ result: false, asked: [['viewer']] })
     expect(Object.keys(panelsOf('art-canvas')).sort()).toStrictEqual(['canvas-a', 'canvas-b', 'quiet', 'viewer'])
-    const closed = await answering([true], () => closePanelWithConfirm('art-canvas', 'canvas-a'))
+    const closed = await answering([true], () => closePanelWithConfirm('art-canvas', 'canvas-a', { deleteCanvas: true }))
     expect(closed).toStrictEqual({ result: true, asked: [['viewer']] })
     expect(Object.keys(panelsOf('art-canvas'))).toStrictEqual(['canvas-b'])
   })
@@ -417,7 +417,7 @@ describe('artifact viewers with unsent changes', () => {
     getOrCreateCanvasStoreForPanel('canvas-a').getState().addNode('viewer', 'artifact', { x: 0, y: 0 })
     setUnsentViewer('viewer', unsentViewer('viewer'))
     ;(window.electronAPI as unknown as Record<string, unknown>).confirmCloseCanvas = vi.fn(async () => 'move')
-    expect(await answering([], () => closePanelWithConfirm('art-move', 'canvas-a'))).toStrictEqual({ result: true, asked: [] })
+    expect(await answering([], () => closePanelWithConfirm('art-move', 'canvas-a', { deleteCanvas: true }))).toStrictEqual({ result: true, asked: [] })
     expect(panelsOf('art-move')['viewer']).toBeDefined()
   })
 

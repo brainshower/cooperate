@@ -1,3 +1,4 @@
+import {ActivityNavigationProvider} from './activityNavigation'
 import {QuickMessages,QuickOptions,quickPlaceholder} from './quickChat/QuickMessages'
 import { useContext } from 'react'
 import { ReadingContext } from './readingContext'
@@ -296,13 +297,19 @@ export function CodingChatView({
       <ExtensionWidget widgets={extensionWidgets} placement="aboveEditor" />
       <QueueBadges steering={steeringQueue} followUp={followUpQueue} />
 
-      {quick ? <QuickMessages {...quick} messages={transcript} running={running}/> : hasMessages && (
+      <ModelFailureContext.Provider value={{ connected: workspaceUsable, workspaceId, retry: (errorId, switchModel) => {
+        if (switchModel) { resendError.current = errorId; onModelPickerOpenChange(true); return }
+        const user = userMessageBeforeError(messages,errorId)
+        if (user?.type === 'user') void resendFailedMessage(user)
+      } }}>
+      {quick ? <ActivityNavigationProvider workspaceId={workspaceId} rootPath={rootPath} sourcePanelId={quick.sourcePanelId}>
+        <QuickMessages {...quick} messages={transcript} running={running}
+          onImplementPlan={readOnlySlot ? undefined : onImplementPlan}
+          onRefinePlan={readOnlySlot ? undefined : onRefinePlan}
+          onClearAndImplement={readOnlySlot ? undefined : onClearAndImplement}/>
+      </ActivityNavigationProvider> : hasMessages && (
         <>
-          <ModelFailureContext.Provider value={{ connected: workspaceUsable, workspaceId, retry: (errorId, switchModel) => {
-            if (switchModel) { resendError.current = errorId; onModelPickerOpenChange(true); return }
-            const user = userMessageBeforeError(messages,errorId)
-            if (user?.type === 'user') void resendFailedMessage(user)
-          } }}><ChatThread
+          <ChatThread
             details={reading?.details}
             pagingRef={pagingRef}
             sendReply={sendReply}
@@ -323,10 +330,11 @@ export function CodingChatView({
             onClearAndImplement={readOnlySlot ? undefined : onClearAndImplement}
             retry={retry}
             onAbortRetry={readOnlySlot ? undefined : onAbortRetry}
-          /></ModelFailureContext.Provider>
+          />
           <ExtensionWidget widgets={extensionWidgets} placement="belowEditor" />
         </>
       )}
+      </ModelFailureContext.Provider>
       {readOnlySlot ? (
         hasMessages ? readOnlySlot : <div className="flex flex-1 flex-col justify-end">{readOnlySlot}</div>
       ) : quick?.answerSlot ? (

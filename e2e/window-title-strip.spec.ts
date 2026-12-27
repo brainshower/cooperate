@@ -121,6 +121,8 @@ test('T-E-008 an unfocused canvas window shows its status and reveals clickable 
 
   const background = page.locator(`[data-node-id="${first.nodeId}"]`)
   const close = background.getByTestId('window-close')
+  // A click moves the keyboard to the second window: buttons also show while the keyboard is in a window.
+  await page.getByTestId(`canvas-node-${second.nodeId}`).click({ position: { x: 200, y: 200 } })
   await page.mouse.move(12, 12)
   await expect(background).toHaveAttribute('data-node-active', 'false')
   await expect(close).toHaveCSS('opacity', '0')

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // ⌘W / Close Panel (Navigation Consolidation, phase 5): on a tab it
 // closes that tab; on a canvas it closes the focused canvas window, as before.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./terminal/terminalRegistry', () => ({
   terminalRegistry: { release: vi.fn(), dispose: vi.fn(), setPendingTransfer: vi.fn(), entries: () => [], panelIdForPty: () => null, has: () => false, getEntry: vi.fn(), disposeWorkspace: vi.fn() },
@@ -30,6 +30,9 @@ function workspace(panels: PanelState[], docked: string[]) {
   return id
 }
 const panelIds = (id: string) => Object.keys(useAppStore.getState().workspaces.find(ws => ws.id === id)!.panels)
+
+// A delayed sidebar save must not outlive the test.
+afterEach(async () => { (await import('../nav/navStore')).flushNavSave() })
 
 beforeEach(() => {
   setActivePanel(null)

@@ -1098,6 +1098,9 @@ export interface CanvasSnapshot {
 // -----------------------------------------------------------------------------
 
 export interface WorkspaceState {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
+  closedCanvasDock?: DockStateSnapshot
   /** Live main window, including a workspace waiting for its first selection. */
   holderWindowId?: number
   id: string
@@ -1266,8 +1269,10 @@ export const SHORTCUT_DEFINITIONS = {
   toggleMinimap: { labelKey: 'common:actions.toggleMinimap', shortcut: storedShortcut('m', { command: true, shift: true }) },
   commandPalette: { labelKey: 'common:actions.commandPalette', shortcut: storedShortcut('k', { command: true }) },
   shortcutHelp: { labelKey: 'common:actions.shortcutHelp', shortcut: storedShortcut('h', { command: true, shift: true }) },
-  nextWorkspace: {
-    labelKey: 'common:actions.nextWorkspace',
+  closeWorkspace: { labelKey: 'common:actions.closeWorkspace', shortcut: storedShortcut('') },
+  newWorkspaceWindow: { labelKey: 'common:actions.newWorkspaceWindow', shortcut: storedShortcut('') },
+  nextCanvas: {
+    labelKey: 'common:actions.nextCanvas',
     shortcut: storedShortcut('→', { command: true, option: true }),
     platforms: {
       darwin: storedShortcut('→', { command: true, option: true }),
@@ -1275,8 +1280,8 @@ export const SHORTCUT_DEFINITIONS = {
       linux: storedShortcut('pagedown', { control: true, option: true }),
     },
   },
-  previousWorkspace: {
-    labelKey: 'common:actions.previousWorkspace',
+  previousCanvas: {
+    labelKey: 'common:actions.previousCanvas',
     shortcut: storedShortcut('←', { command: true, option: true }),
     platforms: {
       darwin: storedShortcut('←', { command: true, option: true }),
@@ -1367,13 +1372,6 @@ export const SHORTCUT_DEFINITIONS = {
   zoomToPointer: { labelKey: 'common:actions.zoomToPointer', shortcut: storedShortcut('3', { command: true }) },
   fitToContents: { labelKey: 'canvas:node.controls.fitToContents', shortcut: storedShortcut('4', { command: true }) },
   tidyUp: {labelKey:'canvas:section.tidy',shortcut:storedShortcut('g',{command:true})},
-  fitSection: {
-    labelKey: 'canvas:section.fit', shortcut: storedShortcut(''),
-    platforms: {
-      darwin: storedShortcut('g', { command: true, shift: true }),
-      linux: storedShortcut('g', { control: true, shift: true }),
-    },
-  },
   autoLayout: { labelKey: 'common:actions.autoLayout', shortcut: storedShortcut('') },
   undo: { labelKey: 'common:actions.undo', shortcut: storedShortcut('z', { command: true }) },
   redo: { labelKey: 'common:actions.redo', shortcut: storedShortcut('z', { command: true, shift: true }) },
@@ -1605,16 +1603,16 @@ export function resolveShortcuts(raw: unknown, platform: ShortcutPlatform = dete
   const appliedOverrides = new Map<ShortcutAction, StoredShortcut>()
   for (const action of SHORTCUT_ACTIONS) {
     const entry = (raw as Record<string, unknown>)[action]
-    const parsed = parseStoredShortcut(entry)
+    // Older profiles stored section fitting separately, with platform-specific keys.
+    const parsed = parseStoredShortcut(entry) ?? (action === 'fitToContents'
+      ? platformOverridesOf((raw as Record<string, unknown>).fitSection)[platform]
+      : undefined)
     if (!parsed) continue
     let override: StoredShortcut | null = parsed
     if (isPerPlatformShortcutAction(action)) {
       const tagged = entry as { platform?: unknown; foreign?: Record<string, unknown> }
       // Recorded elsewhere: only this platform's own entry, if carried, applies.
-      // Workspace shortcuts were shared before their Linux defaults changed.
-      // Keep legacy keys until the next save tags them for this platform.
-      const legacy = tagged.platform === undefined && (action === 'nextWorkspace' || action === 'previousWorkspace')
-      if (!legacy && tagged.platform !== platform) override = parseStoredShortcut(tagged.foreign?.[platform])
+      if (tagged.platform !== platform) override = parseStoredShortcut(tagged.foreign?.[platform])
     }
     if (!override) continue
     shortcuts[action] = override
@@ -1824,6 +1822,8 @@ export interface SearchDoneEvent {
  *  no special "primary nodes" list — the primary canvas is whichever canvas panel
  *  the dock layout puts in the center zone. */
 export interface SessionSnapshot {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
   workspaceId?: string
   workspaceName: string
   /** Saved `nameIsDefault` marker of the workspace. */
@@ -1935,6 +1935,8 @@ export interface ProjectWorkspaceFile {
 export type BrowserRunsOn = 'server' | 'device'
 
 export interface ProjectPanelRef {
+  /** Terminal preference inside this workspace, relative to its root. */
+  workingDirectory?: string
   /** Saved `titleIsDefault` marker of the panel. */
   titleIsDefault?: boolean
   questionSlideoutWidth?: number
@@ -1998,6 +2000,8 @@ export interface ProjectPanelRef {
 // -----------------------------------------------------------------------------
 
 export interface ProjectSessionFile {
+  /** Canvas tabs hidden on this computer. */
+  closedCanvasIds?: string[]
   version: 1
   /** Stable machine-local workspace id, reused across restores so the
    *  main-process workspace list isn't duplicated on renderer reload. */
@@ -2012,7 +2016,7 @@ export interface ProjectSessionFile {
   /** Git worktree registry (id/path/branch/color/label). Machine-local because
    *  the checkouts under `.cooperate/worktrees` are gitignored and personal — kept
    *  here (not in committed workspace.json) so colors/labels survive a restart.
-   *  Paths are absolute, matching `ProjectSessionPanel.workingDirectory`. */
+   *  Paths inside the workspace are relative on disk and absolute in memory. */
   worktrees?: WorktreeMeta[]
   /** Resolved runtime connection for THIS workspace on THIS machine. Machine-
    *  local on purpose — a server/wsl choice is the opener's, not the repo's, so
@@ -2059,10 +2063,12 @@ export interface QuickChatSubject {
 
 export interface ChatView {
   details: 'hidden' | 'shown'
-  width: 'narrow' | 'medium' | 'wide'
+  width: 'narrow' | 'medium' | 'wide' | 'full'
 }
 
 export interface Chat {
+  /** A deliberate new session when the earlier history was unavailable. */
+  continuedFromChatId?: string
   /** Missing on older chats, which follow the current defaults. */
   view?: ChatView
   timeline?: true
@@ -2467,7 +2473,7 @@ export interface AppSettings {
    *  into one line. Off: runs stay open. */
   agentCollapseFinishedWork: boolean
   agentDetailsDefault: ChatView['details']
-  agentTextWidth: ChatView['width']
+  agentTextWidth: Exclude<ChatView['width'], 'full'>
   agentTimeline: boolean
   agentTimelineModel: CateAgentModelRef | null
 

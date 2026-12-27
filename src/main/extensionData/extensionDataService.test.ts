@@ -650,9 +650,11 @@ describe('extension commands', () => {
     const note = (await runDataHostOperation(chat(), 'add', { item: board.id, kind: 'note', set: { x: 1, y: 2 }, body: 'Land here' }) as { record: { id: string } }).record
     world.panels.length = 0
     const onScreen = { ...panel('notes-fixture', 'screen-only'), shownOnScreen: { itemId: board.id, recordId: note.id } }
-    const started = Date.now()
+    // Waiting for a window's report looks again every 100 ms.
+    const timer = vi.spyOn(globalThis, 'setTimeout')
     expect(await runPanelHostOperation(onScreen, 'cate.panel.attach')).toStrictEqual({ item: { id: board.id, name: 'Vendor renewal', kind: 'board' }, record: note.id, readOnly: null })
-    expect(Date.now() - started).toBeLessThan(1000)
+    expect(timer).not.toHaveBeenCalledWith(expect.any(Function), 100)
+    timer.mockRestore()
     expect(await runPanelHostOperation(onScreen, 'cate.panel.context')).toStrictEqual({ item: { id: board.id, name: 'Vendor renewal', kind: 'board' }, record: note.id, readOnly: null })
     // Without the layout record, the same panel id shows nothing (no window here reports it).
     expect(await runPanelHostOperation(panel('notes-fixture', 'screen-only'), 'cate.panel.context')).toStrictEqual({ item: null, record: null, readOnly: null })

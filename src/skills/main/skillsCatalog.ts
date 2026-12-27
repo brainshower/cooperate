@@ -11,7 +11,7 @@ import { bundledFilesForEntry } from './bundledSkills'
 import { getToken } from './skillSources'
 import * as skillStore from './skillStore'
 import { skillPathSegments } from './skillPath'
-import { formatLocator } from '../../shared/runtimeLocator'
+import { storeReference } from '../../shared/workspaceReference'
 import { ensureSkillName } from './frontmatter'
 import { hostJoin } from '../../agent/main/codingDir'
 import { PROJECT_DIR, AGENT_DIR, PROJECT_AGENT_DIR } from '../../shared/brandFolders'
@@ -119,10 +119,7 @@ export async function addCatalogSkill(
         skillId: entry.id,
         name: entry.name,
         targetId: APP_AGENT_TARGET_ID,
-        path: formatLocator({
-          runtimeId: runtime.id,
-          path: hostJoin(runtime.id, destination, 'SKILL.md'),
-        }),
+        path: storeReference(cwd, hostJoin(runtime.id, destination, 'SKILL.md')),
         origin: 'local',
       })
       manifestChanged = true

@@ -268,6 +268,8 @@ test('T-E-5B.2.23 a map hidden offscreen keeps its reading view and unsent draft
   // so the body is not a draft here; the comment and the new node's title are.
   await f.page.locator(`[data-node-id="${f.terminal}"] [data-dock-panel-id]`).first().click()
   await expect.poll(async () => (await readMapFiles(folder)).nodes.find(n => n.frontmatter.id === 'nod_000002')?.raw).toContain('Body saved on leaving')
+  // The history names the edit just after the node's file has it.
+  await expect.poll(async () => (await readMapFiles(folder)).history).toContainEqual(expect.objectContaining({ action: 'node-edited', node: 'nod_000002' }))
   const disk = await readMapFiles(folder)
   await f.page.evaluate(() => window.__cateE2E!.setViewport({ x: -100000, y: -100000 }))
   // Panning publishes the viewport cull at once (src/renderer/stores/canvasStore.ts:426-428),
@@ -290,67 +292,47 @@ test('T-E-5B.2.23 a map hidden offscreen keeps its reading view and unsent draft
   expect(await readMapFiles(folder)).toEqual(disk)
 })
 
-// Each boundary hides the map's whole canvas, so the map panel unmounts, and then comes back.
-const leave = {
-  'canvas tab': async (f: MapFixture) => {
-    await f.page.evaluate(() => window.__cateE2E!.createCanvasPanel({ x: 100, y: 100 }))
-  },
-  workspace: async (f: MapFixture) => {
-    const second = await f.page.evaluate(() => window.__cateE2E!.addWorkspace('Lifetime second workspace'))
-    await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), second)
-  },
-}
-const comeBack = {
-  'canvas tab': async (f: MapFixture, ids: { canvasId: string | null; workspaceId: string }) => {
-    await f.page.locator(`.dock-tab-bar [data-tab-panel-id="${ids.canvasId}"]`).click()
-  },
-  workspace: async (f: MapFixture, ids: { canvasId: string | null; workspaceId: string }) => {
-    await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), ids.workspaceId)
-  },
-}
-
-for (const boundary of ['canvas tab', 'workspace'] as const) {
-  test(`T-E-5B.2.23 a map hidden by a ${boundary} switch keeps its reading view and unsent drafts until it is closed`, async ({ mapFixture: f }) => {
-    const { folder } = await tree(f)
-    await runCate(f.page, f.terminal, 'map', 'comment', 'nod_000002', 'Lifetime read mark')
-    const original = await f.showPanel()
-    const workspaceId = await f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
-    const canvasId = await f.page.evaluate(() => window.__cateE2E!.activeCanvasPanelId())
-    await f.mapPanel().getByRole('button', { name: 'Expand Beta', exact: true }).click()
-    await face(f, 'Alpha').dblclick()
-    await level(f, 3)
-    await f.mapPanel().getByRole('button', { name: 'Collapse Gamma', exact: true }).click()
-    await face(f, 'Beta').click()
-    await f.mapPanel().getByRole('textbox', { name: 'Comment', exact: true }).fill('Ancestor comment draft')
-    await f.mapPanel().getByRole('button', { name: 'Add a sibling of Beta', exact: true }).click()
-    await f.mapPanel().getByRole('textbox', { name: 'New node title' }).fill('Ancestor child draft')
-    // The description goes last and keeps focus: leaving its editor would save it (EditableBody.tsx:43-45).
-    await f.mapPanel().locator('[data-body-preview]').click()
-    await f.mapPanel().getByRole('textbox', { name: 'Description', exact: true }).fill('Ancestor body draft')
-    const marks = () => { try { return readdirSync(path.join(folder, '.seen')).map(name => readFileSync(path.join(folder, '.seen', name), 'utf8')) } catch { return [] } }
-    await expect.poll(marks).toEqual([JSON.stringify({ nod_000002: 0 })])
-    const seen = marks()
-    const before = await view(f)
-    const disk = await readMapFiles(folder)
-    await leave[boundary](f)
-    await expect(f.mapPanel()).toHaveCount(0)
-    await comeBack[boundary](f, { canvasId, workspaceId })
-    expect(await f.showPanel()).toEqual(original)
-    expect(await view(f)).toEqual(before)
-    await expect(panelTitle(f.mapPanel()).getByRole('button', { name: 'Back', exact: true, includeHidden: true })).toHaveCount(1)
-    await expect(f.mapPanel().getByRole('textbox', { name: 'Comment', exact: true })).toHaveValue('Ancestor comment draft')
-    await expect(f.mapPanel().getByRole('textbox', { name: 'New node title', exact: true })).toHaveValue('Ancestor child draft')
-    await expect(f.mapPanel().getByRole('textbox', { name: 'Description', exact: true })).toHaveValue('Ancestor body draft')
-    expect(await readMapFiles(folder)).toEqual(disk)
-    expect(marks()).toEqual(seen)
-    await reopen(f, folder)
-    expect((await view(f)).levels).toBe('2')
-    await expect(panelTitle(f.mapPanel()).getByRole('button', { name: 'Back', exact: true, includeHidden: true })).toHaveCount(0)
-    await expect(f.mapPanel().getByRole('textbox', { name: 'New node title' })).toHaveCount(0)
-    expect(marks()).toEqual(seen)
-    // Closing the map leaves the description editor, which saves it; no other node file changes.
-    const after = await readMapFiles(folder)
-    expect(after.nodes.find(n => n.frontmatter.id === 'nod_000002')?.raw).toContain('Ancestor body draft')
-    expect(after.nodes.filter(n => n.frontmatter.id !== 'nod_000002')).toEqual(disk.nodes.filter(n => n.frontmatter.id !== 'nod_000002'))
-  })
-}
+// Another canvas tab hides the map's whole canvas, so the map panel unmounts, and then comes back.
+// (A window holds one workspace, so no workspace switch can hide it.)
+test('T-E-5B.2.23 a map hidden by a canvas tab switch keeps its reading view and unsent drafts until it is closed', async ({ mapFixture: f }) => {
+  const { folder } = await tree(f)
+  await runCate(f.page, f.terminal, 'map', 'comment', 'nod_000002', 'Lifetime read mark')
+  const original = await f.showPanel()
+  const canvasId = await f.page.evaluate(() => window.__cateE2E!.activeCanvasPanelId())
+  await f.mapPanel().getByRole('button', { name: 'Expand Beta', exact: true }).click()
+  await face(f, 'Alpha').dblclick()
+  await level(f, 3)
+  await f.mapPanel().getByRole('button', { name: 'Collapse Gamma', exact: true }).click()
+  await face(f, 'Beta').click()
+  await f.mapPanel().getByRole('textbox', { name: 'Comment', exact: true }).fill('Ancestor comment draft')
+  await f.mapPanel().getByRole('button', { name: 'Add a sibling of Beta', exact: true }).click()
+  await f.mapPanel().getByRole('textbox', { name: 'New node title' }).fill('Ancestor child draft')
+  // The description goes last and keeps focus: leaving its editor would save it (EditableBody.tsx:43-45).
+  await f.mapPanel().locator('[data-body-preview]').click()
+  await f.mapPanel().getByRole('textbox', { name: 'Description', exact: true }).fill('Ancestor body draft')
+  const marks = () => { try { return readdirSync(path.join(folder, '.seen')).map(name => readFileSync(path.join(folder, '.seen', name), 'utf8')) } catch { return [] } }
+  await expect.poll(marks).toEqual([JSON.stringify({ nod_000002: 0 })])
+  const seen = marks()
+  const before = await view(f)
+  const disk = await readMapFiles(folder)
+  await f.page.evaluate(() => window.__cateE2E!.createCanvasPanel({ x: 100, y: 100 }))
+  await expect(f.mapPanel()).toHaveCount(0)
+  await f.page.getByTestId(`dock-tab-panel-id-${canvasId}`).click()
+  expect(await f.showPanel()).toEqual(original)
+  expect(await view(f)).toEqual(before)
+  await expect(panelTitle(f.mapPanel()).getByRole('button', { name: 'Back', exact: true, includeHidden: true })).toHaveCount(1)
+  await expect(f.mapPanel().getByRole('textbox', { name: 'Comment', exact: true })).toHaveValue('Ancestor comment draft')
+  await expect(f.mapPanel().getByRole('textbox', { name: 'New node title', exact: true })).toHaveValue('Ancestor child draft')
+  await expect(f.mapPanel().getByRole('textbox', { name: 'Description', exact: true })).toHaveValue('Ancestor body draft')
+  expect(await readMapFiles(folder)).toEqual(disk)
+  expect(marks()).toEqual(seen)
+  await reopen(f, folder)
+  expect((await view(f)).levels).toBe('2')
+  await expect(panelTitle(f.mapPanel()).getByRole('button', { name: 'Back', exact: true, includeHidden: true })).toHaveCount(0)
+  await expect(f.mapPanel().getByRole('textbox', { name: 'New node title' })).toHaveCount(0)
+  expect(marks()).toEqual(seen)
+  // Closing the map leaves the description editor, which saves it; no other node file changes.
+  const after = await readMapFiles(folder)
+  expect(after.nodes.find(n => n.frontmatter.id === 'nod_000002')?.raw).toContain('Ancestor body draft')
+  expect(after.nodes.filter(n => n.frontmatter.id !== 'nod_000002')).toEqual(disk.nodes.filter(n => n.frontmatter.id !== 'nod_000002'))
+})

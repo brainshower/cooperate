@@ -14,7 +14,7 @@ import { useChooserStore } from '../chooser/chooserStore'
 import { WindowTypeContext } from '../stores/WindowTypeContext'
 import { useUIStore } from '../stores/uiStore'
 import { useAppStore } from '../stores/appStore'
-import { useNavStore } from '../nav/navStore'
+import { flushNavSave, useNavStore } from '../nav/navStore'
 import { DEFAULT_NAV_SIDEBAR, sectionsForRoot } from '../../shared/navSidebar'
 
 let host: HTMLDivElement
@@ -32,7 +32,7 @@ beforeEach(() => {
   useUIStore.getState().setShowCommandPalette(true)
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
 })
-afterEach(() => { act(() => root.unmount()); host.remove(); useUIStore.getState().setShowCommandPalette(false) })
+afterEach(() => { act(() => root.unmount()); flushNavSave(); host.remove(); useUIStore.getState().setShowCommandPalette(false) })
 
 it('offers Hide for a shown section and Show for a hidden one, each doing just that', () => {
   draw()

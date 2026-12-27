@@ -36,16 +36,19 @@ function fakeClock() {
 
 function fakePage() {
   const sent: Array<{ method: string; params?: Record<string, unknown> }> = []
-  let listener: ((frame: { data: string; sessionId: number }) => void) | null = null
+  let listener: Parameters<ScreencastTarget['onFrame']>[0] | null = null
   const target: ScreencastTarget = {
     send: async (method, params) => { sent.push({ method, params }); return null },
     onFrame: next => { listener = next; return () => { listener = null } },
   }
   let session = 0
   const frame = () => listener?.({ data: Buffer.from(`jpeg-${++session}`).toString('base64'), sessionId: session })
+  /** A picture of an ongoing screencast (Chromium numbers the screencast, not the picture), taken at `timestamp`. */
+  const picture = (name: string, timestamp: number, screencast = 1) =>
+    listener?.({ data: Buffer.from(name).toString('base64'), sessionId: screencast, metadata: { timestamp } })
   const acks = () => sent.filter(s => s.method === 'Page.screencastFrameAck').map(s => s.params?.sessionId)
   const starts = () => sent.filter(s => s.method === 'Page.startScreencast')
-  return { target, sent, frame, acks, starts }
+  return { target, sent, frame, picture, acks, starts }
 }
 
 function sink() {
@@ -92,6 +95,48 @@ describe('T-U-23.2.23 browser pictures: pacing, quality and input', () => {
     pacer.ack('slow', 1)
     // The slow screen skips 2 and gets the latest, 3.
     expect(slow.pictures.map(p => p.seq)).toStrictEqual([1, 3])
+  })
+
+  it('a picture taken earlier but delivered later never replaces the newer one, and Chromium is still acknowledged for it', async () => {
+    const { clock } = fakeClock()
+    const page = fakePage()
+    const pacer = new ScreencastPacer(page.target, { clock })
+    const laptop = sink()
+    pacer.addScreen('laptop', laptop)
+    await settle()
+    page.picture('after the change', 20)
+    page.picture('before the change', 10)
+    pacer.ack('laptop', 1)
+    expect(laptop.pictures.map(p => p.bytes)).toStrictEqual(['after the change'])
+    expect(page.acks()).toStrictEqual([1, 1])
+  })
+
+  it('every picture Chromium has out is acknowledged once a screen has shown the latest: a missed one would stop it for good', async () => {
+    const { clock } = fakeClock()
+    const page = fakePage()
+    const pacer = new ScreencastPacer(page.target, { clock })
+    const laptop = sink()
+    pacer.addScreen('laptop', laptop)
+    await settle()
+    page.picture('first', 10)
+    page.picture('second', 20)
+    pacer.ack('laptop', 1)
+    pacer.ack('laptop', 2)
+    expect(laptop.pictures.map(p => p.bytes)).toStrictEqual(['first', 'second'])
+    expect(page.acks()).toStrictEqual([1, 1])
+  })
+
+  it('a screencast started again sends the page as it is, whatever time its picture carries', async () => {
+    const { clock } = fakeClock()
+    const page = fakePage()
+    const pacer = new ScreencastPacer(page.target, { clock })
+    const laptop = sink()
+    pacer.addScreen('laptop', laptop)
+    await settle()
+    page.picture('first', 20)
+    await pacer.refresh('laptop')
+    page.picture('fresh', 10, 2)
+    expect(laptop.pictures.map(p => p.bytes)).toStrictEqual(['first', 'fresh'])
   })
 
   it('a hidden panel gets no pictures, and with none showing the screencast stops (REQ-024 AC3)', async () => {

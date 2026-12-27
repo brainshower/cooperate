@@ -1,3 +1,4 @@
+// View menu — keyboard choices and available widths on resize
 // @vitest-environment jsdom
 // Test Plan: agent-ui-redesign §5.2
 import React, { act } from 'react'
@@ -33,8 +34,8 @@ test('T-U-26.1.06 disabling widths explains why and preserves Wide until the win
   mounted = render(element(1000))
   click(trigger())
   for (const [size, disabled, help] of [
-    [650,1,'Wide needs a wider window. Until then, the text fills the window.'],
-    [520,3,'This window is too narrow for a width choice. The text fills the window.'],
+    [650,1,'Wide needs a wider window.'],
+    [520,2,'Medium and Wide need a wider window.'],
     [1000,0,'How wide the text runs in this chat.'],
   ] as const) {
     act(() => mounted.root.render(element(size)))

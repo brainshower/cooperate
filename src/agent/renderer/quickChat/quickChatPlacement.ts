@@ -38,12 +38,16 @@ export function placeQuickChat(previous: Frame[], area: { width:number; height:n
 
 export function canDrag(target: Element, offsetX: number) {
   if (target.closest('button,input,textarea,select,a,[contenteditable=true],[role=button],[data-resize]')) return false
-  if (target.closest('[data-quick-floating] > header')) return true
+  if (target.closest('[data-quick-floating] header')) return true
   if (target instanceof HTMLElement && target.offsetWidth > target.clientWidth + 2 && offsetX >= target.clientWidth) return false
   return !Array.from(target.childNodes).some(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
 }
 
 export function dragCursor(target:Element,offsetX:number,dragging:boolean) {
+  const edge = target.closest('[data-resize]')?.getAttribute('data-resize')
+  if (edge === 'left' || edge === 'right') return 'ew-resize'
+  if (edge === 'top' || edge === 'bottom') return 'ns-resize'
+  if (edge === 'corner') return 'nwse-resize'
   return dragging ? 'grabbing' : canDrag(target,offsetX) ? 'grab' : ''
 }
 

@@ -546,6 +546,40 @@ describe('native browser view ownership', () => {
     expect(focusEvents()).toHaveLength(1)
   })
 
+  it('keeps typing in the host when a browser takes native focus during load, but honors a click', async () => {
+    const { guest, ownerContents } = await createOwnedView()
+    h.setFocused(ownerContents)
+    ownerContents.emit('focus')
+    h.setFocused(guest)
+    guest.emit('focus')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    expect(ownerContents.focus).toHaveBeenCalledExactlyOnceWith()
+
+    ownerContents.emit('focus')
+    guest.emit('focus')
+    guest.emit('before-mouse-event', {}, { type: 'mouseDown' })
+    await new Promise<void>(resolve => setImmediate(resolve))
+    expect(ownerContents.focus).toHaveBeenCalledExactlyOnceWith()
+  })
+
+  it('keeps input in a browser form when another page grabs focus after automation ends', async () => {
+    reportPanels({ panelId: 'browser-2', workspaceId: 'ws' })
+    const { guest, ownerContents } = await createOwnedView()
+    await h.handlers.get(BROWSER_VIEW_CREATE)!(
+      { sender: ownerContents },
+      { panelId: 'browser-2', partition: 'persist:browser-research' },
+    )
+    const other = h.guests.at(-1)
+    expect(other).not.toBe(guest)
+    h.setFocused(guest)
+    guest.emit('before-mouse-event', {}, { type: 'mouseDown' })
+    await preserveBrowserAutomationFocus(async () => {})
+    h.setFocused(other)
+    other.emit('focus')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    expect(guest.focus).toHaveBeenCalledExactlyOnceWith()
+  })
+
   it('returns native keyboard focus to the renderer before the browser command finishes', async () => {
     const { guest, ownerContents } = await createOwnedView()
     h.setFocused(ownerContents)

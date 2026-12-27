@@ -26,10 +26,10 @@ import {
 } from '../runtime/runtimeManager'
 import { listPersistentGrants } from '../grantedPathStore'
 import { isQuitCommitted } from '../lifecycle/quitConfirm'
-import { closeWindowsKeepRunning, closingToKeepRunning, decideLastMainWindowClose } from '../lifecycle/keepRunning'
+import { closingToKeepRunning } from '../lifecycle/keepRunning'
 import { launchChooserShowing, noteClosedAtChooser } from '../lifecycle/launchChooser'
 import { flushWindowSessions } from '../lifecycle/flushWindowSessions'
-import { keepAppWithoutWindows } from '../serve/serveState'
+import { requestViewClose, retiringView } from '../windowPlans'
 import { guardAttachedChatShutdown } from '../../agent/main/attachedChats'
 import { codingManager } from '../../agent/main/codingManager'
 import { holdCloseForUnsentChanges } from '../artifacts/artifactUnsentChanges'
@@ -207,51 +207,16 @@ export function createWindow(params?: CateWindowParams): BrowserWindow {
   if (windowType === 'main') {
     let closeSave: 'pending' | 'done' | undefined
     win.on('close', (event) => {
-      // Closing the LAST main window IS quitting the app (`window-all-closed` →
-      // app.quit()), so route it through the real quit sequence FIRST — while
-      // this window and its renderer are still alive. app.quit() runs
-      // 'before-quit', which both confirms with the user and flushes the session
-      // (the renderer needs live PTYs to read terminal CWD/scrollback).
-      //
-      // Letting the window die first broke both of those: the confirmation had
-      // no window left to attach to, so Cancel left a running app with zero
-      // windows (indistinguishable from a quit) and the next 'activate' built a
-      // fresh window (which read as a restart) — and the session flush found no
-      // renderer and silently skipped, losing terminal CWD/scrollback.
-      //
-      // Once the attempt has cleared its gates, Electron closes the windows for
-      // real and this gate stands aside. "New Window" allows several main
-      // windows; closing a non-last one quits nothing, so it isn't gated.
+      if (!isQuitCommitted() && !closingToKeepRunning() && requestViewClose(windowId)) {
+        event.preventDefault()
+        return
+      }
       const isLastMainWindow = !listWindows().some(
         (other) =>
           other.id !== windowId && !other.isDestroyed() && getWindowType(other.id) === 'main',
       )
-      //
-      // While the app serves a joined screen or is in keep-running mode
-      // (Always-On Server REQ-009 AC5), closing the last main window closes the
-      // windows only: the session is saved first, then every window closes and
-      // the app keeps running (keepRunning.ts).
-      // The chooser at launch, closed without opening anything: CoOperate keeps
-      // running with no window (Remote Works Like Local REQ-021 AC4).
-      const closingLaunchChooser = isLastMainWindow && !isQuitCommitted() && launchChooserShowing(windowId)
-      if (closingLaunchChooser) noteClosedAtChooser(windowId)
-      if (isLastMainWindow && !closingLaunchChooser) {
-        const action = decideLastMainWindowClose({
-          quitCommitted: isQuitCommitted(),
-          closingToKeepRunning: closingToKeepRunning(),
-          keepAppWithoutWindows: keepAppWithoutWindows(),
-        })
-        if (action === 'quit') {
-          event.preventDefault()
-          app.quit()
-          return
-        }
-        if (action === 'keep-running') {
-          event.preventDefault()
-          void closeWindowsKeepRunning()
-          return
-        }
-      }
+      const closingLaunchChooser = !isQuitCommitted() && launchChooserShowing(windowId)
+      if (isLastMainWindow && closingLaunchChooser) noteClosedAtChooser(windowId)
       const dockWindows = listWindows().filter(other => {
         if (getWindowType(other.id) !== 'dock') return false
         if (isLastMainWindow) return true
@@ -261,7 +226,7 @@ export function createWindow(params?: CateWindowParams): BrowserWindow {
       if (!isQuitCommitted()) {
         const closingWindows = [windowId, ...dockWindows.map(other => other.id)]
         if (!guardAttachedChatShutdown(codingManager, event, win, { windowIds: closingWindows })) return
-        if (!isLastMainWindow && !closingToKeepRunning() && closeSave !== 'done') {
+        if (!closingLaunchChooser && !closingToKeepRunning() && !retiringView(windowId) && closeSave !== 'done') {
           event.preventDefault()
           if (!closeSave) {
             closeSave = 'pending'

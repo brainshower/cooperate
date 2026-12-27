@@ -15,6 +15,7 @@ import { mkdirSync, mkdtempSync, realpathSync } from 'node:fs'
 import { closeApp, launchApp, removeTempFolders, seedTerminal } from './electron-app'
 import { historyEntry, quitCleanly, seedProfile } from './workspace-chooser'
 import { clickIntoGuest } from './context-app'
+import { openInstead } from './workspace-switch'
 import { makeTestTemp } from '../../src/test/testTempFolder'
 
 export interface SwitcherFixture {
@@ -28,6 +29,7 @@ export interface SwitcherFixture {
   /** Seed a browser window at `point` on the page `url`; waits for its guest. */
   browser(url: string, point: { x: number; y: number }): Promise<{ panelId: string; nodeId: string }>
   editor(point: { x: number; y: number }): Promise<{ panelId: string; nodeId: string }>
+  /** Close the window's workspace and open a new folder `name` in its place, with an editor. */
   addWorkspaceWithEditor(name: string): Promise<{ workspaceId: string; panelId: string }>
   terminal(point: { x: number; y: number }): Promise<{ panelId: string; nodeId: string }>
   restart(): Promise<void>
@@ -111,15 +113,7 @@ export async function launchSwitcherFixture(): Promise<SwitcherFixture> {
     const addWorkspaceWithEditor = async (name: string) => {
       const root = path.join(workspace, name)
       mkdirSync(root)
-      const workspaceId = await page.evaluate(async () => {
-        const harness = window.__cateE2E!
-        const id = harness.addWorkspace()
-        await harness.selectWorkspace(id)
-        return id
-      })
-      const opened = page.evaluate(folder => window.__cateE2E!.setWorkspaceRoot(folder), root)
-      await page.getByRole('button', { name: 'Trust and open' }).click()
-      expect(await opened).toBe(true)
+      const workspaceId = await openInstead(page, root, { name })
       const { panelId } = await editor({ x: 160, y: 140 })
       return { workspaceId, panelId }
     }

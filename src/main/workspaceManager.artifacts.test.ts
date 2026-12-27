@@ -16,7 +16,7 @@ vi.mock('electron', () => ({
 vi.mock('./windowRegistry', () => ({ broadcastToAll: vi.fn(), mainWorkspaceHolder: vi.fn(), windowFromEvent: vi.fn(), closeWindowsForWorkspace: vi.fn() }))
 vi.mock('./ipc/pathValidation', () => ({ addAllowedRoot: vi.fn(), removeAllowedRoot: vi.fn() }))
 vi.mock('./workspaceRoots', () => ({ resolveTrustedWorkspaceRoot: vi.fn(async (root: string) => root) }))
-vi.mock('./projectLock', () => ({ acquireProjectLock: vi.fn(), releaseProjectLock: vi.fn() }))
+vi.mock('./projectLock', () => ({ acquireProjectLock: vi.fn(() => true), releaseProjectLock: vi.fn() }))
 vi.mock('./runtime/runtimeManager', () => ({
   runtimes: { has: vi.fn(() => true), isConnected: vi.fn(() => true), resolve: vi.fn(() => ({ addAllowedRoot: vi.fn(async () => {}), removeAllowedRoot: vi.fn(async () => {}) })), onConnected: vi.fn(() => () => {}) },
 }))

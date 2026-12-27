@@ -128,8 +128,11 @@ export function syncUpdateToMain(id: string, changes: Partial<Omit<WorkspaceInfo
   return enqueueWorkspaceSync('Update', () => window.electronAPI.workspaceUpdate(id, changes))
 }
 
-export function syncRemoveFromMain(id: string): void {
-  enqueueWorkspaceSync('Remove', () => window.electronAPI.workspaceRemove(id))
+export function syncRemoveFromMain(id: string, drain?: Promise<void>): void {
+  enqueueWorkspaceSync('Remove', async () => {
+    if (drain) await drain
+    return window.electronAPI.workspaceRemove(id)
+  })
 }
 
 // -----------------------------------------------------------------------------

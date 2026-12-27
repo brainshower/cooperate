@@ -76,6 +76,17 @@ afterEach(() => {
 })
 
 describe('main window workspace ownership', () => {
+  // Requirement: REQ-015 Explicit sibling views shall survive the original view.
+  it('T-I-23.4.301 one workspace per main window with explicit sibling views', () => {
+    const a = register('main')
+    const b = register('main')
+    expect(claimMainWorkspace('alpha', a.id)).toBe(true)
+    expect(claimMainWorkspace('beta', a.id)).toBe(false)
+    expect(claimMainWorkspace('alpha', b.id, true)).toBe(true)
+    destroy(a)
+    expect(mainWorkspaceOwner('alpha')).toBe(b.id)
+  })
+
   it('reserves a workspace for the first claimant until its main window closes', () => {
     const first = register('main')
     const second = register('main')

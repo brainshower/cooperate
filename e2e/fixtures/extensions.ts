@@ -202,8 +202,8 @@ export async function quitCleanly(running: ElectronApplication): Promise<void> {
 export const REMOTE_LOOPBACK_HOST = 'cate-e2e-loopback'
 
 /**
- * Open a remote workspace on `root` (a folder of this machine) beside the
- * fixture's local one, and select it. The app connects to it as it connects to
+ * Open a remote workspace on `root` (a folder of this machine) in place of the
+ * fixture's local one, which closes first (a window holds one workspace). The app connects to it as it connects to
  * an SSH host: the Connect form's own call, a `cooperate-runtime://` root, a runtime
  * daemon of its own, and every rule for a workspace that is not local. Only the
  * transport is not SSH: the daemon is a second process on this machine.
@@ -211,7 +211,10 @@ export const REMOTE_LOOPBACK_HOST = 'cate-e2e-loopback'
  */
 export async function openRemoteWorkspace(f: Pick<ExtensionFixture, 'page'>, root: string): Promise<{ id: string; rootPath: string }> {
   const { page } = f
-  const id = await page.evaluate(() => window.__cateE2E!.addWorkspace('Remote'))
+  const id = await page.evaluate(async () => {
+    await window.__cateE2E!.closeWorkspace()
+    return window.__cateE2E!.addWorkspace('Remote')
+  })
   await page.evaluate(workspace => window.__cateE2E!.selectWorkspace(workspace), id)
   const connected = page.evaluate(spec => window.__cateE2E!.connectRemoteWorkspace(spec), { kind: 'server' as const, host: REMOTE_LOOPBACK_HOST, user: 'e2e', remotePath: root })
   await page.getByRole('button', { name: 'Trust and open' }).click({ timeout: 10_000 }).catch(() => undefined)

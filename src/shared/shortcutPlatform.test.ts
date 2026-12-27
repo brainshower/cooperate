@@ -1,6 +1,6 @@
 // Platform keys — defaults, formatting and guest forwarding
 // NO-TRACE: Additional compatibility checks predate the phased case IDs.
-// Test Plans: hotkey-review §4, context-service §4.1.22, optimization-capture §4.5.1, voice-interface §4.2.1, canvas-keyboard-navigation §4.1.3, window-relations §4.1.1, sections-and-arranging-execution §4.14
+// Test Plans: fit-to-contents §1, hotkey-review §4, context-service §4.1.22, optimization-capture §4.5.1, voice-interface §4.2.1, canvas-keyboard-navigation §4.1.3, window-relations §4.1.1, sections-and-arranging-execution §4.14
 import baselineShortcuts from './__snapshots__/phase14-baseline-shortcuts.json'
 import { describe, expect, it, test } from 'vitest'
 import { shortcutLabel } from './i18n/labels'
@@ -8,7 +8,6 @@ import {
   DEFAULT_SHORTCUTS,
   displayString,
   SHORTCUT_ACTIONS,
-  SHORTCUT_DEFINITIONS,
   storedShortcut,
   type ShortcutAction,
 } from './types'
@@ -189,13 +188,13 @@ describe('Phase 14 Show Related', () => {
     expect(platformKeyLabel(defaultShortcutsFor('linux').showRelated, 'linux')).toBe('Ctrl+Alt+R')
   })
   it('T-U-003 pre-existing defaults retain their baseline except the new Zoom Toward Pointer chord', () => {
-    const { tidyUp:_tidy,fitSection:_section,showRelated: _added, contextFlag: _flag, interfaceBigger: _bigger, interfaceSmaller: _smaller, interfaceReset: _reset, zoomToPointer: _pointer, fitToContents: _fit, switchWorkspaceWindow: _window, openWorkspace: _open, quickChat: _quick, ...existing } = DEFAULT_SHORTCUTS
-    expect(existing).toMatchSnapshot()
+    const { tidyUp:_tidy,showRelated: _added, contextFlag: _flag, interfaceBigger: _bigger, interfaceSmaller: _smaller, interfaceReset: _reset, zoomToPointer: _pointer, fitToContents: _fit, switchWorkspaceWindow: _window, openWorkspace: _open, quickChat: _quick, closeWorkspace: _close, newWorkspaceWindow: _view, nextCanvas, previousCanvas, ...existing } = DEFAULT_SHORTCUTS
+    expect({ ...existing, nextWorkspace: nextCanvas, previousWorkspace: previousCanvas }).toMatchSnapshot()
     // Expected values generated from daa3bc1e, before Show Related existed.
     for (const platform of ['darwin', 'linux', 'win32'] as const) {
-      const { tidyUp:_tidy,fitSection:_section,showRelated: _newAction, contextFlag: _flag, interfaceBigger: _bigger, interfaceSmaller: _smaller, interfaceReset: _reset, switchWorkspaceWindow: _window, newWorkspace, openWorkspace, quickChat: _quick, ...resolved } = defaultShortcutsFor(platform)
+      const { tidyUp:_tidy,showRelated: _newAction, contextFlag: _flag, interfaceBigger: _bigger, interfaceSmaller: _smaller, interfaceReset: _reset, switchWorkspaceWindow: _window, newWorkspace, openWorkspace, quickChat: _quick, ...resolved } = defaultShortcutsFor(platform)
       // New File's ⌘N went to New Workspace, beside Open Workspace's ⌘O (Remote Works Like Local REQ-033).
-      const { newFile, ...baseline } = baselineShortcuts[platform] as typeof baselineShortcuts[typeof platform] & { newFile: unknown }
+      const { newFile, nextWorkspace, previousWorkspace, ...baseline } = baselineShortcuts[platform] as typeof baselineShortcuts[typeof platform] & { newFile: unknown }
       expect(newWorkspace).toStrictEqual(newFile)
       expect(openWorkspace).toStrictEqual(storedShortcut('o', { command: true }))
       expect(resolved).toStrictEqual({
@@ -207,8 +206,9 @@ describe('Phase 14 Show Related', () => {
         workspaceConfiguration: storedShortcut(',', { command: true, option: true }),
         voiceNew: platform === 'win32' ? storedShortcut('') : platform === 'darwin' ? cmdCtrl('v') : ctrlAlt('v'),
         voiceContinue: platform === 'win32' ? storedShortcut('') : { ...(platform === 'darwin' ? cmdCtrl('v') : ctrlAlt('v')), shift: true },
-        nextWorkspace: platform === 'linux' ? ctrlAlt('pagedown') : baseline.nextWorkspace,
-        previousWorkspace: platform === 'linux' ? ctrlAlt('pageup') : baseline.previousWorkspace,
+        closeWorkspace: storedShortcut(''), newWorkspaceWindow: storedShortcut(''),
+        nextCanvas: platform === 'linux' ? ctrlAlt('pagedown') : nextWorkspace,
+        previousCanvas: platform === 'linux' ? ctrlAlt('pageup') : previousWorkspace,
         autoLayout: storedShortcut(''),
         zoomToPointer: storedShortcut('3', { command: true }),
         fitToContents: storedShortcut('4', { command: true }),
@@ -233,14 +233,24 @@ describe('Phase 14 Show Related', () => {
   })
 })
 
+// Requirement: REQ-002. A saved window key shall take precedence over the former section key on this platform.
+test('T-U-27F.1.01 inherits a platform section binding only without a window override', () => {
+  const key = storedShortcut('j', { command: true, shift: true })
+  const legacy = { fitSection: { ...key, platform: 'darwin' } }
+  expect(resolveShortcuts(legacy, 'darwin')).not.toHaveProperty('fitSection')
+  expect(resolveShortcuts(legacy, 'darwin').fitToContents).toStrictEqual(key)
+  expect(resolveShortcuts(legacy, 'linux').fitToContents).toStrictEqual(storedShortcut('4', { command: true }))
+  expect(resolveShortcuts({ ...legacy, fitToContents: storedShortcut('') }, 'darwin').fitToContents.key).toBe('')
+})
+
 test('T-U-016 resolves tidy and fit independently on macOS and Linux and respects a displaced default', () => {
   const mac=resolveShortcuts({},'darwin'),linux=resolveShortcuts({},'linux')
   expect(platformKeyLabel(mac.tidyUp,'darwin')).toBe('⌘G')
   expect(platformKeyLabel(linux.tidyUp,'linux')).toBe('Ctrl+G')
-  expect(platformKeyLabel(mac.fitSection,'darwin')).toBe('⇧⌘G')
-  expect(platformKeyLabel(linux.fitSection,'linux')).toBe('Ctrl+Shift+G')
+  expect(platformKeyLabel(mac.fitToContents,'darwin')).toBe('⌘4')
+  expect(platformKeyLabel(linux.fitToContents,'linux')).toBe('Ctrl+4')
   expect(resolveShortcuts({autoLayout:mac.tidyUp},'darwin').tidyUp.key).toBe('')
-  expect(resolveShortcuts({autoLayout:linux.fitSection},'linux').fitSection.key).toBe('')
+  expect(resolveShortcuts({autoLayout:linux.fitToContents},'linux').fitToContents.key).toBe('')
 })
 
 // Requirement: REQ-001 AC6. Pages shall forward the complete set of anywhere shortcuts.
@@ -248,7 +258,7 @@ test('T-U-27A.1.07 forwards the complete guest catalog', () => {
   expect([...GUEST_FORWARDED_ACTIONS].sort()).toStrictEqual([
     'contextReadout', 'contextCopy', 'contextFlag', 'voiceNew', 'voiceContinue', 'dictate',
     'showRelated', 'releaseToCanvas', 'focusNext', 'focusPrevious', 'nextTab', 'previousTab',
-    'zoomToPointer', 'fitToContents', 'quickChat', 'switchWorkspaceWindow', 'toggleTool',
+    'zoomToPointer', 'fitToContents', 'quickChat', 'switchWorkspaceWindow', 'toggleTool', 'closePanel',
   ].sort())
 })
 

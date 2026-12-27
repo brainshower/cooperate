@@ -47,7 +47,7 @@ export function createWorkspaceBoardStore(options: WorkspaceBoardOptions) {
     if (canonicalRelative === '..' || canonicalRelative.startsWith(`..${path.sep}`) || path.isAbsolute(canonicalRelative)) badArgs({ key: 'boards:errors.folder.inWorkspace' })
     return folder
   }
-  function record(store: BoardStore): BoardRecord { return { ...store.read().board, path: path.relative(workspacePath, store.folder), class: storageClass(store.folder) } }
+  function record(store: BoardStore): BoardRecord { return { ...store.read().board, path: path.relative(workspacePath, store.folder).split(path.sep).join('/'), class: storageClass(store.folder) } }
   function reindex() { cardIndex.clear(); for (const [id, store] of boards) for (const card of store.read().cards) cardIndex.set(card.id, id) }
   function snapshot(id: string): BoardSnapshot {
     const store = boards.get(id)

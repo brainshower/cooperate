@@ -34,7 +34,6 @@ export const groups: { id: TextId; rows: Row[] }[] = [
     { id: 'pan', gesture: 'pan' },
     { id: 'toggleTool', commands: ['toggleTool'] },
     { id: 'tidyUp', commands: ['tidyUp'] },
-    { id: 'fitSection', commands: ['fitSection'] },
   ] },
   { id: 'creating', rows: [
     { id: 'newAgent', commands: ['newAgent'] },
@@ -72,7 +71,7 @@ export const groups: { id: TextId; rows: Row[] }[] = [
     { id: 'releaseToCanvas', commands: ['releaseToCanvas'], still: true },
     { id: 'closePanel', commands: ['closePanel'] },
     { id: 'deleteNode', commands: ['deleteNode'] },
-    { id: 'nextWorkspace', commands: ['nextWorkspace', 'previousWorkspace'] },
+    { id: 'nextCanvas', commands: ['nextCanvas', 'previousCanvas'] },
     { id: 'switchWorkspaceWindow', commands: ['switchWorkspaceWindow'] },
     { id: 'closeWindow', mac: ['⇧⌘W'], other: ['Ctrl+Shift+W'], action: 'closeWindow' },
   ] },

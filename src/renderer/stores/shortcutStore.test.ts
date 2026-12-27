@@ -1,5 +1,5 @@
 // Shortcut store — rebinding and persistence
-// Test Plan: hotkey-review §4.1
+// Test Plans: hotkey-review §4.1, fit-to-contents §1
 // NO-TRACE: Existing store coverage predates the hotkey review.
 import { describe, it, expect, beforeEach, afterEach, vi, test } from 'vitest'
 import { DEFAULT_SHORTCUTS, SHORTCUT_ACTIONS, defaultShortcutFor, defaultShortcutsFor, detectShortcutPlatform, normaliseShortcutKey, storedShortcut } from '../../shared/types'
@@ -38,14 +38,14 @@ describe('shortcutStore', () => {
     ['darwin', 'ArrowRight', 'ArrowLeft'],
     ['win32', 'ArrowRight', 'ArrowLeft'],
     ['linux', 'PageDown', 'PageUp'],
-  ] as const)('%s nextWorkspace / previousWorkspace use platform navigation keys', async (platform, next, previous) => {
+  ] as const)('%s nextCanvas / previousCanvas use platform navigation keys', async (platform, next, previous) => {
     vi.stubGlobal('location', { search: '?platform=' + platform })
     const primary = platform === 'darwin' ? { meta: true } : { ctrl: true }
     const { matchShortcutEvent } = await loadStores()
-    expect(matchShortcutEvent(keyEvent(next, { ...primary, alt: true }))).toBe('nextWorkspace')
-    expect(matchShortcutEvent(keyEvent(previous, { ...primary, alt: true }))).toBe('previousWorkspace')
+    expect(matchShortcutEvent(keyEvent(next, { ...primary, alt: true }))).toBe('nextCanvas')
+    expect(matchShortcutEvent(keyEvent(previous, { ...primary, alt: true }))).toBe('previousCanvas')
     // Plain Cmd+Arrow stays panel navigation, not workspace switching.
-    expect(matchShortcutEvent(keyEvent('ArrowRight', primary))).not.toBe('nextWorkspace')
+    expect(matchShortcutEvent(keyEvent('ArrowRight', primary))).not.toBe('nextCanvas')
   })
 
   it.each(['darwin', 'linux', 'win32'] as const)('%s normalizes recorded arrow keys before matching custom workspace shortcuts', async platform => {
@@ -54,15 +54,15 @@ describe('shortcutStore', () => {
     const { useSettingsStore, getResolvedShortcuts, matchShortcutEvent } = await loadStores()
     useSettingsStore.setState({
       customShortcuts: {
-        nextWorkspace: storedShortcut(normaliseShortcutKey('ArrowRight'), { command: true, shift: true }),
-        previousWorkspace: storedShortcut(normaliseShortcutKey('ArrowLeft'), { command: true, shift: true }),
+        nextCanvas: { ...storedShortcut(normaliseShortcutKey('ArrowRight'), { command: true, shift: true }), platform },
+        previousCanvas: { ...storedShortcut(normaliseShortcutKey('ArrowLeft'), { command: true, shift: true }), platform },
       },
     })
 
-    expect(getResolvedShortcuts().nextWorkspace.key).toBe('→')
-    expect(getResolvedShortcuts().previousWorkspace.key).toBe('←')
-    expect(matchShortcutEvent(keyEvent('ArrowRight', { ...primary, shift: true }))).toBe('nextWorkspace')
-    expect(matchShortcutEvent(keyEvent('ArrowLeft', { ...primary, shift: true }))).toBe('previousWorkspace')
+    expect(getResolvedShortcuts().nextCanvas.key).toBe('→')
+    expect(getResolvedShortcuts().previousCanvas.key).toBe('←')
+    expect(matchShortcutEvent(keyEvent('ArrowRight', { ...primary, shift: true }))).toBe('nextCanvas')
+    expect(matchShortcutEvent(keyEvent('ArrowLeft', { ...primary, shift: true }))).toBe('previousCanvas')
   })
 
   it('clearShortcut disables a binding so it never matches (#372)', async () => {
@@ -336,13 +336,13 @@ test('T-U-27A.1.08 Super blocks an otherwise matching Linux shortcut', async () 
 })
 
 // Requirement: REQ-004 AC2. Saving another shortcut shall tag legacy workspace keys for the current platform.
-test('T-U-27A.4.03 saving tags a legacy workspace override', async () => {
+test('T-U-27A.4.03 saving does not migrate a retired workspace key to canvas cycling', async () => {
   vi.stubGlobal('location', { search: '?platform=linux' })
   const { useSettingsStore, clearShortcut } = await loadStores()
   const legacy = storedShortcut('j', { command: true })
-  useSettingsStore.setState({ customShortcuts: { nextWorkspace: legacy } })
+  useSettingsStore.setState({ customShortcuts: { nextWorkspace: legacy } as never })
   clearShortcut('newTerminal')
-  expect(useSettingsStore.getState().customShortcuts.nextWorkspace).toStrictEqual({ ...legacy, platform: 'linux' })
+  expect(useSettingsStore.getState().customShortcuts.nextCanvas).toBeUndefined()
 })
 
 // Requirement: REQ-009 AC2. Shifted Equal shall resize the interface with Option Command on Mac and Control on Linux.
@@ -352,4 +352,17 @@ test.each(['darwin', 'linux'] as const)('T-U-27A.9.03 shifted interface plus on 
   const mac = platform === 'darwin'
   const event = { ...keyEvent('+', { ctrl: !mac, meta: mac, alt: mac, shift: true }), code: 'Equal' } as KeyboardEvent
   expect(matchShortcutEvent(event)).toBe('interfaceBigger')
+})
+
+// Requirement: REQ-002. Saving another key shall preserve the platform of a former section binding.
+test('T-U-27F.1.02 an unrelated edit keeps a legacy fit shortcut on its original platform', async () => {
+  vi.stubGlobal('location', { search: '?platform=darwin' })
+  const { useSettingsStore, clearShortcut, getResolvedShortcuts } = await loadStores()
+  const key = storedShortcut('j', { command: true, shift: true })
+  const profile = { ...useSettingsStore.getState().customShortcuts, fitSection: { ...key, platform: 'darwin' } }
+  useSettingsStore.setState({ customShortcuts: profile })
+  clearShortcut('newTerminal')
+  expect(getResolvedShortcuts().fitToContents).toStrictEqual(key)
+  vi.stubGlobal('location', { search: '?platform=linux' })
+  expect(getResolvedShortcuts().fitToContents).toStrictEqual(storedShortcut('4', { command: true }))
 })

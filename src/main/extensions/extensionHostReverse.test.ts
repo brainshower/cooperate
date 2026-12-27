@@ -126,7 +126,6 @@ import { cateAgentEndpointKey, HUMAN_PROCESS_SESSION_KEY } from '../../shared/ac
 import { encodePromptedText, type ContextEnvelope } from '../../shared/contextCapture'
 import { VoiceSelectionDelivery } from '../voice/voiceSelection'
 import { BRAND } from '../../shared/brand'
-import { swappedBrandModule, SWAPPED_PINNED } from '../../test/brandSwap'
 import { panelWriteHistory, recordHumanPanelWrite } from '../panelWriteHistory'
 import { actorWouldSeePanel } from '../panelVisibility'
 import { unwrap, ApiError } from '../../cli/workspaceCli'
@@ -187,7 +186,8 @@ function request(
   duplex.push(Buffer.from(raw, 'utf8'))
 
   return new Promise<HttpReply>((resolve, reject) => {
-    const deadline = setTimeout(() => reject(new Error('endpoint did not reply')), 1000)
+    // Only names a hang: the first request loads modules, which takes seconds on a busy CI runner.
+    const deadline = setTimeout(() => reject(new Error('endpoint did not reply')), 15_000)
     const poll = setInterval(() => {
       const text = output().toString('utf8')
       const sep = text.indexOf('\r\n\r\n')
@@ -283,6 +283,13 @@ beforeEach(() => {
     return { error: 'unsupported', method }
   })
 })
+
+// The restart test imports the module again (vi.resetModules), so nothing survives but what
+// the app keeps outside the process. That reload takes well under a second, but once on a
+// hosted macOS runner it never finished (cause not found), so on CI a stuck reload is cut off
+// at 20 s and tried once more. (The brand-swap test is in
+// extensionHostReverse.actorHeader.test.ts, loaded once with the swapped registry.)
+const RESTART_TEST = { timeout: 20_000, retry: process.env.CI ? 1 : 0 }
 
 describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
   it('claims a freshly listed editor after the owning renderer reports it', async () => {
@@ -967,44 +974,6 @@ describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
       await service.close()
       authority.dispose()
       fs.rmSync(directory, { recursive: true, force: true })
-    }
-  })
-
-  it('T-U-20.1.28 the actor is read from the configured header; the old header name gives no actor', async () => {
-    vi.resetModules()
-    vi.doMock('../../shared/brand', () => swappedBrandModule())
-    try {
-      const { createCateApiReverse: create } = await import('./extensionHostReverse')
-      actors.sessionForCredential.mockReturnValue('cli-session')
-      actors.actorForSession.mockReturnValue({ id: 'agent:codex:cli-session', displayName: 'Codex', kind: 'agent' })
-      const call = async (actorHeader: string) => {
-        dispatchCateInvoke.mockClear()
-        actors.sessionForCredential.mockClear()
-        const host = makeRuntime()
-        const endpoint = create({
-          extensionId: 'terminal', workspaceId: 'ws-1', token: TOKEN, runtime: host.runtime,
-          caller: 'first-party', grantedScopes: ['coding-agent'],
-        })
-        await request(endpoint, host.output, {
-          actorToken: 'terminal-secret', actorHeader,
-          json: { method: 'cate.actor.whoami', args: {}, clientId: 'cli-session' },
-        })
-        endpoint.dispose()
-        return dispatchCateInvoke.mock.calls[0]?.[0] as { actorId?: string; actorSessionKey?: string } | undefined
-      }
-
-      const configured = await call(SWAPPED_PINNED.actorHeader)
-      expect(actors.sessionForCredential).toHaveBeenCalledWith('terminal-secret')
-      expect(configured).toMatchObject({ actorId: 'agent:codex:cli-session', actorSessionKey: 'cli-session' })
-
-      const old = await call('X-CoOperate-Actor-Token')
-      expect(actors.sessionForCredential).not.toHaveBeenCalled()
-      expect(old).toBeDefined()
-      expect(old?.actorId).toBeUndefined()
-      expect(old?.actorSessionKey).toBeUndefined()
-    } finally {
-      vi.doUnmock('../../shared/brand')
-      vi.resetModules()
     }
   })
 
@@ -2260,7 +2229,8 @@ describe('createCateApiReverse — server-side COOPERATE_API endpoint', () => {
     first.endpoint.dispose(); release.endpoint.dispose(); denied.endpoint.dispose()
   })
 
-  it('T-U-2.2.05 human claims release on Cate process restart', async () => {
+  // Requirement (draft): REQ-014: When CoOperate's process restarts, a person's panel claims shall be released, so an agent can then claim the panel.
+  it('T-U-2.2.05 human claims release on Cate process restart', RESTART_TEST, async () => {
     windowPanels.push({ panelId: 'browser-1', type: 'browser', workspaceId: 'ws-1', browserJar: 'research' })
     actors.sessionForCredential.mockImplementation((credential) => credential)
     actors.actorForSession.mockImplementation((sessionKey) => {

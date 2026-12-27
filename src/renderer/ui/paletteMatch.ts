@@ -3,10 +3,10 @@ type Command = { id: string; title: string; aliases?: string; disabled?: boolean
 
 export const paletteFamilies = {
   zoom: ['zoomIn','zoomOut','zoomReset','zoomToFit','zoomToSelection','zoomToPointer','fitToContents'],
-  arrange: ['tidyUp','fitSection','compact','distribute','autoLayout','smartOrganize'],
+  arrange: ['tidyUp','compact','distribute','autoLayout','smartOrganize'],
   interface: ['interfaceBigger','interfaceSmaller','interfaceReset'],
   windows: ['focusNext','focusPrevious','nextTab','previousTab','releaseToCanvas','closePanel','deleteNode'],
-  workspaces: ['newWorkspace','openWorkspace','nextWorkspace','previousWorkspace','switchWorkspaceWindow','closeWindow'],
+  workspaces: ['newWorkspace','openWorkspace','closeWorkspace','newWorkspaceWindow','nextCanvas','previousCanvas','switchWorkspaceWindow','closeWindow'],
   new: ['newAgent','newBrowser','newEditor','newTerminal','newCanvas','newBoard','newMap'],
   sidebar: ['toggleSidebar','toggleMinimap','toggleFileExplorer','nav-section-changes','nav-section-windows','nav-section-artifacts'],
   ai: ['quickChat','voiceNew','voiceContinue','dictate','showRelated','contextCopy','contextReadout','contextFlag'],
@@ -65,7 +65,6 @@ export function relatedCommands<T extends Command>(available: T[], direct: T[]) 
     for (const id of family) ids.add(id)
     if (family === paletteFamilies.zoom) {
       ids.add('tidyUp')
-      ids.add('fitSection')
     }
   }
   return [...ids].flatMap(id => {

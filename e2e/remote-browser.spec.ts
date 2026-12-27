@@ -13,6 +13,7 @@
 import { test, expect } from '@playwright/test'
 import http from 'node:http'
 import { connectLoopback, launchRemoteFixture, runtimeIdOf, SERVER_LABEL, text, type RemoteFixture } from './fixtures/remote-connection'
+import { openInNewWindow, openInstead } from './fixtures/workspace-switch'
 import panels from '../src/shared/i18n/locales/en/panels.json'
 import { BRAND } from '../src/shared/brand'
 
@@ -97,9 +98,9 @@ async function settledRouteConnections(runtimeId: string): Promise<number> {
 }
 
 /** Make the app's first workspace a local folder (trusting it), and return its id. */
-async function openLocalWorkspace(): Promise<string> {
+async function openLocalWorkspace(root = f.serverFolder()): Promise<string> {
   return test.step('open a local folder in the first workspace', async () => {
-    const opening = f.page.evaluate(root => window.__cateE2E!.setWorkspaceRoot(root), f.serverFolder())
+    const opening = f.page.evaluate(root => window.__cateE2E!.setWorkspaceRoot(root), root)
     await f.page.getByRole('button', { name: text.trust.trustAndOpen }).click({ timeout: 15_000 })
     expect(await opening).toBe(true)
     return f.page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
@@ -107,24 +108,24 @@ async function openLocalWorkspace(): Promise<string> {
 }
 
 /** Open a browser panel in the selected workspace, as the canvas does, and wait for its page. */
-async function openPanel(url: string): Promise<string> {
+async function openPanel(url: string, page = f.page): Promise<string> {
   return test.step(`open a browser panel on ${new URL(url).pathname}`, async () => {
-    const panelId = await f.page.evaluate(target => window.__cateE2E!.createBrowser({ x: 520, y: 140 }, target), url)
-    await expect.poll(() => f.page.evaluate(id => window.__cateE2E!.browserReady(id), panelId), { timeout: 20_000 }).toBe(true)
+    const panelId = await page.evaluate(target => window.__cateE2E!.createBrowser({ x: 520, y: 140 }, target), url)
+    await expect.poll(() => page.evaluate(id => window.__cateE2E!.browserReady(id), panelId), { timeout: 20_000 }).toBe(true)
     return panelId
   }, { box: true })
 }
 
 /** The page's own heading, read from the page in the panel. */
-function heading(panelId: string): Promise<string | null> {
-  return f.page.evaluate(id => window.__cateE2E!.browserText(id, 'h1'), panelId)
+function heading(panelId: string, page = f.page): Promise<string | null> {
+  return page.evaluate(id => window.__cateE2E!.browserText(id, 'h1'), panelId)
 }
 
 /** Load `url` in a panel, as the address bar does, and wait for its heading. */
-async function load(panelId: string, url: string, expected: string): Promise<void> {
+async function load(panelId: string, url: string, expected: string, page = f.page): Promise<void> {
   await test.step(`load ${new URL(url).pathname}${new URL(url).search}`, async () => {
-    await f.page.evaluate(({ id, target }) => window.__cateE2E!.navigateBrowser(id, target), { id: panelId, target: url })
-    await expect.poll(() => heading(panelId), { timeout: 20_000 }).toBe(expected)
+    await page.evaluate(({ id, target }) => window.__cateE2E!.navigateBrowser(id, target), { id: panelId, target: url })
+    await expect.poll(() => heading(panelId, page), { timeout: 20_000 }).toBe(expected)
   }, { box: true })
 }
 
@@ -159,7 +160,8 @@ test('T-E-23.1.11 a page on the server\'s 127.0.0.1 loads in a remote workspace\
 
 test('T-E-23.1.12 a remote workspace\'s browser has its own sign-ins: a local sign-in is absent there, and a sign-in there is shared by another workspace on the same server only', async () => {
   // Arrange: the app's own local workspace, then two workspaces on the loopback server.
-  const localId = await openLocalWorkspace()
+  const localRoot = f.serverFolder()
+  const localId = await openLocalWorkspace(localRoot)
 
   await test.step('sign in to the site in the local workspace', async () => {
     const local = await openPanel(`${origin}/login?user=local`)
@@ -184,7 +186,7 @@ test('T-E-23.1.12 a remote workspace\'s browser has its own sign-ins: a local si
   })
 
   await test.step('the local workspace still has its own sign-in, not the remote one', async () => {
-    await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), localId)
+    await openInstead(f.page, localRoot, { id: localId })
     const local = await openPanel(`${origin}/whoami`)
     await expect.poll(() => heading(local)).toBe('session: local')
   })
@@ -214,9 +216,9 @@ test('T-E-23.1.12 a sign-in in a remote workspace\'s browser survives a restart 
 
 test('T-E-23.1.13 when the server can\'t be reached the remote browser loads nothing and never goes direct, while a local workspace\'s browser loads the same page', async () => {
   test.setTimeout(120_000)
-  // Arrange: a page open in a local workspace and in a remote one.
-  const localId = await openLocalWorkspace()
-  const local = await openPanel(`${origin}/page?in=local`)
+  // Arrange: a page open in a local workspace and in a remote one, each in its window.
+  const localPage = await openInNewWindow(f.app, f.page, f.serverFolder())
+  const local = await openPanel(`${origin}/page?in=local`, localPage)
   const { workspaceId, runtimeId } = await connectLoopback(f.page, f.serverFolder())
   const remote = await openPanel(`${origin}/page?in=remote`)
   await expect.poll(() => heading(remote)).toBe(PAGE_TITLE)
@@ -235,17 +237,15 @@ test('T-E-23.1.13 when the server can\'t be reached the remote browser loads not
   })
 
   await test.step('the local workspace\'s browser still loads the same page directly', async () => {
-    await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), localId)
-    await load(local, `${origin}/page?in=local&again=1`, PAGE_TITLE)
+    await load(local, `${origin}/page?in=local&again=1`, PAGE_TITLE, localPage)
     expect(hits).toContain('/page?in=local&again=1')
     expect(hits).not.toContain('/page?while=away')
   })
 
   await test.step('once the server is back, the remote panel\'s next load goes through it without reopening the panel', async () => {
     expect(await f.page.evaluate(id => window.electronAPI.runtimeE2eFault({ action: 'clear', runtimeId: id }), runtimeId)).toEqual({ ok: true })
-    await f.page.evaluate(id => window.__cateE2E!.selectWorkspace(id), workspaceId)
     await expect.poll(() => f.page.evaluate(id => window.__cateE2E!.runtimePhase(id), workspaceId), { timeout: 45_000 }).toBe('connected')
-    // Selecting the workspace reloads the panel, through a route connection Chromium
+    // Reconnecting may reload the panel, through a route connection Chromium
     // then keeps alive; a later load from that origin may reuse it. So: wait for that
     // reload to settle, then load from an origin the panel never used, which needs a
     // connection of its own: the route opens one only if the load went through it.

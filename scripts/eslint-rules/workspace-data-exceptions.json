@@ -126,6 +126,10 @@
       "count": 6,
       "reason": "Control of a screen: joined folders are told apart from this computer's own; no workspace data read."
     },
+    "src/main/workspaceViews.ts": {
+      "count": 1,
+      "reason": "Only the computer hosting the folder can start its live layout writer. Joined views use their existing server layout service."
+    },
     "src/main/workspaceModel/appLayoutModel.ts": {
       "count": 2,
       "reason": "The live layout: this computer's folders are kept here, a joined folder's by its server."

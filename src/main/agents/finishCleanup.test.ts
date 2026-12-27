@@ -1,6 +1,9 @@
+// Finish cleanup — panel and board retention on success.
+// Test Plan: provisional-boards §2
+// NO-TRACE: Existing panel cases cover the original finish behavior.
 // Only the deliverable stays open (harness review 2026-12-16, cluster 5): what an agent's clean
 // finish closes and keeps, with made-up panels and boards.
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, test, vi } from 'vitest'
 import { toolFailureProblems } from '../../shared/toolFailure'
 import { closeScratchPanels, finishSummary, openDeliverables, planFinishCleanup, type BoardUse, type FinishDeps, type FinishPanel } from './finishCleanup'
 
@@ -123,4 +126,14 @@ describe('a deliverable that can\'t be found refuses the finish, and nothing clo
     await expect(openDeliverables(w.deps, LEAD, 'report.md')).resolves.toMatchObject({ ok: false, code: 'bad-args' })
     await expect(openDeliverables(w.deps, LEAD, undefined)).resolves.toStrictEqual({ ok: true, panelIds: [] })
   })
+})
+
+// Requirement: REQ-003: The app shall distinguish deliverables from other protected boards.
+test('T-U-12.9.08 distinguishes delivered, closed and protected board panels on finish', async () => {
+  const w = workspace(['report', 'scratch', 'claimed'].map(id => panel(id, 'kanban', LEAD, { boardId: id })),
+    Object.fromEntries(['report', 'scratch', 'claimed'].map(id => [id, { own: true, unfinished: false }])),
+    { claimed: { ok: false, code: 'held' } })
+  const finish = vi.fn<NonNullable<FinishDeps['finishBoards']>>(async () => {})
+  await closeScratchPanels({ ...w.deps, finishBoards: finish }, LEAD, ['report'])
+  expect(finish).toHaveBeenCalledWith(new Set(['report']), new Set(['report', 'claimed']))
 })

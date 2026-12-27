@@ -2,8 +2,7 @@
 // Whether this window shows the Workspace Chooser, and how (Build Spec C-30):
 // at launch, the window's only content; mid-session, a card over the window.
 // One chooser at a time per window: ⌘O or ⌘N with it up moves it to the asked
-// step. The window choice (C-38) is kept here, so it stays the same between
-// the list and the New workspace step within one opening.
+// step.
 // =============================================================================
 
 import { create } from 'zustand'
@@ -14,7 +13,6 @@ import type { ChooserMode } from './chooserModel'
  *  server (A1 to A10); signing in again to a saved server (S2, A3, then A5 to A8). */
 export type ChooserStep = 'list' | 'new-workspace' | 'add-server' | 'sign-in'
 
-export type WindowChoice = 'this-window' | 'new-window'
 
 /** Where Add a server… was chosen: Back on its first step returns there, and connected
  *  goes on there (REQ-029 AC4 to AC6). */
@@ -36,16 +34,17 @@ export interface SignInRequest {
 }
 
 interface ChooserStore {
+  afterClose: boolean
   mode: ChooserMode | null
   step: ChooserStep
-  target: WindowChoice
+  openingExisting: boolean
+  openExisting: () => void
   addFrom: AddServerFrom
   /** A server just added from the Where menu: the New workspace step starts with it (A10). */
   newServer?: string
   signIn?: SignInRequest
   show: (mode: ChooserMode, step?: ChooserStep) => void
   setStep: (step: ChooserStep) => void
-  setTarget: (target: WindowChoice) => void
   /** Add a server…, from the list or the Where menu. */
   addServer: (from: AddServerFrom) => void
   /** The New workspace step again, with this server chosen (A10, S2's return). */
@@ -57,22 +56,23 @@ interface ChooserStore {
 }
 
 export const useChooserStore = create<ChooserStore>((set, get) => ({
+  afterClose: false,
   mode: null,
   step: 'list',
-  target: 'this-window',
+  openingExisting: false,
+  openExisting: () => set({ step: 'new-workspace', openingExisting: true, newServer: undefined }),
   addFrom: 'list',
   show: (mode, step = 'list') => {
-    set({ mode, step, target: 'this-window', newServer: undefined, signIn: undefined })
+    set({ mode, step, afterClose: false, openingExisting: false, newServer: undefined, signIn: undefined })
     if (mode === 'launch') window.electronAPI.chooserLaunchShowing?.(true)
   },
-  setStep: step => set({ step }),
-  setTarget: target => set({ target }),
+  setStep: step => set({ step, openingExisting: false, newServer: undefined }),
   addServer: from => set({ step: 'add-server', addFrom: from }),
   backToNewWorkspace: serverId => set({ step: 'new-workspace', newServer: serverId }),
   requestSignIn: (request, whenClosed = 'mid-session') => {
     if (get().mode) set({ step: 'sign-in', signIn: request })
     else {
-      set({ mode: whenClosed, step: 'sign-in', target: 'this-window', newServer: undefined, signIn: request })
+      set({ mode: whenClosed, step: 'sign-in', openingExisting: false, newServer: undefined, signIn: request })
       if (whenClosed === 'launch') window.electronAPI.chooserLaunchShowing?.(true)
     }
   },
@@ -98,8 +98,9 @@ export function openNewWorkspaceStep(): void {
 }
 
 /** The chooser as the window's only content (REQ-021). */
-export function showLaunchChooser(): void {
+export function showLaunchChooser(afterClose = false): void {
   useChooserStore.getState().show('launch')
+  if (afterClose) useChooserStore.setState({ afterClose })
 }
 
 /** From any window: a detached window hands it to its main window, which holds the chooser. */

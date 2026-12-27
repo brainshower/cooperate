@@ -294,7 +294,7 @@ describe('removing from the list', () => {
 })
 
 describe('mid-session', () => {
-  it('T-I-23.4.22 "Open now" rows say Open and can\'t be ticked; the window choice shows, Add to this window first', () => {
+  it('T-I-23.4.22 "Open now" rows say Open and can\'t be ticked; another workspace always opens separately', () => {
     render(data({ open: [{ rootPath: '/work/website-redesign', thisWindow: true }, { rootPath: '/work/client-portal', thisWindow: false }] }), 'mid-session')
     expect(groups()[0]).toBe('Open now')
     const openRow = row('website-redesign')
@@ -303,12 +303,8 @@ describe('mid-session', () => {
     expect(openRow.getAttribute('aria-checked')).toBeNull()
     expect(openRow.getAttribute('aria-disabled')).toBeNull()
     expect(ticked()).toStrictEqual([])
-    const choice = host.querySelector('[data-chooser-window-choice]')!
-    const radios = [...choice.querySelectorAll('[role="radio"]')]
-    expect(radios.map(radio => radio.textContent)).toStrictEqual(['Add to this window', 'New window'])
-    expect(radios.map(radio => radio.getAttribute('aria-checked'))).toStrictEqual(['true', 'false'])
+    expect(host.querySelector('[data-chooser-window-choice]')).toBeNull()
     act(() => row('notes').click())
-    act(() => (radios[1] as HTMLElement).click())
     act(() => button().click())
     expect(onOpen).toHaveBeenCalledWith({ entries: [{ kind: 'history', rootPath: '/work/notes' }], target: 'new-window' })
   })

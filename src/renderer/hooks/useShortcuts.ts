@@ -6,7 +6,7 @@
 import { useEffect } from 'react'
 import { terminalLineArrow } from '../lib/terminal/terminalKeymap'
 import { detectShortcutPlatform, isVoiceAction, terminalControlKey } from '../../shared/shortcutPlatform'
-import { isTextSurfaceFocused as isPanelTextSurfaceFocused } from '../shared/PanelKeys'
+import { isTextSurfaceFocused } from '../shared/PanelKeys'
 import { matchShortcutEvent } from '../stores/shortcutStore'
 import type { StoreApi } from 'zustand'
 import type { CanvasStore } from '../stores/canvasStore'
@@ -268,7 +268,7 @@ export function useShortcuts(windowCanvasStore?: StoreApi<CanvasStore>): void {
       // is open) so the user is never stuck in the Hand tool.
       if (e.key === 'Escape') {
         // Panel text surfaces own Escape, including release drafts.
-        if (e.target instanceof Element && e.target.closest('[data-panel-key-scope]') && isPanelTextSurfaceFocused(e.target)) return
+        if (e.target instanceof Element && e.target.closest('[data-panel-key-scope]') && isTextSurfaceFocused(e.target)) return
         // DGAP-025: an open menu owns Escape — it closes itself. Clearing the canvas
         // selection here would also unfocus the panel the menu was opened from, so
         // its next right-click would land on that panel's focus cover and do nothing.
@@ -345,10 +345,11 @@ export function useShortcuts(windowCanvasStore?: StoreApi<CanvasStore>): void {
       if (!action) return
       if ((action === 'markdownPreview' || action === 'toggleOutline') && !documentActionTarget(action)) return
       if (action === 'workspaceConfiguration' && !useAppStore.getState().selectedWorkspaceId) return
-      if (action === 'tidyUp' || action === 'fitSection' || action === 'autoLayout') {
+      if (action === 'tidyUp' || action === 'fitToContents' || action === 'autoLayout') {
+        // Terminals leave Cmd/Ctrl+digits to the app, so fitting works from one.
+        const fitFromTerminal = action === 'fitToContents' && terminalHasFocus
         if (
-          terminalHasFocus ||
-          isTextSurfaceFocused() ||
+          (!fitFromTerminal && (terminalHasFocus || isTextSurfaceFocused())) ||
           isKeyNavFocused() ||
           switcherOpen ||
           useUIStore.getState().showCommandPalette ||
@@ -432,26 +433,7 @@ export function useShortcuts(windowCanvasStore?: StoreApi<CanvasStore>): void {
       e.preventDefault()
       e.stopPropagation()
 
-      if (action === 'fitToContents' && e.repeat) return
       runAction(action, windowCanvasStore).catch(() => { /* noop */ })
-    }
-
-    /**
-     * Returns true if focus is inside an editable text surface — native
-     * input/textarea (Monaco's inputarea and xterm's helper textarea both are
-     * textareas), or a contenteditable element, or a server browser's picture,
-     * which sends every key to the page on the server (GAP-053). Used to let
-     * Space, Cmd+Z/Y/A and Backspace fall through to the surface instead of
-     * triggering canvas actions.
-     */
-    function isTextSurfaceFocused(): boolean {
-      const active = document.activeElement as HTMLElement | null
-      if (!active) return false
-      if (active instanceof HTMLInputElement) return true
-      if (active instanceof HTMLTextAreaElement) return true
-      if (active.getAttribute('contenteditable') === 'true') return true
-      if (active.closest('[contenteditable="true"], [data-browser-picture-box]')) return true
-      return false
     }
 
     /** True when focus is inside a list that handles its own arrow keys (e.g.

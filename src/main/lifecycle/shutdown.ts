@@ -8,9 +8,9 @@ import log from '../logger'
 import { openMainWindow } from './mainWindowOpen'
 import { registerSecondInstance } from './singleInstance'
 import { startedWindowless } from '../serve/startServer'
-import { decideAllWindowsClosed, endKeepRunningClose, keepRunningOffered, quitKeepRunning } from './keepRunning'
+import { endKeepRunningClose, keepRunningOffered, quitKeepRunning } from './keepRunning'
 import { servingAllowed } from '../serve/serveSwitch'
-import { keepAppWithoutWindows, selfUpdateBlocked } from '../serve/serveState'
+import { selfUpdateBlocked } from '../serve/serveState'
 import { releaseAppKeepAwake } from '../serve/keepAwake'
 import { getActiveMainWindow, getWindowType, listDockWindowIds, listWindows } from '../windowRegistry'
 import { flushWindowSessions } from './flushWindowSessions'
@@ -53,11 +53,7 @@ import { closeAttachedChatsAtQuit, guardAttachedChatShutdown } from '../../agent
 //   5. before-quit fires again (isQuitCommitted() — falls through)
 //   6. will-quit: sync fallback save, kill PTYs, _exit(0)
 //
-// EVERY quit route lands here with its windows still alive: Cmd+Q and menu-Quit
-// arrive directly, and closing the last main window is turned into an app.quit()
-// by windowFactory's 'close' gate rather than destroying itself first. That
-// ordering is what gives step 1 a window to attach the prompt to and step 2 a
-// live renderer to save from.
+// Only explicit quit requests enter these gates. Ordinary window closes are handled separately.
 // ---------------------------------------------------------------------------
 
 // Bound the await of extension-server / runtime teardown on will-quit before the
@@ -117,16 +113,8 @@ export function registerLifecycleHandlers(): void {
   let sessionFlushStarted = false
   app.on('window-all-closed', () => {
     endKeepRunningClose()
-    // Serving a joined screen or in keep-running mode, the app outlives its
-    // windows (Always-On Server REQ-009 AC5); otherwise it quits, as today.
-    // The chooser at launch closed without opening anything (Remote Works Like Local REQ-021 AC4).
-    const chooserClosed = takeClosedAtChooser()
-    if (chooserClosed || decideAllWindowsClosed({ keepAppWithoutWindows: keepAppWithoutWindows() }) === 'keep') {
-      log.info('All windows closed; the app keeps running')
-      return
-    }
-    log.info('All windows closed, quitting')
-    app.quit()
+    takeClosedAtChooser()
+    // Window closure is never a request to quit. An explicit quit has its own gates.
   })
 
   // A Dock click with no window open opens it, with everything in it (REQ-002 AC2).

@@ -22,7 +22,7 @@ import type {
   ChooserData, ChooserRefreshResult, ChooserServer, HistoryEntry, OpenEntry, OpenFailure, OpenTarget, OpenWorkspacesResult, PlannedWorkspace, SavedSession,
   ServerListEntry, ServerRuntimeConnection, WindowPlan,
 } from '../shared/workspaceChooser'
-import { broadcastToAll, getWindowType, listWindows, sendToWindow, windowFromEvent } from './windowRegistry'
+import { broadcastToAll, mainWorkspaceOwner, mainWorkspaceOf, getWindowType, listWindows, sendToWindow, windowFromEvent } from './windowRegistry'
 import { createWindow } from './windows/windowFactory'
 import { IS_E2E } from './windows/reveal'
 import { bringWindowForward } from './windows/bringForward'
@@ -308,35 +308,33 @@ async function planned(entry: OpenEntry): Promise<PlannedWorkspace | Failure> {
   }
 }
 
-/** The windows a choice opens in. At launch, a saved session's ticked workspaces go
- *  back to their windows, a window with none ticked doesn't open, and any other
- *  ticked workspace joins the first window (REQ-025 AC2, AC3). Otherwise one window. */
+/** Split legacy groups, keeping the selected workspace in its old position. */
 export function groupIntoWindows(
   workspaces: PlannedWorkspace[],
   session: SavedSession | undefined,
 ): Array<WindowPlan & { bounds?: { x: number; y: number; width: number; height: number } }> {
-  if (!workspaces.length) return []
-  if (!session) return [{ workspaces, selected: 0 }]
-  const byRoot = new Map(workspaces.map(workspace => [workspace.rootPath, workspace]))
-  const placed = new Set<string>()
-  const windows: Array<WindowPlan & { bounds?: { x: number; y: number; width: number; height: number } }> = []
-  for (const saved of session.windows) {
-    const these = saved.workspaces.filter(root => byRoot.has(root) && !placed.has(root)).map(root => byRoot.get(root)!)
-    if (!these.length) continue
-    for (const workspace of these) placed.add(workspace.rootPath)
-    const selected = saved.selected ? these.findIndex(workspace => workspace.rootPath === saved.selected) : 0
-    windows.push({ workspaces: these, selected: Math.max(0, selected), ...(saved.bounds ? { bounds: saved.bounds } : {}) })
+  const pending = new Map(workspaces.map(ws => [ws.rootPath, ws]))
+  const windows: ReturnType<typeof groupIntoWindows> = []
+  for (const saved of session?.windows ?? []) {
+    const order = saved.selected ? [saved.selected, ...saved.workspaces] : saved.workspaces
+    let offset = 0
+    for (const root of order) {
+      const workspace = pending.get(root)
+      if (!workspace || !saved.workspaces.includes(root)) continue
+      pending.delete(root)
+      const bounds = saved.bounds && { ...saved.bounds, x: saved.bounds.x + offset, y: saved.bounds.y + offset }
+      const siblings = session?.windows.filter(view => view !== saved && view.front && view.workspaces.includes(root)) ?? []
+      windows.push({ workspaces: [workspace], selected: 0, ...(saved.front && (!workspace.canvas || siblings.length) ? { front: saved.front } : {}),
+        ...(siblings.length ? { siblings } : {}), ...(bounds ? { bounds } : {}) })
+      offset += 28
+    }
   }
-  const others = workspaces.filter(workspace => !placed.has(workspace.rootPath))
-  if (others.length) {
-    if (windows.length) windows[0] = { ...windows[0], workspaces: [...windows[0].workspaces, ...others] }
-    else windows.push({ workspaces: others, selected: 0 })
-  }
+  for (const workspace of pending.values()) windows.push({ workspaces: [workspace], selected: 0 })
   return windows
 }
 
 /** A saved place, kept only on a display that exists now (as today's window restore). */
-function onScreen(bounds: { x: number; y: number; width: number; height: number } | undefined): typeof bounds {
+export function onScreen(bounds: { x: number; y: number; width: number; height: number } | undefined): typeof bounds {
   if (!bounds || IS_E2E) return undefined
   try {
     const area = screen.getDisplayMatching(bounds).workArea
@@ -349,6 +347,9 @@ function onScreen(bounds: { x: number; y: number; width: number; height: number 
 
 /** The main window that has a workspace open now, other than `except`. */
 function windowWith(rootPath: string, except: number | undefined): number | undefined {
+  const workspace = listWorkspaces().find(ws => ws.rootPath === rootPath)
+  const owner = workspace && mainWorkspaceOwner(workspace.id)
+  if (owner !== undefined && owner !== except) return owner
   for (const [windowId, roots] of openRootsByWindow()) {
     if (windowId !== except && roots.includes(rootPath)) return windowId
   }
@@ -375,7 +376,7 @@ async function openWorkspaces(win: BrowserWindow, request: { entries: OpenEntry[
   const toOpen: PlannedWorkspace[] = []
   let forward: { windowId: number; rootPath: string } | undefined
   for (const workspace of plannedAll) {
-    const other = windowWith(workspace.rootPath, win.id)
+    const other = windowWith(workspace.rootPath, undefined)
     if (other === undefined) toOpen.push(workspace)
     else forward = { windowId: other, rootPath: workspace.rootPath }
   }
@@ -393,7 +394,7 @@ async function openWorkspaces(win: BrowserWindow, request: { entries: OpenEntry[
   let newWindows = 0
   windows.forEach((window, index) => {
     const { bounds, ...windowPlan } = window
-    if (index === 0 && request.target !== 'new-window') {
+    if (index === 0 && request.target === 'launch' && !mainWorkspaceOf(win.id)) {
       plan = windowPlan
       const place = onScreen(bounds)
       if (place && request.target === 'launch') {
@@ -454,7 +455,7 @@ export function registerWorkspaceChooserHandlers(): void {
   ipcMain.handle(WORKSPACES_OPEN, async (event, raw: unknown): Promise<OpenWorkspacesResult> => {
     const win = windowFromEvent(event)
     const request = raw as { entries?: unknown; target?: unknown; session?: unknown } | null
-    const target: OpenTarget | null = request?.target === 'launch' || request?.target === 'this-window' || request?.target === 'new-window' ? request.target : null
+    const target: OpenTarget | null = request?.target === 'launch' || request?.target === 'new-window' ? request.target : null
     if (!win || getWindowType(win.id) !== 'main' || !target) return { plan: null, newWindows: 0, failures: [] }
     return openWorkspaces(win, { entries: asEntries(request?.entries), target, ...(typeof request?.session === 'number' ? { session: request.session } : {}) })
   })

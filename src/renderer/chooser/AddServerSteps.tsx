@@ -81,7 +81,7 @@ export function AddServerAddress({ initial, onContinue, onBack }: {
       step="add-server-a1"
       title={t('workspace:chooser.addServerStep.title')}
       onBack={onBack}
-      footer={<button type="button" data-chooser-continue className={btn.primary} disabled={!ready} onClick={submit}>{t('workspace:chooser.addServerStep.continue')}</button>}
+      footer={<button type="button" data-chooser-continue data-testid="chooser-continue" className={btn.primary} disabled={!ready} onClick={submit}>{t('workspace:chooser.addServerStep.continue')}</button>}
     >
       <form className="contents" onSubmit={event => { event.preventDefault(); submit() }}>
         {hosts.length > 0 && (
@@ -110,7 +110,7 @@ export function AddServerAddress({ initial, onContinue, onBack }: {
           <input
             ref={addressRef}
             id="chooser-add-address"
-            data-add-server-address
+            data-add-server-address data-testid="add-server-address"
             className={`${inputCls} w-full ${formatError ? '!border-status-failed' : ''}`}
             value={address}
             autoComplete="off"
@@ -124,7 +124,7 @@ export function AddServerAddress({ initial, onContinue, onBack }: {
           <label htmlFor="chooser-add-account" className={labelCls}>{t('workspace:chooser.addServerStep.account')}</label>
           <input
             id="chooser-add-account"
-            data-add-server-account
+            data-add-server-account data-testid="add-server-account"
             className={`${inputCls} w-full`}
             value={account}
             autoComplete="username"

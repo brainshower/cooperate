@@ -215,6 +215,7 @@ const PANEL_SEARCH = struct<PanelSearchState>(
 
 const PANEL_REF = struct<ProjectPanelRef>(
   {
+    workingDirectory: true,
     titleIsDefault: true, questionSlideoutWidth: true, reviewSlideoutWidth: true, boardId: true,
     mapId: true, artifactId: true, type: true, title: true, name: true, owner: true,
     creatorActorId: true, requestedActorName: true, filePath: true, tabs: true, activeTabId: true,
@@ -356,7 +357,7 @@ const DOCK_WINDOWS: ListShape = {
 }
 
 export const SESSION_SHAPE = struct<ProjectSessionFile>(
-  { version: true, workspaceId: true, panels: true, dockWindows: true, worktrees: true, connection: true },
+  { version: true, workspaceId: true, closedCanvasIds: true, panels: true, dockWindows: true, worktrees: true, connection: true },
   { panels: mapOf(SESSION_PANEL), dockWindows: DOCK_WINDOWS, worktrees: listById(WORKTREE), connection: CONNECTION },
 )
 

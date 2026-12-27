@@ -175,6 +175,7 @@ async function serverApp(scripts: Array<{ steps: FauxStep[]; tokensPerSecond?: n
     async ensureWorkspace() {},
     services: screen => createScreenServices(screen, {
       chats: manager as never,
+      diagnostics: async (root: string) => ({ name: root === folder ? 'Here' : 'Elsewhere' }),
       loadChatReads: projectChats.loadChatReads,
       workspaceFor: async root => ({ id: 'server-ws', rootPath: root }),
       questions: () => store,
@@ -235,6 +236,14 @@ async function sessionEntries(manager: CodingManager, panelId: string) {
 }
 
 describe.skipIf(posixOnly)('Always-On Server: chats run in the server app (REQ-006)', () => {
+  // AC2
+// Requirement: REQ-020: A joining screen shall receive its server workspace's diagnostics.
+  it('T-U-976 the server chooses the diagnostic root from the joined workspace', async () => {
+    const app = await serverApp([])
+    const screen = await app.join()
+    await expect(screen.call('chat', 'diagnostics', [false, '/unexpected'])).resolves.toMatchObject({ok:true,value:{name:'Here'}})
+  })
+
   it('T-I-25.1.32 records the joined screen’s file read in the server workspace', async () => {
     const app = await serverApp([{steps:[{type:'tool',name:'read',args:{path:'orbit.md'},resultIncludes:'violet',then:'done'}]}])
     await fs.writeFile(path.join(app.folder,'orbit.md'),'violet')

@@ -1,3 +1,5 @@
+import { isTextSurfaceFocused } from '../../shared/PanelKeys'
+
 /** Chrome focus cancels pending editor autofocus for the current activation.
  *  A subsequent explicit panel activation increments focusEpoch and can focus again. */
 type FocusStore = { getState(): { focusEpoch: number } }
@@ -18,9 +20,15 @@ export function setPanelAutofocusBlock(blocked: () => boolean): void {
 }
 
 export function mayAutofocusPanel(store: FocusStore | null): boolean {
-  // First: a docked or tabs-only panel has no store and would otherwise always focus.
-  if (autofocusBlocked()) return false
+  // Recheck on every retry, even for docked panels without a canvas store.
+  if (autofocusBlocked() || isTextSurfaceFocused()) return false
   return !store || suspended.get(store) !== store.getState().focusEpoch
+}
+
+/** A person moved to another window or tab by keyboard: let go of the text field they
+ *  left, or it keeps the keyboard and what they type goes on into it. */
+export function releaseTextFocus(): void {
+  if (isTextSurfaceFocused()) (document.activeElement as HTMLElement).blur()
 }
 
 /** Monaco is asynchronous; each retry must still honor the person's latest focus. */

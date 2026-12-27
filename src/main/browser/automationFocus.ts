@@ -7,7 +7,13 @@ interface AutomationFocus {
   pending: WebContents | null
 }
 
-let active: AutomationFocus | undefined
+// A page can take native focus on load, even after the command that opened
+// it has finished. Keep the user's intended recipient per window until blur.
+const owners = new WeakMap<BrowserWindow, AutomationFocus>()
+
+export function trackBrowserFocus(owner: BrowserWindow): void {
+  if (webContents.getFocusedWebContents() === owner.webContents) rememberBrowserFocus(owner, owner.webContents)
+}
 
 function restore(scope: AutomationFocus): void {
   const { owner, intended, pending } = scope
@@ -24,37 +30,29 @@ export async function preserveBrowserAutomationFocus<T>(operation: () => Promise
   const intended = webContents.getFocusedWebContents()
   if (!owner || !intended || (intended !== owner.webContents && browserViewOwner(intended.id) !== owner)) return operation()
   const scope: AutomationFocus = { owner, intended, pending: null }
-  active = scope
+  owners.set(owner, scope)
   try {
     return await operation()
   } finally {
-    if (active === scope) {
-      restore(scope)
-      active = undefined
-    }
+    if (owners.get(owner) === scope) restore(scope)
   }
 }
 
 export function rememberBrowserFocus(owner: BrowserWindow, contents: WebContents): void {
-  if (active?.owner !== owner) return
-  active.intended = contents
-  active.pending = null
+  owners.set(owner, { owner, intended: contents, pending: null })
 }
 
 export function forgetBrowserFocus(owner: BrowserWindow, contents?: WebContents): void {
-  if (active?.owner !== owner) return
-  if (!contents) active = undefined
-  else if (active.intended === contents) {
-    active.intended = null
-    active.pending = null
-  }
+  const scope = owners.get(owner)
+  if (!contents || scope?.intended === contents) owners.delete(owner)
+  else if (scope?.pending === contents) scope.pending = null
 }
 
 export function recoverBrowserAutomationFocus(owner: BrowserWindow, contents: WebContents): void {
-  const scope = active
-  if (scope?.owner !== owner || !scope.intended || scope.intended === contents || scope.pending === contents) return
+  const scope = owners.get(owner)
+  if (!scope?.intended || scope.intended === contents || scope.pending === contents) return
   scope.pending = contents
   // A human click focuses the view before the mouse hook records the click.
   // Wait for that hook and for Chromium to finish dispatching the input.
-  setImmediate(() => { if (active === scope) restore(scope) })
+  setImmediate(() => { if (owners.get(owner) === scope) restore(scope) })
 }

@@ -40,7 +40,7 @@ beforeEach(() => {
     chooserServerFolders: vi.fn(async () => ({ ok: true, made: true })),
   }
   Object.assign(window, { electronAPI: api })
-  useChooserStore.setState({ mode: 'mid-session', step: 'new-workspace', target: 'this-window' })
+  useChooserStore.setState({ mode: 'mid-session', step: 'new-workspace' })
 })
 
 afterEach(() => {
@@ -140,9 +140,9 @@ describe('T-I-23.4.23 the New workspace step on this computer', () => {
     expect(setTrusted).not.toHaveBeenCalled()
   })
 
-  it('mid-session the window choice shows; at launch it doesn\'t (AC6, DS-24)', () => {
+  it('opening always uses a separate or empty window (AC6, DS-24)', () => {
     draw('mid-session')
-    expect(q('[data-chooser-window-choice]')).not.toBeNull()
+    expect(q('[data-chooser-window-choice]')).toBeNull()
     act(() => root.unmount())
     root = createRoot(host)
     draw('launch')

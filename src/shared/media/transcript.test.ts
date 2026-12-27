@@ -1,6 +1,7 @@
 // Video Support — the transcript parser (REQ-012), plus the caption and
 // moment cue lookups it exports (REQ-008 AC2, REQ-029 AC3).
 // Test Plan: video-support §4.3.1
+import { fastestRun } from '../../test/fastestRun'
 import { describe, expect, it } from 'vitest'
 import { captionCueAt, cueAt, isSparse, parseTranscript, transcriptFormatFor, type Cue } from './transcript'
 
@@ -183,10 +184,8 @@ describe('sparse and size (REQ-012 AC8, AC10)', () => {
       parts.push(String(i + 1), `${t(s)} --> ${t(s + 1)}`, `Speaker ${i % 3}: line ${i}`, '')
     }
     const text = parts.join('\n')
-    const began = performance.now()
-    const result = ok(parseTranscript(text, 'vtt'))
-    expect(performance.now() - began).toBeLessThan(1000)
-    expect(result.cues).toHaveLength(50_000)
+    expect(ok(parseTranscript(text, 'vtt')).cues).toHaveLength(50_000)
+    expect(fastestRun(1000, () => parseTranscript(text, 'vtt'))).toBeLessThan(1000)
   })
 })
 

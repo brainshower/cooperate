@@ -14,6 +14,7 @@
 // window's: no intent carries them (shared/layoutIntents.ts).
 // =============================================================================
 
+import { completeDock, applyCanvasTabs } from './canvasTabs'
 import log from '../logger'
 import { views, logSectionRefusal, type LiveView } from './liveLayoutState'
 import { useAppStore } from '../../stores/appStore'
@@ -27,7 +28,7 @@ import { terminalRegistry } from '../terminal/terminalRegistry'
 import { isLocalLocator } from '../../../shared/runtimeLocator'
 import { applyLayoutIntents, diffLayouts, keepFrontTabs, REPAIR_ORIGIN, type LayoutChangeEvent, type LayoutIntent, type LayoutSnapshotAnswer } from '../../../shared/layoutIntents'
 import type { CanvasSnapshot, PanelState, ProjectWorkspaceFile, WindowDockState } from '../../../shared/types'
-import { getWorkspaceCanvasPanelIds, captureCanvasPanel, getWorkspaceDockSnapshot } from './canvasAccess'
+import { getWorkspaceCanvasPanelIds, captureCanvasPanel } from './canvasAccess'
 import { getOrCreateWorkspaceDockStore } from './dockRegistry'
 import { deferredSnapshots, layoutRestores, onRestoresSettled, type RestoredWorkspaces } from './deferredRestore'
 import { forgetMovedOut, movedOut } from './movedOutPanels'
@@ -57,7 +58,7 @@ const askSince = new Map<string, { since: ProjectWorkspaceFile | null }>()
 export function layoutNow(workspaceId: string): ProjectWorkspaceFile | null {
   const ws = useAppStore.getState().getWorkspace(workspaceId)
   if (!ws?.rootPath) return null
-  const dockState = getWorkspaceDockSnapshot(workspaceId)
+  const dockState = completeDock(ws)
   let canvases: Record<string, CanvasSnapshot> | undefined
   const placed = new Set<string>()
   for (const canvasId of getWorkspaceCanvasPanelIds(workspaceId)) {
@@ -628,7 +629,7 @@ export function applyToStores(workspaceId: string, intents: readonly LayoutInten
           // This screen's front tabs stay (a tab switch elsewhere isn't a change here).
           zones[key] = { ...own[key], visible: intent.zones[key]?.visible ?? own[key].visible, layout: keepFrontTabs(intent.zones[key]?.layout ?? null, own[key].layout) }
         }
-        dock.getState().restoreSnapshot({ zones })
+        applyCanvasTabs(workspaceId, { zones }, useAppStore.getState().getWorkspace(workspaceId)?.closedCanvasIds ?? [])
         break
       }
       case 'meta.set':

@@ -1,4 +1,31 @@
 {
+  "workspaceFormat": {
+    "attention_one": "{{name}} · 1 item needs attention",
+    "attention_other": "{{name}} · {{count}} items need attention",
+    "reviewIssues": "Review",
+    "diagnostics": "Workspace diagnostics",
+    "again": "Check again",
+    "checking": "Checking…",
+    "healthy": "No outstanding issues",
+    "unavailable": "This workspace could not be checked here.",
+    "kept": "{{appName}} kept the record and will check again when the workspace opens.",
+    "fixed": "Automatically repaired",
+    "kinds": { "chat": "Conversation", "worktree": "Worktree", "directory": "Directory", "file": "File", "skill": "Skill", "board": "Board", "map": "Map", "artifact": "Artifact", "source": "Source" },
+    "reasons": { "missing": "Unavailable", "inaccessible": "Access unavailable", "ambiguous": "Several possible matches", "invalid": "Invalid or incompatible reference", "pending": "Recovery pending" },
+    "invalidTranscript": "Check the saved transcript path for chat {{id}} before reopening.",
+    "check": "Check workspace files",
+    "unresolved": "Workspace upgraded to format {{version}}. Workspace references to check: {{unresolved}}",
+    "upgraded": "Workspace upgraded to format {{version}}",
+    "backup": "Backup in {{recovery}}",
+    "conflict": "A workspace file changed during the upgrade. Check the recovery copies in {{recovery}} before retrying.",
+    "unsupported": "This workspace uses unsupported format {{version}}. Update {{appName}} before opening it.",
+    "invalid": "The workspace upgrade could not be verified. Check the folder and retry.",
+    "git": "Include persistent workspace content in Git?",
+    "detail": "The new rules allow Git to track chats, skills, boards, recordings and other workspace content in {{root}}. Review files before committing. Parent rules still apply. Nothing will be staged.",
+    "adopt": "Adopt new defaults",
+    "keep": "Keep existing rules",
+    "review": "Review changes"
+  },
   "runtimeFile": {
     "binaryFile": "Unsupported binary file",
     "editorSizeLimit": "File exceeds editor size limit",
@@ -206,6 +233,8 @@
       "openWorkspace": "Open Workspace…",
       "reloadWorkspace": "Reload Workspace from Disk",
       "save": "Save",
+      "closeSaveFailed": "Could not save the workspace. It is still open. Try closing it again.",
+      "closeViews": "Close “{{name}}” in all {{count}} windows?",
       "closeWindow": "Close {{appName}} Window"
     },
     "edit": {
@@ -367,15 +396,15 @@
       }
     },
     "closeCanvas": {
-      "message": "Close this canvas?",
-      "detailPanels_one": "Closing it will also close its {{count}} open panel.",
-      "detailPanels_other": "Closing it will also close its {{count}} open panels.",
+      "message": "Delete this canvas?",
+      "detailPanels_one": "Deleting it will also close its {{count}} open panel.",
+      "detailPanels_other": "Deleting it will also close its {{count}} open panels.",
       "detailLast": "This is the only canvas in the workspace.",
       "detailEmpty": "This canvas has no open panels.",
       "detailMove_one": "This canvas contains {{count}} open panel. What would you like to do with them?",
       "detailMove_other": "This canvas contains {{count}} open panels. What would you like to do with them?",
       "buttons": {
-        "close": "Close",
+        "close": "Delete Canvas",
         "move": "Move to Another Canvas",
         "deleteAll": "Delete All Panels",
         "cancel": "Cancel"

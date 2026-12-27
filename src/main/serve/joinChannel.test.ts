@@ -1041,6 +1041,8 @@ describe.skipIf(posixOnly)('stopping the join server', () => {
 // REQ-029 AC3, AC4, AC6; REQ-003 AC7).
 describe.skipIf(posixOnly)('T-I-23.2.38 the server switch through the join pair', () => {
   it('off: every join is refused with serving-off, before the folder lock or the contract; nothing is opened and no screen counted', async () => {
+    // An earlier test's screen may still be leaving (its close returns before the server sees it).
+    await vi.waitFor(() => expect(pair.server.screens()).toStrictEqual([]))
     switchOn = false
     try {
       const opened = [...pair.openedHere]
@@ -1135,6 +1137,8 @@ describe.skipIf(posixOnly)('a server session before joining (Remote Works Like L
   it('T-I-23.4.03 a computer with no folder joined gets the server\'s list, most recent first, and removes an entry for everyone; nothing is joined or opened', async () => {
     serverList.opened({ folder: path.join(pair.home, 'website-redesign'), name: 'Website redesign', canvases: ['Plan'] })
     serverList.opened({ folder: pair.folderB, name: 'Project B' })
+    // An earlier test's screen may still be leaving (its close returns before the server sees it).
+    await vi.waitFor(() => expect(pair.server.screens()).toStrictEqual([]))
     const screensBefore = pair.server.screens().length
     const opened = [...pair.openedHere]
     const { session: laptop } = await session()

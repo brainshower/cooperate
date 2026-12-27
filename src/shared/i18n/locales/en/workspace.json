@@ -333,6 +333,8 @@
     "renameLabel": "Window name"
   },
   "panelMenu": {
+    "deleteCanvas": "Delete Canvas…",
+    "closed": "Closed",
     "reload": "Reload",
     "rename": "Rename",
     "showInWindow": "Show in Window",
@@ -953,6 +955,14 @@
     "thisComputer": "This computer",
     "noFolder": "No folder chosen",
     "choose": "Choose…",
+    "openExisting": "Open existing workspace…",
+    "existingTitle": "Open existing workspace",
+    "chooseExisting": "Choose the folder containing your {{appName}} workspace.",
+    "workspaceFound": "Workspace found",
+    "noWorkspace": "No {{appName}} workspace was found in this folder.",
+    "createHere": "Create workspace here…",
+    "cantCheck": "Couldn’t check this folder for a workspace.",
+    "olderCheck": "{{server}} needs a newer {{appName}} to verify this folder.",
     "alreadyWorkspace": "This folder already has a workspace.",
     "createWorkspace": "Create workspace",
     "openWorkspace": "Open workspace",

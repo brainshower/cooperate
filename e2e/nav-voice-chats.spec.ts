@@ -16,6 +16,7 @@ import {
   conversationsHeader, conversationsToggle, currentRows, groupingButton, launchNavVoice, navGroup, navRow, openVoiceView, quitCleanly, removeFolders, seededFolders,
   shownConversation, typedChat, voiceChat, type NavVoiceFixture,
 } from './fixtures/nav-voice'
+import { openInstead } from './fixtures/workspace-switch'
 import { agentInput, card, newConversationBySpeech, selectNothing, sendRecording, speak, startRecording, view, voiceChats, watched, type VoiceModeFixture } from './fixtures/voice-mode'
 
 let f: NavVoiceFixture | undefined
@@ -96,11 +97,7 @@ test.describe('the list', () => {
       })
 
       await test.step('a second workspace is open and mixed', async () => {
-        await page.evaluate(async () => { await window.__cateE2E!.selectWorkspace(window.__cateE2E!.addWorkspace('Website')) })
-        const opened = page.evaluate(root => window.__cateE2E!.setWorkspaceRoot(root), second.workspace)
-        // eslint-disable-next-line playwright/no-conditional-in-test -- the trust question only shows for a folder the profile has not seen
-        await page.getByRole('button', { name: 'Trust and open' }).click({ timeout: 10_000 }).catch(() => undefined)
-        expect(await opened).toBe(true)
+        await openInstead(page, second.workspace, { name: 'Website' })
         await expect(navRow(page, 'other')).toBeVisible()
         await expect(conversationsToggle(page)).toHaveAttribute('aria-expanded', 'true')
         await conversationsHeader(page).hover()
@@ -109,7 +106,7 @@ test.describe('the list', () => {
       })
 
       await test.step('back in the first workspace it is still collapsed; quit and start again', async () => {
-        await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), firstWorkspaceId)
+        await openInstead(page, first.workspace, { id: firstWorkspaceId })
         await expect(conversationsToggle(page)).toHaveAttribute('aria-expanded', 'false')
         await quitCleanly(app)
         await f!.close().catch(() => undefined)
@@ -247,8 +244,10 @@ test.describe('the list', () => {
     // Needs Input has scrolled away; the header has not.
     await expect(needsInput).not.toBeInViewport()
     await expect(conversationsHeader(page)).toBeInViewport()
-    const [headerBox, regionBox] = [await conversationsHeader(page).boundingBox(), await region.boundingBox()]
-    expect(Math.abs(headerBox!.y - regionBox!.y)).toBeLessThanOrEqual(1)
+    // The sidebar's sections scroll as one column.
+    const column = page.locator('[data-nav-sidebar] [data-nav-stack]')
+    const [headerBox, columnBox] = [await conversationsHeader(page).boundingBox(), await column.boundingBox()]
+    expect(Math.abs(headerBox!.y - columnBox!.y)).toBeLessThanOrEqual(1)
     await conversationsHeader(page).hover()
     await expect(groupingButton(page)).toBeVisible()
   })
@@ -292,7 +291,8 @@ test.describe('opening a voice conversation', () => {
       const [canvas] = await page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas'))
       await page.locator(`[data-tab-panel-id="${canvas}"]`).hover()
       await page.locator(`[data-tab-panel-id="${canvas}"] [data-tab-close]`).click()
-      await expect.poll(() => page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas'))).toEqual([])
+      // A closed canvas stays in the Windows list; no tab shows it.
+      await expect.poll(() => page.evaluate(() => window.__cateE2E!.panelIdsOfType('canvas').filter(id => window.__cateE2E!.panelLocation(id)?.kind === 'dock'))).toEqual([])
     })
 
     const tabsBefore = await page.locator('[data-tab-panel-id]').count()

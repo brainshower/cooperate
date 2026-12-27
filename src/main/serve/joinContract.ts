@@ -53,8 +53,11 @@ export const JOIN_CONTRACT_RANGE: JoinContractRange = { oldest: 1, newest: JOIN_
  */
 export const WORKSPACE_LIST_FEATURE = 'workspace-list'
 export const FOLDERS_FEATURE = 'folders'
+// A check distinguishes absence from read errors and returns a custom saved name.
+// Without this, the first layout save could rename the workspace to the folder name.
+export const WORKSPACE_CHECK_FEATURE = 'workspace-check'
 export const COMPUTER_KEYS_FEATURE = 'computer-keys'
-export const JOIN_FEATURES: readonly string[] = ['backend', 'liveness', 'work-list', 'update', WORKSPACE_LIST_FEATURE, FOLDERS_FEATURE, COMPUTER_KEYS_FEATURE]
+export const JOIN_FEATURES: readonly string[] = ['backend', 'liveness', 'work-list', 'update', WORKSPACE_LIST_FEATURE, FOLDERS_FEATURE, WORKSPACE_CHECK_FEATURE, COMPUTER_KEYS_FEATURE]
 
 /** What a joining app of this release can't do without. */
 export const JOIN_REQUIRED_FEATURES: readonly string[] = ['backend', 'liveness']

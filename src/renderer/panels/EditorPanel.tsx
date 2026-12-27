@@ -3,6 +3,7 @@
 // Supports both regular editing and git diff viewing modes.
 // =============================================================================
 
+import { shareEditor } from '../lib/workspace/siblingViews'
 import { editorFontOptions, followEditorFont } from '../lib/editorFont'
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { EditorPanelHeader } from './EditorPanelHeader'
@@ -722,12 +723,14 @@ export default function EditorPanel({
       markEditorActive(panelId)
     })
 
+    const shared = shareEditor(editor, panelId, () => sync.resyncFromDisk())
     let unsavedSaveTimer: ReturnType<typeof setTimeout> | null = null
     const changeDisposable = editor.onDidChangeModelContent(() => {
       // A disk-driven reload/merge (in useFileSync) replaces the model value;
       // that isn't a user edit, so don't flip the panel to dirty.
       if (sync.isExternalReplace()) return
       sync.noteUserEdit()
+      shared.changed()
 
       // Persist scratch-editor content to the store (debounced) so it
       // survives canvas/workspace switches and app restarts.
@@ -744,6 +747,7 @@ export default function EditorPanel({
       cancelled = true
       unregisterWheelSurface()
       layoutObserver.disconnect()
+      shared.dispose()
       changeDisposable.dispose()
       focusDisposable.dispose()
       clearEditorActive(panelId)

@@ -24,10 +24,13 @@ const PROFILE: CpuProfile = {
   samples: Array.from({ length: 1000 }, (_, i) => (i % 40) + 2), startTime: 0, endTime: 10_000_000,
 }
 
+// A whole simulated day: about 3 s here, past Vitest's 5 s default on a slow CI runner.
+const BUSY_DAY_TIMEOUT_MS = 30_000
+
 beforeEach(() => { vi.useFakeTimers({ now: DAY }) })
 afterEach(() => { vi.useRealTimers() })
 
-test('T-U-24.3.20 a synthetic busy day stays well under 1 MB of lag lines, with slow frames and profiles capped per hour and per day', async () => {
+test('T-U-24.3.20 a synthetic busy day stays well under 1 MB of lag lines, with slow frames and profiles capped per hour and per day', { timeout: BUSY_DAY_TIMEOUT_MS }, async () => {
   const timeline = new JournalTimeline()
   const lines: Array<{ kind: string; at: number; bytes: number }> = []
   const record = (input: JournalInput) => {
@@ -71,7 +74,7 @@ test('T-U-24.3.20 a synthetic busy day stays well under 1 MB of lag lines, with 
   for (const line of lines) expect(line.bytes).toBeLessThanOrEqual(line.kind === 'perf.evidence' ? 32768 : line.kind === 'app.profile' ? 8192 : 2048)
 })
 
-test('T-U-24.3.20 a synthetic busy day of slow frames, repeated work and process samples stays under 1 MB together, with storms and busy processes capped per hour', async () => {
+test('T-U-24.3.20 a synthetic busy day of slow frames, repeated work and process samples stays under 1 MB together, with storms and busy processes capped per hour', { timeout: BUSY_DAY_TIMEOUT_MS }, async () => {
   const timeline = new JournalTimeline()
   const lines: Array<{ kind: string; at: number; bytes: number; allocation?: boolean }> = []
   const record = (input: JournalInput) => {

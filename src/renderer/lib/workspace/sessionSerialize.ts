@@ -17,6 +17,7 @@ import type {
   PanelState,
   WindowDockState,
 } from '../../../shared/types'
+import { resolveReference, storeReference } from '../../../shared/workspaceReference'
 import { toRelativePath, toAbsolutePath } from '../../../shared/pathUtils'
 import { collectPanelIds } from '../../../shared/collectPanelIds'
 import { PANEL_CREATOR_SENTINEL } from '../../../shared/actorIds'
@@ -87,7 +88,10 @@ export function buildWorkspaceFile(
   if (snapshot.panels) {
     panels = {}
     for (const [id, p] of Object.entries(snapshot.panels)) {
+      const cwd = p.type === 'terminal' && !p.worktreeId && snapshot.terminalCwds?.[id]
+      const relative = cwd && storeReference(rootPath, cwd)
       panels[id] = {
+        ...(relative && relative !== cwd ? { workingDirectory: relative } : {}),
         type: p.type,
         title: p.title,
         filePath: p.filePath ? layoutFilePath(p.filePath, rootPath) : undefined,
@@ -166,10 +170,11 @@ export function buildSessionFile(
   return {
     version: 1,
     workspaceId: snapshot.workspaceId,
+    ...(snapshot.closedCanvasIds?.length ? { closedCanvasIds: snapshot.closedCanvasIds } : {}),
     panels,
     dockWindows: dockWindows?.length ? dockWindows : undefined,
     // Worktree registry is machine-local (gitignored checkouts) — kept here, not
-    // in the committed workspace.json. Paths are absolute, like workingDirectory.
+    // in the committed workspace.json. Internal paths are relative.
     worktrees: snapshot.worktrees?.length ? snapshot.worktrees : undefined,
     // Machine-local reconnect info for a remote workspace (absent ⇒ local).
     connection: snapshot.connection,
@@ -194,6 +199,8 @@ export function projectFilesToSnapshot(
     panels = {}
     for (const [id, ref] of Object.entries(ws.panels)) {
       const sp = sess?.panels?.[id]
+      const savedDir = sp?.workingDirectory ?? ref.workingDirectory
+      const cwd = savedDir && resolveReference(rootPath, savedDir)
       panels[id] = {
         id,
         type: ref.type as PanelType,
@@ -242,13 +249,14 @@ export function projectFilesToSnapshot(
         // Restore the per-panel cwd (worktree path / dropped folder) so the
         // terminal respawns there. TerminalPanel reads panel.cwd directly. The
         // terminalCwds map below feeds the separate scrollback-restore path.
-        cwd: sp?.workingDirectory,
+        cwd,
       }
-      if (sp?.workingDirectory) terminalCwds[id] = sp.workingDirectory
+      if (cwd) terminalCwds[id] = cwd
     }
   }
 
   return migrateEditorOutlines({
+    ...(Array.isArray(sess?.closedCanvasIds) ? { closedCanvasIds: sess.closedCanvasIds } : {}),
     workspaceId: sess?.workspaceId,
     workspaceName: ws.name,
     ...(ws.nameIsDefault !== undefined ? { workspaceNameIsDefault: ws.nameIsDefault } : {}),
@@ -265,7 +273,7 @@ export function projectFilesToSnapshot(
         .map(([media, transcript]) => [toAbsolutePath(media, rootPath), toAbsolutePath(transcript, rootPath)])),
     } : {}),
     terminalCwds: Object.keys(terminalCwds).length ? terminalCwds : undefined,
-    // Restore the persisted worktree registry (absolute paths) so colors/labels
+    // Restore the persisted worktree registry so colors/labels
     // are stable and panel.worktreeId references resolve after restart.
     worktrees: sess?.worktrees,
     // Restore the machine-local reconnect info (absent ⇒ local). Only the

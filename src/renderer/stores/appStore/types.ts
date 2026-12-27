@@ -102,7 +102,7 @@ export interface AppStoreActions {
   /** `userClose`: the person closed it (nothing more to forget: the saved session holds only
    *  what is open). `leaveWork`: a joined workspace, left as on quit; its server's terminals and
    *  chats go on. */
-  removeWorkspace: (id: string, userClose?: boolean, leaveWork?: boolean) => void
+  removeWorkspace: (id: string, userClose?: boolean, leaveWork?: boolean, removedInMain?: boolean) => void
 
   // Panel creation — each adds a PanelState to the workspace AND places it
   createTerminal: (
@@ -240,7 +240,7 @@ export interface AppStoreActions {
   setLocalRuntimePhase: (phase: RuntimePhase) => void
   setWorkspaceColor: (wsId: string, color: string) => void
   renameWorkspace: (wsId: string, name: string) => void
-  closeAllPanels: (wsId: string, restoredPanelIds?: ReadonlySet<string>) => void
+  closeAllPanels: (wsId: string, restoredPanelIds?: ReadonlySet<string>, reason?: 'workspace') => void
   /** Increment a workspace's reload epoch so the main shell remounts and
    *  respawns its terminals after a from-disk layout rebuild. */
   bumpReloadEpoch: (wsId: string) => void

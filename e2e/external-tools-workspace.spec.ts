@@ -5,7 +5,8 @@
 import path from 'node:path'
 import fs from 'node:fs/promises'
 import { installFauxResponder, startPiPanel } from './fixtures/faux-pi'
-import { expect, test, openWorkspaceFolder, saveLocalTool, startFakeHttpMcp } from './fixtures/mcp-servers'
+import { expect, test, saveLocalTool, startFakeHttpMcp } from './fixtures/mcp-servers'
+import { openInstead } from './fixtures/workspace-switch'
 
 test('T-E-21a.3.06 switching off an inherited tool affects only that workspace', async ({ toolsApp }) => {
   const { page, userData } = toolsApp
@@ -14,13 +15,7 @@ test('T-E-21a.3.06 switching off an inherited tool affects only that workspace',
     const first = await page.evaluate(() => window.__cateE2E!.selectedWorkspaceId())
     await saveLocalTool(page, mcp.url)
     const secondRoot = await fs.mkdtemp(path.join(userData, 'workspace-b-'))
-    const second = await page.evaluate(() => window.__cateE2E!.addWorkspace('Workspace B'))
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), second)
-    await openWorkspaceFolder(page, secondRoot)
-    await page.evaluate(async id => {
-      await window.__cateE2E!.selectWorkspace(id)
-      window.__cateE2E!.openSettings({ screen: 'workspace', workspaceId: id, section: 'external-tools' })
-    }, first)
+    await page.evaluate(id => window.__cateE2E!.openSettings({ screen: 'workspace', workspaceId: id, section: 'external-tools' }), first)
 
     const toggle = page.getByRole('switch', { name: 'Use Sample' })
     await toggle.click()
@@ -32,7 +27,7 @@ test('T-E-21a.3.06 switching off an inherited tool affects only that workspace',
     const off = await startPiPanel(toolsApp, { x: 160, y: 160 }, 'Check this workspace’s tools')
     await expect(off.surface.getByText('Sample is absent.', { exact: true })).toBeVisible()
 
-    await page.evaluate(id => window.__cateE2E!.selectWorkspace(id), second)
+    const second = await openInstead(page, secondRoot, { name: 'Workspace B' })
     const other = { ...toolsApp, workspace: secondRoot }
     await installFauxResponder(other, answer)
     await page.evaluate(id => window.__cateE2E!.openSettings({ screen: 'workspace', workspaceId: id, section: 'external-tools' }), second)

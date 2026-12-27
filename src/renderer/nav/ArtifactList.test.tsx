@@ -93,6 +93,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   act(() => root.unmount())
+  flushNavSave() // A delayed save must not outlive the test.
   host.remove()
   document.querySelectorAll('[role="menu"]').forEach(menu => menu.remove())
   useAppStore.setState(appInitial, true)
@@ -144,7 +145,7 @@ describe('when the section shows', () => {
     expect($('[data-nav-section="artifacts"]')!.dataset.open).toBe('true')
     expect($('[data-nav-section-count]:not(:empty)')).not.toBeNull()
     expect($('[data-nav-section-toggle="artifacts"] [data-nav-section-count]')!.textContent).toBe('2')
-    expect($('[data-nav-section-grip="artifacts"]')).not.toBeNull()
+    expect($('[data-nav-section-grip="artifacts"]')).toBeNull()
     await click($('[data-nav-section-hide="artifacts"]'))
     expect($('[data-nav-section="artifacts"]')).toBeNull()
     expect(useNavStore.getState().nav.hidden).toStrictEqual(['artifacts'])
@@ -228,11 +229,10 @@ describe('rows', () => {
     expect($('[data-nav-section-toggle="artifacts"] [data-nav-section-count]')!.textContent).toBe('1')
   })
 
-  it('T-U-053 many artifacts scroll inside the section body', async () => {
+  it('T-U-053 many artifacts share the column scroll', async () => {
     artifacts = Array.from({ length: 60 }, (_, index) => summary(`art_${String(index).padStart(6, '0')}`, `Artifact ${index}`))
     await announce()
-    expect($$('[data-artifact-row]')).toHaveLength(60)
-    expect($('[data-nav-section-body="artifacts"]')!.className).toContain('overflow-auto')
+    expect($$('[data-nav-stack] [data-artifact-row]')).toHaveLength(60)
   })
 })
 
@@ -279,6 +279,19 @@ describe('the row menu and inline rename', () => {
     await key($('[data-artifact-rename]'), 'Enter')
     expect(api.artifactRename).not.toHaveBeenCalled()
     expect(rowLabels()).toContain('Vendor comparison')
+  })
+
+  it('a rename started right after another ends keeps its field open', async () => {
+    const frames = new Map<number, FrameRequestCallback>()
+    let last = 0
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => { frames.set(++last, run); return last })
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => { frames.delete(id) })
+    menuChoice = 'rename'
+    await rightClick($('[data-artifact-row="art_1a2b3c"]'))
+    await key($('[data-artifact-rename]'), 'Escape')
+    await rightClick($('[data-artifact-row="art_1a2b3c"]'))
+    await act(async () => { for (const run of [...frames.values()]) run(0) })
+    expect($('[data-artifact-rename]')).not.toBeNull()
   })
 
   it('a rename the registry refuses (the artifact was deleted meanwhile) shows one notice', async () => {

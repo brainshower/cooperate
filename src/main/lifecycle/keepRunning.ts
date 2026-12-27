@@ -5,11 +5,8 @@
 // agent work carry on, and the menu-bar item (serverTray.ts) shows it still runs.
 // The default quit is unchanged (shutdown.ts).
 //
-// Closing windows normally IS quitting: the last main window's close is turned
-// into app.quit() (windowFactory.ts) and `window-all-closed` quits. Both ask here
-// first. While the app serves a joined screen or is in keep-running mode
-// (serveState.ts), closing the last window saves the session and closes the
-// windows instead, and `window-all-closed` keeps the app (REQ-009 AC5).
+// Ordinary closes go through workspaceViews. Only explicit keep-running
+// requests hide every window and enter the tray.
 // =============================================================================
 
 import { isPageHostWindow } from '../browser/pageHostWindow'
@@ -20,29 +17,6 @@ import { sessionEnding } from './sessionEnding'
 import { getWindowType, listDockWindowIds, listWindows } from '../windowRegistry'
 import { enterKeepRunningMode } from '../serve/serveState'
 import { servingAllowed } from '../serve/serveSwitch'
-export type LastMainWindowClose =
-  /** Let the window close (a committed quit, or the keep-running close itself). */
-  | 'proceed'
-  /** Today's behaviour: closing the last main window is quitting. */
-  | 'quit'
-  /** Save the session, then close every window; the app keeps running. */
-  | 'keep-running'
-
-/** What closing the last main window does. */
-export function decideLastMainWindowClose(state: {
-  quitCommitted: boolean
-  closingToKeepRunning: boolean
-  keepAppWithoutWindows: boolean
-}): LastMainWindowClose {
-  if (state.quitCommitted || state.closingToKeepRunning) return 'proceed'
-  return state.keepAppWithoutWindows ? 'keep-running' : 'quit'
-}
-
-/** What `window-all-closed` does: keep the app while it serves or is in
- *  keep-running mode, quit otherwise (as today). */
-export function decideAllWindowsClosed(state: { keepAppWithoutWindows: boolean }): 'keep' | 'quit' {
-  return state.keepAppWithoutWindows ? 'keep' : 'quit'
-}
 
 /** Whether "Quit and Keep Server Running" is offered (the app menu item, the quit
  *  confirm's third button): only while "Let other computers connect" is on

@@ -37,7 +37,7 @@ export const ChooserRow = forwardRef<HTMLDivElement, {
     <div
       ref={ref}
       role="option"
-      data-chooser-row
+      data-chooser-row data-testid="chooser-row"
       data-row-kind={row.kind}
       data-row-key={row.key}
       {...(row.open ? { 'data-chooser-row-open': '' } : {})}
@@ -81,7 +81,7 @@ export const ChooserRow = forwardRef<HTMLDivElement, {
           ref={canvasRef}
           type="button"
           tabIndex={-1}
-          data-chooser-canvas
+          data-chooser-canvas data-testid="chooser-canvas"
           aria-haspopup="menu"
           aria-expanded={menu === 'canvas'}
           onClick={event => { event.stopPropagation(); setMenu(menu === 'canvas' ? null : 'canvas') }}
@@ -95,13 +95,13 @@ export const ChooserRow = forwardRef<HTMLDivElement, {
       ))}
       </span>
       {row.open ? (
-        <span className="ml-auto flex-none text-[12.5px] leading-[20px] text-muted">{t('workspace:chooser.openMark')} · {row.openHere ? t('common:windowSwitcher.here') : t('common:windowSwitcher.elsewhere')}</span>
+        <span className="ml-auto flex-none text-[12.5px] leading-[20px] text-muted">{t('workspace:chooser.openMark')}{row.viewCount ? ` (${row.viewCount})` : ''} · {row.openHere ? t('common:windowSwitcher.here') : t('common:windowSwitcher.elsewhere')}</span>
       ) : (
         <button
           ref={moreRef}
           type="button"
           tabIndex={-1}
-          data-chooser-row-more
+          data-chooser-row-more data-testid="chooser-row-more"
           aria-label={t('workspace:chooser.more', { workspace: row.name })}
           aria-haspopup="menu"
           onClick={event => { event.stopPropagation(); setMenu(menu === 'more' ? null : 'more') }}
