@@ -451,3 +451,30 @@ test(
     expect(JSON.parse(readFileSync(path.join(root, PROJECT_DIR, 'format.json'), 'utf8')).migrations).toHaveLength(1)
   },
 )
+
+test('T-E-921 recheck restores a returned session into the existing window', {
+  annotation: {type:'requirement',description:'REQ-017: When a transcript returns during use, checking again shall restore its messages.'}
+}, async()=>{
+  seed(true)
+  await launch()
+  await expect(page.getByTestId('missing-history')).toBeVisible()
+  await settings()
+  await expect(report()).toContainText('Travel 0')
+  history(0,true)
+  await page.getByTestId('check-workspace').click()
+  await expect(report()).toContainText('No outstanding')
+  await page.keyboard.press('Escape')
+  await expect(transcript()).toContainText('Saved question 0')
+})
+test('T-E-922 retry recovers a session which returned at another path', {
+  annotation:{type:'requirement',description:'REQ-017: When a transcript moves, Retry shall attempt verified recovery.'}
+},async()=>{
+  seed(true)
+  await launch()
+  await expect(page.getByTestId('missing-history')).toBeVisible()
+  history(0,true)
+  await page.getByTestId('continue-without-history').focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(transcript()).toContainText('Saved question 0')
+})

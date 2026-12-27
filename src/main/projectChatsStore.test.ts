@@ -690,3 +690,16 @@ test('T-U-970 retain a corrupt remote registry for recovery',async()=>{
   await expect(saveChats(remote,[])).rejects.toThrow()
   expect(hostFiles.get(file)).toBe('{')
 })
+
+// Requirement: REQ-015 AC2: A Voice selection shall carry forward an owner-side repair made after a list save.
+test('T-U-977 selecting a watched chat cannot undo recovery after reopening',async()=>{
+  const saved={id:'owner',title:'Topic',createdAt:1,updatedAt:2,sessionFile:path.join(root,'before.jsonl')}
+  await saveChats(root,[saved])
+  const file=path.join(root,BRAND.pinned.projectDirName,'chats.json')
+  const record=JSON.parse(await fs.readFile(file,'utf8'))
+  record.chats[0].sessionFile='after.jsonl'
+  await fs.writeFile(file,JSON.stringify(record))
+  await loadChats(root)
+  await saveWatchedChatId(root,null)
+  expect((await loadChats(root))[0].sessionFile).toBe(path.join(root,'after.jsonl'))
+})
