@@ -1608,6 +1608,7 @@ export interface ElectronAPI {
   // Menu actions (main -> renderer)
   // ---------------------------------------------------------------------------
 
+  onKeepRunningSetup(callback: () => void): () => void
   onMenuOpenSettings(callback: () => void): () => void
 
   /** Subscribe to native menu action dispatches (File, Edit, etc.). */

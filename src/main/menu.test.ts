@@ -397,28 +397,33 @@ test('Help → Third-Party Licenses sits right after Report Issue and opens the 
   expect(notices.openThirdPartyNotices).toHaveBeenCalledOnce()
 })
 
-// T-U-23.2.30 — the app menu has no Quit and Keep Server Running while "Let other
-// computers connect" is off; it comes back when the menu is rebuilt with it on
-// (Always-On Server REQ-009 AC8; Build Spec C-7).
-// Requirement: REQ-009: Quit shall always be last, immediately after the keep-running option when offered.
-describe('T-U-23.2.30 the app menu and the server switch', () => {
-  it('keeps Quit last and offers keeping the server running just above it only when sharing is on', () => {
-    ;(getSetting as unknown as { mockReturnValue: (v: unknown) => void }).mockReturnValue({})
-    const appItems = () => (lastTemplate()[0].submenu ?? []) as Item[]
-    try {
-      setServeSwitchReader(() => false)
+// Requirement: REQ-009: The keep-running command shall explain setup when connections are off.
+test('T-I-23.2.55 keeps the command before Quit and checks the current switch when clicked', () => {
+  vi.mocked(getFocusedWindow).mockReturnValue({ id: 2 } as Electron.BrowserWindow)
+  vi.mocked(sendToWindow).mockClear()
+  let on = false
+  try {
+    setServeSwitchReader(() => on)
+    const menuEnd = () => {
       buildApplicationMenu()
-      expect(appItems().find(item => item.id === 'quit-keep-running')).toBeUndefined()
-      expect(appItems().at(-1)?.role).toBe('quit')
-      setServeSwitchReader(() => true)
-      buildApplicationMenu()
-      const items = appItems()
-      expect(items.at(-2)?.id).toBe('quit-keep-running')
-      expect(items.at(-1)?.role).toBe('quit')
-    } finally {
-      resetServeSwitchForTests()
+      return (lastTemplate()[0].submenu as Item[]).slice(-2)
     }
-  })
+    const [setup, quit] = menuEnd()
+    expect(setup.id).toBe('quit-keep-running')
+    expect(setup.enabled).not.toBe(false)
+    expect(quit.role).toBe('quit')
+    on = true
+    const [command, last] = menuEnd()
+    expect(command.id).toBe(setup.id)
+    expect(last.role).toBe('quit')
+
+    // The menu was built with connections on. Switch them off before selecting it.
+    on = false
+    command.click!({} as Electron.MenuItem, undefined, {} as Electron.KeyboardEvent)
+    expect(sendToWindow).toHaveBeenCalledExactlyOnceWith(2, 'menu:keepRunningSetup')
+  } finally {
+    resetServeSwitchForTests()
+  }
 })
 
 describe('T-U-23.4.28 the File and Window menus (Remote Works Like Local REQ-033 AC1, AC2; Build Spec C-47)', () => {

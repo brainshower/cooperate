@@ -161,6 +161,7 @@ import {
   CONTROL_NUDGE,
   BOOT_SNAPSHOT_WRITE,
   APP_OPEN_PATH,
+  MENU_KEEP_RUNNING_SETUP,
   MENU_OPEN_SETTINGS,
   MENU_TRIGGER_ACTION,
   MENU_LOAD_LAYOUT,
@@ -1591,6 +1592,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return ipcRenderer.invoke(MENU_POPUP_BAR_ITEM, { index, x, y })
   },
 
+  onKeepRunningSetup(callback: () => void): () => void {
+    return createIpcListener(MENU_KEEP_RUNNING_SETUP, callback)
+  },
   onMenuOpenSettings(callback: () => void): () => void {
     return createIpcListener(MENU_OPEN_SETTINGS, callback)
   },
