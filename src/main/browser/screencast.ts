@@ -21,10 +21,18 @@
 // =============================================================================
 
 /** What the page's debugger offers (`webContents.debugger`). */
+export interface ScreencastFrame {
+  data: string
+  /** The screencast it belongs to: a new one each start, the same for all its pictures. */
+  sessionId: number
+  /** When the page was captured, in seconds. */
+  metadata?: { timestamp?: number }
+}
+
 export interface ScreencastTarget {
   send(method: string, params?: Record<string, unknown>): Promise<unknown>
   /** Each `Page.screencastFrame`; returns a stop. */
-  onFrame(listener: (frame: { data: string; sessionId: number }) => void): () => void
+  onFrame(listener: (frame: ScreencastFrame) => void): () => void
 }
 
 /** One screen's end: where its pictures go. */
@@ -89,8 +97,11 @@ export class ScreencastPacer {
   private quality = SHARP_QUALITY
   private size = { width: 1280, height: 800, scale: 1 }
   private seq = 0
-  /** Chromium's picture not yet acknowledged to it: its session id and our seq. */
-  private chromiumWaiting: { sessionId: number; seq: number } | null = null
+  /** Chromium's pictures not yet acknowledged to it: their session id and our seq. It may
+   *  have more than one out, and stops for good if one is never acknowledged. */
+  private chromiumWaiting: Array<{ sessionId: number; seq: number }> = []
+  /** The newest picture of the current screencast, by when it was captured. */
+  private newest: { sessionId: number; timestamp: number } | null = null
   private lastPictureAt = 0
   private stillTimer: unknown = null
   private restarting: Promise<void> | null = null
@@ -152,7 +163,7 @@ export class ScreencastPacer {
       return
     }
     // Chromium's picture shown on the first screen: it may take the next one.
-    if (this.chromiumWaiting && this.chromiumWaiting.seq <= seq) this.ackChromium()
+    this.ackChromium(seq)
   }
 
   /** Try Again: forget what this screen was waiting for and send it a fresh picture. */
@@ -205,7 +216,7 @@ export class ScreencastPacer {
 
   private async stop(): Promise<void> {
     this.running = false
-    this.chromiumWaiting = null
+    this.chromiumWaiting = []
     if (this.stillTimer !== null) { this.clock.clearTimeout(this.stillTimer); this.stillTimer = null }
     try { await this.target.send('Page.stopScreencast') } catch { /* page gone */ }
   }
@@ -215,15 +226,25 @@ export class ScreencastPacer {
     if (this.restarting) await this.restarting
     if (!this.running) return
     this.restarting = (async () => {
-      this.chromiumWaiting = null
+      this.chromiumWaiting = []
       try { await this.target.send('Page.stopScreencast') } catch { /* page gone */ }
       if (this.running) await this.start(quality)
     })()
     try { await this.restarting } finally { this.restarting = null }
   }
 
-  private onFrame(frame: { data: string; sessionId: number }): void {
+  private onFrame(frame: ScreencastFrame): void {
     if (!this.running) return
+    // Chromium encodes pictures side by side, so one captured earlier can come later: it is
+    // out of date, and showing it would leave the old page up until the page next changes.
+    const timestamp = frame.metadata?.timestamp
+    if (timestamp !== undefined) {
+      if (this.newest?.sessionId === frame.sessionId && timestamp < this.newest.timestamp) {
+        this.sendAck(frame.sessionId)
+        return
+      }
+      this.newest = { sessionId: frame.sessionId, timestamp }
+    }
     const seq = ++this.seq
     const now = this.clock.now()
     const moving = this.lastPictureAt > 0 && now - this.lastPictureAt < MOVING_GAP_MS
@@ -231,7 +252,7 @@ export class ScreencastPacer {
     const bytes = Buffer.from(frame.data, 'base64')
     const info: PictureInfo = { width: this.size.width, height: this.size.height, quality: this.quality }
     const showing = this.visibleScreens()
-    this.chromiumWaiting = { sessionId: frame.sessionId, seq }
+    this.chromiumWaiting.push({ sessionId: frame.sessionId, seq })
     let sent = false
     for (const screen of showing) {
       if (screen.inFlight && now - screen.inFlight.sentAt < ACK_GIVE_UP_MS) {
@@ -255,16 +276,20 @@ export class ScreencastPacer {
     }
   }
 
-  private ackChromium(): void {
-    const waiting = this.chromiumWaiting
-    if (!waiting) return
-    this.chromiumWaiting = null
-    void this.target.send('Page.screencastFrameAck', { sessionId: waiting.sessionId }).catch(() => { /* page gone */ })
+  /** Acknowledge Chromium's pictures up to `seq` (a newer one shown stands for those before it). */
+  private ackChromium(seq = Infinity): void {
+    const shown = this.chromiumWaiting.filter(waiting => waiting.seq <= seq)
+    this.chromiumWaiting = this.chromiumWaiting.filter(waiting => waiting.seq > seq)
+    for (const waiting of shown) this.sendAck(waiting.sessionId)
+  }
+
+  private sendAck(sessionId: number): void {
+    void this.target.send('Page.screencastFrameAck', { sessionId }).catch(() => { /* page gone */ })
   }
 
   /** A screen freed of its picture (hidden, gone, Try Again): Chromium isn't held for it. */
   private releaseChromiumIfFree(): void {
-    if (!this.chromiumWaiting) return
+    if (!this.chromiumWaiting.length) return
     const busy = this.visibleScreens().some(screen => screen.inFlight !== null)
     if (!busy) this.ackChromium()
   }
