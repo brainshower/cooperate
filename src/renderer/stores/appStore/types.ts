@@ -240,7 +240,7 @@ export interface AppStoreActions {
   setLocalRuntimePhase: (phase: RuntimePhase) => void
   setWorkspaceColor: (wsId: string, color: string) => void
   renameWorkspace: (wsId: string, name: string) => void
-  closeAllPanels: (wsId: string, restoredPanelIds?: ReadonlySet<string>) => void
+  closeAllPanels: (wsId: string, restoredPanelIds?: ReadonlySet<string>, reason?: 'workspace') => void
   /** Increment a workspace's reload epoch so the main shell remounts and
    *  respawns its terminals after a from-disk layout rebuild. */
   bumpReloadEpoch: (wsId: string) => void

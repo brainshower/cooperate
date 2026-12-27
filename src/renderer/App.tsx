@@ -228,13 +228,14 @@ function MainApp() {
   // made on another screen show here as they happen, with no reload prompt.
   useEffect(() => installLiveLayout(), [])
 
-  useEffect(() => window.electronAPI.onWorkspaceUpgraded?.(({ version, recovery, unresolved, issues }) => {
-    const lead = !version ? t('main:workspaceFormat.check') : unresolved ? t('main:workspaceFormat.unresolved', { version, unresolved }) : t('main:workspaceFormat.upgraded', { version })
-    const what = [
-      issues?.length ? t('main:workspaceFormat.references', { paths: issues.join(', ') }) : undefined,
-      recovery ? t('main:workspaceFormat.backup', { recovery }) : undefined,
-    ].filter(Boolean).join(' · ') || undefined
-    showTransientNotice({ state: unresolved || issues?.length ? 'warning' : 'success', lead, what, text: what ? [lead, what].join(' · ') : lead, holdMs: 6000 })
+  useEffect(() => window.electronAPI.onWorkspaceUpgraded?.(({ workspaceId, name, version, recovery, unresolved, findings }) => {
+    const upgrade = version && (unresolved ? t('main:workspaceFormat.unresolved', { version, unresolved }) : t('main:workspaceFormat.upgraded', { version }))
+    const lead = findings?.length ? t('main:workspaceFormat.attention', { name, count: findings.length }) : upgrade || t('main:workspaceFormat.check')
+    const what = [findings?.length && upgrade, findings?.length === 1 && findings[0].title, recovery && t('main:workspaceFormat.backup', { recovery })].filter(Boolean).join(' · ') || undefined
+    showTransientNotice({ state: unresolved || findings?.length ? 'warning' : 'success', lead, what,
+      text: [lead, what].filter(Boolean).join(' · '), holdMs: 6000,
+      action: findings?.length ? { label: t('main:workspaceFormat.reviewIssues'), run: () =>
+        useUIStore.getState().openSettings({ screen: 'workspace', workspaceId, section: 'about', anchor: 'workspace-description' }) } : undefined })
   }), [])
 
   // When the active workspace's workspace.json is detected to have changed on

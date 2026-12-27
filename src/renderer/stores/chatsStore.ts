@@ -39,6 +39,7 @@ export function isPanelChat(chat: Chat, panelId: string): boolean {
 }
 
 interface ChatsStoreState {
+  recoveryRevision: Record<string, number>
   /** Chats per project rootPath, oldest first. */
   chatsByRoot: Record<string, Chat[]>
   /** Roots whose list has been loaded from disk at least once. */
@@ -49,6 +50,7 @@ interface ChatsStoreState {
 }
 
 interface ChatsStoreActions {
+  notifyRecovery: (root: string) => void
   /** Load `.cooperate/chats.json` for a root once; re-calls are cheap no-ops unless forced. */
   loadChats: (rootPath: string, force?: boolean) => Promise<void>
   /** Read the current list for a root (already-loaded; [] otherwise). */
@@ -56,6 +58,7 @@ interface ChatsStoreActions {
   /** Find one chat by id (undefined if absent). */
   getChat: (rootPath: string, id: string) => Chat | undefined
   /** Create a fresh empty Cate Agent chat in the sidebar (default) or one panel. */
+  continueMissingChat: (root: string, id: string) => void
   createChat: (rootPath: string, title: string, hostPanelId?: string, worktreeId?: string, options?: Pick<Chat, 'workerManaged' | 'model' | 'voice' | 'titleIsDefault' | 'pendingActorName'>) => Chat
   /** Move one chat to an Agent panel, or to the sidebar when panelId is null. */
   moveChat: (rootPath: string, id: string, panelId: string | null) => void
@@ -91,15 +94,54 @@ function persist(rootPath: string, chats: Chat[], deletedQuick?: string): void {
     return
   }
   const saved = chats.filter(chat => !chat.attachedToPanelId || chat.quick)
-  void Promise.resolve(deletedQuick ? window.electronAPI.projectChatsSave(rootPath, saved, true, deletedQuick)
-    : window.electronAPI.projectChatsSave(rootPath, saved))
-    .catch(error => console.warn('Could not save the chat list', rootPath, error))
+  const write = Promise.resolve(deletedQuick ? window.electronAPI.projectChatsSave(rootPath, saved, true, deletedQuick)
+    : window.electronAPI.projectChatsSave(rootPath, saved, true))
+    .catch(async error => {
+      console.warn('Could not save the chat list', rootPath, error)
+      const current = useChatsStore.getState()
+      if (current.chatsByRoot[rootPath] === chats) await current.loadChats(rootPath, true)
+    })
+  trackWrite(rootPath, write)
 }
 
 /** Coalesce panel/sidebar mounts that request the same root concurrently. Besides
  * avoiding duplicate IPC, this prevents a late stale load from undoing a chat
  * ownership move performed after the first load resolves. */
 const pendingLoads = new Map<string, Promise<void>>()
+const writing = new Map<string, Set<Promise<void>>>()
+function trackWrite(root: string, write: Promise<void>) {
+  const pending = writing.get(root) ?? new Set()
+  writing.set(root, pending)
+  pending.add(write)
+  void write.finally(() => {
+    pending.delete(write)
+    if (!pending.size && writing.get(root) === pending) writing.delete(root)
+  })
+}
+
+/** The promise itself identifies this opening. Old reads cannot populate a new window. */
+export function retireChatList(root: string): Promise<void> | undefined {
+  if (!root) return
+  // If a user creates a chat before the initial read, its write depends on
+  // merging with that read. Preserve the local rows on failure for retry.
+  const loading = pendingLoads.get(root)
+  if (loading && unsavedRoots.has(root)) {
+    return loading.then(() => {
+      if (useChatsStore.getState().loadedRoots[root]) return retireChatList(root)
+    })
+  }
+  const pending = writing.get(root)
+  const drain = pending?.size ? Promise.all(pending).then(() => undefined) : undefined
+  pendingLoads.delete(root)
+  unsavedRoots.delete(root)
+  useChatsStore.setState(state => {
+    const { [root]: _list, ...chatsByRoot } = state.chatsByRoot
+    const { [root]: _loaded, ...loadedRoots } = state.loadedRoots
+    const { [root]: _failure, ...loadFailures } = state.loadFailures
+    return { chatsByRoot, loadedRoots, loadFailures }
+  })
+  return drain
+}
 let placeAgentTab: (rootPath: string, panelId: string) => string | undefined = () => undefined
 
 /** Once per window: a chat list a joined screen changed (this app serves its
@@ -122,6 +164,10 @@ function withChat(list: Chat[], id: string, fn: (chat: Chat) => Chat): Chat[] {
 }
 
 export const useChatsStore = create<ChatsStore>((set, get) => ({
+  recoveryRevision: {},
+  notifyRecovery(root) {
+    set(state => ({ recoveryRevision: { ...state.recoveryRevision, [root]: (state.recoveryRevision[root] ?? 0) + 1 } }))
+  },
   chatsByRoot: {},
   loadedRoots: {},
   loadFailures: {},
@@ -132,6 +178,7 @@ export const useChatsStore = create<ChatsStore>((set, get) => ({
     const pending = pendingLoads.get(rootPath)
     if (pending) return pending
     const load = window.electronAPI.projectChatsLoad(rootPath).then((chats) => {
+      if (pendingLoads.get(rootPath) !== load) return
       // Chats made here before the list was read join the list read; nothing
       // made here is lost, and nothing read is replaced.
       const unsaved = unsavedRoots.has(rootPath)
@@ -149,6 +196,7 @@ export const useChatsStore = create<ChatsStore>((set, get) => ({
       })
       if (unsaved) persist(rootPath, get().chatsByRoot[rootPath] ?? [])
     }, (error) => {
+      if (pendingLoads.get(rootPath) !== load) return
       console.warn('Could not load the chat list', rootPath, error)
       set((s) => ({ loadFailures: { ...s.loadFailures, [rootPath]: (s.loadFailures[rootPath] ?? 0) + 1 } }))
     })
@@ -166,6 +214,23 @@ export const useChatsStore = create<ChatsStore>((set, get) => ({
 
   getChat(rootPath, id) {
     return (get().chatsByRoot[rootPath] ?? []).find((c) => c.id === id)
+  },
+
+  continueMissingChat(root, id) {
+    const state = get()
+    const original = state.getChat(root, id)
+    if (!state.loadedRoots[root] || !original?.sessionFile || !original.hostPanelId || original.workerManaged || original.archivedAt) return
+    const now = Date.now()
+    const next: Chat = {
+      id: generateId(), title: t('agent:chat.notices.continuation', { title: original.title }),
+      continuedFromChatId: id, createdAt: now, updatedAt: now, lastMessageAt: now,
+      private: original.private, view: original.view, model: original.model, hostPanelId: original.hostPanelId,
+    }
+    const rows = state.getChats(root).map(chat => chat === original
+      ? { ...chat, hostPanelId: undefined, splitFromPanelId: undefined } : chat)
+    rows.push(next)
+    set({ chatsByRoot: { ...state.chatsByRoot, [root]: rows } })
+    persist(root, rows)
   },
 
   createChat(rootPath, title, hostPanelId, worktreeId, options) {

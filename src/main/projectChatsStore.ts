@@ -20,7 +20,7 @@ import { carryUnknownFields, listById, parseExisting, sameField, struct, type St
 import { isPlainObject } from './jsonUtils'
 import { cutChatMetadata } from '../shared/chatHistory'
 import { isCodingThinkingLevel } from '../shared/codingThinkingLevels'
-import { KeyedLock } from './keyedLock'
+import { chatWrites as writes } from './chatWrites'
 import { CATE_GITIGNORE_CONTENT } from './projectStateGitignore'
 import { isLocalLocator, parseLocator } from '../shared/runtimeLocator'
 import { onLocalWorkspaceOpened, onWorkspaceFolderGiven, workspaceUsingRoot } from './workspaceManager'
@@ -73,7 +73,7 @@ const CHAT_SHAPE = struct<Chat, 'messages' | 'run' | 'legacyState'>(
     archivedAt: true, quick: true, quickOriginPanelId: true, quickSource: true, quickOutcome: true, quickContinueEntryId: true, quickContinueAt: true, quickSubject: true, quickProfile: true, quickResumePanelId: true, attachedToPanelId: true, pendingActorName: true, workerManaged: true, workerIdentity: true,
     id: true, title: true, goal: true, titleIsDefault: true, createdAt: true, updatedAt: true,
     hostPanelId: true, splitFromPanelId: true, lastMessageAt: true, pinned: true, pinOrder: true,
-    private: true, worktreeId: true, model: true, sessionFile: true, voice: true,
+    continuedFromChatId: true, private: true, worktreeId: true, model: true, sessionFile: true, voice: true,
     messages: true, run: true, legacyState: true,
   },
   { view: struct<NonNullable<Chat['view']>>({ details: true, width: true }, {}),
@@ -138,6 +138,7 @@ function normalizeChat(raw: unknown): Chat | null {
       ...(typeof identity.parentActorId === 'string' ? { parentActorId: identity.parentActorId } : {}),
     }
   }
+  if (typeof o.continuedFromChatId === 'string') chat.continuedFromChatId = o.continuedFromChatId
   if (typeof o.hostPanelId === 'string') chat.hostPanelId = o.hostPanelId
   if (typeof o.splitFromPanelId === 'string') chat.splitFromPanelId = o.splitFromPanelId
   if (typeof o.worktreeId === 'string') chat.worktreeId = o.worktreeId
@@ -202,7 +203,7 @@ function normalizeVoice(raw: unknown): VoiceChatRecord | null {
  *  those saves. */
 const watchedByRoot = new Map<string, string | undefined>()
 const pendingWatch = new Map<string, symbol>()
-const writes = new KeyedLock()
+
 
 function normalizeWatched(parsed: unknown, chats: Chat[]): string | undefined {
   const id = (parsed as { watchedChatId?: unknown } | null)?.watchedChatId
@@ -301,7 +302,22 @@ async function saveChatList(rootPath: string, chats: Chat[]): Promise<void> {
   await runtime.file
     .stat(gitignoreFile)
     .catch(() => runtime.file.writeFile(gitignoreFile, CATE_GITIGNORE_CONTENT))
-  const onServer = await runtime.file.readFile(file).catch(() => null)
+  const onServer = await runtime.file.readFile(file).catch(error => {
+    if (isAbsentFile(error)) return null
+    throw error
+  })
+  if (onServer !== null) {
+    const previous = parseExisting(onServer)
+    if (!isPlainObject(previous) || !Array.isArray(previous.chats)) {
+      if (!chats.length) throw new Error(t('main:workspaceFormat.invalid'))
+      // Retain the exact damaged bytes before accepting a nonempty replacement.
+      const backup = file + '.corrupt-' + Date.now()
+      await runtime.file.writeFile(backup, onServer)
+      if (await runtime.file.readFile(backup) !== onServer || await runtime.file.readFile(file) !== onServer) {
+        throw new Error(t('main:workspaceFormat.invalid'))
+      }
+    }
+  }
   const selection = pendingWatch.get(rootPath)
   const payload = chatsFile(rootPath, chats, onServer)
   await runtime.file.writeFile(file, `${JSON.stringify(payload, null, 2)}\n`)
@@ -379,10 +395,6 @@ export async function loadChats(rootPath: string, deriveInterrupted = true): Pro
 let interruptedDeriver: ((rootPath: string, chats: Chat[]) => Promise<Chat[]>) | undefined
 export function setInterruptedDeriver(deriver: typeof interruptedDeriver): void { interruptedDeriver = deriver }
 
-/** The list each root was last asked to save. It is newer than the file
- *  while its write waits its turn. */
-const latestByRoot = new Map<string, Chat[]>()
-
 async function writeChats(rootPath: string, chats: Chat[]): Promise<void> {
   await saveChatList(rootPath, chats)
   tellChatListChanged(rootPath)
@@ -400,7 +412,7 @@ const replacedHistories = new Map<string, Map<string, { chatId: string; next: st
 
 export function replaceProjectChatHistory(rootPath: string, chatId: string, previous: string, next: string, lastMessageAt?: number): Promise<boolean> {
   return writes.run(rootPath, async () => {
-    const base = latestByRoot.get(rootPath) ?? await loadChatsRaw(rootPath)
+    const base = await loadChatsRaw(rootPath)
     const chat = base.find(candidate => candidate.id === chatId)
     if (!chat || chat.sessionFile && parseLocator(chat.sessionFile).path !== parseLocator(previous).path) return false
     const chats = base.map(candidate => candidate === chat ? cutChatMetadata(chat, next, lastMessageAt) : candidate)
@@ -410,8 +422,6 @@ export function replaceProjectChatHistory(rootPath: string, chatId: string, prev
     const replacement = { chatId, next, lastMessageAt }
     replacements.set(parseLocator(previous).path, replacement)
     replacements.set(`unsaved:${chatId}`, replacement)
-    const latest = latestByRoot.get(rootPath)
-    latestByRoot.set(rootPath, !latest || latest === base ? chats : latest.map(chat => withCurrentHistory(rootPath, chat)))
     return true
   })
 }
@@ -429,7 +439,6 @@ function withCurrentHistory(rootPath: string, chat: Chat): Chat {
 /** Persist the whole chat list for a project (atomic tmp+rename on both paths). */
 export async function saveChats(rootPath: string, chats: Chat[], windowSave?: { deletedQuick?: string }): Promise<void> {
   const marked = withQuitMarks(rootPath, chats.map(chat => withCurrentHistory(rootPath, chat)))
-  latestByRoot.set(rootPath, marked)
   return writes.run(rootPath, async () => {
     let current = marked.map(chat => withCurrentHistory(rootPath, chat))
     if (windowSave) {
@@ -442,8 +451,7 @@ export async function saveChats(rootPath: string, chats: Chat[], windowSave?: { 
       })
       current.push(...stored.filter(c => c.quick && c.id !== windowSave.deletedQuick))
     }
-    if (latestByRoot.get(rootPath) === marked) latestByRoot.set(rootPath, current)
-    return writeChats(rootPath, current)
+    await writeChats(rootPath, current)
   })
 }
 
@@ -454,7 +462,6 @@ export function updateProjectChats(root: string, change: (chats: Chat[]) => Chat
     const after = change(before)
     if (before === after) return
     await writeChats(root, after)
-    latestByRoot.set(root, after)
   })
 }
 
@@ -464,10 +471,9 @@ export function updateProjectChats(root: string, change: (chats: Chat[]) => Chat
 export async function markChatsAtQuit(rootPath: string, mark: (chats: Chat[]) => Chat[]): Promise<void> {
   quitMarks.set(rootPath, [...(quitMarks.get(rootPath) ?? []), mark])
   return writes.run(rootPath, async () => {
-    const base = latestByRoot.get(rootPath) ?? await loadChatsRaw(rootPath)
+    const base = await loadChatsRaw(rootPath)
     const chats = withQuitMarks(rootPath, base)
     if (chats.length === base.length && chats.every((chat, index) => chat === base[index])) return
-    latestByRoot.set(rootPath, chats)
     await writeChats(rootPath, chats)
   })
 }
@@ -483,17 +489,16 @@ export async function loadWatchedChatId(rootPath: string): Promise<string | null
 export async function saveWatchedChatId(rootPath: string, chatId: string | null): Promise<void> {
   pendingWatch.set(rootPath, Symbol())
   watchedByRoot.set(rootPath, chatId ?? undefined)
-  // In its turn, after every save asked for before it, and with the list as
-  // last saved: a list read from disk here could be older than a save that is
-  // still waiting, and writing it would undo that save and drop the id of a
-  // conversation created a moment ago.
-  return writes.run(rootPath, async () => writeChats(rootPath, latestByRoot.get(rootPath) ?? await loadChatsRaw(rootPath)))
+  // The queue already waits for earlier saves. The current file may also
+  // contain a repair performed by the owner since this window last saved.
+  return writes.run(rootPath, async () => writeChats(rootPath, await loadChatsRaw(rootPath)))
 }
 
 /** The chats as stored, without the start-up interrupted derivation. */
 async function loadChatsRaw(rootPath: string): Promise<Chat[]> {
   return loadChats(rootPath, false)
 }
+
 
 /** The remote roots each window has read itself, by its webContents id. A
  *  window's save is built from its own list, so main's read of a root (or

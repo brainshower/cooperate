@@ -787,6 +787,7 @@ export const WORKSPACE_CONFIG_GET = 'workspace-config:get'
 export const WORKSPACE_CONFIG_CHANGE = 'workspace-config:change'
 export const WORKSPACE_CONFIG_CHANGED = 'workspace-config:changed'
 
+export const WORKSPACE_DIAGNOSTICS = 'workspace:diagnostics'
 export const WORKSPACE_ABOUT_GET = 'workspace-about:get'
 export const WORKSPACE_ABOUT_SET = 'workspace-about:set'
 export const WORKSPACE_ABOUT_OPEN = 'workspace-about:open'

@@ -1,6 +1,6 @@
 // Workspace portability — existing folder upgrade — Phase workspace-portability (REQ-010, REQ-013)
 // Test Plan: workspace-portability §2
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { simpleGit } from 'simple-git'
 import { CATE_GITIGNORE_CONTENT } from '../src/main/projectStateGitignore'
 import path from 'node:path'
@@ -58,7 +58,8 @@ test('T-E-901 opening an existing workspace upgrades it without losing its name'
   await page.getByTestId('chooser-create').click()
   await expect(page.getByTestId('workspace-header-toggle')).toContainText('Research')
   await expect.poll(() => windowWorkspaces(page)).toStrictEqual({ roots: [folder], shown: folder })
-  await expect.poll(() => JSON.parse(readFileSync(path.join(folder, BRAND.pinned.projectDirName, 'format.json'), 'utf8')).formatVersion).toBe(2)
+  const format = path.join(folder, BRAND.pinned.projectDirName, 'format.json')
+  await expect.poll(() => existsSync(format) ? JSON.parse(readFileSync(format, 'utf8')).formatVersion : undefined).toBe(2)
 })
 
 test('T-E-902 opening a legacy workspace reports the upgrade without a blocking dialog', {

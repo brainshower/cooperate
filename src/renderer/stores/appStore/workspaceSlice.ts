@@ -2,6 +2,7 @@
 // App Store — workspace lifecycle slice (add/select/remove/rename/reorder etc.)
 // =============================================================================
 
+import { retireChatList } from '../chatsStore'
 import log from '../../lib/logger'
 import { ALL_ZONES } from '../../../shared/types'
 import type { AppSet, AppGet, AppStoreActions } from './types'
@@ -353,7 +354,8 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       // workspace this computer only joined is left, as on quit: the server's
       // terminals and chats go on (Always-On Server REQ-006 AC8).
       if (leaveWork) terminalRegistry.releaseWorkspace(id)
-      get().closeAllPanels(id, leaveWork ? new Set(Object.keys(get().workspaces.find((w) => w.id === id)?.panels ?? {})) : undefined)
+      const root = get().getWorkspace(id)?.rootPath
+      get().closeAllPanels(id, leaveWork ? new Set(Object.keys(get().workspaces.find((w) => w.id === id)?.panels ?? {})) : undefined, 'workspace')
       // Drop the workspace's isolated stores so they can't linger or be reused.
       // Read the canvas panels AFTER closeAllPanels (it mints a fresh center
       // canvas) so the minted store is released too.
@@ -400,7 +402,8 @@ export function createWorkspaceSlice(set: AppSet, get: AppGet): WorkspaceSliceAc
       }
 
       // Sync to main process
-      if (!removedInMain) syncRemoveFromMain(id)
+      const drain = root && !get().workspaces.some(ws => ws.rootPath === root) ? retireChatList(root) : undefined
+      if (!removedInMain) syncRemoveFromMain(id, drain)
     },
 
     async switchWorkspaceByOffset(offset) {

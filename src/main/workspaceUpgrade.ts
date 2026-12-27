@@ -1,4 +1,4 @@
-import { inspectReferences } from './workspaceReferences'
+import { checkWorkspace, chatWrites } from './workspaceDiagnostics'
 import { WORKSPACE_UPGRADED } from '../shared/ipc-channels'
 import { sendToWindow } from './windowRegistry'
 import { dialog } from 'electron'
@@ -42,12 +42,13 @@ export async function upgradeOnOpen(locator: string, scopeId: string, windowId?:
   if (changed) {
     log.info('Workspace upgraded to format %s: %s', changed.version, locator)
   }
-  if (windowId !== undefined) {
-    const issues = await inspectReferences(runtime, path, scopeId).catch(error => {
-      log.warn('Could not check workspace references', error)
-      return [PROJECT_DIR]
+  const result = await chatWrites.run(locator, () => checkWorkspace(runtime, path, scopeId, locator, windowId !== undefined))
+    .catch(error => { log.warn('Could not check workspace references', error); return undefined })
+  if (windowId !== undefined && (changed || result?.report.notify)) {
+    sendToWindow(windowId, WORKSPACE_UPGRADED, {
+      ...changed, workspaceId: scopeId, name: result?.report.name,
+      issues: result?.issues ?? [], findings: result?.report.notify ? result.report.findings.filter(f => f.kind !== 'worktree') : [],
     })
-    if (changed || issues.length) sendToWindow(windowId, WORKSPACE_UPGRADED, { ...changed, issues })
   }
   void offerIgnoreUpgrade(files, path, async () => {
     if (!await runtime.vcs.worktreeStatus(path, { scopeId })) return undefined
