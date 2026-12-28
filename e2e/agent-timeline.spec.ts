@@ -1,4 +1,4 @@
-// Timeline — updates, placement, errors and navigation — Phase 26a (REQ-001, REQ-023, REQ-029, REQ-030, REQ-031)
+// Timeline — updates, placement, errors and navigation — Phase 26a (REQ-001, REQ-002, REQ-023, REQ-029, REQ-030, REQ-031)
 // Test Plan: agent-ui-redesign §4.1.1 and §4.6
 // A fresh faux provider per workspace and scripted auxiliary responses, one per six sends.
 import { E2E_TIMEOUT_30000_MS } from './fixtures/timeouts'
@@ -108,7 +108,7 @@ test('T-E-26.1.19 the Timeline pane stays in the tab without a canvas',async()=>
 })
 
 test('T-E-26.1.31 Full width keeps the timeline shading and its text inside the chat', {
-  annotation: { type: 'requirement', description: 'REQ-001: While Full width is selected and Timeline is open, the chat shall keep the shading within its edges with the reply text 20px inside.' },
+  annotation: { type: 'requirement', description: 'REQ-002: While Full width is selected and Timeline is docked, the chat shall keep its reading gutters and contain the timeline shading without horizontal scrolling.' },
 }, async () => {
   const {surface, panelId} = await arrange()
   await sendThrough(surface, 6)
@@ -130,10 +130,14 @@ test('T-E-26.1.31 Full width keeps the timeline shading and its text inside the 
   await expect.poll(() => reply.evaluate(el => {
     const area = el.closest<HTMLElement>('[data-pi-transcript]')!
     const scale = area.getBoundingClientRect().width / area.offsetWidth
-    const left = area.getBoundingClientRect().left
+    const bounds = area.getBoundingClientRect()
     const box = el.getBoundingClientRect()
-    return [(box.left - left) / scale, area.clientWidth - (box.right - left) / scale].map(Math.round)
-  })).toStrictEqual([20, 20])
+    const shade = el.parentElement!.getBoundingClientRect()
+    return {
+      reply: [(box.left - bounds.left) / scale, (bounds.right - box.right) / scale].map(Math.round),
+      shading: [(shade.left - bounds.left) / scale, (bounds.right - shade.right) / scale].map(Math.round),
+    }
+  })).toStrictEqual({reply:[52, 52],shading:[32, 32]})
   expect(await transcript.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
 })
 
