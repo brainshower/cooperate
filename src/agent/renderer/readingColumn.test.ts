@@ -1,7 +1,6 @@
 // Reading column — text and composer widths across window sizes
-// NO-TRACE: Full width is a per-chat option added after the reading view plan.
-// Test Plan: agent-ui-redesign §5.2
-import { expect, test } from 'vitest'
+// Test Plan: agent-ui-redesign §4.1
+import { describe, expect, it, test } from 'vitest'
 import { readingColumn, conversationWidth } from './readingColumn'
 
 const widths = ['narrow', 'medium', 'wide'] as const
@@ -37,8 +36,16 @@ test('T-U-26.1.04 offers only distinct widths', () => {
   }
 })
 
-test.each([[360, 16, 320], [1200, 20, 1150]])('Full width keeps replies edge to edge and insets the composer at %ipx', (available, fontSize, composer) => {
-  expect(readingColumn(available, fontSize, 'full')).toMatchObject({
-    side: 0, column: available, composer, fills: available,
+// Requirement: REQ-002: When Full width is selected, the column, wide content and composer shall fill the space inside the responsive gutters.
+describe('T-U-26.1.114 Full width fills the space inside the responsive gutters', () => {
+  it.each([
+    [390, 16, 20, 350],
+    [550, 16, 35, 480],
+    [1200, 16, 52, 1096],
+    [1500, 20, 65, 1370],
+  ])('fits a %ipx chat at %ipx text size', (available, fontSize, side, contentWidth) => {
+    expect(readingColumn(available, fontSize, 'full')).toMatchObject({
+      side, column: contentWidth, composer: contentWidth, fills: contentWidth,
+    })
   })
 })

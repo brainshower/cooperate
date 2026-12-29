@@ -74,6 +74,31 @@ test('T-E-26.1.06 dragging from the reply across the mark keeps the selection wi
   await expect(f.page.getByRole('tooltip')).toHaveCount(0)
 })
 
+test('T-E-26.1.33 the whole work mark bar shows beside a reply in a narrow Full width chat', {
+  annotation: { type: 'requirement', description: 'REQ-007: While Full width is selected in a narrow window, the chat shall show the whole bar of the work mark beside the reply.' },
+}, async () => {
+  const {paragraph,mark,panelId} = await arrange()
+  const host = f.page.getByTestId(`panel-host-${panelId}`)
+  await host.getByTestId('agent-view-button').click()
+  await f.page.getByTestId('agent-width-full').click()
+  await f.page.keyboard.press('Escape')
+  await f.page.evaluate(id => {
+    const api = window.__cateE2E!
+    api.resizeNode(api.nodeForPanel(id)!, {width:390, height:680})
+  }, panelId)
+  await expect.poll(() => host.getByTestId('agent-reading-area').evaluate(el => el.clientWidth)).toBeLessThanOrEqual(390)
+  await focusPanel(f, panelId)
+  await paragraph.hover()
+  await expect(mark).toHaveCSS('opacity','1')
+  // Room, in layout pixels, between the bar and the edge where the scroll area cuts it off.
+  await expect.poll(() => mark.evaluate(el => {
+    const area = el.closest<HTMLElement>('[data-pi-transcript]')!
+    const bounds = area.getBoundingClientRect()
+    const scale = bounds.width / area.offsetWidth
+    return (el.firstElementChild!.getBoundingClientRect().left - bounds.left) / scale - area.clientLeft
+  })).toBeGreaterThanOrEqual(0)
+})
+
 test('T-E-26.1.21 Tools and workspace search pin the earlier step without showing details', async () => {
   f = await launchBoardFixture()
   const { panelId, chatId } = await f.page.evaluate(() => window.__cateE2E!.seedCateAgentChat({x:350,y:80}, [

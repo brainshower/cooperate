@@ -21,6 +21,9 @@ interface Selection {
 
 export const TimelineContext = createContext<Selection>({ active: -1, onActive: () => {} })
 
+// How far the shading reaches past the text: into the side gutter, short of the 8px scrollbar.
+const overhang = 'min(20px, var(--reading-side, 28px) - 8px)'
+
 export function TimelineShading({ data, active, onActive, children, turns }: Selection & { children: ReactNode[]; turns: number[] }) {
   const first = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -66,7 +69,7 @@ export function TimelineShading({ data, active, onActive, children, turns }: Sel
         style={{
           ...tint(part, active === part, true),
           borderRadius: 12,
-          ...(prompt ? { margin: '0 0 10px auto' } : { margin: '0 calc(-1 * min(20px, var(--reading-side, 20px))) 10px', padding: '16px 20px 6px' }),
+          ...(prompt ? { margin: '0 0 10px auto' } : { margin: `0 calc(-1 * ${overhang}) 10px`, padding: `16px ${overhang} 6px` }),
         }}>
         {replies ?? row}
       </div>

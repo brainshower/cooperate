@@ -1,10 +1,10 @@
-// Timeline — updates, placement, errors and navigation — Phase 26a (REQ-001, REQ-023, REQ-029, REQ-030, REQ-031)
+// Timeline — updates, placement, errors and navigation — Phase 26a (REQ-001, REQ-002, REQ-023, REQ-029, REQ-030, REQ-031)
 // Test Plan: agent-ui-redesign §4.1.1 and §4.6
 // A fresh faux provider per workspace and scripted auxiliary responses, one per six sends.
 import { E2E_TIMEOUT_30000_MS } from './fixtures/timeouts'
 import { test, expect, type Locator } from '@playwright/test'
 import { launchBoardFixture, type BoardFixture } from './fixtures/board'
-import { installFauxResponder, startPiPanel } from './fixtures/faux-pi'
+import { focusPanel, installFauxResponder, startPiPanel } from './fixtures/faux-pi'
 import { answer } from '../src/shared/timeline/fixtures'
 
 let f:BoardFixture
@@ -108,7 +108,7 @@ test('T-E-26.1.19 the Timeline pane stays in the tab without a canvas',async()=>
 })
 
 test('T-E-26.1.31 Full width keeps the timeline shading and its text inside the chat', {
-  annotation: { type: 'requirement', description: 'REQ-001: While Full width is selected and Timeline is open, the chat shall keep the shading within its edges with the reply text 20px inside.' },
+  annotation: { type: 'requirement', description: 'REQ-002: While Full width is selected and Timeline is docked, the chat shall keep its reading gutters and contain the timeline shading without horizontal scrolling.' },
 }, async () => {
   const {surface, panelId} = await arrange()
   await sendThrough(surface, 6)
@@ -130,11 +130,50 @@ test('T-E-26.1.31 Full width keeps the timeline shading and its text inside the 
   await expect.poll(() => reply.evaluate(el => {
     const area = el.closest<HTMLElement>('[data-pi-transcript]')!
     const scale = area.getBoundingClientRect().width / area.offsetWidth
-    const left = area.getBoundingClientRect().left
+    const bounds = area.getBoundingClientRect()
     const box = el.getBoundingClientRect()
-    return [(box.left - left) / scale, area.clientWidth - (box.right - left) / scale].map(Math.round)
-  })).toStrictEqual([20, 20])
+    const shade = el.parentElement!.getBoundingClientRect()
+    return {
+      reply: [(box.left - bounds.left) / scale, (bounds.right - box.right) / scale].map(Math.round),
+      shading: [(shade.left - bounds.left) / scale, (bounds.right - shade.right) / scale].map(Math.round),
+    }
+  })).toStrictEqual({reply:[52, 52],shading:[32, 32]})
   expect(await transcript.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
+})
+
+test('T-E-26.1.32 a narrow Full width chat shows the whole timeline shading without scrolling sideways', {
+  annotation: { type: 'requirement', description: 'REQ-002: While Full width is selected in a narrow window with Timeline open, the chat shall show the whole shading, align its text with the column and not scroll sideways.' },
+}, async () => {
+  const {surface, panelId} = await arrange()
+  await sendThrough(surface, 6)
+  await surface.getByTestId('agent-view-button').click()
+  await f.page.getByTestId('agent-width-full').click()
+  await f.page.keyboard.press('Escape')
+  await focusPanel(f, panelId)
+  await toggle(surface).click()
+  await expect(entries(surface)).toHaveCount(1)
+  await f.page.evaluate(id => {
+    const api = window.__cateE2E!
+    api.resizeNode(api.nodeForPanel(id)!, {width:390, height:700})
+  }, panelId)
+  await expect.poll(() => surface.getByTestId('agent-reading-area').evaluate(el => el.clientWidth)).toBeLessThanOrEqual(390)
+
+  const reply = surface.getByTestId('message-role-assistant').filter({ hasText: 'Reply number 6.' })
+  // Layout pixels, so the canvas zoom doesn't matter. Hidden is what the scroll area cuts off on each side.
+  await expect.poll(() => reply.evaluate(el => {
+    const area = el.closest<HTMLElement>('[data-pi-transcript]')!
+    const bounds = area.getBoundingClientRect()
+    const scale = bounds.width / area.offsetWidth
+    const left = bounds.left + area.clientLeft * scale
+    const shade = el.parentElement!.getBoundingClientRect()
+    const column = el.closest('[data-reading-column]')!.getBoundingClientRect()
+    const text = el.getBoundingClientRect()
+    return {
+      hidden: [left - shade.left, shade.right - left - area.clientWidth * scale].map(px => Math.max(0, Math.round(px / scale))),
+      textInset: [text.left - column.left, column.right - text.right].map(px => Math.round(px / scale)),
+      sideways: area.scrollWidth - area.clientWidth,
+    }
+  })).toStrictEqual({hidden:[0, 0], textInset:[0, 0], sideways:0})
 })
 
 test('T-E-26.1.20 clicking and pressing Enter jump to the start of a shaded part',async()=>{

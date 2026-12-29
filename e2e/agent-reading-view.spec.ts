@@ -70,10 +70,10 @@ test('T-E-26.1.01 View centres three widths, lets tables use more space and fill
   })
 })
 
-test('T-E-26.1.02 reopening a chat keeps Wide and Shown, and a narrow window offers Full width', {
+test('T-E-26.1.02 a reopened chat keeps its view and Full width keeps gutters as it resizes', {
   annotation: [
     { type: 'requirement', description: 'REQ-002: When a chat reopens, the View menu shall preserve its width and details.' },
-    { type: 'requirement', description: 'REQ-001: When Full width is selected, the reading column shall fill the available chat area even in a narrow window.' },
+    { type: 'requirement', description: 'REQ-002: When Full width is selected, the conversation and composer shall fill the space inside the responsive gutters.' },
   ],
 }, async () => {
   const {surface, panelId, chatId} = await arrange()
@@ -88,7 +88,7 @@ test('T-E-26.1.02 reopening a chat keeps Wide and Shown, and a narrow window off
     await expect.poll(() => measure(surface)).toStrictEqual({width:704,centred:true})
   })
 
-  await test.step('close the window and open its chat from the workspace', async () => {
+  const { reopened, id } = await test.step('reopen the chat and narrow its window', async () => {
     await f.page.evaluate(id => window.__cateE2E!.closePanel(id),panelId)
     await expect(surface).toBeHidden()
     await expandWorkspaceTree(f.page)
@@ -103,13 +103,18 @@ test('T-E-26.1.02 reopening a chat keeps Wide and Shown, and a narrow window off
     await resize(id,1000)
     await expect(reopened.getByTestId('work-run')).toBeVisible()
     await expect.poll(() => measure(reopened)).toStrictEqual({width:704,centred:true})
-    await resize(id,520)
+    await resize(id,390)
     await view(reopened).click()
     await expect(choice('Wide')).toBeChecked()
     await expect(choice('Shown')).toBeChecked()
     await expect(choice('Narrow')).toBeEnabled()
     await expect(choice('Medium')).toBeDisabled()
     await expect(choice('Wide')).toBeDisabled()
+    await expect(f.page.getByText('Medium and Wide need a wider window.')).toBeVisible()
+    return { reopened, id }
+  })
+
+  await test.step('pick Full width and resize from phone to desktop width', async () => {
     const full = f.page.getByTestId('agent-width-full')
     await expect(full).toHaveText('Full width')
     await full.click()
@@ -122,13 +127,20 @@ test('T-E-26.1.02 reopening a chat keeps Wide and Shown, and a narrow window off
       const scale = bounds.width / area.clientWidth
       return [Math.round((box.left - bounds.left) / scale), Math.round((bounds.right - box.right) / scale)]
     })
-    const width = () => reopened.getByTestId('pi-transcript').evaluate(el => el.clientWidth)
-    await expect.poll(() => measure(reopened)).toStrictEqual({width:await width(),centred:true})
+    const transcript = reopened.getByTestId('pi-transcript')
+    const width = () => reopened.getByTestId('agent-reading-area').evaluate(el => el.clientWidth)
+    await expect.poll(width).toBeLessThanOrEqual(390)
+    await expect.poll(() => measure(reopened)).toStrictEqual({width:await width()-40,centred:true})
     await expect.poll(composerGaps).toStrictEqual([20, 20])
+    await expect.poll(() => transcript.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
     await resize(id,1000)
     await expect.poll(width).toBeGreaterThan(980)
-    await expect.poll(() => measure(reopened)).toStrictEqual({width:await width(),centred:true})
-    await expect.poll(composerGaps).toStrictEqual([20, 20])
+    await expect.poll(() => measure(reopened)).toStrictEqual({width:await width()-104,centred:true})
+    await expect.poll(composerGaps).toStrictEqual([52, 52])
+    await expect.poll(() => transcript.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
+    const resized = await focusPanel(f, id)
+    await view(resized).click()
+    await expect(full).toBeChecked()
   })
 })
 
