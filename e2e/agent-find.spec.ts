@@ -46,6 +46,36 @@ test('T-E-26.1.10 Find scrolls to an early match, shows its count and yellow hig
   })
 })
 
+test('T-E-26.1.34 Find outlines the matched words in a Full width chat on a light theme', {
+  annotation: { type: 'requirement', description: 'REQ-014: When Find selects a match in a Full width chat on a light theme, the outline shall surround the matched words.' },
+}, async()=>{
+  const host=await arrange()
+  await f.page.evaluate(()=>window.__cateE2E!.setTheme('cooperate-light'))
+
+  await test.step('choose Full width',async()=>{
+    await host.getByTestId('agent-view-button').click()
+    await f.page.getByTestId('agent-width-full').click()
+    await f.page.keyboard.press('Escape')
+  })
+
+  await test.step('search for a word',async()=>{
+    await host.getByTestId('pi-transcript').press('ControlOrMeta+f')
+    await host.getByRole('textbox',{name:'Find in this chat'}).fill('basil')
+    await expect(host.getByText('1 of 2')).toBeVisible()
+  })
+
+  // How far the outline is from the match, and whether the theme draws it.
+  await expect.poll(()=>host.getByTestId('chat-find-ring').evaluate(ring=>{
+    const [match]=[...CSS.highlights.get('chat-current')!] as Range[]
+    const words=match.getBoundingClientRect()
+    const box=ring.getBoundingClientRect()
+    return {
+      off:[box.left-words.left,box.top-words.top,box.right-words.right,box.bottom-words.bottom].map(px=>Math.abs(Math.round(px))),
+      colour:getComputedStyle(ring).outlineColor,
+    }
+  })).toStrictEqual({off:[0,0,0,0],colour:'rgb(202, 138, 4)'})
+})
+
 test('T-E-26.1.11 the editor beside a chat keeps its own Find shortcut',async()=>{
   const host=await arrange()
   await expect(host.getByRole('button',{name:'Find in this chat'})).toBeVisible()

@@ -3,7 +3,9 @@
   background: var(--surface-0);
 }
 [data-reading-area] [data-pi-transcript] { position: relative; padding: 1.75em 0 1em; }
-[data-reading-area="full"] [data-pi-transcript] { scrollbar-gutter: stable both-edges; }
+/* Match the 8px scrollbar with left padding, which keeps the column centred.
+   A second scrollbar gutter would clip what hangs beside the text. */
+[data-reading-area="full"] [data-pi-transcript] { scrollbar-gutter: stable; padding-left: 8px; }
 [data-reading-area] [data-reading-column] {
   margin-inline: auto;
   max-width: var(--reading-column);

@@ -84,6 +84,7 @@ export function FindBar({onClose}:{onClose:()=>void}) {
       layer.replaceChildren(...Array.from(hit.range.getClientRects(),line=>{
         const ring=document.createElement('span')
         ring.setAttribute('data-find-ring','')
+        ring.dataset.testid='chat-find-ring'
         Object.assign(ring.style,{
           left:((line.left-bounds.left)/scale+area.scrollLeft)+'px',
           top:((line.top-bounds.top)/scale+area.scrollTop)+'px',
