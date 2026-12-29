@@ -664,6 +664,7 @@ export class SshTransport implements RuntimeTransport {
     let closed: { code: number | null } | null = null
     child.stdout.on('data', (chunk: Buffer) => dataListener ? dataListener(chunk) : dataQueue.push(chunk))
     child.stderr.on('data', (chunk: Buffer) => stderrListener ? stderrListener(chunk) : stderrQueue.push(chunk))
+    child.stdin.on('error', () => { /* EPIPE after ssh exits (a dropped connection) is reported via close */ })
     child.once('close', (code) => {
       closed = { code }
       closeListener?.(closed)

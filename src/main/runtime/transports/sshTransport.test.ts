@@ -284,6 +284,25 @@ describe('SshTransport runtime channel', () => {
     expect(launch.child.kill).toHaveBeenCalledTimes(1)
   })
 
+  // Requirement (draft): REQ-005: When a write to a server fails because its ssh process has exited, the connection shall report that it closed, so that reconnecting starts.
+  it('T-U-23.1.50 reports a write to an ssh process that already exited as a disconnect, not an uncaught error', async () => {
+    const transport = makeTransport({ passphrase: undefined })
+    await transport.isInstalled('3.0.0')
+    const channel = await transport.launch()
+    const { child } = calls.at(-1)!
+    const close = vi.fn<(info: { code: number | null }) => void>()
+    channel.onClose(close)
+    // Node reports the broken pipe as an 'error' event on stdin, before the child's 'close'.
+    // An 'error' event nobody listens for is thrown, which ends the app.
+    const brokenPipe = Object.assign(new Error('write EPIPE'), { code: 'EPIPE' })
+
+    channel.write('{"id":1}\n')
+    expect(() => child.stdin.emit('error', brokenPipe)).not.toThrow()
+    child.emit('close', 255)
+
+    expect(close).toHaveBeenCalledExactlyOnceWith({ code: 255 })
+  })
+
   it('rejects launch when the ssh executable cannot start', async () => {
     const transport = makeTransport({ passphrase: undefined })
     await transport.isInstalled('3.0.0')
