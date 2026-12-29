@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.1.0-dev.61] - 2026-12-29
+
+Private Mac build: a dropped SSH connection no longer closes the app, and Full width chats have their side margins back.
+
+### Fixed
+
+- CoOperate no longer shows a JavaScript error and quits when an SSH connection to a server drops, for example after the laptop sleeps. It reconnects as usual.
+- Full width chats keep responsive margins at the sides, and stay centered when a scrollbar appears.
+
 ## [0.1.0-dev.60] - 2026-12-27
 
 Private Mac build: extensions can be moved between computers in one file, and the workspace name in the sidebar opens the list of open workspaces again.
