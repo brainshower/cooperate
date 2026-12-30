@@ -4,6 +4,7 @@ import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { vi } from 'vitest'
 import type { ExtensionItemsChanged, ExtensionItemView, ExtensionPanelReloadRequest, ExtensionView, UpgradeFailureNotice } from '../../shared/extensionData'
+import type { ExtensionLoadProgress } from '../../shared/extensionLoadProgress'
 import type { NativeContextMenuItem } from '../../shared/electron-api'
 import { useExtensionsStore } from '../stores/extensionsStore'
 import { useAppStore } from '../stores/appStore'
@@ -42,6 +43,8 @@ export function installBridge() {
     menuChoice: null as string | null,
     proxy: (async () => ({ url: 'http://127.0.0.1:9/ext/tok/?x', preloadPath: '/p/extensionHost.js' })) as () => Promise<{ url: string; preloadPath: string } | { error: string } | null>,
     actionResult: { ok: true } as unknown,
+    /** What a joined page has received so far. */
+    progress: null as ExtensionLoadProgress | null,
     failures: [] as UpgradeFailureNotice[],
     menus: [] as NativeContextMenuItem[][],
     /** As the main process says an item changed. */
@@ -57,6 +60,7 @@ export function installBridge() {
     upgradeFailed(notice: UpgradeFailureNotice) { for (const listener of [...upgradeListeners]) listener(notice) },
     api: {
       extensionProxyUrl: vi.fn(async (_args: { extensionId: string; workspaceId: string; panelId: string }) => bridge.proxy()),
+      extensionLoadProgress: vi.fn(async () => bridge.progress),
       extensionPanelClosed: vi.fn(),
       extensionServerRestart: vi.fn(async () => ({ ok: true })),
       extensionList: vi.fn(async () => []),

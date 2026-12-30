@@ -343,6 +343,41 @@ test('T-E-23.2.52 the server copy can\'t be reached: the connection card covers 
   })
 })
 
+// NO-TRACE for the next test: Remote Window Loading, a smaller feature with no Test Plan.
+test('AUX-remote-window-loading-1 a joined panel whose server is slow to answer says what it waits for and offers Reload, never that the extension didn\'t load, and shows its page by itself', {
+  annotation: [
+    { type: 'requirement', description: 'Remote Window Loading: While a joined panel waits for its server, the panel shall show the step it waits on and, past 15 seconds, Reload.' },
+    { type: 'requirement', description: 'Remote Window Loading: When the server answers, the panel shall show its page with no click.' },
+    { type: 'requirement', description: 'Remote Window Loading: While a joined page loads, the app shall count the files that page asked for.' },
+  ],
+}, async ({ serverPair }) => {
+  test.setTimeout(300_000)
+  const { server, joining } = serverPair
+  const workspace = path.join(server.root, 'workspace')
+  await installServerFixture(server, 'a', path.join(server.root, 'own-folder'))
+  await openWorkspaceFolder(server, workspace)
+  await join(server, joining, workspace)
+  await waitForExtensionTool(joining.page)
+
+  // The server's own process stops for less than the three missed pings that end the join.
+  let panelId: string
+  process.kill(server.pid, 'SIGSTOP')
+  try {
+    panelId = await openFixturePanel(joining)
+    const status = frame(joining.page, panelId).getByTestId('extension-loading')
+    await expect(status).toContainText('Server Copy', { timeout: 20_000 })
+    await expect(status.getByRole('button', { name: extensionsText.states.broken.reload })).toBeVisible({ timeout: 25_000 })
+    await expect(frame(joining.page, panelId).locator('[data-extension-state]'), 'no broken state').toHaveCount(0)
+  } finally {
+    process.kill(server.pid, 'SIGCONT')
+  }
+  expect(((await fixturePage(joining, panelId)).program as FixtureProgram).cwd.startsWith(server.root), 'the server copy\'s page').toBe(true)
+  await expect(frame(joining.page, panelId).getByTestId('extension-loading')).toHaveCount(0)
+  const received = await frame(joining.page, panelId).getByTestId('extension-webview').evaluate(webview =>
+    window.electronAPI.extensionLoadProgress({ pageId: (webview as HTMLElement & { getWebContentsId(): number }).getWebContentsId() }))
+  expect(received, 'the panel\'s own files were counted').toMatchObject({ failed: 0, files: expect.arrayContaining([expect.objectContaining({ name: 'index.html', state: 'done' })]) })
+})
+
 test.describe('with an older server copy, one that doesn\'t offer extension mirroring', () => {
   test.use({ serverEnv: SERVE_WITHHOLD_EXTENSIONS_ENV })
 

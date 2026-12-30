@@ -13,14 +13,14 @@ export const stateLine = 'max-w-[420px] text-[12.5px] text-[var(--text-muted)]'
 const REMOVED_LINE = 'max-w-[420px] text-[12.5px] leading-[18.75px] text-secondary'
 
 /** Without `onFix`, what went wrong isn't the extension's to fix. */
-export function BrokenState({ error, fixDisabled = false, onFix, reloading, onReload }: {
-  error: string; fixDisabled?: boolean; onFix?: () => void; reloading: boolean; onReload: () => void
+export function BrokenState({ title, error, fixDisabled = false, onFix, reloading, onReload }: {
+  title?: string; error: string; fixDisabled?: boolean; onFix?: () => void; reloading: boolean; onReload: () => void
 }) {
   const t = useT()
   const [shown, setShown] = useState(false)
   return <div data-extension-state="broken" className={`${stateBody} gap-[14px]`}>
     <Warning size={28} aria-hidden className="shrink-0 text-[var(--status-failed)]" />
-    <p className={stateTitle}>{t('extensions:states.broken.title')}</p>
+    <p className={stateTitle}>{title ?? t('extensions:states.broken.title')}</p>
     <div className="flex flex-wrap items-center justify-center gap-2">
       {onFix && <button type="button" className={btn.primary} disabled={fixDisabled} onClick={onFix}>{t('extensions:states.broken.fix')}</button>}
       <button type="button" className={btn.secondary} disabled={reloading} onClick={onReload}>{t('extensions:states.broken.reload')}</button>

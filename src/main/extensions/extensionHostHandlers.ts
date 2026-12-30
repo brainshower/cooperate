@@ -54,6 +54,7 @@ import path from 'path'
 import log from '../logger'
 import { whileRestoring } from '../windows/windowRestored'
 import { pageLoads, timedPageCall } from '../loadTimesLog'
+import { loadProgress, pageTally } from './joinedLoadProgress'
 import {
   cliPermissionCellByKey,
   cliPermissionDenied,
@@ -64,6 +65,7 @@ import {
   EXTENSION_LIST,
   EXTENSION_SERVED_VIEWS,
   EXTENSION_PROXY_URL,
+  EXTENSION_LOAD_PROGRESS,
   EXTENSION_PANEL_CLOSED,
   EXTENSION_SERVER_RESTART,
   CATE_HOST_INVOKE,
@@ -2392,7 +2394,13 @@ export async function subscribeForScreen(sub: {
 async function answerJoinedGuest(guest: WebContents, payload: InvokePayload): Promise<InvokeResult> {
   const call = { extensionId: payload.extensionId, workspaceId: payload.workspaceId, panelId: payload.panelId, method: payload.method, args: payload.args }
   const host = guest.hostWebContents
-  let answer = await invokeOnServer(call)
+  const ask = async (): Promise<unknown> => {
+    const answered = pageTally(guest.id).called(payload.method)
+    const given = await invokeOnServer(call)
+    answered((given as { error?: unknown } | null | undefined)?.error !== 'unavailable')
+    return given
+  }
+  let answer = await ask()
   const consentAsked = (value: unknown): string | null => {
     const asked = value && typeof value === 'object' ? (value as { needsConsent?: unknown }).needsConsent : undefined
     return typeof asked === 'string' ? asked : null
@@ -2408,7 +2416,7 @@ async function answerJoinedGuest(guest: WebContents, payload: InvokePayload): Pr
     const allow = await askConsent(name, capability, win)
     const kept = await consentOnServer({ ...call, capability, allow })
     if (!allow || !kept) return { error: 'consent-denied', method: payload.method }
-    answer = await invokeOnServer(call)
+    answer = await ask()
     if (consentAsked(answer)) return { error: 'consent-denied', method: payload.method }
   }
   // Keyed on `error`: only the screen's control refusal sets it (an item's control refusal, from
@@ -2586,6 +2594,10 @@ export function registerExtensionHandlers(): void {
   // A joined workspace's extensions, its server's (REQ-030, Build Spec C-19); `local` elsewhere.
   ipcMain.handle(EXTENSION_SERVED_VIEWS, async (_event, args: { workspaceId?: unknown }) => (
     typeof args?.workspaceId === 'string' ? servedViewsFor(args.workspaceId) : { kind: 'local' }
+  ))
+
+  ipcMain.handle(EXTENSION_LOAD_PROGRESS, (_event, args: { pageId?: unknown }) => (
+    typeof args?.pageId === 'number' ? loadProgress(args.pageId) : null
   ))
 
   // A window's opens still waiting for their hold, by window, panel and mount, each stamped with

@@ -51,6 +51,12 @@ interface ExtensionsState {
 /** The newest read of each workspace's list: an older answer never replaces a newer one. */
 const servedTurns = new Map<string, number>()
 
+/** A list that couldn't be read is asked for again by itself: a busy link can fail one read while
+ *  the server stays connected, and nothing else would ask (Remote Window Loading). */
+const READ_AGAIN_MS = 2_000
+const READ_AGAIN_LIMIT_MS = 30_000
+const readAgain = new Map<string, { timer: ReturnType<typeof setTimeout>; wait: number }>()
+
 export const useExtensionsStore = create<ExtensionsState>((set) => ({
   entries: [],
   installed: [],
@@ -79,6 +85,7 @@ export const useExtensionsStore = create<ExtensionsState>((set) => ({
   refreshServed: async (workspaceId) => {
     const turn = (servedTurns.get(workspaceId) ?? 0) + 1
     servedTurns.set(workspaceId, turn)
+    clearTimeout(readAgain.get(workspaceId)?.timer)
     let answer: ServedExtensions
     try {
       answer = await window.electronAPI.extensionServedViews?.(workspaceId) ?? { kind: 'local' }
@@ -94,6 +101,13 @@ export const useExtensionsStore = create<ExtensionsState>((set) => ({
         : answer.kind === 'local' ? others : state.lastServed
       return { served: { ...state.served, [workspaceId]: answer }, lastServed }
     })
+    if (answer.kind !== 'unreachable') { readAgain.delete(workspaceId); return }
+    const wait = Math.min((readAgain.get(workspaceId)?.wait ?? READ_AGAIN_MS / 2) * 2, READ_AGAIN_LIMIT_MS)
+    const timer = setTimeout(() => {
+      if (isJoinedRecord(useAppStore.getState().workspaces.find(candidate => candidate.id === workspaceId))) void useExtensionsStore.getState().refreshServed(workspaceId)
+      else readAgain.delete(workspaceId)
+    }, wait)
+    readAgain.set(workspaceId, { timer, wait })
   },
 }))
 
@@ -213,6 +227,8 @@ export function ensureExtensionsStarted(): void {
 /** Tests: forget the served lists read. */
 export function resetServedExtensionsForTests(): void {
   servedTurns.clear()
+  for (const { timer } of readAgain.values()) clearTimeout(timer)
+  readAgain.clear()
   started = false
   useExtensionsStore.setState({ served: {}, servedEpochs: {}, lastServed: {} })
 }

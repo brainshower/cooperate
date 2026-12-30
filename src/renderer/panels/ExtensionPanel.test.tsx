@@ -261,13 +261,26 @@ describe('a theme switch (REQ-020)', () => {
     expect(page.send.mock.calls.filter(([channel]) => channel === CATE_HOST_EVENT)).toHaveLength(2)
   })
 
-  it('while the page loads, the panel is the surface colour and nothing else', async () => {
+  it('a page of this computer that never says it is ready isn\'t covered while it goes on loading', async () => {
+    vi.useFakeTimers()
+    mount({ workspaceId: 'ws-real-123' })
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000) })
+    expect(container.querySelector('webview')).toBeTruthy()
+    expect(container.querySelector('[data-testid="extension-loading"]')).toBeNull()
+    vi.useRealTimers()
+  })
+
+  it('while the page loads, the panel is the surface colour, and after a second says what it loads', async () => {
+    vi.useFakeTimers()
     let finish: (value: { url: string; preloadPath: string }) => void = () => {}
     proxyUrl.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
     mount({ workspaceId: 'ws-real-123' })
     const loading = container.querySelector('[data-extension-loading]')!
     expect(loading.className).toContain('bg-surface-0')
     expect(loading.textContent).toBe('')
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_500) })
+    expect(container.querySelector('[data-testid="extension-loading"]')!.textContent).toBe('Loading Kitchen Sink…')
+    vi.useRealTimers()
     await act(async () => { finish({ url: 'http://127.0.0.1:9/ext/tok/?x', preloadPath: '/p/extensionHost.js' }) })
     expect(container.querySelector('webview')).toBeTruthy()
   })

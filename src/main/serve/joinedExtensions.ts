@@ -532,6 +532,9 @@ function deliverItemsChanged(runtimeId: string, payload: unknown): void {
   }
 }
 
+/** A busy link takes several seconds to answer while a workspace opens; its windows say they wait. */
+const LIST_ANSWER_MS = 20_000
+
 /** A joined workspace's extensions for its renderer (REQ-030, Build Spec C-19): the server's list,
  *  `unreachable` while it can't be asked (never this computer's list in its place), or `local` for
  *  today's path (a local workspace, a back end of its own, an older server). */
@@ -541,13 +544,13 @@ export async function servedViewsFor(workspaceId: string): Promise<ServedExtensi
   if (route === 'unreachable') return { kind: 'unreachable' }
   try {
     // Timed: a channel that answers nothing is a server that can't be reached now.
-    const views = await withinTime(callServer(route, 'extensions', 'views', []))
+    const views = await withinTime(callServer(route, 'extensions', 'views', []), LIST_ANSWER_MS)
     const listed = Array.isArray(views) ? views as ServedExtensionView[] : []
     // Its install requests too, when it serves them: the cards are the server's (REQ-003). An older
     // server has none, and its cards read as they did.
     const asks = approvalsRoute(workspaceId)
     if (!asks) return { kind: 'served', views: listed }
-    const approvals = await withinTime(callServer(asks, 'extensions', 'approvals', []))
+    const approvals = await withinTime(callServer(asks, 'extensions', 'approvals', []), LIST_ANSWER_MS)
     return { kind: 'served', views: listed, approvals: Array.isArray(approvals) ? approvals as ServedApproval[] : [] }
   } catch (error) {
     log.warn('[joined extensions] the server could not list its extensions: %O', error)

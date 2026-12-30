@@ -719,6 +719,18 @@ describe('T-I-23.2.46 (joining half) a joined workspace\'s items are the server\
     expect(h.broadcast).not.toHaveBeenCalled()
   })
 
+  it('a server slow to list its extensions is waited for, not taken as unreachable', async () => {
+    vi.useFakeTimers()
+    try {
+      h.serveCall.mockImplementation((_service: string, method: string) => new Promise(resolve => {
+        setTimeout(() => resolve({ ok: true, value: method === 'views' ? [VIEW] : null }), 12_000)
+      }))
+      const answer = servedViewsFor('ws-joined')
+      await vi.advanceTimersByTimeAsync(12_000)
+      await expect(answer).resolves.toMatchObject({ kind: 'served', views: [VIEW] })
+    } finally { vi.useRealTimers() }
+  })
+
   it('step 6: a joined workspace\'s extensions are the server\'s list; unreachable while it can\'t answer; today\'s list elsewhere', async () => {
     serverAnswers({ views: () => [VIEW] })
     await expect(servedViewsFor('ws-joined')).resolves.toStrictEqual({ kind: 'served', views: [VIEW] })

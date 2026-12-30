@@ -14,7 +14,10 @@ import type { ServedExtensions, ServedExtensionView } from '../../shared/extensi
 import ExtensionPanel from '../panels/ExtensionPanel'
 import { useAppStore } from '../stores/appStore'
 import { ensureExtensionsStarted, resetServedExtensionsForTests, useExtensionsStore } from '../stores/extensionsStore'
-import { createHost, EXTENSION_ID, extensionView, guest, installBridge, ITEM_ID, resetWindow, type Bridge } from './extensionPanelHarness'
+import type { ExtensionLoadProgress } from '../../shared/extensionLoadProgress'
+import { CATE_PANEL_READY } from '../../shared/ipc-channels'
+import { canReloadPanel, reloadPanel } from '../panels/panelReload'
+import { createHost, emit, EXTENSION_ID, extensionView, guest, installBridge, ITEM_ID, resetWindow, type Bridge } from './extensionPanelHarness'
 
 const host = createHost()
 let bridge: Bridge
@@ -167,5 +170,254 @@ describe('T-I-23.2.48 the panel\'s states while joined (C-19)', () => {
     await open()
     expect(servedViews).not.toHaveBeenCalled()
     expect(mode()).toBe('content')
+  })
+})
+
+// Remote Window Loading: what the window says while the server's page is on its way.
+describe('the loading status', () => {
+  const status = () => host.element.querySelector('[data-testid="extension-loading"]')
+  const text = () => status()?.textContent ?? ''
+  const steps = () => [...host.element.querySelectorAll('[data-load-step]')].map(step => step.getAttribute('data-state'))
+  const fileRows = () => [...host.element.querySelectorAll('[data-load-file]')].map(row => [row.getAttribute('data-load-file'), row.getAttribute('data-state')])
+  const broken = () => host.element.querySelector('[data-extension-state="broken"]')
+  const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+  const received = (overrides: Partial<ExtensionLoadProgress> = {}): ExtensionLoadProgress => ({
+    files: [{ name: 'main.jsx', kind: 'code', bytes: 2_000, state: 'done' }, { name: 'lucide-react', kind: 'code', bytes: 400_000, state: 'loading' }, { name: 'react', kind: 'code', bytes: 0, state: 'waiting' }],
+    done: 1, failed: 0, total: 3, bytes: 1_400_000, bytesPerSecond: 52_000, quietMs: 0, reading: false, callsOpen: 0, callsFailed: 0, startedAt: Number.MAX_SAFE_INTEGER, ...overrides })
+  const everything = { files: [], done: 3, total: 3, bytesPerSecond: 0 }
+  function connected(phase = 'connected') {
+    act(() => useAppStore.setState(state => ({ workspaces: state.workspaces.map(ws => ({ ...ws, runtime: { phase } })) }) as never))
+  }
+  async function openContent() {
+    served = { kind: 'served', views: [servedView({ origin: 'agent' })] }
+    await open()
+    expect(mode()).toBe('content')
+    guest(host.element) // attached, as a real one is: it has its page's id
+  }
+  beforeEach(() => { vi.useFakeTimers(); connected(); return () => { host.reset(); vi.useRealTimers() } })
+
+  it('waits a second, then says it waits for the server, and which step it is on', async () => {
+    served = new Promise(() => {})
+    await open()
+    await pass(500)
+    expect(status()).toBeNull()
+    await pass(1_000)
+    expect(text()).toContain('Loading Vendor renewal from home-mac')
+    expect(steps()).toStrictEqual(['active', 'waiting', 'waiting', 'waiting'])
+  })
+
+  it('says nothing while the connection card covers the workspace', async () => {
+    connected('reconnecting')
+    served = { kind: 'unreachable' }
+    await open()
+    await pass(5_000)
+    expect(status()).toBeNull()
+  })
+
+  it('offers Reload once waiting is long, in the window and from outside, which asks the server again', async () => {
+    served = new Promise(() => {})
+    await open()
+    await pass(14_000)
+    expect(host.button('Reload')).toBeUndefined()
+    await pass(1_500)
+    expect(text()).toContain('taking longer than usual')
+    const asked = servedViews.mock.calls.length
+    await host.click(host.button('Reload'))
+    expect(servedViews.mock.calls.length).toBe(asked + 1)
+    const record = useAppStore.getState().workspaces[0].panels['panel-1']
+    expect(canReloadPanel(record)).toBe(true)
+    await act(async () => { await reloadPanel('ws', 'panel-1') })
+    expect(servedViews.mock.calls.length).toBe(asked + 2)
+  })
+
+  it('lists the files as they come, with how many, how much and how fast, until the page is ready', async () => {
+    bridge.progress = received()
+    await openContent()
+    await pass(1_500)
+    expect(steps()).toStrictEqual(['done', 'done', 'active', 'waiting'])
+    expect(text()).toContain('1 of 3')
+    expect(text()).toContain('1.4 MB')
+    expect(text()).toContain('52 KB/s')
+    expect(fileRows()).toStrictEqual([['main.jsx', 'done'], ['lucide-react', 'loading'], ['react', 'waiting']])
+    bridge.progress = received({ done: 2, bytes: 2_000_000 })
+    await pass(500)
+    expect(text()).toContain('2 of 3')
+    expect(guest(host.element)).not.toBeNull()
+    emit(guest(host.element)!, 'ipc-message', { channel: CATE_PANEL_READY, args: [] })
+    expect(status()).toBeNull()
+  })
+
+  it('keeps the list short: it moves on with the files, and says how many more there are', async () => {
+    const files = Array.from({ length: 30 }, (_, index) => ({ name: `f${index}`, kind: 'code' as const, bytes: 1, state: index < 10 ? 'done' as const : 'waiting' as const }))
+    bridge.progress = received({ files, done: 10, total: 30 })
+    await openContent()
+    await pass(1_500)
+    expect(fileRows().map(([name]) => name)).toStrictEqual(['f8', 'f9', 'f10', 'f11'])
+    expect(text()).toContain('18 more')
+  })
+
+  it('files of one name are rows of their own, and none stays behind as the list moves on', async () => {
+    const files = (done: number) => Array.from({ length: 12 }, (_, index) => ({ name: 'part', kind: 'code' as const, bytes: 1, state: index < done ? 'done' as const : 'waiting' as const }))
+    bridge.progress = received({ files: files(2), done: 2, total: 12 })
+    await openContent()
+    await pass(1_500)
+    for (const done of [4, 7]) {
+      bridge.progress = received({ files: files(done), done, total: 12 })
+      await pass(1_000)
+    }
+    expect(fileRows().map(([, state]) => state)).toStrictEqual(['done', 'done', 'waiting', 'waiting'])
+  })
+
+  it('past 15 seconds Reload comes before the files, so a small window shows it', async () => {
+    bridge.progress = received()
+    await openContent()
+    await pass(16_000)
+    const status = host.element.querySelector('[data-testid="extension-loading"]')!
+    const reload = [...status.querySelectorAll('button')].find(button => button.textContent === 'Reload')!
+    expect(reload.compareDocumentPosition(status.querySelector('[data-load-file]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('moves on to its data once every file is here', async () => {
+    bridge.progress = received({ ...everything, reading: true, callsOpen: 1 })
+    await openContent()
+    await pass(1_500)
+    expect(steps()).toStrictEqual(['done', 'done', 'done', 'active'])
+  })
+
+  it('a slow page is not a broken one: past 15 seconds it still says what arrives, with Reload', async () => {
+    bridge.progress = received()
+    await openContent()
+    emit(guest(host.element)!, 'console-message', { level: 'error', message: 'Warning: a key is missing' })
+    await pass(40_000)
+    expect(broken()).toBeNull()
+    expect(text()).toContain('taking longer than usual')
+    expect(host.button('Reload')).toBeDefined()
+    expect(host.button(t('extensions:states.broken.fix'))).toBeUndefined()
+  })
+
+  it('says for how long nothing has arrived', async () => {
+    bridge.progress = received({ quietMs: 23_400, bytesPerSecond: 0 })
+    await openContent()
+    await pass(16_000)
+    expect(text()).toContain('Nothing received for 23 seconds')
+    expect(text()).not.toContain('KB/s')
+  })
+
+  it('files the link lost are the connection\'s failure: named, with Reload and nothing to ask the agent', async () => {
+    bridge.progress = received({ failed: 1, files: [{ name: 'lucide-react', kind: 'code', bytes: 0, state: 'failed' }] })
+    await openContent()
+    emit(guest(host.element)!, 'console-message', { level: 'error', message: 'Uncaught TypeError: Failed to fetch' })
+    await pass(16_000)
+    expect(broken()!.textContent).toContain('Couldn\'t load Vendor renewal from home-mac')
+    expect(host.button(t('extensions:states.broken.fix'))).toBeUndefined()
+    await host.click(host.button(t('extensions:states.broken.showError')))
+    expect(host.element.querySelector('[data-extension-error]')!.textContent).toContain('lucide-react')
+    // The server's program is not at fault: it is not started again.
+    bridge.progress = received()
+    await host.click(host.button('Reload'))
+    await pass(1_500)
+    expect(bridge.api.extensionServerRestart).not.toHaveBeenCalled()
+    expect(broken()).toBeNull()
+    expect(text()).toContain('1 of 3')
+  })
+
+  it('data the server never answered is the connection\'s failure too, once waiting is long', async () => {
+    bridge.progress = received({ ...everything, reading: true, callsFailed: 1 })
+    await openContent()
+    await pass(5_000)
+    expect(broken()).toBeNull()
+    await pass(11_000)
+    expect(broken()!.textContent).toContain('Couldn\'t load Vendor renewal from home-mac')
+  })
+
+  it('an extension that throws, or has everything and still isn\'t ready, didn\'t load', async () => {
+    bridge.progress = received()
+    await openContent()
+    emit(guest(host.element)!, 'console-message', { level: 'error', message: 'Uncaught TypeError: notes is undefined' })
+    await pass(15_500)
+    expect(broken()!.textContent).toContain(t('extensions:states.broken.title'))
+    expect(host.button(t('extensions:states.broken.fix'))).toBeDefined()
+
+    host.reset()
+    bridge.progress = received({ ...everything, reading: true, quietMs: 15_000 })
+    await openContent()
+    await pass(15_500)
+    expect(broken()!.textContent).toContain(t('extensions:states.broken.title'))
+  })
+
+  const lost = (kind: 'code' | 'data' | 'media' = 'code', name = 'main.js') => received({ failed: 1, files: [{ name, kind, bytes: 0, state: 'failed' }] })
+  const linkFailure = () => expect(broken()?.textContent).toContain('Couldn\'t load Vendor renewal from home-mac')
+
+  it('a page whose own address was lost on the link is the connection\'s failure; one the server answered with an error isn\'t', async () => {
+    await openContent()
+    bridge.progress = lost('code', 'index.html')
+    emit(guest(host.element)!, 'did-navigate', { httpResponseCode: 502 })
+    await host.settle()
+    linkFailure()
+    expect(host.button(t('extensions:states.broken.fix'))).toBeUndefined()
+    bridge.progress = received()
+    await host.click(host.button('Reload'))
+    await host.settle()
+    expect(bridge.api.extensionServerRestart).not.toHaveBeenCalled()
+    expect(guest(host.element)).not.toBeNull()
+
+    emit(guest(host.element)!, 'did-navigate', { httpResponseCode: 502 })
+    await host.settle()
+    expect(broken()!.textContent).toContain(t('extensions:states.broken.title'))
+    expect(host.button(t('extensions:states.broken.fix'))).toBeDefined()
+  })
+
+  it('a page that never says it is ready keeps saying what the link lost, once it stops loading', async () => {
+    await open()
+    bridge.progress = lost()
+    emit(guest(host.element)!, 'dom-ready')
+    emit(guest(host.element)!, 'did-stop-loading')
+    await pass(30_000)
+    linkFailure()
+    expect(host.button('Reload')).toBeDefined()
+  })
+
+  it('a page that never says it is ready is shown once it can be used, though a picture is lost or still on its way', async () => {
+    await open()
+    bridge.progress = lost('media', 'photo.png')
+    await pass(1_500)
+    expect(status()).not.toBeNull()
+    emit(guest(host.element)!, 'dom-ready')
+    await pass(20_000)
+    expect(status()).toBeNull()
+    expect(broken()).toBeNull()
+  })
+
+  it('what an earlier load of the page lost isn\'t the new one\'s', async () => {
+    bridge.progress = lost()
+    await openContent()
+    await pass(1_500)
+    linkFailure()
+    bridge.progress = { ...lost(), startedAt: Date.now() - 1_000 }
+    await host.click(host.button('Reload'))
+    await pass(1_500)
+    expect(broken()).toBeNull()
+  })
+
+  it('an extension that waits without asking for a file it names didn\'t load', async () => {
+    bridge.progress = received({ files: [{ name: 'main.jsx', kind: 'code', bytes: 9, state: 'done' }, { name: 'icon.svg', kind: 'code', bytes: 0, state: 'waiting' }], done: 1, total: 2, quietMs: 15_000 })
+    await openContent()
+    await pass(15_500)
+    expect(broken()!.textContent).toContain(t('extensions:states.broken.title'))
+  })
+
+  it('Reload keeps the page known to the rest of the app until a new one takes its place', async () => {
+    const { portalRegistry } = await import('../lib/portalRegistry')
+    await openContent()
+    emit(guest(host.element)!, 'dom-ready')
+    emit(guest(host.element)!, 'ipc-message', { channel: CATE_PANEL_READY, args: [] })
+    vi.mocked(portalRegistry.unregister).mockClear()
+    await pass(2_000)
+    const record = useAppStore.getState().workspaces[0].panels['panel-1']
+    expect(canReloadPanel(record)).toBe(true)
+    await act(async () => { await reloadPanel('ws', 'panel-1') })
+    await host.settle()
+    expect(guest(host.element)!.reload).toHaveBeenCalledTimes(1)
+    expect(portalRegistry.unregister).not.toHaveBeenCalled()
   })
 })

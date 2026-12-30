@@ -20,6 +20,7 @@ import { GUEST_FORWARDED_ACTIONS, REPEAT_FORWARDED_ACTIONS, detectShortcutPlatfo
 import { getSetting } from './settingsFile'
 import { flagKeyEnabled } from './journal/servedFlagKey'
 import { getProxyOrigin, getCateHostPreloadPath } from './extensions/proxyServer'
+import { forgetPage, markPageRequests } from './extensions/joinedLoadProgress'
 import { getArtifactFramePreloadPath, restrictArtifactFrameWebRTC } from './artifacts/artifactFrameProtocol'
 import { ARTIFACT_FRAME_PARTITION, isArtifactFrameUrl } from '../shared/artifacts'
 import { clearBrowserChallengeResponse, watchBrowserChallengeResponses } from './browser/challengeSignals'
@@ -304,6 +305,7 @@ function configureGuestSessionPolicies(
   configuredGuestSessions.add(targetSession)
 
   if (browserGuest) configureBrowserIdentity(targetSession)
+  else markPageRequests(targetSession)
 
   const allowedPermissions = new Set(['cookies', 'storage-access'])
 
@@ -409,6 +411,7 @@ export function installWebContentsSecurity(): void {
     if (contents.getType() === 'webview' && isArtifactFrameSession(contents.session)) {
       installArtifactGuestContents(contents)
     } else if (contents.getType() === 'webview') {
+      contents.once('destroyed', () => forgetPage(contents.id))
       contents.on('will-navigate', (event, url) => {
         if (!isAllowedGuestUrl(url)) {
           log.warn('[browser] Blocked guest navigation to %s', url)

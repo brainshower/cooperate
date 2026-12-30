@@ -37,6 +37,8 @@ import { showTransientNotice } from '../ui/transientNoticeStore'
 import { noticeText } from '../ui/noticeText'
 import { ExtensionFrame } from '../extensions/ExtensionFrame'
 import { BrokenState } from '../extensions/ExtensionStates'
+import type { ExtensionLoadProgress } from '../../shared/extensionLoadProgress'
+import { LoadingState, SLOW_AFTER_MS, STATUS_AFTER_MS, useLoadStatus } from '../extensions/LoadingState'
 import { guestScrollbarCss, refreshScrollbarCss, sendPanelTheme } from '../extensions/extensionTheme'
 import { createPanelLoadReport } from '../lib/loading/panelLoadReport'
 import { useTrackedLoad } from '../lib/loading/loadQueue'
@@ -135,7 +137,12 @@ export async function readDroppedFiles(
 type LoadState =
   | { phase: 'loading' }
   | { phase: 'ready'; url: string; preloadPath: string }
-  | { phase: 'broken'; message: string }
+  /** `lost`: the link's failure, not the extension's. */
+  | { phase: 'broken'; message: string; lost?: boolean }
+
+/** How Chromium starts the message of an error nothing caught. */
+// eslint-disable-next-line i18next/no-literal-string -- matched, never shown
+const UNCAUGHT = 'Uncaught'
 
 type LogLevel = Extract<ExtensionLogEntry['level'], 'warning' | 'error' | 'load' | 'crash' | 'unresponsive'>
 
@@ -154,7 +161,7 @@ export function consoleLogLevel(level: unknown): 'warning' | 'error' | null {
 export default function ExtensionPanel(props: ExtensionPanelProps) {
   const { panelId, workspaceId, extensionId, extensionItemId } = props
   return <ExtensionFrame workspaceId={workspaceId} panelId={panelId} extensionId={extensionId} itemId={extensionItemId}>
-    {content => <ExtensionGuest {...props} reloads={content.reloads} name={content.name} view={content.view} />}
+    {content => <ExtensionGuest {...props} reloads={content.reloads} name={content.name} view={content.view} label={content.label} server={content.server} waitedSince={content.since} />}
   </ExtensionFrame>
 }
 
@@ -169,7 +176,10 @@ function ExtensionGuest({
   reloads,
   name,
   view,
-}: ExtensionPanelProps & { reloads: number; name: string; view: ExtensionView | undefined }) {
+  label,
+  server,
+  waitedSince,
+}: ExtensionPanelProps & { reloads: number; name: string; view: ExtensionView | undefined; label: string; server: string | undefined; waitedSince: number | null }) {
   const t = useT()
   // Read through a ref where a new `t` must not start a load: only Reload does.
   const loadReport = useMemo(() => createPanelLoadReport(workspaceId, panelId), [workspaceId, panelId])
@@ -182,9 +192,11 @@ function ExtensionGuest({
   /** Why the page is taken as not loaded while it goes on loading behind the broken state: it did not
    *  say it is ready in time. Null once it does, and while nothing is wrong. */
   const [late, setLate] = useState<string | null>(null)
-  const lateRef = useRef(late)
-  lateRef.current = late
+  /** The extension is at fault for what is shown, not the link: Reload starts its program again. */
+  const faultRef = useRef(false)
   const [reloading, setReloading] = useState(false)
+  /** When the load in progress began, the frame's wait for it included. */
+  const [since, setSince] = useState(() => waitedSince ?? Date.now())
   // Goes up each time a load starts: the ready bound counts from it.
   const [loadCount, setLoadCount] = useState(0)
   /** The page said it is on screen (`cate.panel.ready()`), for the load in progress. */
@@ -238,10 +250,10 @@ function ExtensionGuest({
     } catch { /* the log is best effort */ }
   }, [extensionId, workspaceId, panelId])
 
-  const breakWith = useCallback((message: string): void => {
+  const breakWith = useCallback((message: string, lost = false): void => {
     const stage = pendingReload.current?.stage
     if (stage === 'navigating' || stage === 'committed') finishReload('failed', message)
-    setState({ phase: 'broken', message })
+    setState({ phase: 'broken', message, lost })
   }, [finishReload])
 
   // workspaceId comes from the panel props (renderPanelComponent passes the
@@ -260,10 +272,12 @@ function ExtensionGuest({
     const before = stateRef.current
     setReloading(inPlace)
     if (inPlace) {
+      setSince(Date.now())
       // Asking again is allowed once the extension was reloaded.
       forgetExtensionFix(extensionId)
       // A crashed server gets a fresh crash budget, as Retry gave it.
-      if (!follow && (before.phase === 'broken' || lateRef.current !== null)) await window.electronAPI.extensionServerRestart({ extensionId, workspaceId }).catch(() => undefined)
+      if (!faultRef.current) setLate(null)
+      else if (!follow) await window.electronAPI.extensionServerRestart({ extensionId, workspaceId }).catch(() => undefined)
     } else { setState({ phase: 'loading' }); setLate(null) }
     let next: LoadState
     try {
@@ -374,10 +388,45 @@ function ExtensionGuest({
     return () => clearTimeout(timer)
   }, [ready, mustSayReady, loadCount, expireReady])
 
+  // What a joined page has received for the load in progress; an earlier load's count isn't its own.
+  const askProgress = useCallback(async () => {
+    let pageId: number | undefined
+    try { pageId = webviewRef.current?.getWebContentsId() } catch { /* not attached yet */ }
+    const received = pageId === undefined ? null : await window.electronAPI.extensionLoadProgress({ pageId })
+    return received && received.startedAt >= since ? received : null
+  }, [since])
+  /** What the link lost that the page can't do without: its code, and the data it needs to say it is ready. */
+  const lostFiles = useCallback((received: ExtensionLoadProgress | null): string | null => {
+    const names = received?.files.filter(file => file.state === 'failed' && (file.kind === 'code' || (mustSayReadyRef.current && file.kind === 'data'))).map(file => file.name) ?? []
+    return server !== undefined && names.length > 0 ? tRef.current('extensions:states.loading.lostFiles', { server, files: names.join(', ') }) : null
+  }, [server])
+  /** Run `next` with what the link lost of the load in progress, if anything; at once on this computer. */
+  const withLostFiles = useCallback((next: (lost: string | null) => void): void => {
+    if (server === undefined) { next(null); return }
+    const turn = turnRef.current
+    void askProgress().catch(() => null).then(received => { if (turn === turnRef.current) next(lostFiles(received)) })
+  }, [server, askProgress, lostFiles])
+  // Read through a ref: a new load must not take the page's listeners down.
+  const withLostFilesRef = useRef(withLostFiles)
+  withLostFilesRef.current = withLostFiles
+
   /** The page is on its way up: it has neither said it is ready, finished loading (one that never says), nor failed. */
   const [shown, setShown] = useState(false)
-  useEffect(() => setShown(false), [loadCount])
+  /** A page that never says it is ready can be used from here on, though it may still load pictures. */
+  const [usable, setUsable] = useState(false)
+  useEffect(() => { setShown(false); setUsable(false) }, [loadCount])
   useTrackedLoad(state.phase === 'loading' || (ready && !shown && late === null))
+
+  // Only the server's pages, and those that say when they are ready, are covered until they can be used.
+  const onItsWay = state.phase === 'loading' || (ready && (mustSayReady ? !shown : server !== undefined && !usable))
+  const { elapsed, progress } = useLoadStatus(onItsWay, since, server !== undefined && ready && !reloading ? askProgress : undefined)
+  /** A joined page the link failed: files it lost, or data the server never answered. Not the extension's fault. */
+  const lost = state.phase === 'broken' ? (state.lost ? state.message : null)
+    : lostFiles(progress) ?? (server !== undefined && !!progress && progress.callsFailed > 0 && elapsed >= SLOW_AFTER_MS ? t('extensions:states.loading.lostData', { server }) : null)
+  /** A joined page that is late may only be on a slow link. It didn't load when it threw, or when it
+   *  has all it asked for and still isn't ready (it may name a file it never asks for). */
+  const lateIsBroken = server === undefined || !!firstErrorRef.current?.startsWith(UNCAUGHT)
+    || (!!progress && progress.done > 0 && !progress.files.some(file => file.state === 'loading') && progress.callsOpen === 0 && progress.quietMs >= PANEL_READY_TIMEOUT_MS)
 
   // A press that began in the panel and is released over this page never reaches
   // the panel, which would go on dragging with no button down. Tell it; its
@@ -500,6 +549,7 @@ function ExtensionGuest({
     }
     const onDomReady = (): void => {
       loadReport.attached(webview)
+      if (!mustSayReadyRef.current) withLostFilesRef.current(lost => lost ? breakWith(lost, true) : setUsable(true))
       try { portalRegistry.register(panelId, webview as any) } catch { /* ignore */ }
       // A new page has none of the rules injected into the one before it.
       scrollbarKey.current = null
@@ -518,7 +568,7 @@ function ExtensionGuest({
       if (event.isMainFrame !== false) {
         loadReport.failed(event.errorCode === undefined ? 'load-failed' : `chromium-${Math.abs(event.errorCode)}`)
         clearContentSize()
-        breakWith(tRef.current('extensions:states.broken.loadFailed', { reason }))
+        withLostFilesRef.current(lost => breakWith(lost ?? tRef.current('extensions:states.broken.loadFailed', { reason }), lost !== null))
       }
     }
     // The page was answered with an error (its entry file is missing): no load fails, but nothing loaded.
@@ -531,7 +581,7 @@ function ExtensionGuest({
       log('load', reason, panelFile(event.url, pageUrl))
       loadReport.failed(`http-${code}`)
       clearContentSize()
-      breakWith(tRef.current('extensions:states.broken.loadFailed', { reason }))
+      withLostFilesRef.current(lost => breakWith(lost ?? tRef.current('extensions:states.broken.loadFailed', { reason }), lost !== null))
     }
     const onGone = (event: { details?: { reason?: string } }): void => {
       clearContentSize()
@@ -614,9 +664,11 @@ function ExtensionGuest({
   const version = view?.version ?? 0
   const fixDisabled = useExtensionFixRequests((requests) => !extensionId || fixAlreadyAsked(requests, extensionId, version))
 
-  if (state.phase === 'loading') return <div data-extension-loading className="h-full w-full bg-surface-0" />
+  const status = <LoadingState name={label} server={server} step={state.phase === 'loading' || reloading ? 'open' : 'files'} elapsed={elapsed} progress={progress} reloading={reloading} onReload={() => { void load(true) }} />
+  if (state.phase === 'loading') return <div data-extension-loading className="h-full w-full bg-surface-0">{status}</div>
 
-  const error = state.phase === 'broken' ? state.message : late
+  const error = state.phase === 'broken' ? state.message : lost ?? (lateIsBroken && late !== null ? firstErrorRef.current ?? late : null)
+  faultRef.current = error !== null && lost === null
   let broken: ReactNode = null
   if (error !== null) {
     const onFix = (): void => {
@@ -629,7 +681,7 @@ function ExtensionGuest({
         showTransientNotice({ state: 'error', lead, what, text: noticeText(lead, what) })
       })
     }
-    broken = <BrokenState error={error} fixDisabled={fixDisabled} onFix={onFix} reloading={reloading} onReload={() => { void load(true) }} />
+    broken = <BrokenState error={error} fixDisabled={fixDisabled} onFix={lost ? undefined : onFix} title={lost && server ? t('extensions:states.loading.lost', { name: label, server }) : undefined} reloading={reloading} onReload={() => { void load(true) }} />
   }
   if (state.phase === 'broken') return broken
 
@@ -660,7 +712,7 @@ function ExtensionGuest({
         {...(late === null ? {} : { inert: '' })} data-testid="extension-webview"
       />
       {/* Over the page, not instead of it: hiding the page would stop it from finishing. */}
-      {broken && <div className="absolute inset-0">{broken}</div>}
+      {broken ? <div className="absolute inset-0">{broken}</div> : elapsed >= STATUS_AFTER_MS && <div className="absolute inset-0">{status}</div>}
     </div>
   )
 }

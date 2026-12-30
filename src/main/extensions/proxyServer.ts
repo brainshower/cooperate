@@ -40,6 +40,7 @@ import type { ExtensionManifest } from '../../shared/extensions'
 import type { MessageRef } from '../../shared/i18n'
 import { refOf } from '../../shared/i18n/messageError'
 import { installedExtensions } from './installedExtensions'
+import { importedTails, PAGE_HEADER, pageTails, requestedBy, type FileLoad } from './joinedLoadProgress'
 import { EXTENSION_PANEL_PARAMS, extensionPanelQuery } from '../../shared/extensionHostNames'
 import {
   IMPLIED_EXTENSIONS, KIT_ROUTE, compilePanelModule, injectKitHead, isPanelModule, kitImportResolver, kitModuleNotAvailable,
@@ -286,12 +287,11 @@ export function guestOnJoinedRoute(rawUrl: string): boolean {
  *     identity, a panel or the cate.* API (identityForGuestUrl, guestOwnsPanel);
  *   - read from each route's current target, so a retarget or release ends it at once.
  */
-export function joinedKitRoute(token: string, tail: string): JoinedTarget | null {
+function joinedKitRoute(token: string, tail: string): Route | null {
   if (!tail.startsWith(`${KIT_ROUTE}/`)) return null
-  const matches: JoinedTarget[] = []
+  const matches: Route[] = []
   for (const route of routesByToken.values()) {
-    const target = route.joined
-    if (target && parseExtPath(target.routePath)?.token === token) matches.push(target)
+    if (route.joined && parseExtPath(route.joined.routePath)?.token === token) matches.push(route)
   }
   return matches.length === 1 ? matches[0]! : null
 }
@@ -307,8 +307,35 @@ function joinedRuntime(target: JoinedTarget): Runtime | null {
   try { return runtimes.resolve(target.runtimeId) } catch { return null }
 }
 
-/** HTTP for a joined route: passed through to the server's proxy as it came, no bearer added. */
-async function passJoinedHttp(req: http.IncomingMessage, res: http.ServerResponse, target: JoinedTarget, tail: string, workspaceId?: string): Promise<void> {
+/** How long to wait before a file the link dropped is asked for again: as many tries more. */
+const JOINED_RETRY_MS = [500, 1_500]
+
+/** HTTP for a joined route: passed through to the server's proxy as it came, no bearer added. A GET
+ *  that got no answer, or a file of code that came only in part, is asked for again (Remote Window
+ *  Loading): on a poor link one lost file would leave the page unable to finish. */
+async function passJoinedHttp(req: http.IncomingMessage, res: http.ServerResponse, route: Route, tail: string, mark: string | string[] | undefined): Promise<void> {
+  if (req.method !== 'GET') { if (!await tryJoinedHttp(req, res, route, tail)) badGateway(res); return }
+  const load = requestedBy(mark, tail)
+  // Ends the count when the page stops waiting for the file; one that ended already stays as it ended.
+  res.on('close', () => load.cancelled())
+  for (let attempt = 0; ; attempt++) {
+    if (await tryJoinedHttp(req, res, route, tail, load)) return
+    if (attempt >= JOINED_RETRY_MS.length) break
+    await new Promise(resolve => setTimeout(resolve, JOINED_RETRY_MS[attempt]))
+    // The page went, or the join did (a rejoin opens the panel again).
+    if (res.destroyed || ![...routesByToken.values()].includes(route)) break
+  }
+  load.failed()
+  badGateway(res)
+}
+
+function badGateway(res: http.ServerResponse): void {
+  try { res.writeHead(502).end('Bad gateway') } catch { /* already sent */ }
+}
+
+/** One try. False when nothing of an answer has reached the page, so it may be tried again. */
+async function tryJoinedHttp(req: http.IncomingMessage, res: http.ServerResponse, route: Route, tail: string, load?: FileLoad): Promise<boolean> {
+  const target = route.joined!
   const runtime = joinedRuntime(target)
   let duplex: Duplex
   try {
@@ -316,37 +343,62 @@ async function passJoinedHttp(req: http.IncomingMessage, res: http.ServerRespons
     duplex = await openTunnelDuplex(runtime, target.proxyPort)
   } catch (err) {
     log.warn('[extensions] joined route: the server\'s proxy can\'t be reached: %O', err)
-    try { res.writeHead(502).end('Bad gateway') } catch { /* already sent */ }
-    return
+    return false
   }
   const headers: http.OutgoingHttpHeaders = { ...req.headers, host: `127.0.0.1:${target.proxyPort}` }
   delete headers.authorization
-  const upstream = http.request(
-    {
-      createConnection: () => duplex as unknown as import('net').Socket,
-      host: '127.0.0.1',
-      port: target.proxyPort,
-      method: req.method,
-      path: joinedUpstreamPath(target.routePath, tail, req.url ?? ''),
-      headers,
-    },
-    (upstreamRes) => {
-      // The server refused a write from this screen while it watches: its control strip nudges.
-      if (workspaceId && upstreamRes.statusCode === 409 && upstreamRes.headers[NOT_IN_CONTROL_HEADER]) {
-        try { joinedNotInControl?.(workspaceId) } catch { /* window gone */ }
-      }
-      res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers)
-      upstreamRes.pipe(res)
-    },
-  )
-  upstream.on('error', (err) => {
-    log.warn('[extensions] joined route upstream error: %O', err)
-    try { res.writeHead(502).end('Bad gateway') } catch { /* already sent */ }
-    try { duplex.destroy() } catch { /* noop */ }
+  return await new Promise<boolean>(resolve => {
+    const lost = (err: unknown): void => {
+      log.warn('[extensions] joined route upstream error: %O', err)
+      try { duplex.destroy() } catch { /* noop */ }
+      // Part of it is with the page: end it, so the page sees a failed file and doesn't wait for the rest.
+      if (res.headersSent) { load?.failed(); res.destroy() }
+      resolve(res.headersSent)
+    }
+    const upstream = http.request(
+      {
+        createConnection: () => duplex as unknown as import('net').Socket,
+        host: '127.0.0.1',
+        port: target.proxyPort,
+        method: req.method,
+        path: joinedUpstreamPath(target.routePath, tail, req.url ?? ''),
+        headers,
+      },
+      (upstreamRes) => {
+        // The server refused a write from this screen while it watches: its control strip nudges.
+        if (upstreamRes.statusCode === 409 && upstreamRes.headers[NOT_IN_CONTROL_HEADER]) {
+          try { joinedNotInControl?.(route.workspaceId) } catch { /* window gone */ }
+        }
+        upstreamRes.on('error', lost)
+        const type = String(upstreamRes.headers['content-type'] ?? '')
+        const html = type.startsWith('text/html')
+        // A module or stylesheet does nothing until it is whole, so it is kept until it is; so is a
+        // page of a known length. One without may be sent bit by bit for as long as it is open.
+        const whole = !!load && (/^(text|application)\/(javascript|css)\b/.test(type) || (html && upstreamRes.headers['content-length'] !== undefined))
+        const readable = load && !upstreamRes.headers['content-encoding'] && (whole || html)
+        const chunks: Buffer[] = []
+        if (load) {
+          upstreamRes.on('data', (chunk: Buffer) => { load.bytes(chunk.length); if (whole || readable) chunks.push(chunk) })
+          upstreamRes.on('end', () => {
+            const body = Buffer.concat(chunks)
+            // Tailwind's own script holds the text of imports it never makes.
+            if (readable && tail !== `${KIT_ROUTE}/tailwind.js`) load.found((html ? pageTails : importedTails)(body.toString('utf8'), tail))
+            load.done()
+            if (whole) { res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers); res.end(body); resolve(true) }
+          })
+        }
+        if (whole) return
+        res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers)
+        upstreamRes.pipe(res)
+        resolve(true)
+      },
+    )
+    upstream.on('error', lost)
+    req.on('aborted', () => { try { upstream.destroy() } catch { /* noop */ } })
+    res.on('close', () => { try { duplex.destroy() } catch { /* noop */ } })
+    if (load) upstream.end()
+    else req.pipe(upstream)
   })
-  req.on('aborted', () => { try { upstream.destroy() } catch { /* noop */ } })
-  res.on('close', () => { try { duplex.destroy() } catch { /* noop */ } })
-  req.pipe(upstream)
 }
 
 /** A WebSocket upgrade for a joined route: the request re-sent on a tunnel to the server's proxy, then raw bytes both ways. */
@@ -762,17 +814,19 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     res.writeHead(404).end('Not found')
     return
   }
+  const mark = req.headers[PAGE_HEADER]
+  delete req.headers[PAGE_HEADER]
   const route = routesByToken.get(parsed.token)
   if (!route) {
     // The kit of a joined server's agent-built extension: its pages name it under the server's token.
     const kitOf = joinedKitRoute(parsed.token, parsed.tail)
-    if (kitOf) { await passJoinedHttp(req, res, kitOf, parsed.tail); return }
+    if (kitOf) { await passJoinedHttp(req, res, kitOf, parsed.tail, mark); return }
     res.writeHead(404).end('Unknown route')
     return
   }
   // A joined server's extension: the server's proxy answers, never this computer's list (REQ-030 AC2).
   if (route.joined) {
-    await passJoinedHttp(req, res, route.joined, parsed.tail, route.workspaceId)
+    await passJoinedHttp(req, res, route, parsed.tail, mark)
     return
   }
   if (refusedWhileWatching(req, res, route)) return

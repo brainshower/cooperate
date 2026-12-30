@@ -55,6 +55,7 @@ function makeSession(): Record<string, unknown> {
 }
 
 import { configureBrowserGuestSession, contextActionForInput, installBrowserGuestContents, installWebContentsSecurity, isArtifactSendChord, switcherKeyForInput } from './webSecurity'
+import { loadProgress, PAGE_HEADER, pageTally } from './extensions/joinedLoadProgress'
 import { ARTIFACT_SEND_KEY, CANVAS_SWITCHER_KEY } from '../shared/ipc-channels'
 import { resetSwitcherState, setSwitcherOpen } from './canvas/switcherState'
 import { storedShortcut } from '../shared/types'
@@ -588,6 +589,23 @@ test('T-U-004 browser and extension guest sessions still deny microphone media r
     expect(answer).toHaveBeenCalledWith(false)
     expect(check(null, 'media', 'https://guest.test', { mediaType: 'audio' })).toBe(false)
   }
+})
+
+test('an extension page\'s requests to this app say which page asks, whatever the page says; its count goes with the page', () => {
+  const guest = webviewHarness()
+  guest.listeners['will-attach-webview']({ preventDefault: vi.fn() }, {}, { src: `${PROXY_ORIGIN}/ext/test` })
+  const stamp = vi.mocked((guest.contents.session.webRequest as { onBeforeSendHeaders: ReturnType<typeof vi.fn> }).onBeforeSendHeaders).mock.calls[0][0] as (details: unknown, callback: (answer: { requestHeaders: Record<string, string> }) => void) => void
+  const sent = (url: string) => {
+    const callback = vi.fn()
+    stamp({ url, webContentsId: 41, resourceType: 'script', requestHeaders: { 'X-Page-Load': '7 image', accept: '*/*' } }, callback)
+    return callback.mock.calls[0][0].requestHeaders
+  }
+  expect(sent(`${PROXY_ORIGIN}/ext/test/main.js`)).toStrictEqual({ accept: '*/*', [PAGE_HEADER]: '41 script' })
+  expect(sent('https://example.com/x.js')).toStrictEqual({ accept: '*/*' })
+
+  pageTally(41).requested('main.js')
+  guest.listeners.destroyed()
+  expect(loadProgress(41)).toBeNull()
 })
 
 // ---------------------------------------------------------------------------

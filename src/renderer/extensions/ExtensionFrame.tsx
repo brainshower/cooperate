@@ -38,6 +38,8 @@ import { useExtensionIdentity } from './extensionIdentity'
 import { useExtensionItem } from './useExtensionItem'
 import { ExtensionBand } from './ExtensionBand'
 import { BrokenState, ItemNotFoundState, LocalOnlyState, NotInstalledState, NotOnServerState, RemovedState } from './ExtensionStates'
+import { LoadingState, STATUS_AFTER_MS, useLoadStatus } from './LoadingState'
+import { workspaceRuntime } from '../lib/workspace/workspaceRuntime'
 import { EXTENSION_MENU_ACTIONS, extensionMenuItems, type ExtensionMenuAction } from './extensionMenu'
 import { archiveItem, deleteItem, deleteUnavailableNotice, itemDeleteInfo, relocateItem, renameItem, restoreItem, type ItemActionTarget } from './itemActions'
 import { RenameItemDialog } from './RenameItemDialog'
@@ -64,6 +66,12 @@ export interface ExtensionFrameContent {
   /** The extension's name, as the user reads it. */
   name: string
   view: ExtensionView | undefined
+  /** What the panel is called: its item's name. */
+  label: string
+  /** The joined server the extension comes from. */
+  server?: string
+  /** When the panel began to wait for it, if it did. */
+  since: number | null
 }
 
 export interface ExtensionFrameProps {
@@ -111,11 +119,21 @@ export function ExtensionFrame({ workspaceId, panelId, extensionId, itemId, chil
               : itemState.status === 'gone' || item?.missing ? 'not-found'
                 : 'content'
 
+  // Waiting shows a status, except where the connection card covers the workspace.
+  const usable = useAppStore(state => workspaceRuntime(state.workspaces.find(workspace => workspace.id === workspaceId)).editable)
+  const waiting = mode === 'pending' && usable
+  const waitingSince = useRef<number | null>(null)
+  if (waiting) waitingSince.current ??= Date.now()
+  const { elapsed } = useLoadStatus(waiting, waitingSince.current ?? 0)
+  const [asking, setAsking] = useState(false)
+
   // The server's list is back (first read, or a rejoin): the item is asked for again, as one that
   // couldn't be read while it was away is refused until something asks.
   const servedNow = identity.served && identity.loaded
   // A join dropped or made again: the page opens again (its old route is gone), with the server's new one.
   const joinEpoch = useExtensionsStore(state => state.servedEpochs[workspaceId] ?? 0)
+  // The content took over the wait (children's effects ran first); the next one starts anew.
+  useEffect(() => { if (!waiting) waitingSince.current = null }, [waiting, joinEpoch])
   const servedBefore = useRef(servedNow)
   const { reread: readItemAgain } = itemState
   useEffect(() => {
@@ -147,7 +165,7 @@ export function ExtensionFrame({ workspaceId, panelId, extensionId, itemId, chil
 
   // With no content, what Reload does is look for the item again: one that couldn't be read, or whose folder may be back.
   const { reread } = itemState
-  const looksAgain = mode === 'unread' || (mode === 'not-found' && !!item?.missing)
+  const looksAgain = (waiting && elapsed >= STATUS_AFTER_MS) || mode === 'unread' || (mode === 'not-found' && !!item?.missing)
   // The ⋯ menu sits on the panel's tab (panelMenu.ts), while there is something to act on.
   usePanelMenu(panelId, mode === 'content' || looksAgain ? {
     items: () => looksAgain ? extensionMenuItems({ item: null, kind: null }) : extensionMenuItems({ item: item ? { archived: item.archived, savedIn: item.savedIn } : null, kind, remote: !keepOffered(workspaceId) }),
@@ -156,10 +174,17 @@ export function ExtensionFrame({ workspaceId, panelId, extensionId, itemId, chil
     },
   } : null)
   // Not decided yet is not a no: the record answers until it is.
-  usePanelReload(mode === 'pending' ? undefined : panelId, mode === 'content' || looksAgain ? () => runMenuAction('reload') : null)
+  usePanelReload(mode === 'pending' && !looksAgain ? undefined : panelId, mode === 'content' || looksAgain ? () => runMenuAction('reload') : null)
   async function runMenuAction(action: ExtensionMenuAction) {
     const acting = latestTarget.current
-    if (action === 'reload' && looksAgain) { reread(); return }
+    if (action === 'reload' && looksAgain) {
+      if (waiting && identity.served) {
+        setAsking(true)
+        void useExtensionsStore.getState().refreshServed(workspaceId).finally(() => setAsking(false))
+      }
+      reread()
+      return
+    }
     if (action === 'reload') { setReloads(count => count + 1); return }
     if (!action || !acting) return
     if (action === 'data-sources') setShowSources(true)
@@ -246,7 +271,8 @@ export function ExtensionFrame({ workspaceId, panelId, extensionId, itemId, chil
             : mode === 'content' && item && sourceTarget && needed.length ? <NeedsFilesState rows={needed} itemName={item.name} extensionName={extensionName} target={sourceTarget} />
               : mode === 'content' && onlyServer && sourceTarget ? <ServerUnavailable row={onlyServer} target={sourceTarget} choose={() => setShowSources(true)}/>
               : mode === 'content' && soleMissing && sourceTarget ? <MissingSourceState row={soleMissing} target={sourceTarget} onLookAgain={itemState.reread} />
-              : mode === 'content' ? <Fragment key={joinEpoch}>{children({ reloads, name: extensionName, view })}</Fragment>
+              : mode === 'content' ? <Fragment key={joinEpoch}>{children({ reloads, name: extensionName, view, label, since: waitingSince.current, ...(identity.served ? { server } : {}) })}</Fragment>
+              : waiting ? <LoadingState name={label} server={identity.served ? server : undefined} step="reach" elapsed={elapsed} reloading={asking} onReload={() => { void runMenuAction('reload') }} />
               : null}
       {mode === 'content' && item && <UndoNotice workspaceId={workspaceId} panelId={panelId} itemId={item.id} outsideChange={outsideChange} onShown={setUndoShown} />}
       {mode === 'content' && item && <ChangeNotice rows={item.sourceRows ?? []} workspaceId={workspaceId} itemId={item.id} />}

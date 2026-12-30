@@ -3770,6 +3770,23 @@ describe('REQ-030 a joined server\'s extension panel never reaches this computer
     } finally { state.enabled = true }
   })
 
+  it('a joined page\'s calls count toward what its own window waits for, and one the server gave no answer to is told apart from a refusal', async () => {
+    proxy.identityForGuestUrl.mockReturnValue({ extensionId: 'notes', workspaceId: 'ws-joined' })
+    proxy.guestOnJoinedRoute.mockReturnValue(true)
+    const progress = await handler('extension:loadProgress')
+    const invoke = await handler('cate:invoke')
+    const host = { send: vi.fn(), isDestroyed: () => false }
+    const call = () => invoke({ sender: guest(host) }, { ...ARGS, method: 'cate.storage.get', args: { key: 'k' } })
+    joinedExtensions.invokeOnServer.mockResolvedValueOnce({ error: 'scope-denied' })
+    await call()
+    expect(await progress({}, { pageId: sender.id })).toMatchObject({ reading: true, callsOpen: 0, callsFailed: 0 })
+    joinedExtensions.invokeOnServer.mockResolvedValueOnce({ error: 'unavailable' })
+    await call()
+    expect(await progress({}, { pageId: sender.id })).toMatchObject({ callsFailed: 1 })
+    expect(await progress({}, { pageId: 9_999 })).toBeNull()
+    expect(await progress({}, { pageId: 'x' })).toBeNull()
+  })
+
   it('T-I-23.2.45 a joined guest\'s subscription goes to the server with the guest; this computer\'s list never follows it', async () => {
     proxy.identityForGuestUrl.mockReturnValue({ extensionId: 'notes', workspaceId: 'ws-joined' })
     proxy.guestOnJoinedRoute.mockReturnValue(true)
