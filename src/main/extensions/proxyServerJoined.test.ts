@@ -12,6 +12,7 @@ import type { AddressInfo } from 'net'
 const h = vi.hoisted(() => ({
   serverPort: 0,
   tunnelFails: false,
+  tunnelFailures: 0,
   tunnelOpens: [] as Array<{ runtimeId: string; port: number }>,
   isKnown: vi.fn(() => true),
   isEnabled: vi.fn(() => true),
@@ -31,6 +32,7 @@ vi.mock('./serverTunnel', () => ({
   openTunnelDuplex: async (runtime: { id: string }, port: number) => {
     h.tunnelOpens.push({ runtimeId: runtime.id, port })
     if (h.tunnelFails) throw new Error('tunnel refused')
+    if (h.tunnelFailures > 0) { h.tunnelFailures--; throw new Error('tunnel.open timed out') }
     // The fake join channel: `port` is the server's proxy port; here it lands on the stand-in.
     const socket = net.connect(h.serverPort, '127.0.0.1')
     await new Promise<void>((resolve, reject) => { socket.once('connect', resolve); socket.once('error', reject) })
@@ -45,6 +47,7 @@ vi.mock('../runtime/runtimeManager', () => ({ runtimes: { resolve: (id: string) 
 import {
   guestOnJoinedRoute, guestOwnsPanel, identityForGuestUrl, joinedUpstreamPath, registerJoinedRoute, releaseJoinedPanel, releaseJoinedRoutes, routeServed,
 } from './proxyServer'
+import { loadProgress } from './joinedLoadProgress'
 
 const SERVER_PROXY_PORT = 47_001
 const TARGET = { runtimeId: 'rt-join', proxyPort: SERVER_PROXY_PORT, routePath: '/ext/server-token-a/' }
@@ -115,6 +118,7 @@ describe('T-U-23.2.34 the laptop\'s proxy only passes joined traffic through', (
     stand = await standIn()
     h.serverPort = (stand.server.address() as AddressInfo).port
     h.tunnelFails = false
+    h.tunnelFailures = 0
     h.tunnelOpens = []
     for (const spy of [h.isKnown, h.isEnabled, h.getManifest, h.ensureProvisioned, h.ensureServer, h.joinPanel, h.installed]) spy.mockClear()
   })
@@ -220,5 +224,92 @@ describe('T-U-23.2.34 the laptop\'s proxy only passes joined traffic through', (
     releaseJoinedPanel({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1' })
     expect((await request(`${origin}/ext/server-token-b/__kit/react.js`)).status).toBe(404)
     catalogUntouched()
+  })
+})
+
+// Remote Window Loading: what the window shows while the server's page loads, and a file the link dropped.
+describe('a joined page\'s files on a poor link', () => {
+  const files: Record<string, { type: string; body: string }> = {
+    '': { type: 'text/html', body: '<script src="/ext/server-token-a/__kit/tailwind.js"></script><script type="module" src="./main.jsx"></script>' },
+    'main.jsx': { type: 'text/javascript', body: 'import "/ext/server-token-a/__kit/modules/react.js"; import "./chart.js"' },
+    'chart.js': { type: 'text/javascript', body: 'export const chart = 1' },
+    '__kit/tailwind.js': { type: 'text/javascript', body: 'tailwind()' },
+    '__kit/modules/react.js': { type: 'text/javascript', body: 'export default {}' },
+  }
+  let server: http.Server
+  let cutShort: string[]
+  let posts: number
+  let origin: string
+  let route: string
+  const progress = () => loadProgress('notes', 'ws-1')
+
+  beforeEach(async () => {
+    cutShort = []
+    posts = 0
+    h.tunnelFails = false
+    h.tunnelFailures = 0
+    h.tunnelOpens = []
+    server = http.createServer((req, res) => {
+      const tail = new URL(req.url!, 'http://x').pathname.replace('/ext/server-token-a/', '')
+      if (req.method === 'POST') { posts++; res.end('saved'); return }
+      const file = files[tail]
+      if (!file) { res.writeHead(404).end('none'); return }
+      res.writeHead(200, { 'content-type': file.type, 'content-length': Buffer.byteLength(file.body) })
+      if (cutShort[0] === tail) { cutShort.shift(); res.write(file.body.slice(0, 5)); setTimeout(() => res.destroy(), 20); return }
+      res.end(file.body)
+    })
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+    h.serverPort = (server.address() as AddressInfo).port
+    const url = new URL((await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1', target: TARGET })).url)
+    origin = url.origin
+    route = url.origin + url.pathname
+  })
+  afterEach(async () => {
+    releaseJoinedRoutes('rt-join')
+    await new Promise(resolve => server.close(resolve))
+  })
+
+  it('are counted as they arrive, the kit\'s included, with those still to come', async () => {
+    await request(route)
+    expect(progress()).toMatchObject({ done: 1, total: 3 })
+    await request(`${route}main.jsx`)
+    await request(`${origin}/ext/server-token-a/__kit/modules/react.js`)
+    const now = progress()!
+    expect(now).toMatchObject({ done: 3, total: 5, failed: 0 })
+    expect(now.files.filter(file => file.state === 'waiting').map(file => file.name)).toStrictEqual(['tailwind', 'chart.js'])
+    expect(now.bytes).toBe(['', 'main.jsx', '__kit/modules/react.js'].reduce((sum, name) => sum + files[name].body.length, 0))
+  })
+
+  it('are asked for again when the link drops them, before or part-way, and reach the page whole', async () => {
+    h.tunnelFailures = 1
+    await expect(request(`${route}chart.js`)).resolves.toMatchObject({ status: 200, body: files['chart.js'].body })
+    cutShort = ['main.jsx']
+    await expect(request(`${route}main.jsx`)).resolves.toMatchObject({ status: 200, body: files['main.jsx'].body })
+    expect(progress()).toMatchObject({ failed: 0, done: 2 })
+  })
+
+  it('are given up on after three tries: 502, and counted as failed', async () => {
+    h.tunnelFails = true
+    expect((await request(`${route}chart.js`)).status).toBe(502)
+    expect(h.tunnelOpens).toHaveLength(3)
+    expect(progress()).toMatchObject({ failed: 1, files: [{ name: 'chart.js', state: 'failed' }] })
+  })
+
+  it('a change the page sends is never sent twice', async () => {
+    h.tunnelFailures = 1
+    expect((await request(`${route}api/save`, { method: 'POST', body: '{}' })).status).toBe(502)
+    expect(h.tunnelOpens).toHaveLength(1)
+    expect(posts).toBe(0)
+  })
+
+  it('a file the server hasn\'t is an answer, not a failure', async () => {
+    expect((await request(`${route}nope.js`)).status).toBe(404)
+    expect(progress()).toMatchObject({ failed: 0 })
+  })
+
+  it('are forgotten when the panel\'s route goes', async () => {
+    await request(route)
+    releaseJoinedPanel({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1' })
+    expect(progress()).toBeNull()
   })
 })

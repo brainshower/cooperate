@@ -172,3 +172,44 @@ describe('the New… and Open… dialogs while joined (AC12)', () => {
     act(() => root.unmount())
   })
 })
+
+// Remote Window Loading: a busy link made one read of the list fail, and its windows stayed blank.
+describe('a list that couldn\'t be read', () => {
+  const kind = () => extensionsFor(useExtensionsStore.getState(), 'joined').kind
+  const reads = () => api.extensionServedViews.mock.calls.length
+  const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+  beforeEach(() => { vi.useFakeTimers(); return () => { resetServedExtensionsForTests(); vi.useRealTimers() } })
+
+  it('is asked for again by itself, less and less often, until the server answers', async () => {
+    const list = answers.joined
+    answers.joined = { kind: 'unreachable' }
+    await read()
+    await pass(2_000)
+    expect(reads()).toBe(2)
+    await pass(3_999)
+    expect(reads()).toBe(2)
+    answers.joined = list
+    await pass(1)
+    expect(kind()).toBe('served')
+    await pass(120_000)
+    expect(reads()).toBe(3)
+  })
+
+  it('is not asked for again on its own account once something else read it', async () => {
+    const list = answers.joined
+    answers.joined = { kind: 'unreachable' }
+    await read()
+    answers.joined = list
+    await read()
+    await pass(120_000)
+    expect(reads()).toBe(2)
+  })
+
+  it('is not asked for again for a workspace that was closed', async () => {
+    answers.joined = { kind: 'unreachable' }
+    await read()
+    act(() => useAppStore.setState({ workspaces: [] } as never))
+    await pass(120_000)
+    expect(reads()).toBe(1)
+  })
+})

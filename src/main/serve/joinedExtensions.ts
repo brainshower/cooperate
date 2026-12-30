@@ -52,6 +52,7 @@ import { englishT, englishText } from '../../shared/i18n'
 import { SERVE_EXTENSION_APPROVALS_FEATURE, SERVE_EXTENSIONS_FEATURE } from '../runtime/runtimeContract'
 import { runtimes } from '../runtime/runtimeManager'
 import { onJoinedNotInControl, registerJoinedRoute, releaseJoinedPanel, releaseJoinedRoutes } from '../extensions/proxyServer'
+import { loadTally } from '../extensions/joinedLoadProgress'
 import { broadcastToAll } from '../windowRegistry'
 import { ITEMS_CHANGED_TOPIC, PANELS_RELOAD_TOPIC, SERVE_EXTENSIONS_EVENT, VIEWS_CHANGED_TOPIC, type ExtensionOpenAnswer } from './extensionsServed'
 import { callServer, onServedEvent, type JoinedServe } from './joinedServer'
@@ -372,9 +373,13 @@ export async function invokeOnServer(call: { extensionId: string; workspaceId: s
   const { extensionId, workspaceId, panelId, method, args } = call
   const panel = panels.get(keyOf(workspaceId, panelId))
   if (!panel || panel.extensionId !== extensionId || panel.pending) return { error: 'not-enabled', method }
+  const answered = loadTally(extensionId, workspaceId).called(method)
   try {
-    return await callServer(panel.joined, 'extensions', 'invoke', [{ extensionId, panelId, method, args }])
+    const answer = await callServer(panel.joined, 'extensions', 'invoke', [{ extensionId, panelId, method, args }])
+    answered(true)
+    return answer
   } catch (error) {
+    answered(false)
     log.warn('[joined extensions] the server could not answer %s for %s: %O', method, extensionId, error)
     return { error: 'unavailable', method }
   }
@@ -532,6 +537,9 @@ function deliverItemsChanged(runtimeId: string, payload: unknown): void {
   }
 }
 
+/** A busy link takes several seconds to answer while a workspace opens; its windows say they wait. */
+const LIST_ANSWER_MS = 20_000
+
 /** A joined workspace's extensions for its renderer (REQ-030, Build Spec C-19): the server's list,
  *  `unreachable` while it can't be asked (never this computer's list in its place), or `local` for
  *  today's path (a local workspace, a back end of its own, an older server). */
@@ -541,13 +549,13 @@ export async function servedViewsFor(workspaceId: string): Promise<ServedExtensi
   if (route === 'unreachable') return { kind: 'unreachable' }
   try {
     // Timed: a channel that answers nothing is a server that can't be reached now.
-    const views = await withinTime(callServer(route, 'extensions', 'views', []))
+    const views = await withinTime(callServer(route, 'extensions', 'views', []), LIST_ANSWER_MS)
     const listed = Array.isArray(views) ? views as ServedExtensionView[] : []
     // Its install requests too, when it serves them: the cards are the server's (REQ-003). An older
     // server has none, and its cards read as they did.
     const asks = approvalsRoute(workspaceId)
     if (!asks) return { kind: 'served', views: listed }
-    const approvals = await withinTime(callServer(asks, 'extensions', 'approvals', []))
+    const approvals = await withinTime(callServer(asks, 'extensions', 'approvals', []), LIST_ANSWER_MS)
     return { kind: 'served', views: listed, approvals: Array.isArray(approvals) ? approvals as ServedApproval[] : [] }
   } catch (error) {
     log.warn('[joined extensions] the server could not list its extensions: %O', error)

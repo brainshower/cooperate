@@ -590,6 +590,27 @@
     }
   },
   "states": {
+    "loading": {
+      "title": "Loading {{name}}…",
+      "from": "Loading {{name}} from {{server}}…",
+      "steps": {
+        "reach": "Find it on {{server}}",
+        "open": "Open it there",
+        "files": "Get its files",
+        "data": "Read its data"
+      },
+      "count": "{{done}} of {{total}}",
+      "kb": "{{size}} KB",
+      "mb": "{{size}} MB",
+      "perSecond": "{{size}}/s",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more",
+      "slow": "This is taking longer than usual.",
+      "quiet": "Nothing received for {{seconds}} seconds.",
+      "lost": "Couldn't load {{name}} from {{server}}",
+      "lostFiles": "The connection to {{server}} lost these files: {{files}}",
+      "lostData": "{{server}} didn't answer when the page asked for its data."
+    },
     "broken": {
       "title": "This extension didn't load",
       "fix": "Ask the agent to fix",

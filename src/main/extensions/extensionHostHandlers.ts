@@ -54,6 +54,7 @@ import path from 'path'
 import log from '../logger'
 import { whileRestoring } from '../windows/windowRestored'
 import { pageLoads, timedPageCall } from '../loadTimesLog'
+import { loadProgress } from './joinedLoadProgress'
 import {
   cliPermissionCellByKey,
   cliPermissionDenied,
@@ -64,6 +65,7 @@ import {
   EXTENSION_LIST,
   EXTENSION_SERVED_VIEWS,
   EXTENSION_PROXY_URL,
+  EXTENSION_LOAD_PROGRESS,
   EXTENSION_PANEL_CLOSED,
   EXTENSION_SERVER_RESTART,
   CATE_HOST_INVOKE,
@@ -2586,6 +2588,10 @@ export function registerExtensionHandlers(): void {
   // A joined workspace's extensions, its server's (REQ-030, Build Spec C-19); `local` elsewhere.
   ipcMain.handle(EXTENSION_SERVED_VIEWS, async (_event, args: { workspaceId?: unknown }) => (
     typeof args?.workspaceId === 'string' ? servedViewsFor(args.workspaceId) : { kind: 'local' }
+  ))
+
+  ipcMain.handle(EXTENSION_LOAD_PROGRESS, (_event, args: { extensionId?: unknown; workspaceId?: unknown }) => (
+    typeof args?.extensionId === 'string' && typeof args.workspaceId === 'string' ? loadProgress(args.extensionId, args.workspaceId) : null
   ))
 
   // A window's opens still waiting for their hold, by window, panel and mount, each stamped with

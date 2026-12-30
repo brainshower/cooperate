@@ -633,6 +633,7 @@ export const PERF_CPU_SAMPLE = 'perf:cpu-sample' // fresh cumulative CPU for ges
 // Extension management (renderer <-> main)
 export const EXTENSION_LIST = 'extension:list'                 // renderer -> main: active manifests + enable state
 export const EXTENSION_PROXY_URL = 'extension:proxyUrl'        // renderer -> main: resolve webview URL for (extensionId, workspaceId, panelId)
+export const EXTENSION_LOAD_PROGRESS = 'extension:loadProgress' // renderer -> main: what a joined extension's page has received while it loads
 export const EXTENSION_PANEL_CLOSED = 'extension:panelClosed'  // renderer -> main: a server-backed panel unmounted (start grace)
 export const EXTENSION_SERVER_RESTART = 'extension:serverRestart' // renderer -> main: manual restart of a crashed/errored server
 export const EXTENSIONS_CHANGED = 'extension:changed'          // main -> renderer (broadcast)

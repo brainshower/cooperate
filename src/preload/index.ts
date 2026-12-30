@@ -438,6 +438,7 @@ import {
   PERF_CPU_SAMPLE,
   EXTENSION_LIST,
   EXTENSION_PROXY_URL,
+  EXTENSION_LOAD_PROGRESS,
   EXTENSION_PANEL_CLOSED,
   EXTENSION_SERVER_RESTART,
   EXTENSIONS_CHANGED,
@@ -1116,6 +1117,7 @@ const invokeForwarders = {
   // Extensions
   extensionList: makeInvoker<'extensionList'>(EXTENSION_LIST),
   extensionProxyUrl: makeInvoker<'extensionProxyUrl'>(EXTENSION_PROXY_URL),
+  extensionLoadProgress: makeInvoker<'extensionLoadProgress'>(EXTENSION_LOAD_PROGRESS),
   extensionServerRestart: makeInvoker<'extensionServerRestart'>(EXTENSION_SERVER_RESTART),
 
   // Pi auth / providers
