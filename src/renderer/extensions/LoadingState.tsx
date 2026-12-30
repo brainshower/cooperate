@@ -39,7 +39,7 @@ export function useLoadStatus(active: boolean, since: number, ask?: () => Promis
 }
 
 /** Every file known is here. */
-export const filesHere = (progress: ExtensionLoadProgress): boolean => progress.total > 0 && progress.done === progress.total
+const filesHere = (progress: ExtensionLoadProgress): boolean => progress.total > 0 && progress.done === progress.total
 
 type StepState = 'waiting' | 'active' | 'done' | 'failed'
 type Step = 'reach' | 'open' | 'files' | 'data'

@@ -1999,8 +1999,8 @@ export interface ElectronAPI {
   onSourceFix(cb: (payload: import('./extensionData').SourceFixNotice) => void): () => void
   onSourceUndoNotice(cb: (payload: import('./extensionData').SourceUndoNotice) => void): () => void
   onExtensionItemsChanged(cb: (payload: import('./extensionData').ExtensionItemsChanged) => void): () => void
-  /** What a joined extension's page has received while it loads; null when none was asked for. */
-  extensionLoadProgress(args: { extensionId: string; workspaceId: string }): Promise<import('./extensionLoadProgress').ExtensionLoadProgress | null>
+  /** What a joined extension's page (its webContents) has received while it loads; null when it asked for nothing. */
+  extensionLoadProgress(args: { pageId: number }): Promise<import('./extensionLoadProgress').ExtensionLoadProgress | null>
   /** A joined workspace's extensions as its server lists them, or this computer's (REQ-030). */
   extensionServedViews?(workspaceId: string): Promise<import('./extensionData').ServedExtensions>
   /** A joined server's list may have changed (a join, a drop, a change there): read it again. */

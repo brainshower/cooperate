@@ -40,7 +40,7 @@ import type { ExtensionManifest } from '../../shared/extensions'
 import type { MessageRef } from '../../shared/i18n'
 import { refOf } from '../../shared/i18n/messageError'
 import { installedExtensions } from './installedExtensions'
-import { forgetLoad, importedTails, loadTally, pageTails, type FileLoad } from './joinedLoadProgress'
+import { importedTails, PAGE_HEADER, pageTails, requestedBy, type FileLoad } from './joinedLoadProgress'
 import { EXTENSION_PANEL_PARAMS, extensionPanelQuery } from '../../shared/extensionHostNames'
 import {
   IMPLIED_EXTENSIONS, KIT_ROUTE, compilePanelModule, injectKitHead, isPanelModule, kitImportResolver, kitModuleNotAvailable,
@@ -218,8 +218,6 @@ export async function registerJoinedRoute(args: {
     routesByToken.set(token, { extensionId, workspaceId, panels: new Set([panelId]), joined: { ...target } })
     tokenByPair.set(pair, token)
   }
-  // What an earlier load lost is not this one's.
-  loadTally(extensionId, workspaceId).begin()
   const query = extensionPanelQuery({ extensionId, workspaceId, panelId })
   return { url: `http://127.0.0.1:${port}/ext/${token}/?${query}`, preloadPath: getCateHostPreloadPath() }
 }
@@ -231,7 +229,7 @@ export function releaseJoinedPanel(args: { extensionId: string; workspaceId: str
   const route = token ? routesByToken.get(token) : undefined
   if (!route) return
   route.panels.delete(args.panelId)
-  if (route.panels.size === 0) { dropRoute(pair); forgetLoad(args.extensionId, args.workspaceId) }
+  if (route.panels.size === 0) dropRoute(pair)
 }
 
 /** The join to `runtimeId` dropped: its routes go, and a rejoin gives new tokens. */
@@ -240,7 +238,6 @@ export function releaseJoinedRoutes(runtimeId: string): void {
     if (route.joined?.runtimeId !== runtimeId) continue
     routesByToken.delete(token)
     tokenByPair.delete(joinedPair(route.extensionId, route.workspaceId))
-    forgetLoad(route.extensionId, route.workspaceId)
   }
 }
 
@@ -314,13 +311,11 @@ function joinedRuntime(target: JoinedTarget): Runtime | null {
 const JOINED_RETRY_MS = [500, 1_500]
 
 /** HTTP for a joined route: passed through to the server's proxy as it came, no bearer added. A GET
- *  that got no answer, or a module that came only in part, is asked for again (Remote Window
+ *  that got no answer, or a file of code that came only in part, is asked for again (Remote Window
  *  Loading): on a poor link one lost file would leave the page unable to finish. */
-async function passJoinedHttp(req: http.IncomingMessage, res: http.ServerResponse, route: Route, tail: string): Promise<void> {
+async function passJoinedHttp(req: http.IncomingMessage, res: http.ServerResponse, route: Route, tail: string, mark: string | string[] | undefined): Promise<void> {
   if (req.method !== 'GET') { if (!await tryJoinedHttp(req, res, route, tail)) badGateway(res); return }
-  const tally = loadTally(route.extensionId, route.workspaceId)
-  if (!tail) tally.begin()
-  const load = tally.requested(tail)
+  const load = requestedBy(mark, tail)
   // Ends the count when the page stops waiting for the file; one that ended already stays as it ended.
   res.on('close', () => load.cancelled())
   for (let attempt = 0; ; attempt++) {
@@ -376,16 +371,18 @@ async function tryJoinedHttp(req: http.IncomingMessage, res: http.ServerResponse
         }
         upstreamRes.on('error', lost)
         const type = String(upstreamRes.headers['content-type'] ?? '')
-        // A module or stylesheet does nothing until it is whole, so it is kept until it is.
-        const whole = !!load && /^(text|application)\/(javascript|css)\b/.test(type)
-        const readable = load && !upstreamRes.headers['content-encoding'] && (whole || type.startsWith('text/html'))
+        const html = type.startsWith('text/html')
+        // A module or stylesheet does nothing until it is whole, so it is kept until it is; so is a
+        // page of a known length. One without may be sent bit by bit for as long as it is open.
+        const whole = !!load && (/^(text|application)\/(javascript|css)\b/.test(type) || (html && upstreamRes.headers['content-length'] !== undefined))
+        const readable = load && !upstreamRes.headers['content-encoding'] && (whole || html)
         const chunks: Buffer[] = []
         if (load) {
           upstreamRes.on('data', (chunk: Buffer) => { load.bytes(chunk.length); if (whole || readable) chunks.push(chunk) })
           upstreamRes.on('end', () => {
             const body = Buffer.concat(chunks)
             // Tailwind's own script holds the text of imports it never makes.
-            if (readable && tail !== `${KIT_ROUTE}/tailwind.js`) load.found((whole ? importedTails : pageTails)(body.toString('utf8'), tail))
+            if (readable && tail !== `${KIT_ROUTE}/tailwind.js`) load.found((html ? pageTails : importedTails)(body.toString('utf8'), tail))
             load.done()
             if (whole) { res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers); res.end(body); resolve(true) }
           })
@@ -817,17 +814,19 @@ async function handleRequest(req: http.IncomingMessage, res: http.ServerResponse
     res.writeHead(404).end('Not found')
     return
   }
+  const mark = req.headers[PAGE_HEADER]
+  delete req.headers[PAGE_HEADER]
   const route = routesByToken.get(parsed.token)
   if (!route) {
     // The kit of a joined server's agent-built extension: its pages name it under the server's token.
     const kitOf = joinedKitRoute(parsed.token, parsed.tail)
-    if (kitOf) { await passJoinedHttp(req, res, kitOf, parsed.tail); return }
+    if (kitOf) { await passJoinedHttp(req, res, kitOf, parsed.tail, mark); return }
     res.writeHead(404).end('Unknown route')
     return
   }
   // A joined server's extension: the server's proxy answers, never this computer's list (REQ-030 AC2).
   if (route.joined) {
-    await passJoinedHttp(req, res, route, parsed.tail)
+    await passJoinedHttp(req, res, route, parsed.tail, mark)
     return
   }
   if (refusedWhileWatching(req, res, route)) return

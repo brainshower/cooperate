@@ -348,6 +348,7 @@ test('AUX-remote-window-loading-1 a joined panel whose server is slow to answer 
   annotation: [
     { type: 'requirement', description: 'Remote Window Loading: While a joined panel waits for its server, the panel shall show the step it waits on and, past 15 seconds, Reload.' },
     { type: 'requirement', description: 'Remote Window Loading: When the server answers, the panel shall show its page with no click.' },
+    { type: 'requirement', description: 'Remote Window Loading: While a joined page loads, the app shall count the files that page asked for.' },
   ],
 }, async ({ serverPair }) => {
   test.setTimeout(300_000)
@@ -372,6 +373,9 @@ test('AUX-remote-window-loading-1 a joined panel whose server is slow to answer 
   }
   expect(((await fixturePage(joining, panelId)).program as FixtureProgram).cwd.startsWith(server.root), 'the server copy\'s page').toBe(true)
   await expect(frame(joining.page, panelId).getByTestId('extension-loading')).toHaveCount(0)
+  const received = await frame(joining.page, panelId).getByTestId('extension-webview').evaluate(webview =>
+    window.electronAPI.extensionLoadProgress({ pageId: (webview as HTMLElement & { getWebContentsId(): number }).getWebContentsId() }))
+  expect(received, 'the panel\'s own files were counted').toMatchObject({ failed: 0, files: expect.arrayContaining([expect.objectContaining({ name: 'index.html', state: 'done' })]) })
 })
 
 test.describe('with an older server copy, one that doesn\'t offer extension mirroring', () => {

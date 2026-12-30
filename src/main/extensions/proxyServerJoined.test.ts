@@ -47,7 +47,7 @@ vi.mock('../runtime/runtimeManager', () => ({ runtimes: { resolve: (id: string) 
 import {
   guestOnJoinedRoute, guestOwnsPanel, identityForGuestUrl, joinedUpstreamPath, registerJoinedRoute, releaseJoinedPanel, releaseJoinedRoutes, routeServed,
 } from './proxyServer'
-import { loadProgress } from './joinedLoadProgress'
+import { forgetPage, loadProgress, PAGE_HEADER } from './joinedLoadProgress'
 
 const SERVER_PROXY_PORT = 47_001
 const TARGET = { runtimeId: 'rt-join', proxyPort: SERVER_PROXY_PORT, routePath: '/ext/server-token-a/' }
@@ -239,18 +239,24 @@ describe('a joined page\'s files on a poor link', () => {
   let server: http.Server
   let cutShort: string[]
   let posts: number
+  let seen: http.IncomingHttpHeaders[]
   let origin: string
   let route: string
-  const progress = () => loadProgress('notes', 'ws-1')
+  const PAGE = 41
+  const progress = (page = PAGE) => loadProgress(page)
+  /** A file, asked for by the page of a window. */
+  const ask = (url: string, type = 'script', page = PAGE) => request(url, { headers: { [PAGE_HEADER]: `${page} ${type}` } })
 
   beforeEach(async () => {
     cutShort = []
     posts = 0
+    seen = []
     h.tunnelFails = false
     h.tunnelFailures = 0
     h.tunnelOpens = []
     server = http.createServer((req, res) => {
       const tail = new URL(req.url!, 'http://x').pathname.replace('/ext/server-token-a/', '')
+      seen.push(req.headers)
       if (req.method === 'POST') { posts++; res.end('saved'); return }
       const file = files[tail]
       if (!file) { res.writeHead(404).end('none'); return }
@@ -266,14 +272,15 @@ describe('a joined page\'s files on a poor link', () => {
   })
   afterEach(async () => {
     releaseJoinedRoutes('rt-join')
+    for (const page of [PAGE, 42]) forgetPage(page)
     await new Promise(resolve => server.close(resolve))
   })
 
   it('are counted as they arrive, the kit\'s included, with those still to come', async () => {
-    await request(route)
+    await ask(route, 'mainFrame')
     expect(progress()).toMatchObject({ done: 1, total: 3 })
-    await request(`${route}main.jsx`)
-    await request(`${origin}/ext/server-token-a/__kit/modules/react.js`)
+    await ask(`${route}main.jsx`)
+    await ask(`${origin}/ext/server-token-a/__kit/modules/react.js`)
     const now = progress()!
     expect(now).toMatchObject({ done: 3, total: 5, failed: 0 })
     expect(now.files.filter(file => file.state === 'waiting').map(file => file.name)).toStrictEqual(['tailwind', 'chart.js'])
@@ -282,17 +289,37 @@ describe('a joined page\'s files on a poor link', () => {
 
   it('are asked for again when the link drops them, before or part-way, and reach the page whole', async () => {
     h.tunnelFailures = 1
-    await expect(request(`${route}chart.js`)).resolves.toMatchObject({ status: 200, body: files['chart.js'].body })
+    await expect(ask(`${route}chart.js`)).resolves.toMatchObject({ status: 200, body: files['chart.js'].body })
     cutShort = ['main.jsx']
-    await expect(request(`${route}main.jsx`)).resolves.toMatchObject({ status: 200, body: files['main.jsx'].body })
-    expect(progress()).toMatchObject({ failed: 0, done: 2 })
+    await expect(ask(`${route}main.jsx`)).resolves.toMatchObject({ status: 200, body: files['main.jsx'].body })
+    cutShort = ['']
+    await expect(ask(route, 'image')).resolves.toMatchObject({ status: 200, body: files[''].body })
+    expect(progress()).toMatchObject({ failed: 0, done: 3 })
   })
 
   it('are given up on after three tries: 502, and counted as failed', async () => {
     h.tunnelFails = true
-    expect((await request(`${route}chart.js`)).status).toBe(502)
+    expect((await ask(`${route}chart.js`)).status).toBe(502)
     expect(h.tunnelOpens).toHaveLength(3)
     expect(progress()).toMatchObject({ failed: 1, files: [{ name: 'chart.js', state: 'failed' }] })
+  })
+
+  it('one window\'s lost file stays its own while another window of the extension loads', async () => {
+    h.tunnelFails = true
+    await ask(`${route}chart.js`)
+    h.tunnelFails = false
+    await registerJoinedRoute({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p2', target: TARGET })
+    await ask(route, 'mainFrame', 42)
+    await ask(`${route}chart.js`, 'script', 42)
+    expect(progress()).toMatchObject({ failed: 1, total: 1 })
+    expect(progress(42)).toMatchObject({ failed: 0, done: 2 })
+  })
+
+  it('reach the server without the mark that says whose they are', async () => {
+    await ask(`${route}chart.js`)
+    await request(`${route}api/save`, { method: 'POST', body: '{}', headers: { [PAGE_HEADER]: `${PAGE} xhr` } })
+    expect(seen).toHaveLength(2)
+    for (const headers of seen) expect(headers).not.toHaveProperty(PAGE_HEADER)
   })
 
   it('a change the page sends is never sent twice', async () => {
@@ -303,13 +330,8 @@ describe('a joined page\'s files on a poor link', () => {
   })
 
   it('a file the server hasn\'t is an answer, not a failure', async () => {
-    expect((await request(`${route}nope.js`)).status).toBe(404)
+    expect((await ask(`${route}nope.js`)).status).toBe(404)
     expect(progress()).toMatchObject({ failed: 0 })
   })
 
-  it('are forgotten when the panel\'s route goes', async () => {
-    await request(route)
-    releaseJoinedPanel({ extensionId: 'notes', workspaceId: 'ws-1', panelId: 'p1' })
-    expect(progress()).toBeNull()
-  })
 })

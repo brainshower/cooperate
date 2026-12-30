@@ -52,7 +52,6 @@ import { englishT, englishText } from '../../shared/i18n'
 import { SERVE_EXTENSION_APPROVALS_FEATURE, SERVE_EXTENSIONS_FEATURE } from '../runtime/runtimeContract'
 import { runtimes } from '../runtime/runtimeManager'
 import { onJoinedNotInControl, registerJoinedRoute, releaseJoinedPanel, releaseJoinedRoutes } from '../extensions/proxyServer'
-import { loadTally } from '../extensions/joinedLoadProgress'
 import { broadcastToAll } from '../windowRegistry'
 import { ITEMS_CHANGED_TOPIC, PANELS_RELOAD_TOPIC, SERVE_EXTENSIONS_EVENT, VIEWS_CHANGED_TOPIC, type ExtensionOpenAnswer } from './extensionsServed'
 import { callServer, onServedEvent, type JoinedServe } from './joinedServer'
@@ -373,13 +372,9 @@ export async function invokeOnServer(call: { extensionId: string; workspaceId: s
   const { extensionId, workspaceId, panelId, method, args } = call
   const panel = panels.get(keyOf(workspaceId, panelId))
   if (!panel || panel.extensionId !== extensionId || panel.pending) return { error: 'not-enabled', method }
-  const answered = loadTally(extensionId, workspaceId).called(method)
   try {
-    const answer = await callServer(panel.joined, 'extensions', 'invoke', [{ extensionId, panelId, method, args }])
-    answered(true)
-    return answer
+    return await callServer(panel.joined, 'extensions', 'invoke', [{ extensionId, panelId, method, args }])
   } catch (error) {
-    answered(false)
     log.warn('[joined extensions] the server could not answer %s for %s: %O', method, extensionId, error)
     return { error: 'unavailable', method }
   }

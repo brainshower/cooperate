@@ -35,7 +35,7 @@ describe('what a page has received', () => {
     })
   })
 
-  it('counts a file two windows ask for once, received only when neither still waits for it', () => {
+  it('counts a file asked for twice once, received only when neither still waits for it', () => {
     const { tally } = setup()
     const first = tally.requested('main.jsx')
     const second = tally.requested('main.jsx')
@@ -45,15 +45,20 @@ describe('what a page has received', () => {
     expect(tally.snapshot()).toMatchObject({ total: 1, done: 1 })
   })
 
-  it('starts over for a page opened when nothing is loading, and goes on counting for one opened while another loads', () => {
+  it('starts over when its page is loaded again, whatever the one before still asks for', () => {
     const { tally } = setup()
     const file = tally.requested('main.jsx')
     file.bytes(100)
     tally.begin()
-    expect(tally.snapshot()).toMatchObject({ total: 1, bytes: 100 })
-    file.done()
-    tally.begin()
-    expect(tally.snapshot()).toMatchObject({ total: 0, bytes: 0, files: [] })
+    file.bytes(100)
+    file.failed()
+    expect(tally.snapshot()).toMatchObject({ total: 0, bytes: 0, failed: 0, files: [] })
+  })
+
+  it('says what each file is for: the page\'s code, its data, or only its looks', () => {
+    const { tally } = setup()
+    for (const [name, type] of [['', 'mainFrame'], ['a.js', 'script'], ['a.css', 'stylesheet'], ['a.json', 'xhr'], ['a.png', 'image'], ['a.woff2', 'font']]) tally.requested(name, type)
+    expect(tally.snapshot().files.map(file => file.kind)).toStrictEqual(['code', 'code', 'code', 'data', 'media', 'media'])
   })
 
   it('a file that did not arrive is failed until it is asked for again; one the window no longer wants is not', () => {
