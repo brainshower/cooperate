@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.1.0-dev.62] - 2026-12-29
+
+Private Mac build: extension windows in a joined workspace say what they are loading, and recover by themselves on a slow connection.
+
+### Changed
+
+- An extension window in a joined workspace shows its steps while it loads, and its files as they arrive with the count, size and speed. Reload appears after 15 seconds.
+
+### Fixed
+
+- Extension windows no longer stay blank when the server is slow to list its extensions. CoOperate keeps asking until the server answers.
+- A file the connection drops is asked for again. If it still doesn't arrive, the window says that the connection failed, not the extension.
+- "This extension didn't load" no longer appears in a joined workspace only because the connection is slow.
+
 ## [0.1.0-dev.61] - 2026-12-29
 
 Private Mac build: a dropped SSH connection no longer closes the app, and Full width chats have their side margins back.
