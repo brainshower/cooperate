@@ -27,8 +27,10 @@ import { useFixRequests } from './fixRequests'
 import { ArtifactFrameHost } from './ArtifactFrameHost'
 import { useActivePanelStore } from '../lib/activePanel'
 
-const frame: { props: FrameHostProps | null; send(message: FrameToViewer): void; reloads: number; mounts: number } = {
+const frame: { props: FrameHostProps | null; send(message: FrameToViewer): void; fails(message: FrameToViewer): Promise<void>; reloads: number; mounts: number } = {
   props: null, reloads: 0, mounts: 0, send(message) { act(() => { this.props!.onMessage(message) }) },
+  /** Fails, and fails again once the viewer has reloaded it by itself (ArtifactViewer.loading.test.tsx). */
+  async fails(message) { for (let load = 0; load < 2; load++) await act(async () => { this.props!.onMessage(message) }) },
 }
 const FakeFrame = forwardRef<{ reload(): void }, FrameHostProps>(function FakeFrame(props, ref) {
   // Only the latest props matter: a restore is what the frame is sent with its source.
@@ -125,7 +127,7 @@ describe('writing state', () => {
 describe('broken state', () => {
   it('T-U-016: a compile error shows the title, Ask the agent to fix, and Show error with message and line', async () => {
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token', line: 14 })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token', line: 14 })
     expect(status()).toBe('broken')
     expect(host.textContent).toContain("This artifact didn't load")
     expect(button('Ask the agent to fix')).toBeDefined()
@@ -139,14 +141,14 @@ describe('broken state', () => {
 
   it('T-U-016: an error without a line shows the message only', async () => {
     await render()
-    frame.send({ type: 'error', kind: 'module', message: 'module not available: d3' })
+    await frame.fails({ type: 'error', kind: 'module', message: 'module not available: d3' })
     act(() => { button('Show error')!.click() })
     expect(host.querySelector('[data-artifact-error]')!.textContent).toBe('module not available: d3')
   })
 
   it('T-U-016: Ask the agent to fix sends the plain-words message to the creator chat and disables itself until the next version', async () => {
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token', line: 14 })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token', line: 14 })
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(chat.deliver).toHaveBeenCalledWith({ workspaceId: 'ws', artifactId: 'art_1a2b3c', label: 'Vendor comparison', creatorChat: 'actor-chat' },
       "Vendor comparison didn't load: Unexpected token at line 14. Please fix it.")
@@ -155,14 +157,14 @@ describe('broken state', () => {
     view = artifact({ ready: ready('fixed', 'h2') })
     await act(async () => { changed!({ workspaceId: 'ws', id: 'art_1a2b3c' }) })
     expect(status()).toBe('pending')
-    frame.send({ type: 'error', kind: 'render', message: 'Still broken' })
+    await frame.fails({ type: 'error', kind: 'render', message: 'Still broken' })
     expect(button('Ask the agent to fix')!.disabled).toBe(false)
   })
 
   it('T-U-016: when the message could not be sent, one notice says so and the button stays enabled', async () => {
     chat.deliver.mockResolvedValue(false)
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(button('Ask the agent to fix')!.disabled).toBe(false)
     expect(useTransientNoticeStore.getState().notice).toMatchObject({ state: 'error', lead: "Couldn't send the message" })
@@ -176,7 +178,7 @@ describe('broken state', () => {
   it('T-U-016: an artifact with no creator chat still sends: the message goes to a new chat', async () => {
     view = artifact({ creatorChat: null })
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(chat.deliver).toHaveBeenCalledWith(expect.objectContaining({ creatorChat: null }), expect.any(String))
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
@@ -186,7 +188,7 @@ describe('broken state', () => {
     let finish: (sent: boolean) => void = () => {}
     chat.deliver.mockImplementation(() => new Promise<boolean>(resolve => { finish = resolve }))
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click(); button('Ask the agent to fix')!.click() })
     expect(chat.deliver).toHaveBeenCalledTimes(1)
     // Disabled, not deaf, while the message is on its way (the creator chat may be reopening).
@@ -199,7 +201,7 @@ describe('broken state', () => {
     let finish: (sent: boolean) => void = () => {}
     chat.deliver.mockImplementation(() => new Promise<boolean>(resolve => { finish = resolve }))
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
     await act(async () => { finish(false) })
@@ -211,12 +213,12 @@ describe('broken state', () => {
     let finish: (sent: boolean) => void = () => {}
     chat.deliver.mockImplementation(() => new Promise<boolean>(resolve => { finish = resolve }))
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     // Closed and opened again while the creator chat is still starting.
     act(() => root.unmount()); root = createRoot(host)
     await render('viewer-2')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(chat.deliver).toHaveBeenCalledTimes(1)
@@ -231,13 +233,13 @@ describe('broken state', () => {
     const finish: Array<(sent: boolean) => void> = []
     chat.deliver.mockImplementation(() => new Promise<boolean>(resolve => { finish.push(resolve) }))
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     // The agent writes a second broken version while the first message is still on its way.
     view = artifact({ ready: ready('still broken', 'h2') })
     act(() => root.unmount()); root = createRoot(host)
     await render('viewer-2')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(chat.deliver).toHaveBeenCalledTimes(2)
     expect(useFixRequests.getState().sending).toStrictEqual({ 'ws:art_1a2b3c': 'h2' })
@@ -246,7 +248,7 @@ describe('broken state', () => {
     expect(useFixRequests.getState().sending).toStrictEqual({ 'ws:art_1a2b3c': 'h2' })
     act(() => root.unmount()); root = createRoot(host)
     await render('viewer-3')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(chat.deliver).toHaveBeenCalledTimes(2)
@@ -260,12 +262,12 @@ describe('broken state', () => {
     const finish: Array<(sent: boolean) => void> = []
     chat.deliver.mockImplementation(() => new Promise<boolean>(resolve => { finish.push(resolve) }))
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     view = artifact({ ready: ready('still broken', 'h2') })
     act(() => root.unmount()); root = createRoot(host)
     await render('viewer-2')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     // h2's message arrives first, then h1's.
     await act(async () => { finish[1](true) })
@@ -274,7 +276,7 @@ describe('broken state', () => {
     expect(useFixRequests.getState().sending).toStrictEqual({})
     act(() => root.unmount()); root = createRoot(host)
     await render('viewer-3')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(chat.deliver).toHaveBeenCalledTimes(2)
@@ -284,12 +286,12 @@ describe('broken state', () => {
     const finish: Array<(sent: boolean) => void> = []
     chat.deliver.mockImplementation(() => new Promise<boolean>(resolve => { finish.push(resolve) }))
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     view = artifact({ ready: ready('still broken', 'h2') })
     act(() => root.unmount()); root = createRoot(host)
     await render('viewer-2')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     await act(async () => { finish[0](false) })
     expect(useFixRequests.getState().sending).toStrictEqual({ 'ws:art_1a2b3c': 'h2' })
@@ -304,11 +306,11 @@ describe('broken state', () => {
     let finish: (sent: boolean) => void = () => {}
     chat.deliver.mockImplementation(() => new Promise<boolean>(resolve => { finish = resolve }))
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     act(() => root.unmount()); root = createRoot(host)
     await render('viewer-2')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
     await act(async () => { finish(false) })
     expect(button('Ask the agent to fix')!.disabled).toBe(false)
@@ -319,18 +321,18 @@ describe('broken state', () => {
   it('T-U-016: a fix message on its way for an earlier version does not hold the button of the next one', async () => {
     chat.deliver.mockImplementation(() => new Promise<boolean>(() => {}))
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     act(() => root.unmount()); root = createRoot(host)
     view = artifact({ ready: ready('still broken', 'h2') })
     await render('viewer-2')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     expect(button('Ask the agent to fix')!.disabled).toBe(false)
   })
 
   it('T-U-016: fix requests saved by another window are kept when this window saves its own, and after a restart both hold', async () => {
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     // Another window, opened earlier, asks for a fix to artifact Y: it saves the whole map it knows.
     window.localStorage.setItem('cate.artifacts.fixAskedFor', JSON.stringify({ 'ws:art_other': 'k1' }))
     await act(async () => { button('Ask the agent to fix')!.click() })
@@ -345,7 +347,7 @@ describe('broken state', () => {
 
   it('T-U-016: a fix asked for in another window disables the button here as it is saved, and its clean-up enables it', async () => {
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     expect(button('Ask the agent to fix')!.disabled).toBe(false)
     const savedElsewhere = (asked: Record<string, string>, key: string | null = 'cate.artifacts.fixAskedFor') => act(() => {
       window.localStorage.setItem('cate.artifacts.fixAskedFor', JSON.stringify(asked))
@@ -368,7 +370,7 @@ describe('broken state', () => {
     try {
       useFixRequests.setState({ asked: { 'ws:art_other': 'k1' } })
       await render()
-      frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+      await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
       await act(async () => { button('Ask the agent to fix')!.click() })
       expect(button('Ask the agent to fix')!.disabled).toBe(true)
       expect(useFixRequests.getState().asked).toStrictEqual({ 'ws:art_other': 'k1', 'ws:art_1a2b3c': 'h1' })
@@ -381,13 +383,13 @@ describe('broken state', () => {
 
   it('T-U-016: a fix asked for stays asked when the viewer is closed and reopened on the same broken version, until the next ready version', async () => {
     await render()
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
     // Closed and opened again (a new viewer panel), still on h1 and still broken.
     act(() => root.unmount()); root = createRoot(host)
     await render('viewer-2')
-    frame.send({ type: 'error', kind: 'compile', message: 'Unexpected token' })
+    await frame.fails({ type: 'error', kind: 'compile', message: 'Unexpected token' })
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
     await act(async () => { button('Ask the agent to fix')!.click() })
     expect(chat.deliver).toHaveBeenCalledTimes(1)
@@ -396,14 +398,14 @@ describe('broken state', () => {
     // The next ready version, still broken: the button is back, and the old request is forgotten.
     view = artifact({ ready: ready('still broken', 'h2') })
     await act(async () => { changed!({ workspaceId: 'ws', id: 'art_1a2b3c' }) })
-    frame.send({ type: 'error', kind: 'render', message: 'Still broken' })
+    await frame.fails({ type: 'error', kind: 'render', message: 'Still broken' })
     expect(button('Ask the agent to fix')!.disabled).toBe(false)
     expect(JSON.parse(window.localStorage.getItem('cate.artifacts.fixAskedFor')!)).toStrictEqual({})
   })
 
   it('T-U-016: a frame that fails to load shows the broken state with what happened', async () => {
     await render()
-    frame.send({ type: 'error', kind: 'load', message: "The artifact's frame failed to load: ERR_FILE_NOT_FOUND" })
+    await frame.fails({ type: 'error', kind: 'load', message: "The artifact's frame failed to load: ERR_FILE_NOT_FOUND" })
     expect(status()).toBe('broken')
     expect(host.textContent).toContain("This artifact didn't load")
     act(() => { button('Show error')!.click() })
@@ -415,11 +417,12 @@ describe('broken state', () => {
   it('T-U-016: a frame that dies after the artifact rendered shows the broken state, and Reload brings the frame back', async () => {
     await render()
     frame.send({ type: 'ready' })
-    frame.send({ type: 'error', kind: 'load', message: "The artifact's frame stopped working (oom)" })
+    await frame.fails({ type: 'error', kind: 'load', message: "The artifact's frame stopped working (oom)" })
     expect(status()).toBe('broken')
     menuChoice = 'reload'
     await act(async () => { void more() })
-    expect(frame.reloads).toBe(1)
+    // Once by itself, once for this Reload.
+    expect(frame.reloads).toBe(2)
     expect(status()).toBe('pending')
     frame.send({ type: 'ready' })
     expect(status()).toBe('ready')
@@ -428,10 +431,11 @@ describe('broken state', () => {
 
   it('T-U-016: Reload on the broken state brings the frame back without asking the agent', async () => {
     await render()
-    frame.send({ type: 'error', kind: 'load', message: "The artifact's frame stopped working (oom)" })
+    await frame.fails({ type: 'error', kind: 'load', message: "The artifact's frame stopped working (oom)" })
     expect(status()).toBe('broken')
     await act(async () => { button('Reload')!.click() })
-    expect(frame.reloads).toBe(1)
+    // Once by itself, once for this Reload.
+    expect(frame.reloads).toBe(2)
     expect(status()).toBe('pending')
     frame.send({ type: 'ready' })
     expect(status()).toBe('ready')
@@ -459,13 +463,18 @@ describe('broken state', () => {
       webview.send = (_channel, message) => { sent.push(message) }
       webview.reload = vi.fn()
       const fire = (name: string, detail: Record<string, unknown> = {}) => act(() => { webview.dispatchEvent(Object.assign(new Event(name), detail)) })
-      fire('did-fail-load', { errorCode: -6, errorDescription: 'ERR_FAILED', isMainFrame: true })
+      // The reload by itself fails too.
+      for (let load = 0; load < 2; load++) {
+        fire('did-fail-load', { errorCode: -6, errorDescription: 'ERR_FAILED', isMainFrame: true })
+        await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+      }
+      expect(webview.reload).toHaveBeenCalledTimes(1)
       expect(status()).toBe('broken')
       await act(async () => { button('Ask the agent to fix')!.click() })
       // The agent's fix arrives as a new ready version.
       view = artifact({ ready: ready('export default () => <p>Fixed</p>', 'h2') })
       await act(async () => { changed!({ workspaceId: 'ws', id: 'art_1a2b3c' }) })
-      expect(webview.reload).toHaveBeenCalledTimes(1)
+      expect(webview.reload).toHaveBeenCalledTimes(2)
       expect(status()).toBe('pending')
       fire('dom-ready')
       expect(sent.filter(message => message.type === 'source').map(message => message.text)).toStrictEqual(['export default () => <p>Fixed</p>'])
@@ -474,6 +483,9 @@ describe('broken state', () => {
       // A fresh page that never answers is broken again after the wait, not pending for ever.
       view = artifact({ ready: ready('export default () => <p>Again</p>', 'h3') })
       await act(async () => { changed!({ workspaceId: 'ws', id: 'art_1a2b3c' }) })
+      // Its reload by itself waits too.
+      await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
+      expect(status()).toBe('pending')
       await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
       expect(status()).toBe('broken')
     } finally { vi.useRealTimers() }
@@ -501,8 +513,8 @@ describe('broken state', () => {
     await render()
     frame.send({ type: 'ready' })
     frame.send({ type: 'error', kind: 'render', message: 'later' })
-    frame.send({ type: 'error', kind: 'runtime', message: 'click handler threw' })
-    frame.send({ type: 'error', kind: 'runtime', message: 'blank but only a runtime error', blank: true })
+    await frame.fails({ type: 'error', kind: 'runtime', message: 'click handler threw' })
+    await frame.fails({ type: 'error', kind: 'runtime', message: 'blank but only a runtime error', blank: true })
     expect(status()).toBe('ready')
     expect(host.querySelector('[data-artifact-state="broken"]')).toBeNull()
   })
@@ -510,7 +522,7 @@ describe('broken state', () => {
   it('T-U-017: a render error that leaves nothing on screen shows the broken state with Ask the agent to fix, once per ready version', async () => {
     await render()
     frame.send({ type: 'ready' })
-    frame.send({ type: 'error', kind: 'render', message: 'rows is undefined', blank: true })
+    await frame.fails({ type: 'error', kind: 'render', message: 'rows is undefined', blank: true })
     expect(status()).toBe('broken')
     expect(host.textContent).toContain("This artifact didn't load")
     expect(host.querySelector('[data-fake-frame="h1"]')).not.toBeNull()
@@ -522,11 +534,12 @@ describe('broken state', () => {
     // Reload renders the same version again; it blanks again and the button stays quiet for it.
     menuChoice = 'reload'
     await act(async () => { void more() })
-    expect(frame.reloads).toBe(1)
+    // Once by itself, once for this Reload.
+    expect(frame.reloads).toBe(2)
     expect(status()).toBe('pending')
     frame.send({ type: 'ready' })
     expect(status()).toBe('ready')
-    frame.send({ type: 'error', kind: 'render', message: 'rows is undefined', blank: true })
+    await frame.fails({ type: 'error', kind: 'render', message: 'rows is undefined', blank: true })
     expect(button('Ask the agent to fix')!.disabled).toBe(true)
     expect(chat.deliver).toHaveBeenCalledTimes(1)
   })
@@ -534,7 +547,7 @@ describe('broken state', () => {
   it('T-U-017: after a blank render error, the next ready version replaces the broken state and can be fixed again', async () => {
     await render()
     frame.send({ type: 'ready' })
-    frame.send({ type: 'error', kind: 'render', message: 'effect failed', blank: true })
+    await frame.fails({ type: 'error', kind: 'render', message: 'effect failed', blank: true })
     await act(async () => { button('Ask the agent to fix')!.click() })
     view = artifact({ ready: ready('fixed', 'h2') })
     await act(async () => { changed!({ workspaceId: 'ws', id: 'art_1a2b3c' }) })
@@ -542,7 +555,7 @@ describe('broken state', () => {
     frame.send({ type: 'ready' })
     expect(status()).toBe('ready')
     expect(host.querySelector('[data-artifact-state="broken"]')).toBeNull()
-    frame.send({ type: 'error', kind: 'render', message: 'still failing', blank: true })
+    await frame.fails({ type: 'error', kind: 'render', message: 'still failing', blank: true })
     expect(status()).toBe('broken')
     expect(button('Ask the agent to fix')!.disabled).toBe(false)
   })

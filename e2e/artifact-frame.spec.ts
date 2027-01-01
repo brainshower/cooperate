@@ -434,7 +434,7 @@ test('T-I-016 a component that is not bundled still fails with "module not avail
   await expect(viewer).toContainText('module not available: @/components/ui/drawer')
 })
 
-test('T-I-017 in the real frame: a handler error leaves the artifact on screen; a later render error that blanks it shows the broken state', async ({ boardFixture: f }) => {
+test('T-I-017 in the real frame: a handler error leaves the artifact on screen; a later render error that blanks it reloads it once, then shows the broken state', async ({ boardFixture: f }) => {
   const { id } = await createArtifact(f, 'Breaks later', BREAKS_LATER)
   await openAndWait(f, id, 'Rows 2')
   const viewer = f.page.locator('[data-artifact-viewer]')
@@ -445,6 +445,10 @@ test('T-I-017 in the real frame: a handler error leaves the artifact on screen; 
   await f.page.waitForTimeout(300)
   await expect(viewer).toHaveAttribute('data-artifact-status', 'ready')
   expect(await inFrame<string>(f, 'document.getElementById("artifact-root").innerText')).toContain('Rows 2')
+  // The first time, the artifact is loaded again by itself: the same page, without the mark.
+  await inFrame(f, 'window.firstLoad = true; document.getElementById("break").click()')
+  await expect.poll(() => inFrame<string>(f, 'window.firstLoad ? "first load" : document.getElementById("artifact-root").innerText').catch(() => ''), { timeout: 15_000 }).toContain('Rows 2')
+  await expect(viewer).toHaveAttribute('data-artifact-status', 'ready')
   await inFrame(f, 'document.getElementById("break").click()')
   await expect(viewer).toHaveAttribute('data-artifact-status', 'broken', { timeout: 5_000 })
   await expect(viewer).toContainText("This artifact didn't load")

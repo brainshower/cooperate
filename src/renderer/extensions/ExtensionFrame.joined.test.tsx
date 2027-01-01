@@ -112,14 +112,14 @@ describe('T-I-23.2.48 the panel\'s states while joined (C-19)', () => {
     expect(bridge.api.extensionServerRestart).toHaveBeenCalledWith({ extensionId: EXTENSION_ID, workspaceId: 'ws' })
   })
 
-  it('GAP-056: an extension on the server\'s list that the server can\'t serve shows the server\'s error with Reload, not not-on-server, and asks once', async () => {
+  it('GAP-056: an extension on the server\'s list that the server can\'t serve shows the server\'s error with Reload, not not-on-server, and asks no more than once again', async () => {
     bridge.proxy = async () => ({ error: t('panels:extension.notFound'), messageRef: { key: 'panels:extension.notFound' } }) as never
     await open()
     expect(mode()).toBe('content')
     expect(host.element.querySelector('[data-extension-state="broken"]')).not.toBeNull()
     expect(host.element.querySelector('[data-extension-state="not-on-server"]')).toBeNull()
     expect(host.button(t('extensions:states.broken.reload'))).toBeDefined()
-    expect(bridge.api.extensionProxyUrl).toHaveBeenCalledOnce()
+    expect(bridge.api.extensionProxyUrl).toHaveBeenCalledTimes(2)
   })
 
   it('never shows local-only for a server extension with a program while the server serves it', async () => {
@@ -194,6 +194,14 @@ describe('the loading status', () => {
     expect(mode()).toBe('content')
     guest(host.element) // attached, as a real one is: it has its page's id
   }
+  /** A page that failed once and was loaded again by itself: what fails now is shown. */
+  async function contentAgain() {
+    await openContent()
+    emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'first' } })
+    await host.settle()
+    guest(host.element)
+  }
+  const showDetails = () => host.click(host.button('Show details'))
   beforeEach(() => { vi.useFakeTimers(); connected(); return () => { host.reset(); vi.useRealTimers() } })
 
   it('waits a second, then says it waits for the server, and which step it is on', async () => {
@@ -202,6 +210,7 @@ describe('the loading status', () => {
     await pass(500)
     expect(status()).toBeNull()
     await pass(1_000)
+    await showDetails()
     expect(text()).toContain('Loading Vendor renewal from home-mac')
     expect(steps()).toStrictEqual(['active', 'waiting', 'waiting', 'waiting'])
   })
@@ -234,6 +243,7 @@ describe('the loading status', () => {
     bridge.progress = received()
     await openContent()
     await pass(1_500)
+    await showDetails()
     expect(steps()).toStrictEqual(['done', 'done', 'active', 'waiting'])
     expect(text()).toContain('1 of 3')
     expect(text()).toContain('1.4 MB')
@@ -252,6 +262,7 @@ describe('the loading status', () => {
     bridge.progress = received({ files, done: 10, total: 30 })
     await openContent()
     await pass(1_500)
+    await showDetails()
     expect(fileRows().map(([name]) => name)).toStrictEqual(['f8', 'f9', 'f10', 'f11'])
     expect(text()).toContain('18 more')
   })
@@ -261,6 +272,7 @@ describe('the loading status', () => {
     bridge.progress = received({ files: files(2), done: 2, total: 12 })
     await openContent()
     await pass(1_500)
+    await showDetails()
     for (const done of [4, 7]) {
       bridge.progress = received({ files: files(done), done, total: 12 })
       await pass(1_000)
@@ -272,6 +284,7 @@ describe('the loading status', () => {
     bridge.progress = received()
     await openContent()
     await pass(16_000)
+    await showDetails()
     const status = host.element.querySelector('[data-testid="extension-loading"]')!
     const reload = [...status.querySelectorAll('button')].find(button => button.textContent === 'Reload')!
     expect(reload.compareDocumentPosition(status.querySelector('[data-load-file]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -281,6 +294,7 @@ describe('the loading status', () => {
     bridge.progress = received({ ...everything, reading: true, callsOpen: 1 })
     await openContent()
     await pass(1_500)
+    await showDetails()
     expect(steps()).toStrictEqual(['done', 'done', 'done', 'active'])
   })
 
@@ -305,7 +319,7 @@ describe('the loading status', () => {
 
   it('files the link lost are the connection\'s failure: named, with Reload and nothing to ask the agent', async () => {
     bridge.progress = received({ failed: 1, files: [{ name: 'lucide-react', kind: 'code', bytes: 0, state: 'failed' }] })
-    await openContent()
+    await contentAgain()
     emit(guest(host.element)!, 'console-message', { level: 'error', message: 'Uncaught TypeError: Failed to fetch' })
     await pass(16_000)
     expect(broken()!.textContent).toContain('Couldn\'t load Vendor renewal from home-mac')
@@ -323,7 +337,7 @@ describe('the loading status', () => {
 
   it('data the server never answered is the connection\'s failure too, once waiting is long', async () => {
     bridge.progress = received({ ...everything, reading: true, callsFailed: 1 })
-    await openContent()
+    await contentAgain()
     await pass(5_000)
     expect(broken()).toBeNull()
     await pass(11_000)
@@ -332,7 +346,7 @@ describe('the loading status', () => {
 
   it('an extension that throws, or has everything and still isn\'t ready, didn\'t load', async () => {
     bridge.progress = received()
-    await openContent()
+    await contentAgain()
     emit(guest(host.element)!, 'console-message', { level: 'error', message: 'Uncaught TypeError: notes is undefined' })
     await pass(15_500)
     expect(broken()!.textContent).toContain(t('extensions:states.broken.title'))
@@ -340,16 +354,67 @@ describe('the loading status', () => {
 
     host.reset()
     bridge.progress = received({ ...everything, reading: true, quietMs: 15_000 })
-    await openContent()
+    await contentAgain()
     await pass(15_500)
     expect(broken()!.textContent).toContain(t('extensions:states.broken.title'))
+  })
+
+  const bar = () => host.element.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')
+
+  // Requirement (draft): REQ-003: The status shall hide its steps and files until Show details, and keep them as the user set them while the window moves from step to step.
+  it('T-I-001 keeps the details out of sight until asked for, and open from step to step', async () => {
+    let answer!: (value: ServedExtensions) => void
+    served = new Promise(resolve => { answer = resolve })
+    bridge.progress = received()
+    await open()
+    await pass(1_500)
+    expect(steps()).toStrictEqual([])
+    await host.click(host.button('Show details'))
+    expect(steps()).toHaveLength(4)
+
+    await act(async () => { answer({ kind: 'served', views: [servedView({ origin: 'agent' })] }) })
+    await host.settle(); await host.settle()
+    guest(host.element)
+    await pass(1_000)
+    expect(fileRows()).toHaveLength(3)
+    await host.click(host.button('Hide details'))
+    expect(fileRows()).toStrictEqual([])
+  })
+
+  // Requirement (draft): REQ-002: While the total grows, the bar shall not move back.
+  it('T-I-002 holds the bar still when the total grows, then moves on', async () => {
+    bridge.progress = received({ done: 2, total: 4 })
+    await openContent()
+    await pass(1_500)
+    expect(bar()).toBe('50')
+    bridge.progress = received({ done: 3, total: 30 })
+    await pass(500)
+    expect(text()).toContain('3 of 30')
+    expect(bar()).toBe('50')
+    bridge.progress = received({ done: 27, total: 30 })
+    await pass(500)
+    expect(bar()).toBe('90')
+  })
+
+  // Requirement (draft): REQ-007: When the link loses a file, the app shall load the page again once by itself before it asks the user to.
+  it('T-I-003 loads a page that lost a file again by itself, says so, and shows it with no click', async () => {
+    bridge.progress = lost()
+    await openContent()
+    await pass(500)
+    bridge.progress = received()
+    await pass(1_500)
+    expect(bridge.api.extensionProxyUrl).toHaveBeenCalledTimes(2)
+    expect(broken()).toBeNull()
+    expect(text()).toContain('It didn\'t load the first time. Trying again…')
+    emit(guest(host.element)!, 'ipc-message', { channel: CATE_PANEL_READY, args: [] })
+    expect(status()).toBeNull()
   })
 
   const lost = (kind: 'code' | 'data' | 'media' = 'code', name = 'main.js') => received({ failed: 1, files: [{ name, kind, bytes: 0, state: 'failed' }] })
   const linkFailure = () => expect(broken()?.textContent).toContain('Couldn\'t load Vendor renewal from home-mac')
 
   it('a page whose own address was lost on the link is the connection\'s failure; one the server answered with an error isn\'t', async () => {
-    await openContent()
+    await contentAgain()
     bridge.progress = lost('code', 'index.html')
     emit(guest(host.element)!, 'did-navigate', { httpResponseCode: 502 })
     await host.settle()
@@ -369,6 +434,8 @@ describe('the loading status', () => {
 
   it('a page that never says it is ready keeps saying what the link lost, once it stops loading', async () => {
     await open()
+    emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'first' } })
+    await host.settle()
     bridge.progress = lost()
     emit(guest(host.element)!, 'dom-ready')
     emit(guest(host.element)!, 'did-stop-loading')
@@ -390,7 +457,7 @@ describe('the loading status', () => {
 
   it('what an earlier load of the page lost isn\'t the new one\'s', async () => {
     bridge.progress = lost()
-    await openContent()
+    await contentAgain()
     await pass(1_500)
     linkFailure()
     bridge.progress = { ...lost(), startedAt: Date.now() - 1_000 }
@@ -401,7 +468,7 @@ describe('the loading status', () => {
 
   it('an extension that waits without asking for a file it names didn\'t load', async () => {
     bridge.progress = received({ files: [{ name: 'main.jsx', kind: 'code', bytes: 9, state: 'done' }, { name: 'icon.svg', kind: 'code', bytes: 0, state: 'waiting' }], done: 1, total: 2, quietMs: 15_000 })
-    await openContent()
+    await contentAgain()
     await pass(15_500)
     expect(broken()!.textContent).toContain(t('extensions:states.broken.title'))
   })

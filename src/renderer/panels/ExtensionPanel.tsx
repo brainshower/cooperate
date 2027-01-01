@@ -11,7 +11,8 @@
 // load, a crash and a hang go to the extension's log; a page that fails to
 // load, dies, or (for an extension the agent built) does not say it is ready
 // in time is replaced by the broken state. One that is only late goes on
-// loading behind it, and is shown once it says it is ready. Only Reload — the
+// loading behind it, and is shown once it says it is ready. A page that failed is
+// loaded once more by itself before the state shows; otherwise only Reload — the
 // user's, or the agent's `extension reload` — loads new code (INV-12).
 // =============================================================================
 
@@ -38,7 +39,9 @@ import { noticeText } from '../ui/noticeText'
 import { ExtensionFrame } from '../extensions/ExtensionFrame'
 import { BrokenState } from '../extensions/ExtensionStates'
 import type { ExtensionLoadProgress } from '../../shared/extensionLoadProgress'
-import { LoadingState, SLOW_AFTER_MS, STATUS_AFTER_MS, useLoadStatus } from '../extensions/LoadingState'
+import { LoadingState, type LoadingDetails } from '../extensions/LoadingState'
+import { SLOW_AFTER_MS, STATUS_AFTER_MS, useLoadStatus } from '../shared/useLoadStatus'
+import { useReloadOnce } from '../shared/useReloadOnce'
 import { guestScrollbarCss, refreshScrollbarCss, sendPanelTheme } from '../extensions/extensionTheme'
 import { createPanelLoadReport } from '../lib/loading/panelLoadReport'
 import { useTrackedLoad } from '../lib/loading/loadQueue'
@@ -161,7 +164,7 @@ export function consoleLogLevel(level: unknown): 'warning' | 'error' | null {
 export default function ExtensionPanel(props: ExtensionPanelProps) {
   const { panelId, workspaceId, extensionId, extensionItemId } = props
   return <ExtensionFrame workspaceId={workspaceId} panelId={panelId} extensionId={extensionId} itemId={extensionItemId}>
-    {content => <ExtensionGuest {...props} reloads={content.reloads} name={content.name} view={content.view} label={content.label} server={content.server} waitedSince={content.since} />}
+    {content => <ExtensionGuest {...props} reloads={content.reloads} name={content.name} view={content.view} label={content.label} server={content.server} waitedSince={content.since} details={content.details} />}
   </ExtensionFrame>
 }
 
@@ -179,7 +182,8 @@ function ExtensionGuest({
   label,
   server,
   waitedSince,
-}: ExtensionPanelProps & { reloads: number; name: string; view: ExtensionView | undefined; label: string; server: string | undefined; waitedSince: number | null }) {
+  details,
+}: ExtensionPanelProps & { reloads: number; name: string; view: ExtensionView | undefined; label: string; server: string | undefined; waitedSince: number | null; details: LoadingDetails }) {
   const t = useT()
   // Read through a ref where a new `t` must not start a load: only Reload does.
   const loadReport = useMemo(() => createPanelLoadReport(workspaceId, panelId), [workspaceId, panelId])
@@ -217,6 +221,8 @@ function ExtensionGuest({
   }, [panelId])
   /** The first console error since the page last started loading. */
   const firstErrorRef = useRef<string | null>(null)
+  /** The uncaught error the page is loaded again for: the same one again won't go away by waiting. */
+  const sameErrorRef = useRef<string | null>(null)
   /** Only the newest request for the page's URL may change what is shown. */
   const turnRef = useRef(0)
   /** This mount of the panel: main keeps its hold on the program by it, so a remount whose new
@@ -264,20 +270,22 @@ function ExtensionGuest({
   /** Ask main for the page's URL + preload and show it. For a server-backed
    *  extension this also spawns + awaits the server. `inPlace` is a reload: the
    *  webview stays where it is and loads the installed code again (REQ-019). `follow`: the
-   *  program behind it restarted or was given up on (GAP-057): no restart is asked for. */
-  const load = useCallback(async (inPlace: boolean, preserveFocus?: boolean, follow?: boolean): Promise<void> => {
+   *  program behind it restarted or was given up on (GAP-057): no restart is asked for. `itself`: nobody
+   *  asked for it, the page failed: the program, which other windows share, is left alone. */
+  const load = useCallback(async (inPlace: boolean, { preserveFocus, follow, itself }: { preserveFocus?: boolean; follow?: boolean; itself?: boolean } = {}): Promise<void> => {
     if (!extensionId) return
     if (nodeId) setPanelContentSize(panelId, null)
     const turn = ++turnRef.current
     const before = stateRef.current
     setReloading(inPlace)
+    sameErrorRef.current = itself && firstErrorRef.current?.startsWith(UNCAUGHT) ? firstErrorRef.current : null
     if (inPlace) {
       setSince(Date.now())
       // Asking again is allowed once the extension was reloaded.
-      forgetExtensionFix(extensionId)
+      if (!itself) forgetExtensionFix(extensionId)
       // A crashed server gets a fresh crash budget, as Retry gave it.
       if (!faultRef.current) setLate(null)
-      else if (!follow) await window.electronAPI.extensionServerRestart({ extensionId, workspaceId }).catch(() => undefined)
+      else if (!follow && !itself) await window.electronAPI.extensionServerRestart({ extensionId, workspaceId }).catch(() => undefined)
     } else { setState({ phase: 'loading' }); setLate(null) }
     let next: LoadState
     try {
@@ -329,11 +337,11 @@ function ExtensionGuest({
       pendingReload.current = { requestId, stage: 'preparing' }
       replyToExtensionReload({ requestId, panelId, status: 'accepted' })
     } else if (pendingReload.current) return
-    void load(true, preserveFocus, follow)
+    void load(true, { preserveFocus, follow })
   }, [finishReload, load, panelId])
 
   // Reload: the user's (the ⋯ menu) and the agent's (`extension reload`).
-  // Nothing else reloads a panel: source files changing do not (INV-12).
+  // Besides one that failed (useReloadOnce), nothing else reloads a panel: source files changing do not (INV-12).
   const firstReloads = useRef(reloads)
   useEffect(() => {
     if (reloads === firstReloads.current) return
@@ -369,8 +377,11 @@ function ExtensionGuest({
   const ready = state.phase === 'ready'
   /** The page's address: what a logged file is named against. */
   const pageUrl = state.phase === 'ready' ? state.url : null
+  /** The load that was already given up on. */
+  const expiredRef = useRef(-1)
   const expireReady = useCallback(() => {
-    if (readyRef.current) return
+    if (readyRef.current || expiredRef.current === turnRef.current) return
+    expiredRef.current = turnRef.current
     loadReport.failed('timeout')
     if (nodeId) setPanelContentSize(panelId, null)
     const message = tRef.current('extensions:states.broken.notReady', { seconds: PANEL_READY_TIMEOUT_MS / 1000 })
@@ -559,6 +570,7 @@ function ExtensionGuest({
       const level = consoleLogLevel(event.level)
       if (level) log(level, String(event.message ?? ''), panelFile(event.sourceId, pageUrl), event.line)
       if (level === 'error' && !firstErrorRef.current && event.message) firstErrorRef.current = String(event.message)
+      if (level === 'error' && mustSayReadyRef.current && sameErrorRef.current !== null && firstErrorRef.current === sameErrorRef.current) expireReady()
     }
     // -3 is an aborted load (a reload, a redirect), not a failure.
     const onFailLoad = (event: { errorCode?: number; errorDescription?: string; validatedURL?: string; isMainFrame?: boolean }): void => {
@@ -664,13 +676,15 @@ function ExtensionGuest({
   const version = view?.version ?? 0
   const fixDisabled = useExtensionFixRequests((requests) => !extensionId || fixAlreadyAsked(requests, extensionId, version))
 
-  const status = <LoadingState name={label} server={server} step={state.phase === 'loading' || reloading ? 'open' : 'files'} elapsed={elapsed} progress={progress} reloading={reloading} onReload={() => { void load(true) }} />
-  if (state.phase === 'loading') return <div data-extension-loading className="h-full w-full bg-surface-0">{status}</div>
-
   const error = state.phase === 'broken' ? state.message : lost ?? (lateIsBroken && late !== null ? firstErrorRef.current ?? late : null)
   faultRef.current = error !== null && lost === null
+  // No page yet has said whether it works: a new one is asked for before the user is.
+  const { hidden, again } = useReloadOnce({ failure: error, working: ready && shown && !reloading, reload: () => load(true, { itself: true }) })
+  const status = <LoadingState name={label} server={server} step={state.phase !== 'ready' || reloading ? 'open' : 'files'} elapsed={elapsed} progress={progress} again={again} details={details} reloading={reloading} onReload={() => { void load(true) }} />
+  if (state.phase === 'loading' || (state.phase === 'broken' && hidden)) return <div data-extension-loading className="h-full w-full bg-surface-0">{status}</div>
+
   let broken: ReactNode = null
-  if (error !== null) {
+  if (error !== null && !hidden) {
     const onFix = (): void => {
       if (!extensionId) return
       void askAgentToFixExtension({ extensionId, version, error, workspaceId, name, buildChat: view?.buildChat ?? null, originPanelId: panelId }).then((sent) => {
@@ -681,7 +695,7 @@ function ExtensionGuest({
         showTransientNotice({ state: 'error', lead, what, text: noticeText(lead, what) })
       })
     }
-    broken = <BrokenState error={error} fixDisabled={fixDisabled} onFix={lost ? undefined : onFix} title={lost && server ? t('extensions:states.loading.lost', { name: label, server }) : undefined} reloading={reloading} onReload={() => { void load(true) }} />
+    broken = <BrokenState error={error} fixDisabled={fixDisabled} onFix={lost ? undefined : onFix} lost={lost && server ? t('extensions:states.loading.lost', { name: label, server }) : undefined} reloading={reloading} onReload={() => { void load(true) }} />
   }
   if (state.phase === 'broken') return broken
 
@@ -712,7 +726,7 @@ function ExtensionGuest({
         {...(late === null ? {} : { inert: '' })} data-testid="extension-webview"
       />
       {/* Over the page, not instead of it: hiding the page would stop it from finishing. */}
-      {broken ? <div className="absolute inset-0">{broken}</div> : elapsed >= STATUS_AFTER_MS && <div className="absolute inset-0">{status}</div>}
+      {broken ? <div className="absolute inset-0">{broken}</div> : (elapsed >= STATUS_AFTER_MS || again) && onItsWay && <div className="absolute inset-0">{status}</div>}
     </div>
   )
 }

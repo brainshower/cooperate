@@ -21,13 +21,13 @@ test.beforeEach(async () => {
 
 test.afterEach(async () => { await f?.close() })
 
-const WORKS_ON_SECOND_LOAD = `
+/** The first failure is loaded again by the app itself (window-loading-status.spec.ts); the second is shown. */
+const WORKS_ON_THIRD_LOAD = `
 const cate = window.cooperate
-if (!localStorage.getItem("loaded-once")) {
-  localStorage.setItem("loaded-once", "1")
-  throw new Error("The first load fails")
-}
-document.getElementById("root").textContent = "Second load"
+const load = Number(localStorage.getItem("loads") ?? 0) + 1
+localStorage.setItem("loads", String(load))
+if (load < 3) throw new Error("The first two loads fail")
+document.getElementById("root").textContent = "Third load"
 cate.panel.ready()
 `
 
@@ -40,7 +40,7 @@ test('AUX-windows-section-reload Reload on an extension\'s row in the Windows se
 
   await test.step('an extension opens and doesn\'t load', async () => {
     const folder = writeFixtureExtension(f.home, 'broken-fixture')
-    writeFileSync(path.join(folder, 'main.jsx'), WORKS_ON_SECOND_LOAD)
+    writeFileSync(path.join(folder, 'main.jsx'), WORKS_ON_THIRD_LOAD)
     await installFromTerminal(f, folder)
     const before = await extensionPanels(f.page)
     await cateJson(f, f.terminal, 'data', 'new', 'broken-fixture', 'Thing')
@@ -67,7 +67,7 @@ test('AUX-windows-section-reload Reload on an extension\'s row in the Windows se
 
   await expect(broken()).toHaveCount(0, { timeout: 30_000 })
   await expect.poll(() => frame(f.page, panel).locator('webview').evaluate(
-    view => (view as HTMLElement & { executeJavaScript(code: string): Promise<string> }).executeJavaScript('document.getElementById("root").textContent')).catch(() => null), { timeout: 30_000 }).toBe('Second load')
+    view => (view as HTMLElement & { executeJavaScript(code: string): Promise<string> }).executeJavaScript('document.getElementById("root").textContent')).catch(() => null), { timeout: 30_000 }).toBe('Third load')
   // The same window, in the same place.
   expect(await nodeOf(f.page, panel)).toEqual(placed)
 })

@@ -346,7 +346,7 @@ test('T-E-23.2.52 the server copy can\'t be reached: the connection card covers 
 // NO-TRACE for the next test: Remote Window Loading, a smaller feature with no Test Plan.
 test('AUX-remote-window-loading-1 a joined panel whose server is slow to answer says what it waits for and offers Reload, never that the extension didn\'t load, and shows its page by itself', {
   annotation: [
-    { type: 'requirement', description: 'Remote Window Loading: While a joined panel waits for its server, the panel shall show the step it waits on and, past 15 seconds, Reload.' },
+    { type: 'requirement', description: 'Remote Window Loading: While a joined panel waits for its server, the panel shall show the step it waits on in its details and, past 15 seconds, Reload.' },
     { type: 'requirement', description: 'Remote Window Loading: When the server answers, the panel shall show its page with no click.' },
     { type: 'requirement', description: 'Remote Window Loading: While a joined page loads, the app shall count the files that page asked for.' },
   ],
@@ -367,6 +367,9 @@ test('AUX-remote-window-loading-1 a joined panel whose server is slow to answer 
     const status = frame(joining.page, panelId).getByTestId('extension-loading')
     await expect(status).toContainText('Server Copy', { timeout: 20_000 })
     await expect(status.getByRole('button', { name: extensionsText.states.broken.reload })).toBeVisible({ timeout: 25_000 })
+    await expect(status.locator('[data-load-step]'), 'the steps wait for Show details').toHaveCount(0)
+    await status.getByRole('button', { name: extensionsText.states.loading.showDetails }).click()
+    await expect(status.locator('[data-load-step][data-state="active"]')).toBeVisible()
     await expect(frame(joining.page, panelId).locator('[data-extension-state]'), 'no broken state').toHaveCount(0)
   } finally {
     process.kill(server.pid, 'SIGCONT')

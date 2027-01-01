@@ -2,7 +2,7 @@
 // NO-TRACE: requested directly (Matt, 2026-12-01); no Test Plan case covers it. What the state shows in each case, and
 // the artifact's Reload, are proven in src/renderer/extensions/ExtensionStates.test.tsx and src/renderer/artifacts/ArtifactViewer.test.tsx.
 // One app per test (extension fixture). The extensions: one ready only after the 15-second bound, one that fails on its
-// first load and works on the next, and one whose item can't be read at first when its window is restored.
+// first two loads and works on the next, and one whose item can't be read at first when its window is restored.
 import { test, expect } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -23,13 +23,13 @@ setTimeout(() => {
   window.cooperate.panel.ready()
 }, 20_000)
 `
-const WORKS_ON_SECOND_LOAD = `
+/** The first failure is loaded again by the app itself (window-loading-status.spec.ts); the second is shown. */
+const WORKS_ON_THIRD_LOAD = `
 const cate = window.cooperate
-if (!localStorage.getItem("loaded-once")) {
-  localStorage.setItem("loaded-once", "1")
-  throw new Error("The first load fails")
-}
-document.getElementById("root").textContent = "Second load"
+const load = Number(localStorage.getItem("loads") ?? 0) + 1
+localStorage.setItem("loads", String(load))
+if (load < 3) throw new Error("The first two loads fail")
+document.getElementById("root").textContent = "Third load"
 cate.panel.ready()
 `
 
@@ -62,12 +62,12 @@ test('AUX-extension-load-recovery-1 an extension that is ready after 15 seconds 
 
 test('AUX-extension-load-recovery-2 Reload on the page that says an extension didn\'t load loads it again', async () => {
   test.setTimeout(180_000)
-  const panel = await openExtension(WORKS_ON_SECOND_LOAD)
+  const panel = await openExtension(WORKS_ON_THIRD_LOAD)
   await expect(broken(panel)).toBeVisible({ timeout: 40_000 })
   await focusPanel(f, panel)
   await broken(panel).getByRole('button', { name: en.states.broken.reload, exact: true }).click()
   await expect(broken(panel)).toHaveCount(0, { timeout: 30_000 })
-  await expect.poll(() => pageText(panel), { timeout: 30_000 }).toBe('Second load')
+  await expect.poll(() => pageText(panel), { timeout: 30_000 }).toBe('Third load')
 })
 
 test('AUX-extension-load-recovery-3 an extension restored while its item can\'t be read yet shows its page once it can', async () => {
