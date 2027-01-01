@@ -24,6 +24,12 @@ let bridge: Bridge
 let stopReloads: (() => void) | undefined
 const panel = () => <ExtensionPanel panelId="panel-1" workspaceId="ws" extensionId={EXTENSION_ID} extensionPanelId="main" extensionItemId={ITEM_ID} />
 async function open() { await host.render(panel()); await host.settle() }
+/** A page that failed once and was loaded again by itself: what fails now is shown. */
+async function openAgain() {
+  await open()
+  emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'first' } })
+  await host.settle()
+}
 const mode = () => host.element.querySelector('[data-extension-frame]')!.getAttribute('data-extension-mode')
 const state = () => host.element.querySelector('[data-extension-state]')?.getAttribute('data-extension-state') ?? null
 /** The ⋯ menu lives on the panel's tab; the frame offers it through panelMenu. */
@@ -87,7 +93,7 @@ describe('broken', () => {
   })
 
   it('T-U-054 a failed load of the main frame shows the broken state; a sub-frame’s, or an aborted load, does not', async () => {
-    await open()
+    await openAgain()
     emit(guest(host.element)!, 'did-fail-load', { errorCode: -3, errorDescription: 'ERR_ABORTED', isMainFrame: true })
     emit(guest(host.element)!, 'did-fail-load', { errorCode: -105, errorDescription: 'ERR_NAME_NOT_RESOLVED', isMainFrame: false })
     expect(state()).toBeNull()
@@ -96,7 +102,7 @@ describe('broken', () => {
   })
 
   it('T-U-054 a missing entry file (the page is answered with an error) shows the broken state', async () => {
-    await open()
+    await openAgain()
     emit(guest(host.element)!, 'did-navigate', { httpResponseCode: 200, url: 'http://127.0.0.1:9/ext/tok/' })
     expect(state()).toBeNull()
     emit(guest(host.element)!, 'did-navigate', { httpResponseCode: 404, url: 'http://127.0.0.1:9/ext/tok/' })
@@ -104,7 +110,7 @@ describe('broken', () => {
   })
 
   it('T-U-054 a crash of the page shows the broken state; a clean exit does not', async () => {
-    await open()
+    await openAgain()
     emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'clean-exit' } })
     expect(state()).toBeNull()
     emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'oom' } })
@@ -114,7 +120,7 @@ describe('broken', () => {
   it('T-U-054 no ready signal within 15 s of the load starting shows the broken state', async () => {
     vi.useFakeTimers()
     expect(PANEL_READY_TIMEOUT_MS).toBe(15_000)
-    await open()
+    await openAgain()
     await act(async () => { vi.advanceTimersByTime(PANEL_READY_TIMEOUT_MS - 1) })
     expect(state()).toBeNull()
     await act(async () => { vi.advanceTimersByTime(1) })
@@ -124,7 +130,7 @@ describe('broken', () => {
 
   it('T-U-054 a panel that threw while loading shows its own error, not only that it took too long', async () => {
     vi.useFakeTimers()
-    await open()
+    await openAgain()
     emit(guest(host.element)!, 'console-message', { level: 'warning', message: 'just a warning' })
     emit(guest(host.element)!, 'console-message', { level: 'error', message: 'Uncaught TypeError: notes is undefined', sourceId: 'main.jsx', line: 12 })
     emit(guest(host.element)!, 'console-message', { level: 'error', message: 'a later error' })
@@ -145,7 +151,7 @@ describe('broken', () => {
 
   it('T-U-054 another message from the page is not the ready signal', async () => {
     vi.useFakeTimers()
-    await open()
+    await openAgain()
     emit(guest(host.element)!, 'ipc-message', { channel: 'cate:event', args: [] })
     await act(async () => { vi.advanceTimersByTime(PANEL_READY_TIMEOUT_MS) })
     expect(state()).toBe('broken')
@@ -185,7 +191,7 @@ describe('broken', () => {
   /** Open a page and let the bound pass without it saying it is ready. */
   async function openLate() {
     vi.useFakeTimers()
-    await open()
+    await openAgain()
     await act(async () => { vi.advanceTimersByTime(PANEL_READY_TIMEOUT_MS) })
     vi.useRealTimers()
     expect(state()).toBe('broken')
@@ -269,6 +275,78 @@ describe('broken', () => {
     act(() => { bridge.reloadPanels() })
     await host.settle()
     expect(host.button(FIX)!.disabled).toBe(false)
+  })
+})
+
+describe('the reload by itself', () => {
+  const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+  const throws = (message: string) => { emit(guest(host.element)!, 'console-message', { level: 'error', message }) }
+
+  // Requirement (draft): REQ-007: When a page fails, the app shall open it again once without restarting the extension's program, and show a second failure.
+  it('T-I-004 opens a failed page again once, leaving the program alone, then shows the failure', async () => {
+    await open()
+    emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'oom' } })
+    await host.settle()
+    expect(state()).toBeNull()
+    expect(bridge.api.extensionProxyUrl).toHaveBeenCalledTimes(2)
+    expect(bridge.api.extensionServerRestart).not.toHaveBeenCalled()
+
+    emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'oom' } })
+    await host.settle()
+    expect(state()).toBe('broken')
+    expect(bridge.api.extensionProxyUrl).toHaveBeenCalledTimes(2)
+  })
+
+  // Requirement (draft): REQ-007: When the second load throws the uncaught error of the first, the window shall show the failure at once.
+  describe('T-I-005 an uncaught error on the second load', () => {
+    beforeEach(async () => {
+      vi.useFakeTimers()
+      await open()
+      throws('Uncaught TypeError: notes is undefined')
+      await pass(PANEL_READY_TIMEOUT_MS)
+    })
+
+    it('shows the failure at once when it is the error of the first load', () => {
+      expect(state()).toBeNull()
+      throws('Uncaught TypeError: notes is undefined')
+      expect(state()).toBe('broken')
+    })
+
+    it('waits for the bound when it is another error', async () => {
+      throws('Uncaught RangeError: something else')
+      expect(state()).toBeNull()
+      await pass(PANEL_READY_TIMEOUT_MS)
+      expect(state()).toBe('broken')
+    })
+  })
+
+  // Requirement (draft): REQ-007: If the first page throws its error again while the second load is being asked for, then the window shall still show the failure when the second load fails.
+  it('T-I-010 shows a second load that never gets ready as failed, although the first page went on throwing', async () => {
+    vi.useFakeTimers()
+    await open()
+    let answer = () => {}
+    bridge.proxy = () => new Promise(resolve => { answer = () => resolve({ url: 'http://127.0.0.1:9/ext/tok/?x', preloadPath: '/p/extensionHost.js' }) })
+    throws('Uncaught TypeError: notes is undefined')
+    await pass(PANEL_READY_TIMEOUT_MS)
+
+    throws('Uncaught TypeError: notes is undefined')
+    await act(async () => { answer() })
+    expect(state()).toBeNull()
+
+    await pass(PANEL_READY_TIMEOUT_MS)
+    expect(state()).toBe('broken')
+  })
+
+  // Requirement (draft): REQ-007: When a page that worked despite an uncaught error dies, the app shall not take that error on the second load for a failure.
+  it('T-I-011 goes on loading when the second load throws an error the page had worked with', async () => {
+    await open()
+    throws('Uncaught Error: a picture is missing')
+    emit(guest(host.element)!, 'ipc-message', { channel: CATE_PANEL_READY, args: [] })
+    emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'oom' } })
+    await host.settle()
+
+    throws('Uncaught Error: a picture is missing')
+    expect(state()).toBeNull()
   })
 })
 

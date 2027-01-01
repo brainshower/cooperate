@@ -472,6 +472,66 @@ button.contrast-fill:focus-visible { outline: 2px solid var(--border-focus); out
   scrollbar-width: none;
 }
 
+/* What a window shows while it loads or when it failed (shared/WindowStatus.tsx). Its size on screen
+   decides which parts show: `data-at` names them. Unlayered so it overrides the utilities. */
+.window-status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  container: window-status / size;
+}
+.window-status-body {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  /* Too small for it, it scrolls from its first line. */
+  justify-content: safe center;
+  gap: 12px;
+  overflow: auto;
+  padding: 12px 20px;
+  text-align: center;
+}
+.window-status-row {
+  display: flex;
+  max-width: 100%;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+}
+.window-status-sweep {
+  width: 100%;
+  opacity: 0.4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .window-status-sweep {
+    width: 35%;
+    opacity: 1;
+    animation: window-status-sweep 1.5s ease-in-out infinite;
+  }
+}
+@keyframes window-status-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(290%); }
+}
+@container window-status (min-width: 280px) and (min-height: 160px) {
+  [data-at]:not([data-at~='large']) { display: none; }
+}
+@container window-status ((max-width: 279.98px) or (max-height: 159.98px)) and ((min-width: 140px) and (min-height: 80px)) {
+  [data-at]:not([data-at~='medium']) { display: none; }
+  .window-status-body { gap: 8px; padding: 8px 14px; }
+  .window-status-reload { height: 28px; padding: 0 11px; }
+}
+@container window-status (max-width: 139.98px) or (max-height: 79.98px) {
+  [data-at]:not([data-at~='small']) { display: none; }
+  .window-status-body { gap: 5px; padding: 4px 10px; font-size: 12px; line-height: 15px; }
+  .window-status-row { flex-wrap: nowrap; gap: 6px; }
+  .window-status-reload { width: 24px; height: 22px; padding: 0; }
+}
+
 /* Electron window drag region */
 .titlebar-drag {
   -webkit-app-region: drag;

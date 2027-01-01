@@ -153,7 +153,7 @@ describe('ExtensionPanel', () => {
 
 describe('the broken state (REQ-018.1)', () => {
   it('T-I-001: an extension whose files are missing shows the broken state with that error, and no page', async () => {
-    proxyUrl.mockResolvedValueOnce({ error: 'The extension\'s files are missing', messageRef: { key: 'extensions:states.broken.filesMissing' } } as never)
+    proxyUrl.mockResolvedValue({ error: 'The extension\'s files are missing', messageRef: { key: 'extensions:states.broken.filesMissing' } } as never)
     mount({ workspaceId: 'ws-other' })
     await act(async () => { await Promise.resolve() })
     expect(container.querySelector('webview')).toBeNull()
@@ -167,7 +167,11 @@ describe('the broken state (REQ-018.1)', () => {
   it('T-I-001: a page that failed for another reason says that reason, not that files are missing', async () => {
     mount({ workspaceId: 'ws-other' })
     await act(async () => { await Promise.resolve() })
-    emit('did-fail-load', { errorCode: -102, errorDescription: 'ERR_CONNECTION_REFUSED', validatedURL: 'http://127.0.0.1:9/ext/tok/', isMainFrame: true })
+    // It is loaded again once by itself, and fails again.
+    for (let load = 0; load < 2; load++) {
+      emit('did-fail-load', { errorCode: -102, errorDescription: 'ERR_CONNECTION_REFUSED', validatedURL: 'http://127.0.0.1:9/ext/tok/', isMainFrame: true })
+      await act(async () => { await Promise.resolve() })
+    }
     const broken = container.querySelector('[data-extension-state="broken"]')!
     act(() => { (broken.querySelector('button[aria-expanded]') as HTMLButtonElement).click() })
     expect(broken.querySelector('[data-extension-error]')!.textContent).toBe('The extension\'s page failed to load: ERR_CONNECTION_REFUSED')
@@ -279,7 +283,7 @@ describe('a theme switch (REQ-020)', () => {
     expect(loading.className).toContain('bg-surface-0')
     expect(loading.textContent).toBe('')
     await act(async () => { await vi.advanceTimersByTimeAsync(1_500) })
-    expect(container.querySelector('[data-testid="extension-loading"]')!.textContent).toBe('Loading Kitchen Sink…')
+    expect(container.querySelector('[data-testid="extension-loading"]')!.textContent).toContain('Loading Kitchen Sink…')
     vi.useRealTimers()
     await act(async () => { finish({ url: 'http://127.0.0.1:9/ext/tok/?x', preloadPath: '/p/extensionHost.js' }) })
     expect(container.querySelector('webview')).toBeTruthy()

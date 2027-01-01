@@ -600,6 +600,11 @@
         "data": "Read its data"
       },
       "count": "{{done}} of {{total}}",
+      "countShort": "{{done}}/{{total}}",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "again": "It didn't load the first time. Trying again…",
+      "lostShort": "Couldn't load",
       "kb": "{{size}} KB",
       "mb": "{{size}} MB",
       "perSecond": "{{size}}/s",
@@ -613,6 +618,7 @@
     },
     "broken": {
       "title": "This extension didn't load",
+      "short": "Didn't load",
       "fix": "Ask the agent to fix",
       "reload": "Reload",
       "showError": "Show error",

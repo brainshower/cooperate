@@ -23,6 +23,11 @@ import PendingStrip from '../shared/PendingStrip'
 import { usePanelMenu } from '../panels/panelMenu'
 import { usePanelReload } from '../panels/panelReload'
 import { ArtifactFrameHost, type FrameHostHandle, type FrameHostProps } from './ArtifactFrameHost'
+import { LoadingStatus } from '../shared/WindowStatus'
+import { SLOW_AFTER_MS, STATUS_AFTER_MS, useLoadStatus } from '../shared/useLoadStatus'
+import { useReloadOnce } from '../shared/useReloadOnce'
+import { workspaceRuntime } from '../lib/workspace/workspaceRuntime'
+import { useWorkspaceServer } from '../lib/workspace/workspaceServer'
 import { BrokenState, NotFoundState, WritingState, type BrokenError } from './ArtifactStates'
 import { ARTIFACT_MENU_ACTIONS, artifactMenuItems, type ArtifactMenuAction, type ArtifactMenuState } from './artifactMenu'
 import { fixMessage } from './askAgentToFix'
@@ -42,7 +47,7 @@ import { keepOffered } from '../nav/WorkspaceFolderPicker'
 import { downloadToThisComputer } from '../lib/download'
 import { isLocalLocator } from '../../shared/runtimeLocator'
 
-type FrameStatus = { kind: 'pending' } | { kind: 'ready' } | { kind: 'broken'; error: BrokenError }
+type FrameStatus = { kind: 'pending' } | { kind: 'ready' } | { kind: 'broken'; error: BrokenError; hash?: string }
 /** Errors that mean the artifact never rendered (REQ-006.2); later runtime
  *  errors are only recorded (REQ-006.5). */
 const BREAKING = new Set(['compile', 'module', 'render', 'data', 'load'])
@@ -109,7 +114,29 @@ export function ArtifactViewer({ workspaceId, panelId, nodeId, artifactId, Frame
   const missing = view.status === 'not-found'
   // Marked ready once, but the saved copy is gone: broken, not "still writing" (REQ-006.2).
   const lost = !!artifact && !ready && artifact.readyLost === true
-  const broken: BrokenError | null = lost ? { message: t('panels:artifact.broken.readyLost') } : status.kind === 'broken' ? status.error : null
+  // What an earlier version failed with says nothing about this one.
+  const broken: BrokenError | null = lost ? { message: t('panels:artifact.broken.readyLost') } : status.kind === 'broken' && status.hash === ready?.hash ? status.error : null
+  const unfetched = view.status === 'failed' ? view.error : null
+  // A reload by itself keeps unsent changes: the frame starts from them again (`restore`).
+  const { hidden, again } = useReloadOnce({ failure: unfetched ?? broken?.message ?? null, working: status.kind === 'ready', subject: ready?.hash, reload: async () => {
+    if (!ready) return reread()
+    setStatus({ kind: 'pending' })
+    frame.current?.reload()
+  } })
+  /** The frame has shown this artifact: a newer version replaces it in place, with no status over it. */
+  const [rendered, setRendered] = useState(false)
+  useEffect(() => { if (status.kind !== 'pending') setRendered(status.kind === 'ready') }, [status.kind])
+  const server = useWorkspaceServer(workspaceId)
+  // The connection card covers a workspace whose server is away.
+  const usable = useAppStore(state => workspaceRuntime(state.workspaces.find(workspace => workspace.id === workspaceId)).editable)
+  const waiting = usable && (view.status === 'loading' || hidden || (!!ready && !broken && !rendered))
+  const waitingSince = useRef<number | null>(null)
+  if (waiting) waitingSince.current ??= Date.now()
+  else waitingSince.current = null
+  const { elapsed } = useLoadStatus(waiting, waitingSince.current ?? 0)
+  const slow = elapsed >= SLOW_AFTER_MS
+  const shownHash = useRef(ready?.hash)
+  shownHash.current = ready?.hash
   const fixKey = ready?.hash ?? LOST_READY
   const fixSentFor = useFixRequests(state => artifactId ? state.asked[`${workspaceId}:${artifactId}`] : undefined)
   // A fix message already on its way for this version, sent from a viewer since closed, holds the button too.
@@ -152,7 +179,7 @@ export function ArtifactViewer({ workspaceId, panelId, nodeId, artifactId, Frame
       // artifact, leaves nothing to show, whenever it happens; any other error
       // after the first render is only recorded (REQ-006.5).
       setStatus(current => !BREAKING.has(message.kind) || (current.kind === 'ready' && message.kind !== 'load' && !message.blank) ? current
-        : { kind: 'broken', error: { message: message.message, ...(message.line !== undefined ? { line: message.line } : {}) } })
+        : { kind: 'broken', error: { message: message.message, ...(message.line !== undefined ? { line: message.line } : {}) }, hash: shownHash.current })
     } else if (message.type === 'copy') {
       void window.electronAPI.artifactCopyText(message.text)
     } else if (message.type === 'link') {
@@ -200,7 +227,7 @@ export function ArtifactViewer({ workspaceId, panelId, nodeId, artifactId, Frame
 
   // Closing, reloading or quitting with unsent changes asks first (REQ-030).
   // Until the artifact has loaded the viewer cannot tell, so it leaves the question as it was.
-  const loading = view.status === 'loading'
+  const loading = view.status === 'loading' || view.status === 'failed'
   useEffect(() => {
     if (loading) return
     setUnsentViewer(panelId, changed ? {
@@ -224,21 +251,21 @@ export function ArtifactViewer({ workspaceId, panelId, nodeId, artifactId, Frame
       if ((ARTIFACT_MENU_ACTIONS as readonly string[]).includes(id)) await runMenuAction(id as ArtifactMenuAction, target)
     },
   } : null)
-  usePanelReload(view.status === 'loading' ? undefined : panelId, target && !missing ? () => runMenuAction('reload', target) : null)
+  usePanelReload(view.status === 'loading' ? undefined : panelId, unfetched !== null ? reread : target && !missing ? () => runMenuAction('reload', target) : null)
   async function runMenuAction(action: ArtifactMenuAction, target: ArtifactActionTarget) {
     if (action === 'reload') {
       if (hasPendingUpdate) { await applyUpdate(); return }
       if (changed && !await confirmUnsentChanges([panelId])) return
-      setStatus({ kind: 'pending' }); setViewerChanges(panelId, { hash: ready?.hash ?? null, state: null }); frame.current?.reload()
+      setStatus({ kind: 'pending' }); setRendered(false); setViewerChanges(panelId, { hash: ready?.hash ?? null, state: null }); frame.current?.reload()
       // Without its ready copy there is no frame to reload, but the copy may be back.
-      if (lost) reread()
+      if (lost) void reread()
     }
     else if (action === 'download') { if (artifact && !isLocalLocator(artifact.filePath)) await downloadToThisComputer(artifact.filePath, workspaceId) }
     else if (action === 'open-source') { if (artifact) openFileAsPanel(workspaceId, artifact.filePath, undefined, placementBesideOrigin(workspaceId, panelId, 'editor')) }
     else await runArtifactAction(action, target, { confirmDelete, beginRename: () => setRenaming(true) })
   }
 
-  const onReload = () => { if (target) void runMenuAction('reload', target) }
+  const onReload = () => { if (target) void runMenuAction('reload', target); else void reread() }
 
   const onFix = async () => {
     if (!artifact || !broken || fixingNow.current || fixDisabled) return
@@ -259,17 +286,22 @@ export function ArtifactViewer({ workspaceId, panelId, nodeId, artifactId, Frame
   }
 
   // Focusable, so the pending strip can hand the keyboard back when its note field closes.
-  return <section tabIndex={-1} aria-label={label} data-artifact-viewer={panelId} data-artifact-status={missing ? 'not-found' : lost ? 'broken' : !ready ? 'writing' : status.kind}
+  return <section tabIndex={-1} aria-label={label} data-artifact-viewer={panelId} data-artifact-status={loading && !unfetched ? 'loading' : missing ? 'not-found' : lost || unfetched ? 'broken' : !ready ? 'writing' : status.kind}
     className="flex h-full min-h-0 flex-col bg-surface-0 outline-none">
     <div className="relative min-h-0 flex-1">
       {view.status === 'loading' ? null
+        : unfetched !== null ? !hidden && <BrokenState error={{ message: unfetched }} lost={server ? t('extensions:states.loading.lost', { name: label, server }) : undefined} onReload={onReload} />
         : missing ? <NotFoundState />
-          : lost && broken ? <BrokenState error={broken} fixDisabled={fixDisabled} onFix={onFix} onReload={onReload} />
+          : lost && broken ? !hidden && <BrokenState error={broken} fixDisabled={fixDisabled} onFix={onFix} onReload={onReload} />
             : !ready ? <WritingState />
               : <>
                 <FrameHost ref={frame} kind={artifact!.kind} text={ready.text} hash={ready.hash} theme={theme} restore={restore} onMessage={onMessage} onGuestFocus={onGuestFocus} nodeId={nodeId} workspaceId={workspaceId} panelId={panelId} />
-                {broken && <div className="absolute inset-0"><BrokenState error={broken} fixDisabled={fixDisabled} onFix={onFix} onReload={onReload} /></div>}
+                {broken && !hidden && <div className="absolute inset-0"><BrokenState error={broken} fixDisabled={fixDisabled} onFix={onFix} onReload={onReload} /></div>}
               </>}
+      {waiting && (elapsed >= STATUS_AFTER_MS || again) && <div className="absolute inset-0">
+        <LoadingStatus data-testid="artifact-loading" name={label} title={server ? t('extensions:states.loading.from', { name: label, server }) : t('extensions:states.loading.title', { name: label })}
+          line={slow ? t('extensions:states.loading.slow') : again ? t('extensions:states.loading.again') : undefined} reloading={false} onReload={slow ? onReload : undefined} />
+      </div>}
     </div>
     <PanelUpdateNotice panelId={panelId} accent="var(--panel-artifact)" applyUpdate={hasPendingUpdate ? applyUpdate : undefined} />
     {changed && <PendingStrip accent="var(--panel-artifact)" summary={t('panels:artifact.changes.summary')} sending={isSending}

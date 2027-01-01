@@ -22,7 +22,6 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import type { ExtensionView, ItemDeleteInfo, ItemReleaseResult } from '../../shared/extensionData'
 import type { AppKey } from '../../shared/i18n'
 import { isLocalLocator } from '../../shared/runtimeLocator'
-import { isRemoteRuntimeConnection, runtimeServerName } from '../../shared/runtimeConnection'
 import { usePanelMenu } from '../panels/panelMenu'
 import { usePanelReload } from '../panels/panelReload'
 import { askAgentToFixSource } from './sources/askAgentToFixSource'
@@ -38,8 +37,10 @@ import { useExtensionIdentity } from './extensionIdentity'
 import { useExtensionItem } from './useExtensionItem'
 import { ExtensionBand } from './ExtensionBand'
 import { BrokenState, ItemNotFoundState, LocalOnlyState, NotInstalledState, NotOnServerState, RemovedState } from './ExtensionStates'
-import { LoadingState, STATUS_AFTER_MS, useLoadStatus } from './LoadingState'
+import { LoadingState, type LoadingDetails } from './LoadingState'
+import { STATUS_AFTER_MS, useLoadStatus } from '../shared/useLoadStatus'
 import { workspaceRuntime } from '../lib/workspace/workspaceRuntime'
+import { useWorkspaceServer } from '../lib/workspace/workspaceServer'
 import { EXTENSION_MENU_ACTIONS, extensionMenuItems, type ExtensionMenuAction } from './extensionMenu'
 import { archiveItem, deleteItem, deleteUnavailableNotice, itemDeleteInfo, relocateItem, renameItem, restoreItem, type ItemActionTarget } from './itemActions'
 import { RenameItemDialog } from './RenameItemDialog'
@@ -72,6 +73,8 @@ export interface ExtensionFrameContent {
   server?: string
   /** When the panel began to wait for it, if it did. */
   since: number | null
+  /** The loading status's details, as the user left them. */
+  details: LoadingDetails
 }
 
 export interface ExtensionFrameProps {
@@ -96,10 +99,7 @@ export function ExtensionFrame({ workspaceId, panelId, extensionId, itemId, chil
   const itemState = useExtensionItem(workspaceId, itemId)
   const item = itemState.status === 'ok' ? itemState.item : null
   const rootPath = useAppStore(state => state.workspaces.find(workspace => workspace.id === workspaceId)?.rootPath ?? '')
-  const server = useAppStore(state => {
-    const connection = state.workspaces.find(workspace => workspace.id === workspaceId)?.connection
-    return isRemoteRuntimeConnection(connection) ? runtimeServerName(connection) : ''
-  })
+  const server = useWorkspaceServer(workspaceId)
   const panelTitle = useAppStore(state => state.workspaces.find(workspace => workspace.id === workspaceId)?.panels[panelId]?.title)
   const [reloads, setReloads] = useState(0)
   const [showSources, setShowSources] = useState(false)
@@ -126,6 +126,8 @@ export function ExtensionFrame({ workspaceId, panelId, extensionId, itemId, chil
   if (waiting) waitingSince.current ??= Date.now()
   const { elapsed } = useLoadStatus(waiting, waitingSince.current ?? 0)
   const [asking, setAsking] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const details: LoadingDetails = { open: detailsOpen, onToggle: () => setDetailsOpen(open => !open) }
 
   // The server's list is back (first read, or a rejoin): the item is asked for again, as one that
   // couldn't be read while it was away is refused until something asks.
@@ -271,8 +273,8 @@ export function ExtensionFrame({ workspaceId, panelId, extensionId, itemId, chil
             : mode === 'content' && item && sourceTarget && needed.length ? <NeedsFilesState rows={needed} itemName={item.name} extensionName={extensionName} target={sourceTarget} />
               : mode === 'content' && onlyServer && sourceTarget ? <ServerUnavailable row={onlyServer} target={sourceTarget} choose={() => setShowSources(true)}/>
               : mode === 'content' && soleMissing && sourceTarget ? <MissingSourceState row={soleMissing} target={sourceTarget} onLookAgain={itemState.reread} />
-              : mode === 'content' ? <Fragment key={joinEpoch}>{children({ reloads, name: extensionName, view, label, since: waitingSince.current, ...(identity.served ? { server } : {}) })}</Fragment>
-              : waiting ? <LoadingState name={label} server={identity.served ? server : undefined} step="reach" elapsed={elapsed} reloading={asking} onReload={() => { void runMenuAction('reload') }} />
+              : mode === 'content' ? <Fragment key={joinEpoch}>{children({ reloads, name: extensionName, view, label, since: waitingSince.current, details, ...(identity.served ? { server } : {}) })}</Fragment>
+              : waiting ? <LoadingState name={label} server={identity.served ? server : undefined} step="reach" elapsed={elapsed} details={details} reloading={asking} onReload={() => { void runMenuAction('reload') }} />
               : null}
       {mode === 'content' && item && <UndoNotice workspaceId={workspaceId} panelId={panelId} itemId={item.id} outsideChange={outsideChange} onShown={setUndoShown} />}
       {mode === 'content' && item && <ChangeNotice rows={item.sourceRows ?? []} workspaceId={workspaceId} itemId={item.id} />}

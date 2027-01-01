@@ -519,9 +519,6 @@
     "broken": {
       "title": "This artifact didn't load",
       "fix": "Ask the agent to fix",
-      "reload": "Reload",
-      "showError": "Show error",
-      "hideError": "Hide error",
       "line": "Line {{line}}",
       "fixMessage": "{{label}} didn't load: {{error}}. Please fix it.",
       "fixMessageLine": "{{label}} didn't load: {{error}} at line {{line}}. Please fix it.",
