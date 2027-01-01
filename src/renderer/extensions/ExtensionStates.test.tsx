@@ -298,23 +298,55 @@ describe('the reload by itself', () => {
   })
 
   // Requirement (draft): REQ-007: When the second load throws the uncaught error of the first, the window shall show the failure at once.
-  it('T-I-005 shows the failure at once when the second load throws the same error, and waits for another', async () => {
+  describe('T-I-005 an uncaught error on the second load', () => {
+    beforeEach(async () => {
+      vi.useFakeTimers()
+      await open()
+      throws('Uncaught TypeError: notes is undefined')
+      await pass(PANEL_READY_TIMEOUT_MS)
+    })
+
+    it('shows the failure at once when it is the error of the first load', () => {
+      expect(state()).toBeNull()
+      throws('Uncaught TypeError: notes is undefined')
+      expect(state()).toBe('broken')
+    })
+
+    it('waits for the bound when it is another error', async () => {
+      throws('Uncaught RangeError: something else')
+      expect(state()).toBeNull()
+      await pass(PANEL_READY_TIMEOUT_MS)
+      expect(state()).toBe('broken')
+    })
+  })
+
+  // Requirement (draft): REQ-007: If the first page throws its error again while the second load is being asked for, then the window shall still show the failure when the second load fails.
+  it('T-I-010 shows a second load that never gets ready as failed, although the first page went on throwing', async () => {
     vi.useFakeTimers()
     await open()
+    let answer = () => {}
+    bridge.proxy = () => new Promise(resolve => { answer = () => resolve({ url: 'http://127.0.0.1:9/ext/tok/?x', preloadPath: '/p/extensionHost.js' }) })
     throws('Uncaught TypeError: notes is undefined')
     await pass(PANEL_READY_TIMEOUT_MS)
-    expect(state()).toBeNull()
-    throws('Uncaught TypeError: notes is undefined')
-    expect(state()).toBe('broken')
 
-    host.reset()
-    await open()
     throws('Uncaught TypeError: notes is undefined')
-    await pass(PANEL_READY_TIMEOUT_MS)
-    throws('Uncaught RangeError: something else')
+    await act(async () => { answer() })
     expect(state()).toBeNull()
+
     await pass(PANEL_READY_TIMEOUT_MS)
     expect(state()).toBe('broken')
+  })
+
+  // Requirement (draft): REQ-007: When a page that worked despite an uncaught error dies, the app shall not take that error on the second load for a failure.
+  it('T-I-011 goes on loading when the second load throws an error the page had worked with', async () => {
+    await open()
+    throws('Uncaught Error: a picture is missing')
+    emit(guest(host.element)!, 'ipc-message', { channel: CATE_PANEL_READY, args: [] })
+    emit(guest(host.element)!, 'render-process-gone', { details: { reason: 'oom' } })
+    await host.settle()
+
+    throws('Uncaught Error: a picture is missing')
+    expect(state()).toBeNull()
   })
 })
 

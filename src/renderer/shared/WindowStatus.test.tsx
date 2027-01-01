@@ -9,7 +9,7 @@ import { CanvasStoreProvider } from '../stores/CanvasStoreContext'
 import { LoadingStatus } from './WindowStatus'
 
 const loading = (count?: { done: number; total: number; share: number }) =>
-  <LoadingStatus testId="status" title="Loading Board from Studio…" name="Board" count={count} reloading={false} onReload={vi.fn<() => void>()} />
+  <LoadingStatus data-testid="status" title="Loading Board from Studio…" name="Board" count={count} reloading={false} onReload={vi.fn<() => void>()} />
 
 describe('the progress', () => {
   // Requirement (draft): REQ-002: When the number of files is known, the status shall show a bar with its share and the count; when it isn't, the bar shall have no value.

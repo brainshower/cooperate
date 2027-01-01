@@ -112,9 +112,9 @@ export function ArtifactViewer({ workspaceId, panelId, nodeId, artifactId, Frame
   useEffect(() => { if (rootPath && creatorChat && !useChatsStore.getState().loadedRoots[rootPath]) void useChatsStore.getState().loadChats(rootPath).catch(() => undefined) }, [rootPath, creatorChat])
   const hasCreatorChat = useChatsStore(() => !!creatorChatOf(workspaceId, creatorChat))
   const missing = view.status === 'not-found'
-  // What an earlier version failed with says nothing about this one.
   // Marked ready once, but the saved copy is gone: broken, not "still writing" (REQ-006.2).
   const lost = !!artifact && !ready && artifact.readyLost === true
+  // What an earlier version failed with says nothing about this one.
   const broken: BrokenError | null = lost ? { message: t('panels:artifact.broken.readyLost') } : status.kind === 'broken' && status.hash === ready?.hash ? status.error : null
   const unfetched = view.status === 'failed' ? view.error : null
   // A reload by itself keeps unsent changes: the frame starts from them again (`restore`).
@@ -256,7 +256,7 @@ export function ArtifactViewer({ workspaceId, panelId, nodeId, artifactId, Frame
     if (action === 'reload') {
       if (hasPendingUpdate) { await applyUpdate(); return }
       if (changed && !await confirmUnsentChanges([panelId])) return
-      setStatus({ kind: 'pending' }); setViewerChanges(panelId, { hash: ready?.hash ?? null, state: null }); frame.current?.reload()
+      setStatus({ kind: 'pending' }); setRendered(false); setViewerChanges(panelId, { hash: ready?.hash ?? null, state: null }); frame.current?.reload()
       // Without its ready copy there is no frame to reload, but the copy may be back.
       if (lost) void reread()
     }
@@ -299,7 +299,7 @@ export function ArtifactViewer({ workspaceId, panelId, nodeId, artifactId, Frame
                 {broken && !hidden && <div className="absolute inset-0"><BrokenState error={broken} fixDisabled={fixDisabled} onFix={onFix} onReload={onReload} /></div>}
               </>}
       {waiting && (elapsed >= STATUS_AFTER_MS || again) && <div className="absolute inset-0">
-        <LoadingStatus testId="artifact-loading" name={label} title={server ? t('extensions:states.loading.from', { name: label, server }) : t('extensions:states.loading.title', { name: label })}
+        <LoadingStatus data-testid="artifact-loading" name={label} title={server ? t('extensions:states.loading.from', { name: label, server }) : t('extensions:states.loading.title', { name: label })}
           line={slow ? t('extensions:states.loading.slow') : again ? t('extensions:states.loading.again') : undefined} reloading={false} onReload={slow ? onReload : undefined} />
       </div>}
     </div>

@@ -27,8 +27,8 @@ function ReloadButton({ disabled, onClick }: { disabled: boolean; onClick: () =>
   </button>
 }
 
-export function LoadingStatus({ testId, title: text, name, count, line, details, onReload, reloading }: {
-  testId: string
+export function LoadingStatus({ 'data-testid': testId, title: text, name, count, line, details, onReload, reloading }: {
+  'data-testid': string
   title: string
   name: string
   /** The files known; none while that isn't known. `share` (0 to 1) is how far the bar is. */

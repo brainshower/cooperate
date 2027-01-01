@@ -367,9 +367,9 @@ test('AUX-remote-window-loading-1 a joined panel whose server is slow to answer 
     const status = frame(joining.page, panelId).getByTestId('extension-loading')
     await expect(status).toContainText('Server Copy', { timeout: 20_000 })
     await expect(status.getByRole('button', { name: extensionsText.states.broken.reload })).toBeVisible({ timeout: 25_000 })
-    await expect(status.locator('[data-load-step]'), 'the steps wait for Show details').toHaveCount(0)
+    await expect(status.getByTestId(/^load-step-/), 'the steps wait for Show details').toHaveCount(0)
     await status.getByRole('button', { name: extensionsText.states.loading.showDetails }).click()
-    await expect(status.locator('[data-load-step][data-state="active"]')).toBeVisible()
+    await expect(status.getByTestId('load-step-active')).toBeVisible()
     await expect(frame(joining.page, panelId).locator('[data-extension-state]'), 'no broken state').toHaveCount(0)
   } finally {
     process.kill(server.pid, 'SIGCONT')

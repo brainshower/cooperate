@@ -86,6 +86,8 @@ export default function Probe() {
 }`
 const THROWS = `export default function Throws() { throw new Error("Render exploded") }`
 const BLANK = `export default function Blank() { return null }`
+/** A broken artifact's reload by itself, until it renders again. */
+const RELOADED_MS = 15_000
 const BREAKS_LATER = `import { useState } from "react"
 export default function BreaksLater() {
   const [rows, setRows] = useState([1, 2])
@@ -447,7 +449,8 @@ test('T-I-017 in the real frame: a handler error leaves the artifact on screen; 
   expect(await inFrame<string>(f, 'document.getElementById("artifact-root").innerText')).toContain('Rows 2')
   // The first time, the artifact is loaded again by itself: the same page, without the mark.
   await inFrame(f, 'window.firstLoad = true; document.getElementById("break").click()')
-  await expect.poll(() => inFrame<string>(f, 'window.firstLoad ? "first load" : document.getElementById("artifact-root").innerText').catch(() => ''), { timeout: 15_000 }).toContain('Rows 2')
+  // eslint-disable-next-line e2e/swallowed-failure -- while the frame reloads it can't be asked; the poll goes on until it answers
+  await expect.poll(() => inFrame<string>(f, 'window.firstLoad ? "first load" : document.getElementById("artifact-root").innerText').catch(() => ''), { timeout: RELOADED_MS }).toContain('Rows 2')
   await expect(viewer).toHaveAttribute('data-artifact-status', 'ready')
   await inFrame(f, 'document.getElementById("break").click()')
   await expect(viewer).toHaveAttribute('data-artifact-status', 'broken', { timeout: 5_000 })

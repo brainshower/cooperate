@@ -78,7 +78,7 @@ export function LoadingState({ name, server, step, elapsed, progress, again = fa
   const slow = elapsed >= SLOW_AFTER_MS
   const line = slow ? (quiet ? t('extensions:states.loading.quiet', { seconds: Math.floor(progress.quietMs / 1_000) }) : t('extensions:states.loading.slow'))
     : again ? t('extensions:states.loading.again') : undefined
-  return <LoadingStatus testId="extension-loading" name={name} line={line} reloading={reloading}
+  return <LoadingStatus data-testid="extension-loading" name={name} line={line} reloading={reloading}
     title={server ? t('extensions:states.loading.from', { name, server }) : t('extensions:states.loading.title', { name })}
     count={progress?.total ? { done: progress.done, total: progress.total, share } : undefined}
     onReload={slow ? onReload : undefined}
@@ -86,7 +86,7 @@ export function LoadingState({ name, server, step, elapsed, progress, again = fa
       {STEPS.map(([id, label], index) => {
         const state = stepState(index, at)
         return <li key={id} className="py-[2px]">
-          <div data-load-step={id} data-state={state} aria-current={state === 'active' ? 'step' : undefined} className="flex items-center gap-2">
+          <div data-testid={`load-step-${state}`} data-load-step={id} data-state={state} aria-current={state === 'active' ? 'step' : undefined} className="flex items-center gap-2">
             <StepIcon state={state} />
             <span className={state === 'waiting' ? 'text-[var(--text-muted)]' : 'text-primary'}>{t(label, { server })}</span>
             {id === 'files' && !!progress?.total && <span className="ml-auto tabular-nums">

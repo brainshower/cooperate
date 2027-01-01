@@ -221,7 +221,7 @@ function ExtensionGuest({
   }, [panelId])
   /** The first console error since the page last started loading. */
   const firstErrorRef = useRef<string | null>(null)
-  /** The uncaught error the page is loaded again for: the same one again won't go away by waiting. */
+  /** The uncaught error that kept the page from getting ready, while it is loaded again by itself: the same one again won't go away by waiting. */
   const sameErrorRef = useRef<string | null>(null)
   /** Only the newest request for the page's URL may change what is shown. */
   const turnRef = useRef(0)
@@ -278,7 +278,9 @@ function ExtensionGuest({
     const turn = ++turnRef.current
     const before = stateRef.current
     setReloading(inPlace)
-    sameErrorRef.current = itself && firstErrorRef.current?.startsWith(UNCAUGHT) ? firstErrorRef.current : null
+    // Compared from the new load on: until then the page that failed may go on throwing it.
+    const failedWith = itself && !readyRef.current && firstErrorRef.current?.startsWith(UNCAUGHT) ? firstErrorRef.current : null
+    sameErrorRef.current = null
     if (inPlace) {
       setSince(Date.now())
       // Asking again is allowed once the extension was reloaded.
@@ -307,6 +309,7 @@ function ExtensionGuest({
     }
     readyRef.current = false
     firstErrorRef.current = null
+    sameErrorRef.current = failedWith
     setState(next)
     setLate(null)
     setReloading(false)

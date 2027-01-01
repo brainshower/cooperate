@@ -2,10 +2,12 @@
 // An artifact's window while it loads, and when it can't — the status, the reload by itself, and what it says
 // Test Plan: window-loading-status §2
 // The frame's webview is a stand-in, so what it reports can be driven directly.
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { forwardRef, useImperativeHandle } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArtifactViewResult, FrameToViewer } from '../../shared/artifacts'
+import { panelMenu } from '../panels/panelMenu'
 import { useAppStore } from '../stores/appStore'
 import { ArtifactViewer } from './ArtifactViewer'
 import type { FrameHostHandle, FrameHostProps } from './ArtifactFrameHost'
@@ -29,6 +31,8 @@ const answer = (hash = 'h1'): ArtifactViewResult => ({ ok: true, artifact: {
 
 const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
 const status = () => screen.queryByTestId('artifact-loading')
+/** A click under fake timers: Testing Library only steps them when it finds a global `jest`. */
+const click = (element: HTMLElement) => userEvent.setup({ advanceTimers: ms => { vi.advanceTimersByTime(ms) } }).click(element)
 const reloadButton = () => screen.queryByRole('button', { name: 'Reload' })
 
 async function open() {
@@ -42,6 +46,7 @@ function joined() {
 
 beforeEach(() => {
   vi.useFakeTimers()
+  vi.stubGlobal('jest', { advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms) })
   artifactView.mockImplementation(async () => answer())
   useViewerChanges.setState({ panels: {} })
   useAppStore.setState({ workspaces: [{ id: 'ws', rootPath: '/ws', panels: { 'viewer-1': { id: 'viewer-1', type: 'artifact', title: 'Quarterly report' } } }] } as never)
@@ -90,8 +95,21 @@ describe('while it loads', () => {
     expect(reloadButton()).toBeNull()
     await pass(1_500)
     expect(status()?.textContent).toContain('This is taking longer than usual.')
-    fireEvent.click(reloadButton()!)
+    await click(reloadButton()!)
     expect(artifactView).toHaveBeenCalledTimes(2)
+  })
+
+  // Requirement (draft): REQ-001: When the user reloads an artifact on screen and it isn't ready within 1 second, its window shall show the status until it renders.
+  it('T-I-012 says that it loads when Reload takes the artifact off the screen', async () => {
+    await open()
+    says({ type: 'ready' })
+    await act(async () => { await panelMenu('viewer-1')!.run('reload') })
+    expect(reloadFrame).toHaveBeenCalledExactlyOnceWith()
+
+    await pass(1_500)
+    expect(status()?.textContent).toContain('Loading Quarterly report…')
+    says({ type: 'ready' })
+    expect(status()).toBeNull()
   })
 })
 
@@ -106,36 +124,49 @@ describe('when it can\'t load', () => {
     expect(failed.textContent).toContain('Couldn\'t load Quarterly report from studio')
     expect(failed.textContent).not.toContain('deleted')
     expect(screen.queryByRole('button', { name: 'Ask the agent to fix' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Show error' }))
+    await click(screen.getByRole('button', { name: 'Show error' }))
     expect(failed.textContent).toContain('Can\'t reach studio')
 
     artifactView.mockImplementation(async () => answer())
-    fireEvent.click(reloadButton()!)
+    await click(reloadButton()!)
     await pass(0)
     expect(screen.getByTestId('frame')).toBeDefined()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
   // Requirement (draft): REQ-007: When an artifact breaks, the app shall reload it once by itself, keeping unsent changes, and show a second failure; a new version shall have a reload of its own.
-  it('T-I-009 reloads a broken artifact once, keeps its unsent changes, then shows the failure', async () => {
-    await open()
-    says({ type: 'ready' })
-    says({ type: 'data', initial: true, value: { rows: 1 } })
-    says({ type: 'data', value: { rows: 2 } })
-    says({ type: 'error', kind: 'load', message: 'The frame stopped working' })
-    expect(reloadFrame).toHaveBeenCalledExactlyOnceWith()
-    expect(screen.queryByRole('alert')).toBeNull()
-    expect(status()?.textContent).toContain('It didn\'t load the first time. Trying again…')
-    expect(frame.restore).toStrictEqual({ value: { rows: 2 } })
+  describe('T-I-009 a broken artifact', () => {
+    it('is reloaded with its unsent changes, and the status says so', async () => {
+      await open()
+      says({ type: 'ready' })
+      says({ type: 'data', initial: true, value: { rows: 1 } })
+      says({ type: 'data', value: { rows: 2 } })
+      says({ type: 'error', kind: 'load', message: 'The frame stopped working' })
+      expect(reloadFrame).toHaveBeenCalledExactlyOnceWith()
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(status()?.textContent).toContain('It didn\'t load the first time. Trying again…')
+      expect(frame.restore).toStrictEqual({ value: { rows: 2 } })
+    })
 
-    await pass(0)
-    breaks()
-    expect(screen.getByRole('alert').textContent).toContain('This artifact didn\'t load')
-    expect(reloadFrame).toHaveBeenCalledExactlyOnceWith()
+    it('shows its second failure, and isn\'t reloaded for it', async () => {
+      await open()
+      breaks()
+      await pass(0)
+      breaks()
+      expect(screen.getByRole('alert').textContent).toContain('This artifact didn\'t load')
+      expect(reloadFrame).toHaveBeenCalledExactlyOnceWith()
+    })
 
-    artifactView.mockImplementation(async () => answer('h2'))
-    await act(async () => { changed({ workspaceId: 'ws', id: 'art_1' }) })
-    breaks()
-    expect(reloadFrame).toHaveBeenCalledTimes(2)
+    it('may be reloaded again for a new version', async () => {
+      await open()
+      breaks()
+      await pass(0)
+      breaks()
+      artifactView.mockImplementation(async () => answer('h2'))
+      await act(async () => { changed({ workspaceId: 'ws', id: 'art_1' }) })
+      breaks()
+      expect(reloadFrame).toHaveBeenCalledTimes(2)
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
   })
 })

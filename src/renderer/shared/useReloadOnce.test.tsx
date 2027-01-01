@@ -2,7 +2,7 @@
 // useReloadOnce — a window that failed reloads once by itself before it asks the user
 // Test Plan: window-loading-status §1
 import { act, renderHook } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useReloadOnce } from './useReloadOnce'
 
 interface Given { failure: string | null; working?: boolean; subject?: string }
@@ -21,6 +21,7 @@ async function open(first: Given) {
 
 describe(useReloadOnce, () => {
   beforeEach(() => { reload.mockResolvedValue(undefined) })
+  afterEach(() => { vi.useRealTimers() })
 
   // Requirement (draft): REQ-007: When a window fails, the app shall reload it once before it shows the failure, and shall show a second failure without reloading.
   it('T-U-003 hides the first failure while it reloads, and shows the second', async () => {
@@ -52,7 +53,6 @@ describe(useReloadOnce, () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
     await show({ failure: 'crash' })
     expect(reload).toHaveBeenCalledTimes(2)
-    vi.useRealTimers()
   })
 
   // Requirement (draft): REQ-007: When a window shows a new subject, the app shall reload it once by itself for that subject's first failure.
